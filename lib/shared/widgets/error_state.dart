@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../design_system/lexi_tokens.dart';
@@ -128,4 +128,3 @@ class ErrorState extends StatelessWidget {
     return parts.join('\n\n');
   }
 }
-

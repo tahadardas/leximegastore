@@ -8,7 +8,6 @@ import '../../data/models/product_model.dart';
 import '../../domain/entities/product_entity.dart';
 import '../../domain/entities/product_extras.dart';
 import '../../domain/entities/product_mapper.dart';
-import 'product_details_controller.dart';
 
 final productExtrasApiProvider = Provider<ProductExtrasApi>((ref) {
   return ProductExtrasApi(ref.watch(dioClientProvider));
@@ -16,12 +15,7 @@ final productExtrasApiProvider = Provider<ProductExtrasApi>((ref) {
 
 final productDetailsExtrasProvider = FutureProvider.family
     .autoDispose<ProductDetailsExtras, int>((ref, id) async {
-      final product = await ref.watch(
-        productDetailsControllerProvider(id.toString()).future,
-      );
-      return ref
-          .read(productExtrasApiProvider)
-          .fetchExtras(id, includeVariations: product.isVariable);
+      return ref.read(productExtrasApiProvider).fetchExtras(id);
     });
 
 final similarProductsProvider = FutureProvider.family

@@ -65,10 +65,7 @@ class _AdminSupportInboxPageState extends ConsumerState<AdminSupportInboxPage> {
       });
     } catch (e) {
       if (!mounted) return;
-      await LexiAlert.error(
-        context,
-        text: 'تعذر تحميل صندوق الدعم.',
-      );
+      await LexiAlert.error(context, text: 'تعذر تحميل صندوق الدعم.');
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -96,11 +93,7 @@ class _AdminSupportInboxPageState extends ConsumerState<AdminSupportInboxPage> {
                   _buildFilters(),
                   const SizedBox(height: LexiSpacing.md),
                   if (_tickets.isEmpty)
-                    const Center(
-                      child: Text(
-                        'لا توجد تذاكر مطابقة حالياً.',
-                      ),
-                    ),
+                    const Center(child: Text('لا توجد تذاكر مطابقة حالياً.')),
                   ..._tickets.map(
                     (ticket) => _AdminTicketCard(
                       ticket: ticket,
@@ -122,8 +115,7 @@ class _AdminSupportInboxPageState extends ConsumerState<AdminSupportInboxPage> {
             TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText:
-                    'بحث برقم التذكرة أو الهاتف أو الموضوع',
+                hintText: 'بحث برقم التذكرة أو الهاتف أو الموضوع',
                 suffixIcon: IconButton(
                   onPressed: _load,
                   icon: const Icon(Icons.search),

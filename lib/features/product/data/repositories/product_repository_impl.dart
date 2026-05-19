@@ -13,6 +13,7 @@ import '../datasources/product_remote_datasource.dart';
 class ProductRepositoryImpl implements ProductRepository {
   final ProductRemoteDatasource _datasource;
   static const Duration _memoryCacheTtl = Duration(minutes: 5);
+  static const Duration _timeSensitiveMemoryCacheTtl = Duration(seconds: 45);
   static final Map<String, _ProductListMemoryCacheEntry> _memoryCache =
       <String, _ProductListMemoryCacheEntry>{};
 
@@ -30,6 +31,8 @@ class ProductRepositoryImpl implements ProductRepository {
     String? sort,
     bool preferCache = true,
   }) async {
+    final isTimeSensitiveSort = _isTimeSensitiveSort(sort);
+    final effectivePreferCache = isTimeSensitiveSort ? false : preferCache;
     final key = _memoryCacheKey(
       page: page,
       perPage: perPage,
@@ -43,7 +46,7 @@ class ProductRepositoryImpl implements ProductRepository {
     _evictExpiredMemoryCache(now);
 
     final cached = _memoryCache[key];
-    if (preferCache &&
+    if (effectivePreferCache &&
         cached != null &&
         cached.expiresAt.isAfter(now) &&
         cached.result.products.isNotEmpty) {
@@ -59,11 +62,15 @@ class ProductRepositoryImpl implements ProductRepository {
         brandId: brandId,
         brandName: brandName,
         sort: sort,
-        preferCache: preferCache,
+        preferCache: effectivePreferCache,
       );
+      final products = response.products.map((m) => m.toEntity()).toList();
+      final effectiveProducts = isTimeSensitiveSort
+          ? products.where((product) => product.hasDiscount).toList()
+          : products;
 
       final result = ProductListResult(
-        products: response.products.map((m) => m.toEntity()).toList(),
+        products: effectiveProducts,
         total: response.total,
         totalPages: response.totalPages,
         currentPage: response.currentPage,
@@ -74,7 +81,7 @@ class ProductRepositoryImpl implements ProductRepository {
       );
       _memoryCache[key] = _ProductListMemoryCacheEntry(
         result: result,
-        expiresAt: now.add(_memoryCacheTtl),
+        expiresAt: now.add(_memoryCacheTtlForSort(sort)),
       );
       return result;
     } on DioException catch (e) {
@@ -165,6 +172,19 @@ class ProductRepositoryImpl implements ProductRepository {
     for (final key in expired) {
       _memoryCache.remove(key);
     }
+  }
+
+  Duration _memoryCacheTtlForSort(String? sort) {
+    final normalizedSort = (sort ?? '').trim().toLowerCase();
+    if (_isTimeSensitiveSort(normalizedSort)) {
+      return _timeSensitiveMemoryCacheTtl;
+    }
+    return _memoryCacheTtl;
+  }
+
+  bool _isTimeSensitiveSort(String? sort) {
+    final normalizedSort = (sort ?? '').trim().toLowerCase();
+    return normalizedSort == 'flash_deals' || normalizedSort == 'on_sale';
   }
 }
 

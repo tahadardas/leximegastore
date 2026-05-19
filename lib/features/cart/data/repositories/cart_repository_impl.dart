@@ -11,8 +11,8 @@ class CartRepositoryImpl implements CartRepository {
   CartRepositoryImpl({
     required CartLocalDatasource localDatasource,
     required CartRemoteDatasource remoteDatasource,
-  })  : _localDatasource = localDatasource,
-        _remoteDatasource = remoteDatasource;
+  }) : _localDatasource = localDatasource,
+       _remoteDatasource = remoteDatasource;
 
   @override
   Future<List<CartItem>> getCart() => _localDatasource.getItems();
@@ -67,7 +67,11 @@ class CartRepositoryImpl implements CartRepository {
   }
 
   @override
-  Future<dynamic> validateCoupon(String code, double total, List<CartItem> items) {
+  Future<dynamic> validateCoupon(
+    String code,
+    double total,
+    List<CartItem> items,
+  ) {
     return _remoteDatasource.validateCoupon(code, total, items);
   }
 }

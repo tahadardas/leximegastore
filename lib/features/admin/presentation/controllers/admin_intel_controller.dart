@@ -29,7 +29,10 @@ class AdminIntelController extends AutoDisposeAsyncNotifier<AdminIntelStats> {
     return ref.read(adminIntelRepositoryProvider).getOverview(range: range);
   }
 
-  Future<void> refresh({String range = 'today', bool showLoading = true}) async {
+  Future<void> refresh({
+    String range = 'today',
+    bool showLoading = true,
+  }) async {
     if (showLoading) {
       state = const AsyncLoading();
     }

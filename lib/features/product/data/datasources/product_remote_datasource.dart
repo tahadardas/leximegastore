@@ -64,7 +64,7 @@ class ProductRemoteDatasource {
       queryParams['sort'] = sort;
     }
 
-    final (_, cacheKey) = _buildListCacheKey(
+    final (cacheKeyType, cacheKey) = _buildListCacheKey(
       page: page,
       perPage: perPage,
       search: search,
@@ -82,7 +82,9 @@ class ProductRemoteDatasource {
 
     final request = () async {
       final cached = await _cacheStore.readJson(cacheKey);
-      if (preferCache && cached != null) {
+      if (preferCache &&
+          cached != null &&
+          _canServeCachedList(cacheKeyType, cached)) {
         final cachedResult = _parseProductList(
           cached.data['payload'],
           requestedPage: page,
@@ -816,6 +818,11 @@ class ProductRemoteDatasource {
         '$_listMediaCacheVersion|category:${categoryId ?? 0}|brand:${brandId ?? 0}|brand_name:$normalizedBrandName|page:$page|per_page:$perPage|sort:${normalizedSort.isEmpty ? 'manual' : normalizedSort}|search:$normalizedSearch';
 
     return (keyType, CachePolicy.key(keyType, suffix: suffix));
+  }
+
+  bool _canServeCachedList(CacheKey keyType, CachedJsonEntry cached) {
+    return DateTime.now().difference(cached.savedAt) <=
+        CachePolicy.ttl(keyType);
   }
 
   Map<String, dynamic> _extractMeta(dynamic json) {

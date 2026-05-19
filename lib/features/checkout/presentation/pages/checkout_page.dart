@@ -1175,7 +1175,7 @@ class _CustomerInfoStep extends StatelessWidget {
           const SizedBox(height: LexiSpacing.sm),
           _InputField(
             controller: parent._lastName,
-            label: 'اسم العائلة',
+            label: 'الاسم الثاني',
             focusNode: parent._lastNameFocus,
             textInputAction: TextInputAction.next,
             onFieldSubmitted: (_) =>

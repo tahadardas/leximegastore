@@ -90,7 +90,7 @@ class WishlistPage extends ConsumerWidget {
                   productId: product.id,
                   name: product.name,
                   price: CurrencyFormatter.formatAmountOrUnavailable(
-                    product.price,
+                    product.effectivePrice,
                   ),
                   oldPrice: product.hasDiscount
                       ? CurrencyFormatter.formatAmount(product.regularPrice)
@@ -110,8 +110,9 @@ class WishlistPage extends ConsumerWidget {
                         }
                       : null,
                   discountPercent: product.discountPercentage,
+                  saleEndDate: product.saleEndDate,
                   isWishlisted: true,
-                  canAddToCart: product.inStock && product.price > 0,
+                  canAddToCart: product.inStock && product.effectivePrice > 0,
                   cartQty: cQty,
                   onIncrement: () =>
                       ref.read(cartControllerProvider.notifier).increment(cKey),

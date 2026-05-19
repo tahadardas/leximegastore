@@ -332,6 +332,9 @@ class Lexi_Routes_Public
             'max_price' => is_scalar($max_price) ? (string) $max_price : '',
             'include_unpriced' => $include_unpriced ? 1 : 0,
         );
+        if ('flash_deals' === $sort) {
+            $cache_fingerprint['flash_deals_token'] = Lexi_Merch::flash_deals_cache_token();
+        }
         $cache_key = 'lexi_products_list_v4_' . md5(wp_json_encode($cache_fingerprint));
         $cached = get_transient($cache_key);
         if (is_array($cached)) {
@@ -1163,7 +1166,9 @@ class Lexi_Routes_Public
         try {
             $items_limit = min(50, max(1, (int) $request->get_param('items_limit')));
             $include_unpriced = Lexi_Merch::bool_int($request->get_param('include_unpriced')) === 1;
-            $cache_key = 'lexi_home_sections_v2_' . md5($items_limit . '|' . ($include_unpriced ? '1' : '0'));
+            $cache_key = 'lexi_home_sections_v2_' . md5(
+                $items_limit . '|' . ($include_unpriced ? '1' : '0') . '|' . Lexi_Merch::flash_deals_cache_token()
+            );
             $cached = get_transient($cache_key);
             if (is_array($cached)) {
                 self::log_route_success('/home/sections', $trace_id, array(
@@ -1455,7 +1460,7 @@ class Lexi_Routes_Public
                 'type' => 'NUMERIC',
             );
         }
-        if (!$include_unpriced) {
+        if (!$include_unpriced && 'flash_deals' !== $sort) {
             $meta_query[] = array(
                 'key' => '_price',
                 'value' => 0,

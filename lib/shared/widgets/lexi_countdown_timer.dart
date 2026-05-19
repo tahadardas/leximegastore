@@ -65,7 +65,8 @@ class _LexiCountdownTimerState extends State<LexiCountdownTimer> {
       ),
       child: Text(
         value,
-        style: widget.textStyle?.copyWith(
+        style:
+            widget.textStyle?.copyWith(
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ) ??

@@ -9,6 +9,7 @@ class ProductVariationOption {
   final double price;
   final double regularPrice;
   final double? salePrice;
+  final bool isColorType;
   final bool inStock;
   final String? imageUrl;
 
@@ -16,6 +17,7 @@ class ProductVariationOption {
     required this.id,
     required this.label,
     required this.color,
+    this.isColorType = false,
     required this.price,
     required this.regularPrice,
     this.salePrice,
@@ -53,10 +55,28 @@ class ProductVariationOption {
       regularPrice = price;
     }
 
+    final label = (json['label'] ?? json['name'] ?? '').toString().trim();
+    var color = (json['color'] ?? json['color_label'] ?? '').toString().trim();
+    final attributes = json['attributes'];
+
+    if (color.isEmpty && attributes != null) {
+      color = _extractColorFromAttributes(attributes);
+    }
+
+    var finalLabel = label;
+    if (finalLabel.isEmpty ||
+        finalLabel.toLowerCase().contains('variation') ||
+        finalLabel.contains('#')) {
+      finalLabel = _extractLabelFromAttributes(attributes) ?? finalLabel;
+    }
+
+    final isColorAttr = color.isNotEmpty || _isAnyAttributeColor(attributes);
+
     return ProductVariationOption(
       id: parseInt(json['id']),
-      label: (json['label'] ?? json['name'] ?? '').toString().trim(),
-      color: (json['color'] ?? json['color_label'] ?? '').toString().trim(),
+      label: finalLabel.isEmpty ? 'نوع' : finalLabel,
+      color: color,
+      isColorType: isColorAttr,
       price: price,
       regularPrice: regularPrice,
       salePrice: salePrice,
@@ -70,6 +90,70 @@ class ProductVariationOption {
       ),
     );
   }
+}
+
+bool _isAnyAttributeColor(dynamic attributes) {
+  if (attributes is List) {
+    for (final attr in attributes) {
+      if (attr is! Map) continue;
+      final name = (attr['name'] ?? '').toString().toLowerCase();
+      final slug = (attr['slug'] ?? '').toString().toLowerCase();
+      if (name.contains('لون') ||
+          name.contains('color') ||
+          slug.contains('color') ||
+          slug.contains('لون')) {
+        return true;
+      }
+    }
+  } else if (attributes is Map) {
+    for (final entry in attributes.entries) {
+      final key = entry.key.toString().toLowerCase();
+      if (key.contains('color') || key.contains('لون')) return true;
+    }
+  }
+  return false;
+}
+
+String _extractColorFromAttributes(dynamic attributes) {
+  if (attributes is List) {
+    for (final attr in attributes) {
+      if (attr is! Map) continue;
+      final name = (attr['name'] ?? '').toString().toLowerCase();
+      final slug = (attr['slug'] ?? '').toString().toLowerCase();
+      if (name.contains('لون') ||
+          name.contains('color') ||
+          slug.contains('color') ||
+          slug.contains('لون')) {
+        return (attr['option'] ?? '').toString().trim();
+      }
+    }
+  } else if (attributes is Map) {
+    for (final entry in attributes.entries) {
+      final key = entry.key.toString().toLowerCase();
+      if (key.contains('color') || key.contains('لون')) {
+        return entry.value.toString().trim();
+      }
+    }
+  }
+  return '';
+}
+
+String? _extractLabelFromAttributes(dynamic attributes) {
+  if (attributes is List) {
+    final options = attributes
+        .whereType<Map>()
+        .map((e) => (e['option'] ?? '').toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    if (options.isNotEmpty) return options.join(', ');
+  } else if (attributes is Map) {
+    final options = attributes.values
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    if (options.isNotEmpty) return options.join(', ');
+  }
+  return null;
 }
 
 class ProductReviewItem {

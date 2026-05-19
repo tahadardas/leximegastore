@@ -99,7 +99,7 @@ class OffersMasonryGrid extends StatelessWidget {
                   name: product.name,
                   descriptionSnippet: null,
                   price: CurrencyFormatter.formatAmountOrUnavailable(
-                    product.price,
+                    product.effectivePrice,
                   ),
                   oldPrice: product.hasDiscount
                       ? CurrencyFormatter.formatAmount(product.regularPrice)
@@ -114,7 +114,7 @@ class OffersMasonryGrid extends StatelessWidget {
                   discountPercent: product.discountPercentage,
                   badgeText: product.hasDiscount ? '\u062e\u0635\u0645' : null,
                   isWishlisted: wishlistIds.contains(product.id),
-                  canAddToCart: product.inStock && product.price > 0,
+                  canAddToCart: product.inStock && product.effectivePrice > 0,
                   cartQty: cQty,
                   onIncrement: onCartIncrement != null
                       ? () => onCartIncrement!(product)

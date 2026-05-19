@@ -68,7 +68,7 @@ class AIForYouSection extends ConsumerWidget {
                       descriptionSnippet: p.shortDescription.isNotEmpty
                           ? p.shortDescription
                           : p.description,
-                      price: CurrencyFormatter.formatAmount(p.price),
+                      price: CurrencyFormatter.formatAmount(p.effectivePrice),
                       oldPrice: p.hasDiscount
                           ? CurrencyFormatter.formatAmount(p.regularPrice)
                           : null,
@@ -87,8 +87,9 @@ class AIForYouSection extends ConsumerWidget {
                             }
                           : null,
                       discountPercent: p.discountPercentage,
+                      saleEndDate: p.saleEndDate,
                       isWishlisted: isWishlisted,
-                      canAddToCart: p.inStock && p.price > 0,
+                      canAddToCart: p.inStock && p.effectivePrice > 0,
                       cartQty: cQty,
                       onIncrement: () => ref
                           .read(cartControllerProvider.notifier)
@@ -102,7 +103,9 @@ class AIForYouSection extends ConsumerWidget {
                         await ShareService.instance.shareProductById(
                           productId: p.id,
                           name: p.name,
-                          priceText: CurrencyFormatter.formatAmount(p.price),
+                          priceText: CurrencyFormatter.formatAmount(
+                            p.effectivePrice,
+                          ),
                         );
                       },
                       onComment: () async {
@@ -222,7 +225,7 @@ class AITrendingSection extends ConsumerWidget {
                       descriptionSnippet: p.shortDescription.isNotEmpty
                           ? p.shortDescription
                           : p.description,
-                      price: CurrencyFormatter.formatAmount(p.price),
+                      price: CurrencyFormatter.formatAmount(p.effectivePrice),
                       oldPrice: p.hasDiscount
                           ? CurrencyFormatter.formatAmount(p.regularPrice)
                           : null,
@@ -241,8 +244,9 @@ class AITrendingSection extends ConsumerWidget {
                             }
                           : null,
                       discountPercent: p.discountPercentage,
+                      saleEndDate: p.saleEndDate,
                       isWishlisted: isWishlisted,
-                      canAddToCart: p.inStock && p.price > 0,
+                      canAddToCart: p.inStock && p.effectivePrice > 0,
                       cartQty: cQty,
                       onIncrement: () => ref
                           .read(cartControllerProvider.notifier)
@@ -256,7 +260,9 @@ class AITrendingSection extends ConsumerWidget {
                         await ShareService.instance.shareProductById(
                           productId: p.id,
                           name: p.name,
-                          priceText: CurrencyFormatter.formatAmount(p.price),
+                          priceText: CurrencyFormatter.formatAmount(
+                            p.effectivePrice,
+                          ),
                         );
                       },
                       onComment: () async {

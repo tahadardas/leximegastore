@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/services.dart';
@@ -445,7 +445,7 @@ class _CartCheckoutPanel extends ConsumerWidget {
     final total = cart.total + shippingCost;
     final canCheckout = !shippingCostAsync.isLoading;
 
-    const freeShippingThreshold = 250000.0;
+    const freeShippingThreshold = 2500.0;
     final freeShippingProgress = (cart.subtotal / freeShippingThreshold)
         .clamp(0, 1)
         .toDouble();
@@ -500,7 +500,7 @@ class _CartCheckoutPanel extends ConsumerWidget {
                         top: LexiCommercialSpacing.s8,
                       ),
                       child: _SummaryRow(
-                        label: 'خصم القسيمة',
+                        label: 'قيمة الحسم',
                         value:
                             '- ${CurrencyFormatter.formatAmount(cart.discountAmount)}',
                         textColor: LexiCommercialColors.discountRed,
@@ -651,7 +651,7 @@ class _CouponInput extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'قسيمة: ${appliedCoupon.code}',
+                    'كود الحسم: ${appliedCoupon.code}',
                     style: LexiCommercialTypography.title.copyWith(
                       color: LexiCommercialColors.successGreen,
                     ),
@@ -676,7 +676,7 @@ class _CouponInput extends ConsumerWidget {
                 size: 16,
                 color: LexiCommercialColors.discountRed,
               ),
-              tooltip: 'إزالة القسيمة',
+              tooltip: 'إزالة كود الحسم',
             ),
           ],
         ),
@@ -691,7 +691,7 @@ class _CouponInput extends ConsumerWidget {
             textInputAction: TextInputAction.done,
             enabled: !isApplying,
             decoration: const InputDecoration(
-              hintText: 'أدخل كود القسيمة',
+              hintText: 'أدخل كود الحسم',
               prefixIcon: Padding(
                 padding: EdgeInsets.only(top: 14),
                 child: FaIcon(
@@ -724,7 +724,7 @@ class _CouponInput extends ConsumerWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           lexiFloatingSnackBar(
                             context,
-                            content: const Text('تم تطبيق القسيمة بنجاح!'),
+                            content: const Text('تم تطبيق كود الحسم بنجاح!'),
                             backgroundColor: LexiCommercialColors.successGreen,
                           ),
                         );
@@ -733,7 +733,8 @@ class _CouponInput extends ConsumerWidget {
                       if (context.mounted) {
                         final message = ArabicErrorMapper.map(
                           e,
-                          fallback: 'تعذر تطبيق القسيمة حالياً. حاول مرة أخرى.',
+                          fallback:
+                              'تعذر تطبيق كود الحسم حالياً. حاول مرة أخرى.',
                         );
                         ScaffoldMessenger.of(context).showSnackBar(
                           lexiFloatingSnackBar(

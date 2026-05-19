@@ -33,6 +33,18 @@ class AuthSessionResponse extends AuthTokens {
   });
 }
 
+class AccountDeletionUnavailableException implements Exception {
+  final String message;
+
+  const AccountDeletionUnavailableException([
+    this.message =
+        'حذف الحساب غير متاح من الخادم حالياً. يرجى التواصل مع الدعم.',
+  ]);
+
+  @override
+  String toString() => message;
+}
+
 class AuthService {
   final Dio _dio;
 
@@ -54,6 +66,10 @@ class AuthService {
   static const _authLogoutPathRestRoute =
       '/index.php?rest_route=/lexi/v1/auth/logout';
   static const _authLogoutPathWpJson = '/wp-json/lexi/v1/auth/logout';
+  static const _authDeleteAccountPathRestRoute =
+      '/index.php?rest_route=/lexi/v1/auth/delete-account';
+  static const _authDeleteAccountPathWpJson =
+      '/wp-json/lexi/v1/auth/delete-account';
   static const _authMePathRestRoute = '/index.php?rest_route=/lexi/v1/auth/me';
   static const _authMePathWpJson = '/wp-json/lexi/v1/auth/me';
   static const _wpUsersMePathRestRoute =
@@ -203,6 +219,56 @@ class AuthService {
     }
   }
 
+  Future<void> deleteAccount({
+    required String accessToken,
+    String? password,
+  }) async {
+    try {
+      final response = await _deleteWithFallback(
+        _routeCandidates(
+          _authDeleteAccountPathRestRoute,
+          _authDeleteAccountPathWpJson,
+        ),
+        data: {
+          if ((password ?? '').trim().isNotEmpty) 'password': password!.trim(),
+        },
+        options: Options(
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer ${accessToken.trim()}',
+          },
+        ),
+      );
+
+      final raw = response.data;
+      if (response.statusCode == 204 ||
+          raw == null ||
+          (raw is String && raw.trim().isEmpty)) {
+        return;
+      }
+      _extractPayloadMap(raw);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode ?? 0;
+      if (status == 404 || status == 405 || _isLikelyMissingLexiAuthRoute(e)) {
+        throw const AccountDeletionUnavailableException();
+      }
+      throw AppFailure(ApiErrorMapper.map(e), _errorCodeFromDio(e));
+    } catch (e) {
+      if (e is AccountDeletionUnavailableException) {
+        rethrow;
+      }
+      if (e is AppFailure) {
+        if (e.code == '404' ||
+            e.code == '405' ||
+            _isLikelyMissingLexiAuthFailure(e)) {
+          throw const AccountDeletionUnavailableException();
+        }
+        rethrow;
+      }
+      throw AppFailure(ApiErrorMapper.map(e));
+    }
+  }
+
   Future<Map<String, dynamic>> getMe(String accessToken) async {
     try {
       final response = await _getWithFallback(
@@ -343,6 +409,35 @@ class AuthService {
       final isLast = i == attempts.length - 1;
       try {
         return await _dio.get(attempts[i], options: requestOptions);
+      } on DioException catch (e) {
+        lastError = e;
+        if (!isLast && _canTryFallbackPath(e)) {
+          continue;
+        }
+        rethrow;
+      }
+    }
+
+    throw lastError ?? DioException(requestOptions: RequestOptions(path: ''));
+  }
+
+  Future<Response<dynamic>> _deleteWithFallback(
+    List<String> routes, {
+    required dynamic data,
+    Options? options,
+  }) async {
+    DioException? lastError;
+    final requestOptions = _withClientIdentity(_webSafeOptions(options));
+    final attempts = _buildUrlAttempts(routes);
+
+    for (var i = 0; i < attempts.length; i++) {
+      final isLast = i == attempts.length - 1;
+      try {
+        return await _dio.delete(
+          attempts[i],
+          data: data,
+          options: requestOptions,
+        );
       } on DioException catch (e) {
         lastError = e;
         if (!isLast && _canTryFallbackPath(e)) {

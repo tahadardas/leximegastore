@@ -47,6 +47,10 @@ class AppRoutePaths {
   static const notifications = '/notifications';
   static const debugApi = '/debug-api';
   static const profileUpdate = '/profile/update';
+  static const legalHub = '/legal';
+  static const legalConsent = '/legal/consent';
+  static const privacyPolicy = '/legal/privacy';
+  static const termsOfUse = '/legal/terms';
 
   static const productTemplate = '/product/:id';
   static String product(int productId) => '/product/$productId';
@@ -226,6 +230,10 @@ class AppRouteNames {
   static const orderDetails = 'orderDetails';
   static const profileUpdate = 'profileUpdate';
   static const shamCashPayment = 'shamCashPayment';
+  static const legalHub = 'legalHub';
+  static const legalConsent = 'legalConsent';
+  static const privacyPolicy = 'privacyPolicy';
+  static const termsOfUse = 'termsOfUse';
 }
 
 extension AppNavigationX on BuildContext {

@@ -18,5 +18,5 @@ final productDetailsControllerProvider = FutureProvider.family
       final timer = Timer(const Duration(minutes: 3), link.close);
       ref.onDispose(timer.cancel);
       final getProduct = ref.watch(getProductUseCaseProvider);
-      return getProduct(id);
+      return getProduct(id, preferCache: false);
     });

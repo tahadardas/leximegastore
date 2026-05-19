@@ -75,6 +75,11 @@ import '../../features/delivery/presentation/pages/assignment_decision_screen.da
 import '../../features/security/presentation/pages/app_lock_screen.dart';
 import '../../features/security/presentation/pages/enable_app_lock_flow_page.dart';
 import '../../features/security/presentation/pages/app_lock_reauth_page.dart';
+import '../../features/legal/data/legal_consent_service.dart';
+import '../../features/legal/presentation/pages/legal_consent_page.dart';
+import '../../features/legal/presentation/pages/legal_hub_page.dart';
+import '../../features/legal/presentation/pages/privacy_policy_page.dart';
+import '../../features/legal/presentation/pages/terms_of_use_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'rootNavigator',
@@ -173,15 +178,24 @@ String _loginLocationForNext(String nextPath) {
   ).toString();
 }
 
+String _legalConsentLocationForNext(String nextPath) {
+  final normalized = _sanitizeInternalNextPath(nextPath) ?? AppRoutePaths.home;
+  return Uri(
+    path: AppRoutePaths.legalConsent,
+    queryParameters: {'next': normalized},
+  ).toString();
+}
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authSession = ref.read(authSessionControllerProvider);
   final appLock = ref.read(appLockServiceProvider);
   final session = ref.read(appSessionProvider);
+  final legalConsent = ref.read(legalConsentServiceProvider);
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutePaths.home,
-    refreshListenable: Listenable.merge([authSession, appLock]),
+    refreshListenable: Listenable.merge([authSession, appLock, legalConsent]),
     routes: [
       GoRoute(
         name: AppRouteNames.splash,
@@ -254,6 +268,43 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: AppRouteNames.pinSetup,
         path: AppRoutePaths.pinSetup,
         redirect: (context, state) => AppRoutePaths.securityEnable,
+      ),
+
+      GoRoute(
+        name: AppRouteNames.legalConsent,
+        path: AppRoutePaths.legalConsent,
+        pageBuilder: (context, state) => _fadeSlidePage(
+          state,
+          const LegalConsentPage(),
+          fallbackRouteName: AppRouteNames.legalConsent,
+        ),
+      ),
+      GoRoute(
+        name: AppRouteNames.legalHub,
+        path: AppRoutePaths.legalHub,
+        pageBuilder: (context, state) => _fadeSlidePage(
+          state,
+          const LegalHubPage(),
+          fallbackRouteName: AppRouteNames.home,
+        ),
+      ),
+      GoRoute(
+        name: AppRouteNames.privacyPolicy,
+        path: AppRoutePaths.privacyPolicy,
+        pageBuilder: (context, state) => _fadeSlidePage(
+          state,
+          const PrivacyPolicyPage(),
+          fallbackRouteName: AppRouteNames.legalConsent,
+        ),
+      ),
+      GoRoute(
+        name: AppRouteNames.termsOfUse,
+        path: AppRoutePaths.termsOfUse,
+        pageBuilder: (context, state) => _fadeSlidePage(
+          state,
+          const TermsOfUsePage(),
+          fallbackRouteName: AppRouteNames.legalConsent,
+        ),
       ),
 
       // Customer Shell
@@ -851,6 +902,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
 
     redirect: (context, state) {
+      final currentPath = state.uri.path;
+      final isLegalRoute =
+          currentPath == AppRoutePaths.legalConsent ||
+          currentPath == AppRoutePaths.legalHub ||
+          currentPath == AppRoutePaths.privacyPolicy ||
+          currentPath == AppRoutePaths.termsOfUse;
+
+      if (!legalConsent.isLoaded) {
+        return isLegalRoute
+            ? null
+            : _legalConsentLocationForNext(state.uri.toString());
+      }
+
+      if (!legalConsent.hasAcceptedCurrentVersion && !isLegalRoute) {
+        return _legalConsentLocationForNext(state.uri.toString());
+      }
+
+      if (legalConsent.hasAcceptedCurrentVersion &&
+          currentPath == AppRoutePaths.legalConsent) {
+        return _sanitizeInternalNextPath(state.uri.queryParameters['next']) ??
+            AppRoutePaths.home;
+      }
+
       // ------------------------------------------------------------------
       // 1. App Lock guard (checked first for all authenticated navigations)
       // ------------------------------------------------------------------

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 class LexiSafeBottom extends StatelessWidget {
   final Widget child;
@@ -46,4 +46,3 @@ SnackBar lexiFloatingSnackBar(
     margin: EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12 + bottomPad),
   );
 }
-

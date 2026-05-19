@@ -5,9 +5,11 @@ import '../../../../config/constants/endpoints.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../domain/entities/admin_intel_stats.dart';
 
-final adminIntelRemoteDatasourceProvider = Provider<AdminIntelRemoteDatasource>((ref) {
-  return AdminIntelRemoteDatasourceImpl(ref.watch(dioClientProvider));
-});
+final adminIntelRemoteDatasourceProvider = Provider<AdminIntelRemoteDatasource>(
+  (ref) {
+    return AdminIntelRemoteDatasourceImpl(ref.watch(dioClientProvider));
+  },
+);
 
 abstract class AdminIntelRemoteDatasource {
   Future<AdminIntelStats> getOverview({String range = 'today'});

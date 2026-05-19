@@ -49,10 +49,14 @@ abstract class InvoicePdfExporter {
     Order order, {
     String? invoiceType,
   }) async {
-    final mainFontByteData = await rootBundle.load('assets/fonts/Amiri-Regular.ttf');
+    final mainFontByteData = await rootBundle.load(
+      'assets/fonts/Amiri-Regular.ttf',
+    );
     final mainFont = pw.Font.ttf(mainFontByteData);
-    
-    final boldFontByteData = await rootBundle.load('assets/fonts/Amiri-Bold.ttf');
+
+    final boldFontByteData = await rootBundle.load(
+      'assets/fonts/Amiri-Bold.ttf',
+    );
     final boldFont = pw.Font.ttf(boldFontByteData);
 
     final logo = await _loadLogo();
@@ -76,19 +80,20 @@ abstract class InvoicePdfExporter {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-        theme: pw.ThemeData.withFont(
-          base: mainFont,
-          bold: boldFont,
-          italic: mainFont,
-          boldItalic: boldFont,
-        ).copyWith(
-          defaultTextStyle: pw.TextStyle(
-            font: mainFont,
-            fontFallback: [mainFont, boldFont],
-            fontSize: 12,
-            color: _brandBlack,
-          ),
-        ),
+        theme:
+            pw.ThemeData.withFont(
+              base: mainFont,
+              bold: boldFont,
+              italic: mainFont,
+              boldItalic: boldFont,
+            ).copyWith(
+              defaultTextStyle: pw.TextStyle(
+                font: mainFont,
+                fontFallback: [mainFont, boldFont],
+                fontSize: 12,
+                color: _brandBlack,
+              ),
+            ),
         header: (_) => pw.SizedBox.shrink(),
         footer: (_) => _footer(),
         build: (_) => [

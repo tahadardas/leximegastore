@@ -14,6 +14,7 @@ import '../core/services/courier_location_tracker.dart';
 import '../features/notifications/data/notifications_realtime_service.dart';
 import '../core/security/app_lifecycle_observer.dart';
 import '../l10n/app_localizations.dart';
+import '../features/legal/data/legal_consent_service.dart';
 
 class LexiMegaStoreApp extends ConsumerWidget {
   const LexiMegaStoreApp({super.key});
@@ -21,12 +22,15 @@ class LexiMegaStoreApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final legalConsent = ref.watch(legalConsentServiceProvider);
     ref.watch(pollingManagerBootstrapProvider);
-    ref.watch(firebasePushBootstrapProvider);
     ref.watch(appLifecycleObserverProvider); // registers lifecycle observer
-    ref.watch(courierLocationTrackerProvider);
     ref.watch(shareDeepLinkBootstrapProvider);
-    ref.watch(notificationsRealtimeBootstrapProvider);
+    if (legalConsent.hasAcceptedCurrentVersion) {
+      ref.watch(firebasePushBootstrapProvider);
+      ref.watch(courierLocationTrackerProvider);
+      ref.watch(notificationsRealtimeBootstrapProvider);
+    }
     ref.listen<AuthSessionState>(
       authSessionControllerProvider.select((controller) => controller.state),
       (previous, next) {
@@ -34,6 +38,9 @@ class LexiMegaStoreApp extends ConsumerWidget {
             next.status == AuthSessionStatus.authenticated &&
             previous?.status != AuthSessionStatus.authenticated;
         if (!becameAuthenticated) {
+          return;
+        }
+        if (!ref.read(legalConsentServiceProvider).hasAcceptedCurrentVersion) {
           return;
         }
 

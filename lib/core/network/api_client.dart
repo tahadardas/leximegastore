@@ -22,7 +22,7 @@ class ApiClient {
     required RequestQueue requestQueue,
     required RetryPolicy retryPolicy,
   }) : dio = Dio(
-       BaseOptions(
+         BaseOptions(
            baseUrl: Endpoints.baseUrl,
            // Fail faster on dead connections while still allowing slower
            // catalog payloads to complete.

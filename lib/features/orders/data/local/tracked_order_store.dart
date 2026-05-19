@@ -11,10 +11,7 @@ class TrackedOrder {
   final String orderId;
   final String createdAt;
 
-  const TrackedOrder({
-    required this.orderId,
-    required this.createdAt,
-  });
+  const TrackedOrder({required this.orderId, required this.createdAt});
 
   factory TrackedOrder.fromJson(Map<String, dynamic> json) {
     return TrackedOrder(
@@ -47,9 +44,7 @@ class TrackedOrderStore {
           .whereType<Map>()
           .map((e) => Map<String, dynamic>.from(e))
           .map(TrackedOrder.fromJson)
-          .where(
-            (e) => e.orderId.trim().isNotEmpty,
-          )
+          .where((e) => e.orderId.trim().isNotEmpty)
           .toList();
     } catch (_) {
       return const [];

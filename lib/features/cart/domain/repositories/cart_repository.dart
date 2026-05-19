@@ -21,7 +21,11 @@ abstract class CartRepository {
   Future<List<CartItem>> clearCart();
 
   /// Validates a coupon code against current cart.
-  Future<dynamic> validateCoupon(String code, double total, List<CartItem> items); // Returns CouponModel, dynamic to avoid circular dep if needed, or import it.
+  Future<dynamic> validateCoupon(
+    String code,
+    double total,
+    List<CartItem> items,
+  ); // Returns CouponModel, dynamic to avoid circular dep if needed, or import it.
   // Actually let's import CouponModel or use a Domain Entity.
   // Using dynamic for now to save time on mapping, usually we map to Entity.
   // Let's use CouponEntity if I create one, or just return the model if simple.

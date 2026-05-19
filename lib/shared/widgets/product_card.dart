@@ -148,15 +148,19 @@ class _ProductCardState extends State<ProductCard>
         ? 0
         : _currentPage.clamp(0, images.length - 1).toInt();
     _scheduleSecondaryImagePrefetch(images);
-    final hasOffer = (widget.oldPrice ?? '').trim().isNotEmpty;
-    final hasDiscountPercent = widget.discountPercent > 0;
-    final hasBadge = hasDiscountPercent || widget.badgeText != null;
+    final now = DateTime.now();
+    final saleExpired =
+        widget.saleEndDate != null && !widget.saleEndDate!.isAfter(now);
+    final hasOffer = !saleExpired && (widget.oldPrice ?? '').trim().isNotEmpty;
+    final hasDiscountPercent = !saleExpired && widget.discountPercent > 0;
+    final hasBadge =
+        !saleExpired && (hasDiscountPercent || widget.badgeText != null);
     final normalizedBrandName = (widget.brandName ?? '').trim();
     final hasBrand = normalizedBrandName.isNotEmpty;
     final showSaleCountdown =
         widget.showSaleCountdown &&
         widget.saleEndDate != null &&
-        widget.saleEndDate!.isAfter(DateTime.now());
+        widget.saleEndDate!.isAfter(now);
 
     final pulse =
         TweenSequence<double>([

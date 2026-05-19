@@ -16,8 +16,9 @@ abstract final class ImageUrlOptimizer {
     return host == 'localhost' || host == '127.0.0.1' || host == '::1';
   }
 
-  static final String _sessionCacheBuster =
-      kIsWeb && _isLocalWebOrigin ? Uri.base.port.toString() : '';
+  static final String _sessionCacheBuster = kIsWeb && _isLocalWebOrigin
+      ? Uri.base.port.toString()
+      : '';
 
   static String optimize(String url, {bool preferWebp = true}) {
     final normalized = normalizeHttpUrl(url);
@@ -60,10 +61,7 @@ abstract final class ImageUrlOptimizer {
       }
 
       return candidateUri
-          .replace(
-            path: '/wp-admin/admin-ajax.php',
-            queryParameters: query,
-          )
+          .replace(path: '/wp-admin/admin-ajax.php', queryParameters: query)
           .toString();
     }
 

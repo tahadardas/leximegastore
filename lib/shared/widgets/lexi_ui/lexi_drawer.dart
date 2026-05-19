@@ -87,6 +87,11 @@ class LexiDrawer extends ConsumerWidget {
                   title: 'المفضلة',
                   onTap: () => _go(context, '/wishlist'),
                 ),
+                _DrawerItem(
+                  icon: FontAwesomeIcons.shieldHalved,
+                  title: 'شروط الاستخدام وسياسة الخصوصية',
+                  onTap: () => _go(context, '/legal'),
+                ),
                 const Divider(
                   height: LexiSpacing.lg,
                   color: LexiColors.neutral200,

@@ -32,6 +32,8 @@ abstract class Endpoints {
   static String customerAuthLogout() => '$lexiV1/auth/logout';
   static String customerAuthMe() => '$lexiV1/auth/me';
   static String customerAuthProfile() => '$lexiV1/auth/profile';
+  // Backend must implement this route before account deletion can succeed.
+  static String customerDeleteAccount() => '$lexiV1/auth/delete-account';
   static String customerProfileUpdate() => '$lexiV1/profile/update';
   static String customerProfileAvatar() => '$lexiV1/profile/avatar';
   static String customerWishlist() => '$lexiV1/wishlist';

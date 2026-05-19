@@ -29,6 +29,7 @@ class HomeSectionsRemoteDatasource {
   final DioClient _client;
   final CacheStore _cacheStore;
   final Connectivity _connectivity = Connectivity();
+  static const Duration _timeSensitiveHomeCacheTtl = Duration(seconds: 45);
 
   HomeSectionsRemoteDatasource(this._client, {required CacheStore cacheStore})
     : _cacheStore = cacheStore;
@@ -49,7 +50,7 @@ class HomeSectionsRemoteDatasource {
     }
 
     // 2) Online/cache-first path.
-    if (preferCache && cached != null) {
+    if (preferCache && cached != null && _canServeCachedSections(cached)) {
       // Return cached and refresh silently in background.
       unawaited(_refreshHomeCacheSilently());
       return _parseSections(cached.data['payload']);
@@ -263,12 +264,18 @@ class HomeSectionsRemoteDatasource {
   ) {
     final itemsRaw = extractList(section['items']);
     final items = <ProductEntity>[];
+    final type = (section['type'] ?? '').toString().trim().toLowerCase();
+    final isTimeSensitiveSection = type == 'flash_deals' || type == 'on_sale';
 
     for (final item in itemsRaw) {
       if (item is! Map<String, dynamic>) {
         continue;
       }
-      items.add(ProductModel.fromJson(item).toEntity());
+      final product = ProductModel.fromJson(item).toEntity();
+      if (isTimeSensitiveSection && !product.hasDiscount) {
+        continue;
+      }
+      items.add(product);
     }
 
     return items;
@@ -300,9 +307,8 @@ class HomeSectionsRemoteDatasource {
     final deals = <Map<String, dynamic>>[];
 
     for (final item in products) {
-      final regular = parseDouble(item['regular_price']);
-      final sale = parseDouble(item['sale_price']);
-      if (sale > 0 && sale < regular) {
+      final product = ProductModel.fromJson(item).toEntity();
+      if (product.hasDiscount) {
         deals.add(item);
       }
       if (deals.length >= 24) {
@@ -349,6 +355,28 @@ class HomeSectionsRemoteDatasource {
     }
 
     return status == 404 || status == 405;
+  }
+
+  bool _canServeCachedSections(CachedJsonEntry cached) {
+    final payload = cached.data['payload'];
+    final ttl = _containsFlashDealsSection(payload)
+        ? _timeSensitiveHomeCacheTtl
+        : CachePolicy.ttl(CacheKey.homeProducts);
+    return DateTime.now().difference(cached.savedAt) <= ttl;
+  }
+
+  bool _containsFlashDealsSection(dynamic payload) {
+    final rows = extractList(payload);
+    for (final row in rows) {
+      if (row is! Map) {
+        continue;
+      }
+      final type = (row['type'] ?? '').toString().trim().toLowerCase();
+      if (type == 'flash_deals') {
+        return true;
+      }
+    }
+    return false;
   }
 
   Future<bool> _hasConnection() async {

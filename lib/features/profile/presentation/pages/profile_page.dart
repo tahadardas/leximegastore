@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/auth/auth_session_controller.dart';
+import '../../../../core/errors/app_failure.dart';
 import '../../../../core/security/app_lock_service.dart';
+import '../../../../core/services/auth_service.dart';
 import '../../../../core/session/app_session.dart';
 import '../../../../core/images/image_url_optimizer.dart';
 import '../../../../design_system/lexi_icons.dart';
@@ -68,6 +70,13 @@ class ProfilePage extends ConsumerWidget {
           title: 'تحديث البيانات',
           subtitle: 'تعديل العنوان ورقم الهاتف وبيانات الحساب',
           onTap: () => context.push('/profile/update'),
+        ),
+      if (isLoggedIn)
+        _ActionData(
+          icon: FontAwesomeIcons.trashCan,
+          title: 'حذف الحساب',
+          subtitle: 'طلب حذف الحساب من الخادم بشكل نهائي',
+          onTap: () => _startDeleteAccountFlow(context, ref),
         ),
       if (!isLoggedIn)
         _ActionData(
@@ -166,6 +175,151 @@ class ProfilePage extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _startDeleteAccountFlow(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final shouldContinue = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('حذف الحساب'),
+        content: const Text(
+          'حذف الحساب إجراء نهائي وقد يؤدي إلى فقدان بيانات الحساب والطلبات المرتبطة به. لا يمكن تنفيذ الحذف محلياً فقط، ويجب أن يؤكده الخادم.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: LexiColors.error),
+            child: const Text('متابعة'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldContinue != true || !context.mounted) {
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const _DeleteAccountConfirmDialog(),
+    );
+
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+
+    try {
+      await ref.read(authSessionControllerProvider).deleteAccount();
+      await ref.read(customerAuthControllerProvider.notifier).handleLogout();
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        lexiFloatingSnackBar(
+          context,
+          content: const Text('تم حذف الحساب وتسجيل الخروج.'),
+        ),
+      );
+      context.go(AppRoutePaths.home);
+    } catch (error) {
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        lexiFloatingSnackBar(
+          context,
+          content: Text(_deleteAccountErrorMessage(error)),
+        ),
+      );
+    }
+  }
+
+  String _deleteAccountErrorMessage(Object error) {
+    if (error is AccountDeletionUnavailableException) {
+      return error.message;
+    }
+    if (error is AppFailure) {
+      return error.message;
+    }
+    return 'تعذر حذف الحساب حالياً. حاول لاحقاً أو تواصل مع الدعم.';
+  }
+}
+
+class _DeleteAccountConfirmDialog extends StatefulWidget {
+  const _DeleteAccountConfirmDialog();
+
+  @override
+  State<_DeleteAccountConfirmDialog> createState() =>
+      _DeleteAccountConfirmDialogState();
+}
+
+class _DeleteAccountConfirmDialogState
+    extends State<_DeleteAccountConfirmDialog> {
+  final TextEditingController _controller = TextEditingController();
+
+  bool get _canConfirm => _controller.text.trim() == 'حذف';
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onChanged);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('تأكيد حذف الحساب'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'للتأكيد، اكتب كلمة "حذف" ثم اضغط حذف الحساب. لن يتم تسجيل أي نجاح ما لم يؤكد الخادم العملية.',
+          ),
+          const SizedBox(height: LexiSpacing.s12),
+          TextField(
+            controller: _controller,
+            textInputAction: TextInputAction.done,
+            decoration: const InputDecoration(
+              labelText: 'اكتب حذف',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('إلغاء'),
+        ),
+        FilledButton(
+          onPressed: _canConfirm ? () => Navigator.of(context).pop(true) : null,
+          style: FilledButton.styleFrom(backgroundColor: LexiColors.error),
+          child: const Text('حذف الحساب'),
+        ),
+      ],
     );
   }
 }

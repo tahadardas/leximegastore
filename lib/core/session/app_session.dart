@@ -291,6 +291,16 @@ class AppSession extends ChangeNotifier {
     await clearSession();
   }
 
+  Future<void> deleteAccount({String? password}) async {
+    final access = (_token ?? await _tokenStore.readAccessToken() ?? '').trim();
+    if (access.isEmpty) {
+      throw AppFailure('يلزم تسجيل الدخول لحذف الحساب.', '401');
+    }
+
+    await _authService.deleteAccount(accessToken: access, password: password);
+    await clearSession();
+  }
+
   Future<bool> validateStoredToken() async {
     final result = await validateStoredTokenWithState(allowOffline: true);
     return result != SessionValidationResult.unauthenticated;

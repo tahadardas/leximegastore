@@ -210,7 +210,8 @@ class PaginatedProductsController
       // can be applied to "All products" from the first render.
       if (_shouldApplyHomeRanking &&
           uniqueItems.isNotEmpty &&
-          _countDistinctBrandBuckets(mergedItems) < _homeInitialMinBrandBuckets) {
+          _countDistinctBrandBuckets(mergedItems) <
+              _homeInitialMinBrandBuckets) {
         final maxPrefetchPage = _resolveHomeInitialPrefetchMaxPage(
           totalPages: result.totalPages,
         );
@@ -253,7 +254,8 @@ class PaginatedProductsController
       // small top-rated sample only for ranking diversity.
       if (_shouldApplyHomeRanking &&
           mergedItems.isNotEmpty &&
-          _countDistinctBrandBuckets(mergedItems) < _homeInitialMinBrandBuckets) {
+          _countDistinctBrandBuckets(mergedItems) <
+              _homeInitialMinBrandBuckets) {
         for (var page = 1; page <= _homeDiversityFallbackPages; page++) {
           try {
             final fallback = await _fetchHomeDiversityFallbackPage(page: page);
@@ -289,7 +291,9 @@ class PaginatedProductsController
         isLoadingInitial: false,
         currentPage: resolvedCurrentPage,
         totalPages: lastResult.totalPages > 0 ? lastResult.totalPages : 1,
-        totalItems: lastResult.total > 0 ? lastResult.total : mergedItems.length,
+        totalItems: lastResult.total > 0
+            ? lastResult.total
+            : mergedItems.length,
         hasMore: hasMore,
         errorInitial: () => null,
       );
@@ -310,6 +314,45 @@ class PaginatedProductsController
 
   Future<void> refresh() async {
     await loadInitial();
+  }
+
+  Future<void> refreshSilently() async {
+    if (state.isLoadingInitial || state.isLoadingNext) {
+      return;
+    }
+
+    final requestId = ++_activeRequestId;
+
+    try {
+      final result = await _fetchPage(page: 1, preferCache: false);
+      if (requestId != _activeRequestId) {
+        return;
+      }
+
+      final uniqueItems = _dedupeProducts(result.products);
+      _pages
+        ..clear()
+        ..[1] = uniqueItems;
+
+      final hasMore = _resolveHasMore(
+        result: result,
+        page: 1,
+        pageItemsCount: uniqueItems.length,
+        loadedItemsCount: uniqueItems.length,
+      );
+
+      state = state.copyWith(
+        items: _applyHomeRankingIfNeeded(uniqueItems),
+        currentPage: uniqueItems.isEmpty ? 0 : 1,
+        totalPages: result.totalPages > 0 ? result.totalPages : 1,
+        totalItems: result.total > 0 ? result.total : uniqueItems.length,
+        hasMore: hasMore,
+        errorInitial: () => null,
+        errorNext: () => null,
+      );
+    } catch (_) {
+      // Keep the currently visible products if a background refresh fails.
+    }
   }
 
   Future<void> retryInitial() async {
@@ -356,9 +399,9 @@ class PaginatedProductsController
 
       bool stopForcefully = false;
       if (addedCount == 0 && hasMore) {
-        // If we added nothing but there is still "more" remotely, 
-        // we might be in a "pagination hole". 
-        // We we allow up to 3 skip attempts in the backend refill, 
+        // If we added nothing but there is still "more" remotely,
+        // we might be in a "pagination hole".
+        // We we allow up to 3 skip attempts in the backend refill,
         // but here we just ensure we don't kill the hasMore flag.
       } else if (pageItems.isEmpty && !hasMore) {
         stopForcefully = true;

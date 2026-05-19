@@ -381,6 +381,8 @@ class Lexi_Routes_Merch
             return Lexi_Security::error('create_failed', 'Unable to create section right now.', 500);
         }
 
+        Lexi_Merch::invalidate_products_list_cache();
+
         return Lexi_Security::success(array('id' => (int) $wpdb->insert_id, 'message' => 'Section created.'), 201);
     }
 
@@ -452,6 +454,8 @@ class Lexi_Routes_Merch
             return Lexi_Security::error('update_failed', 'Unable to update section right now.', 500);
         }
 
+        Lexi_Merch::invalidate_products_list_cache();
+
         return Lexi_Security::success(array('message' => 'Section updated.'));
     }
 
@@ -467,6 +471,8 @@ class Lexi_Routes_Merch
 
         $wpdb->delete(Lexi_Merch::home_section_items_table(), array('section_id' => $id), array('%d'));
         $wpdb->delete(Lexi_Merch::home_sections_table(), array('id' => $id), array('%d'));
+
+        Lexi_Merch::invalidate_products_list_cache();
 
         return Lexi_Security::success(array('message' => 'Section deleted.'));
     }
@@ -495,6 +501,8 @@ class Lexi_Routes_Merch
             $sort_order = max(0, (int) ($item['sort_order'] ?? 0));
             $wpdb->update($table, array('sort_order' => $sort_order, 'updated_at' => $now), array('id' => $id), array('%d', '%s'), array('%d'));
         }
+
+        Lexi_Merch::invalidate_products_list_cache();
 
         return Lexi_Security::success(array('message' => 'Sections order saved.'));
     }
@@ -582,6 +590,7 @@ class Lexi_Routes_Merch
         }
 
         error_log(sprintf('[Lexi Merch] Home section items save section=%d items=%d', $section_id, count($valid_ids)));
+        Lexi_Merch::invalidate_products_list_cache();
         return Lexi_Security::success(array('message' => 'Home section items saved.', 'saved_items' => count($valid_ids)));
     }
 
@@ -708,6 +717,12 @@ class Lexi_Routes_Merch
             return Lexi_Security::error('product_not_found', 'Product not found.', 404);
         }
 
+        $prices = Lexi_Merch::resolve_product_prices($product);
+        $regular_price = isset($prices['regular_price']) ? (float) $prices['regular_price'] : 0.0;
+        if ($regular_price <= 0 && isset($prices['price'])) {
+            $regular_price = (float) $prices['price'];
+        }
+
         if ($sale_price <= 0) {
             $product->set_sale_price('');
             $product->set_date_on_sale_from('');
@@ -717,8 +732,16 @@ class Lexi_Routes_Merch
             $product->delete_meta_data('_lexi_flash_deal_to_ts');
             $product->delete_meta_data('_lexi_flash_deal_price');
             $product->save();
+            if (function_exists('wc_delete_product_transients')) {
+                wc_delete_product_transients($product_id);
+            }
+            clean_post_cache($product_id);
             Lexi_Merch::invalidate_products_list_cache();
             return Lexi_Security::success(array('message' => 'Deal removed.'));
+        }
+
+        if ($regular_price > 0 && $sale_price >= $regular_price) {
+            return Lexi_Security::error('invalid_sale_price', 'Sale price must be lower than the product price.', 422);
         }
 
         $from_ts = is_numeric($date_from) ? (int) $date_from : strtotime($date_from);
@@ -736,6 +759,10 @@ class Lexi_Routes_Merch
             $product->update_meta_data('_lexi_flash_deal_to_ts', (string) $to_ts);
             $product->update_meta_data('_lexi_flash_deal_price', (string) $sale_price);
             $product->save();
+            if (function_exists('wc_delete_product_transients')) {
+                wc_delete_product_transients($product_id);
+            }
+            clean_post_cache($product_id);
             Lexi_Merch::invalidate_products_list_cache();
 
             return Lexi_Security::success(array(

@@ -56,7 +56,7 @@ class CartRemoteDatasource {
       final payload = extractMap(raw);
       if (payload.isEmpty) {
         throw const ServerException(
-          message: 'تعذر قراءة بيانات القسيمة من الخادم.',
+          message: 'تعذر قراءة بيانات كود الحسم من الخادم.',
           statusCode: 500,
         );
       }
@@ -68,7 +68,7 @@ class CartRemoteDatasource {
       rethrow;
     } catch (e) {
       throw UnknownException(
-        message: 'تعذر تطبيق القسيمة حالياً. حاول مرة أخرى.',
+        message: 'تعذر تطبيق كود الحسم حالياً. حاول مرة أخرى.',
         data: e.toString(),
       );
     }
@@ -79,7 +79,7 @@ class CartRemoteDatasource {
     if (message.isNotEmpty) {
       return message;
     }
-    return 'تعذر تطبيق القسيمة حالياً.';
+    return 'تعذر تطبيق كود الحسم حالياً.';
   }
 
   int? _extractErrorStatus(Map<String, dynamic> error) {

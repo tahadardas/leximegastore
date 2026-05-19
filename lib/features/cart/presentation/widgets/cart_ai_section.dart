@@ -72,7 +72,7 @@ class CartAISection extends ConsumerWidget {
                           ? p.shortDescription
                           : p.description,
                       price: CurrencyFormatter.formatAmountOrUnavailable(
-                        p.price,
+                        p.effectivePrice,
                       ),
                       oldPrice: p.hasDiscount
                           ? CurrencyFormatter.formatAmount(p.regularPrice)
@@ -92,8 +92,9 @@ class CartAISection extends ConsumerWidget {
                             }
                           : null,
                       discountPercent: p.discountPercentage,
+                      saleEndDate: p.saleEndDate,
                       isWishlisted: isWishlisted,
-                      canAddToCart: p.inStock && p.price > 0,
+                      canAddToCart: p.inStock && p.effectivePrice > 0,
                       cartQty: cQty,
                       onIncrement: () => ref
                           .read(cartControllerProvider.notifier)
@@ -108,7 +109,7 @@ class CartAISection extends ConsumerWidget {
                           name: p.name,
                           priceText:
                               CurrencyFormatter.formatAmountOrUnavailable(
-                                p.price,
+                                p.effectivePrice,
                               ),
                         );
                       },

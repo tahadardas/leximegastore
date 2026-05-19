@@ -37,9 +37,7 @@ class AdminReview {
     );
   }
 
-  AdminReview copyWith({
-    String? status,
-  }) {
+  AdminReview copyWith({String? status}) {
     return AdminReview(
       id: id,
       productId: productId,

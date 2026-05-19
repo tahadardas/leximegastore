@@ -218,12 +218,7 @@ class LexiAlert {
                     child: CircularProgressIndicator(strokeWidth: 2.4),
                   ),
                   const SizedBox(width: 12),
-                  Flexible(
-                    child: Text(
-                      text,
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
+                  Flexible(child: Text(text, textAlign: TextAlign.right)),
                 ],
               ),
             ),

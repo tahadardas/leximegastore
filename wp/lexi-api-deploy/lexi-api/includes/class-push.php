@@ -313,6 +313,7 @@ class Lexi_Push
         }
 
         update_option(self::SETTINGS_OPTION, $merged, false);
+        delete_transient(self::FCM_TOKEN_TRANSIENT);
 
         return self::get_settings(true);
     }
@@ -1215,6 +1216,18 @@ class Lexi_Push
         }
 
         $status = strtolower(trim((string) ($delivery['status'] ?? '')));
+        $delivery_error = strtolower(trim((string) ($delivery['error'] ?? '')));
+        if (
+            $status === 'auth_failed'
+            && (
+                strpos($delivery_error, 'invalid jwt signature') !== false
+                || strpos($delivery_error, 'invalid_grant') !== false
+                || strpos($delivery_error, 'service-account private key') !== false
+            )
+        ) {
+            return false;
+        }
+
         if (
             in_array(
                 $status,
@@ -1225,7 +1238,6 @@ class Lexi_Push
             return true;
         }
 
-        $delivery_error = strtolower(trim((string) ($delivery['error'] ?? '')));
         if ($delivery_error === '') {
             return false;
         }
@@ -1783,7 +1795,9 @@ class Lexi_Push
     {
         $client_email = trim((string) ($service_account['client_email'] ?? ''));
         $private_key = trim((string) ($service_account['private_key'] ?? ''));
+        $private_key_id = trim((string) ($service_account['private_key_id'] ?? ''));
         $token_uri = trim((string) ($service_account['token_uri'] ?? 'https://oauth2.googleapis.com/token'));
+        $private_key = self::normalize_service_account_private_key($private_key);
 
         if ($client_email === '' || $private_key === '' || $token_uri === '') {
             return new WP_Error('service_account_invalid', 'Service account JSON is missing client_email/private_key/token_uri.');
@@ -1798,7 +1812,7 @@ class Lexi_Push
             'iat' => $issued_at,
             'exp' => $expires_at,
         );
-        $jwt = self::sign_service_account_jwt($claims, $private_key);
+        $jwt = self::sign_service_account_jwt($claims, $private_key, $private_key_id);
         if (is_wp_error($jwt)) {
             return $jwt;
         }
@@ -1829,6 +1843,16 @@ class Lexi_Push
         }
         if ($status >= 400) {
             $message = trim((string) ($json['error_description'] ?? $json['error'] ?? 'OAuth2 token request failed.'));
+            $normalized_message = strtolower($message);
+            if (
+                strpos($normalized_message, 'invalid jwt signature') !== false
+                || strpos($normalized_message, 'invalid_grant') !== false
+            ) {
+                return new WP_Error(
+                    'fcm_service_account_key_invalid',
+                    'Firebase service-account private key is no longer accepted by Google. Generate a new service-account JSON key for the same Firebase project, update FCM settings, and retry.'
+                );
+            }
             return new WP_Error('oauth_request_failed', $message);
         }
 
@@ -1847,9 +1871,12 @@ class Lexi_Push
      * @param array<string,mixed> $payload
      * @return string|WP_Error
      */
-    private static function sign_service_account_jwt(array $payload, string $private_key)
+    private static function sign_service_account_jwt(array $payload, string $private_key, string $private_key_id = '')
     {
         $header = array('alg' => 'RS256', 'typ' => 'JWT');
+        if (trim($private_key_id) !== '') {
+            $header['kid'] = trim($private_key_id);
+        }
         $header_json = wp_json_encode($header);
         $payload_json = wp_json_encode($payload);
         if (!is_string($header_json) || !is_string($payload_json) || $header_json === '' || $payload_json === '') {
@@ -1869,6 +1896,20 @@ class Lexi_Push
 
         $segments[] = self::base64url_encode($signature);
         return implode('.', $segments);
+    }
+
+    private static function normalize_service_account_private_key(string $value): string
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return '';
+        }
+
+        return str_replace(
+            array("\\r\\n", "\\n", "\\r"),
+            "\n",
+            $value
+        );
     }
 
     private static function base64url_encode(string $value): string

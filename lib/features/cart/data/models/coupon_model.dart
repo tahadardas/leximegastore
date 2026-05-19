@@ -29,7 +29,7 @@ class CouponModel {
       discountType: _asString(source['discount_type'], fallback: 'fixed_cart'),
       message: message.isNotEmpty
           ? message
-          : (isValid ? 'تم تطبيق القسيمة بنجاح.' : 'القسيمة غير صالحة.'),
+          : (isValid ? 'تم تطبيق كود الحسم بنجاح.' : 'كود الحسم غير صالح.'),
       description: _asNullableString(source['description']),
     );
   }

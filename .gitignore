@@ -1,57 +1,76 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.build/
-.buildlog/
-.history
-.svn/
-.swiftpm/
-migrate_working_dir/
-
-# IntelliJ related
-*.iml
-*.ipr
-*.iws
-.idea/
-
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
+# Flutter / Dart
 .dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
-/build/
-/coverage/
+build/
+coverage/
 
-# Symbolication related
-app.*.symbols
-
-# Obfuscation related
-app.*.map.json
-
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
-
-# Secrets / credentials (must never be committed)
+# Android
+android/.gradle/
+android/.kotlin/
+android/app/build/
+local.properties
+key.properties
 *.jks
 *.keystore
-key.properties
+
+# iOS / macOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+macos/Flutter/ephemeral/
+
+# Desktop generated
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / temp
+*.log
+*.tmp
+*.bak
+__pycache__/
+*.pyc
+dist/
+tmp_*/
+tmp_*.json
+tmp_*.txt
+tmp_*.py
+*_old/
+
+# Env / secrets
 .env
 .env.*
-**/*firebase-adminsdk*.json
-**/*service-account*.json
-**/google-services.json
-leximeganew-*.json
-wp/lexi-api/leximegastore-*-firebase-adminsdk-*.json
+!.env.example
+google-services*.json
+!android/app/google-services.json
+GoogleService-Info.plist
+!ios/Runner/GoogleService-Info.plist
+leximeganew*.json
+*-firebase-adminsdk-*.json
+*service-account*.json
+credentials*.json
+secrets*.json
+wp/dump_tokens.php
+wp/**/includes/secure/
+
+# Build artifacts
+*.apk
+*.aab
+*.ipa
+*.exe
+*.msix
+*.zip

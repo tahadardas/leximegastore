@@ -61,12 +61,14 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       if (!mounted) {
         return;
       }
-      ref.read(pollingManagerProvider).registerScreenPoller(
-        key: _pollerKey,
-        interval: const Duration(seconds: 6),
-        task: _poll,
-        runImmediately: false,
-      );
+      ref
+          .read(pollingManagerProvider)
+          .registerScreenPoller(
+            key: _pollerKey,
+            interval: const Duration(seconds: 6),
+            task: _poll,
+            runImmediately: false,
+          );
     });
   }
 

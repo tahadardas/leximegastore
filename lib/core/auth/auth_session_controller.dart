@@ -154,6 +154,12 @@ class AuthSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> deleteAccount({String? password}) async {
+    await _appSession.deleteAccount(password: password);
+    _state = const AuthSessionState.unauthenticated();
+    notifyListeners();
+  }
+
   void _syncFromAppSession() {
     if (_appSession.isLoggedIn) {
       final next = AuthSessionState.authenticated(user: _buildUser());

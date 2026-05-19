@@ -18,7 +18,10 @@ class TrackOrderNotifier extends AutoDisposeAsyncNotifier<OrderTrackInfo?> {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final repo = ref.read(orderRepositoryProvider);
-      return repo.trackOrderByNumber(orderNumber: orderNumber, verifier: verifier);
+      return repo.trackOrderByNumber(
+        orderNumber: orderNumber,
+        verifier: verifier,
+      );
     });
   }
 }

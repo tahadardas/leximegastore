@@ -79,7 +79,7 @@ class FeaturedProductsCarouselWidget extends StatelessWidget {
                     ? product.shortDescription
                     : product.description,
                 price: CurrencyFormatter.formatAmountOrUnavailable(
-                  product.price,
+                  product.effectivePrice,
                 ),
                 oldPrice: product.hasDiscount
                     ? CurrencyFormatter.formatAmount(product.regularPrice)
@@ -94,7 +94,7 @@ class FeaturedProductsCarouselWidget extends StatelessWidget {
                 discountPercent: product.discountPercentage,
                 badgeText: product.hasDiscount ? 'خصم' : null,
                 isWishlisted: wishlistIds.contains(product.id),
-                canAddToCart: product.inStock && product.price > 0,
+                canAddToCart: product.inStock && product.effectivePrice > 0,
                 cartQty: cQty,
                 onIncrement: onCartIncrement != null
                     ? () => onCartIncrement!(product)

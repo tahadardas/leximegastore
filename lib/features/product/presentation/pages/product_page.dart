@@ -70,7 +70,6 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     final extrasAsync = ref.watch(
       productDetailsExtrasProvider(widget.productId),
     );
-    final extras = extrasAsync.valueOrNull ?? const ProductDetailsExtras();
     final wishlistIds = ref.watch(wishlistIdsProvider);
     final isWishlisted = wishlistIds.contains(widget.productId);
     final focusReviews =
@@ -83,14 +82,15 @@ class _ProductPageState extends ConsumerState<ProductPage> {
       });
     }
 
-    if (_selectedVariation == null && extras.variations.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _selectedVariation != null) {
-          return;
-        }
-        setState(() => _selectedVariation = extras.variations.first);
-      });
-    }
+    // Remove auto-selection to force user to pick a variation explicitly
+    // if (_selectedVariation == null && extras.variations.isNotEmpty) {
+    //   WidgetsBinding.instance.addPostFrameCallback((_) {
+    //     if (!mounted || _selectedVariation != null) {
+    //       return;
+    //     }
+    //     setState(() => _selectedVariation = extras.variations.first);
+    //   });
+    // }
 
     return Scaffold(
       backgroundColor: LexiColors.neutral50,
@@ -156,16 +156,26 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     AsyncValue<ProductDetailsExtras> extrasAsync,
   ) {
     final extras = extrasAsync.valueOrNull ?? const ProductDetailsExtras();
+    final shouldShowVariationSection =
+        product.isVariable || extras.variations.isNotEmpty;
     final imageList = _resolvedGallery(product, _selectedVariation);
     final selectedPrice = _selectedVariation?.price ?? product.price;
     final selectedRegularPrice =
         _selectedVariation?.regularPrice ?? product.regularPrice;
     final selectedSalePrice =
         _selectedVariation?.salePrice ?? product.salePrice;
-    final hasDiscount =
-        selectedSalePrice != null && selectedSalePrice < selectedRegularPrice;
+    final hasDiscount = _hasActiveSelectedDiscount(
+      product,
+      salePrice: selectedSalePrice,
+      regularPrice: selectedRegularPrice,
+    );
     final salePriceValue = selectedSalePrice ?? selectedPrice;
-    final effectivePrice = hasDiscount ? salePriceValue : selectedPrice;
+    final effectivePrice = _effectiveSelectedPrice(
+      product,
+      selectedPrice: selectedPrice,
+      regularPrice: selectedRegularPrice,
+      salePrice: selectedSalePrice,
+    );
     final double savings = hasDiscount
         ? (selectedRegularPrice - salePriceValue)
         : 0.0;
@@ -180,77 +190,97 @@ class _ProductPageState extends ConsumerState<ProductPage> {
       _prefetchGalleryImages(imageList);
     });
 
-    return CustomScrollView(
-      controller: _scrollController,
-      physics: const BouncingScrollPhysics(
-        parent: AlwaysScrollableScrollPhysics(),
-      ),
-      slivers: [
-        SliverToBoxAdapter(
-          child: _ProductGallery(
-            productId: product.id,
-            images: imageList,
-            initialIndex: _imageIndex,
-            onImageChanged: (value) => setState(() => _imageIndex = value),
-            discountBadge: hasDiscount
-                ? 'خصم ${_discountPercent(selectedRegularPrice, salePriceValue)}%'
-                : null,
-            heroTag: widget.heroTag,
-          ),
+    return RefreshIndicator(
+      onRefresh: () async {
+        ref.invalidate(
+          productDetailsControllerProvider(widget.productId.toString()),
+        );
+        ref.invalidate(productDetailsExtrasProvider(widget.productId));
+        ref.invalidate(similarProductsProvider(widget.productId));
+        // Also wait for them if needed, but invalidate is usually enough for a refresh indicator.
+        // If we want to ensure they complete:
+        await ref.read(
+          productDetailsControllerProvider(widget.productId.toString()).future,
+        );
+        await ref.read(productDetailsExtrasProvider(widget.productId).future);
+      },
+      child: CustomScrollView(
+        controller: _scrollController,
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
         ),
-        SliverPadding(
-          padding: const EdgeInsets.all(LexiSpacing.s12),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              _WhiteBlock(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(product.name, style: LexiTypography.h2),
-                    const SizedBox(height: LexiSpacing.s8),
-                    Row(
-                      children: [
-                        const FaIcon(
-                          FontAwesomeIcons.solidStar,
-                          size: 14,
-                          color: LexiColors.warning,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '${product.rating.toStringAsFixed(1)} (${product.reviewsCount} تقييم)',
-                          style: LexiTypography.body,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: LexiSpacing.s12),
-                    _PriceCommercialBlock(
-                      currentPrice: effectivePrice,
-                      regularPrice: selectedRegularPrice,
-                      savings: savings,
-                      hasDiscount: hasDiscount,
-                    ),
-                  ],
-                ),
-              ),
-              if (extras.variations.isNotEmpty) ...[
-                const SizedBox(height: LexiSpacing.s12),
+        slivers: [
+          SliverToBoxAdapter(
+            child: _ProductGallery(
+              productId: product.id,
+              images: imageList,
+              initialIndex: _imageIndex,
+              onImageChanged: (value) => setState(() => _imageIndex = value),
+              discountBadge: hasDiscount
+                  ? 'خصم ${_discountPercent(selectedRegularPrice, selectedSalePrice!)}%'
+                  : null,
+              heroTag: widget.heroTag,
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.all(LexiSpacing.s12),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
                 _WhiteBlock(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('اختر نوع المنتج', style: LexiTypography.h3),
+                      Text(product.name, style: LexiTypography.h2),
+                      const SizedBox(height: LexiSpacing.s8),
+                      Row(
+                        children: [
+                          const FaIcon(
+                            FontAwesomeIcons.solidStar,
+                            size: 14,
+                            color: LexiColors.warning,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '${product.rating.toStringAsFixed(1)} (${product.reviewsCount} تقييم)',
+                            style: LexiTypography.body,
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: LexiSpacing.s12),
-                      Wrap(
-                        spacing: LexiSpacing.s12,
-                        runSpacing: LexiSpacing.s12,
-                        children: extras.variations.where((v) => v.inStock).map(
-                          (option) {
-                            final selected =
-                                _selectedVariation?.id == option.id;
-                            return _VariationTile(
-                              option: option,
-                              selected: selected,
-                              onTap: () {
+                      _PriceCommercialBlock(
+                        currentPrice: effectivePrice,
+                        regularPrice: selectedRegularPrice,
+                        savings: savings,
+                        hasDiscount: hasDiscount,
+                      ),
+                    ],
+                  ),
+                ),
+                if (shouldShowVariationSection) ...[
+                  const SizedBox(height: LexiSpacing.s12),
+                  _WhiteBlock(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('اختر نوع المنتج', style: LexiTypography.h3),
+                        const SizedBox(height: LexiSpacing.s12),
+                        extrasAsync.when(
+                          data: (loadedExtras) {
+                            final availableVariations = loadedExtras.variations
+                                .where((v) => v.inStock)
+                                .toList(growable: false);
+
+                            if (availableVariations.isEmpty) {
+                              return Text(
+                                'خيارات المنتج غير متاحة حالياً.',
+                                style: LexiTypography.body,
+                              );
+                            }
+
+                            return _VariationOptionsControl(
+                              options: availableVariations,
+                              selectedVariation: _selectedVariation,
+                              onSelected: (option) {
                                 setState(() {
                                   _selectedVariation = option;
                                   _imageIndex = 0;
@@ -258,434 +288,491 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                               },
                             );
                           },
-                        ).toList(),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: LexiSpacing.s12),
-              _WhiteBlock(
-                child: _TrustSection(
-                  currentValue: effectivePrice,
-                  freeShippingThreshold: 250000,
-                ),
-              ),
-              const SizedBox(height: LexiSpacing.s12),
-              bundlesAsync.when(
-                data: (items) {
-                  if (items.isEmpty) return const SizedBox.shrink();
-                  return Column(
-                    children: [
-                      _WhiteBlock(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const FaIcon(
-                                  FontAwesomeIcons.layerGroup,
-                                  color: LexiColors.primaryPurple,
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'منتجات قد تعجبك',
-                                  style: LexiTypography.h3,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: LexiSpacing.s12),
-                            SizedBox(
-                              height: 318,
-                              child: ListView.separated(
-                                scrollDirection: Axis.horizontal,
-                                itemCount: items.length,
-                                separatorBuilder: (context, index) =>
-                                    const SizedBox(width: LexiSpacing.s8),
-                                itemBuilder: (context, index) {
-                                  final p = items[index];
-                                  final wishlistIds = ref.watch(
-                                    wishlistIdsProvider,
-                                  );
-
-                                  return SizedBox(
-                                    width: 206,
-                                    child: ProductCard(
-                                      productId: p.id,
-                                      heroTag: 'bundle-${p.id}',
-                                      name: p.name,
-                                      descriptionSnippet:
-                                          p.shortDescription.isNotEmpty
-                                          ? p.shortDescription
-                                          : p.description,
-                                      price: CurrencyFormatter.formatAmount(
-                                        p.price,
-                                      ),
-                                      oldPrice: p.hasDiscount
-                                          ? CurrencyFormatter.formatAmount(
-                                              p.regularPrice,
-                                            )
-                                          : null,
-                                      imageUrls: p.effectiveCardImages,
-                                      rating: p.rating,
-                                      reviewsCount: p.reviewsCount,
-                                      brandName: p.brandName,
-                                      onBrandTap: p.brandName.trim().isNotEmpty
-                                          ? () {
-                                              context.push(
-                                                AppRoutePaths.brandProductsFromCard(
-                                                  brandName: p.brandName,
-                                                  brandId: p.brandId,
-                                                ),
-                                              );
-                                            }
-                                          : null,
-                                      discountPercent: p.discountPercentage,
-                                      isWishlisted: wishlistIds.contains(p.id),
-                                      canAddToCart: p.inStock && p.price > 0,
-                                      onTap: () =>
-                                          context.pushNamedIfNotCurrent(
-                                            AppRouteNames.product,
-                                            pathParameters: {'id': '${p.id}'},
-                                          ),
-                                      onShare: () async {
-                                        await ShareService.instance
-                                            .shareProductById(
-                                              productId: p.id,
-                                              name: p.name,
-                                              priceText:
-                                                  CurrencyFormatter.formatAmountOrUnavailable(
-                                                    p.price,
-                                                  ),
-                                            );
-                                      },
-                                      onComment: () async {
-                                        if (!ref
-                                            .read(appSessionProvider)
-                                            .isLoggedIn) {
-                                          await LexiAlert.info(
-                                            context,
-                                            text:
-                                                'يرجى تسجيل الدخول لإضافة تعليق',
-                                          );
-                                          return;
-                                        }
-                                        if (!context.mounted) {
-                                          return;
-                                        }
-                                        context.pushNamedIfNotCurrent(
-                                          AppRouteNames.product,
-                                          pathParameters: {'id': '${p.id}'},
-                                          queryParameters: const {
-                                            'focus': 'reviews',
-                                          },
-                                        );
-                                      },
-                                      wishlistCount: p.wishlistCount,
-                                      onWishlistToggle: () async {
-                                        await ref
-                                            .read(
-                                              wishlistControllerProvider
-                                                  .notifier,
-                                            )
-                                            .toggle(p.id, product: p);
-                                      },
-                                      onAddToCart: () async {
-                                        await ref
-                                            .read(
-                                              cartControllerProvider.notifier,
-                                            )
-                                            .addItem(
-                                              CartItem(
-                                                productId: p.id,
-                                                name: p.name,
-                                                price: p.effectivePrice,
-                                                regularPrice:
-                                                    p.regularPrice >
-                                                        p.effectivePrice
-                                                    ? p.regularPrice
-                                                    : null,
-                                                image:
-                                                    p.primaryImageUrl ??
-                                                    p.primaryImage,
-                                                qty: 1,
-                                              ),
-                                            );
-                                      },
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: LexiSpacing.s12),
-                    ],
-                  );
-                },
-                error: (e, s) => const SizedBox.shrink(),
-                loading: () => const SizedBox.shrink(),
-              ),
-              _WhiteBlock(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('الوصف', style: LexiTypography.h3),
-                    const SizedBox(height: LexiSpacing.s8),
-                    Html(
-                      data: product.description.isNotEmpty
-                          ? product.description
-                          : product.shortDescription,
-                      style: {
-                        'body': Style(
-                          fontFamily: LexiTypography.fontFamily,
-                          fontSize: FontSize(14),
-                          color: LexiColors.neutral700,
-                          lineHeight: LineHeight(1.55),
-                          margin: Margins.zero,
-                          padding: HtmlPaddings.zero,
-                        ),
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: LexiSpacing.s12),
-              Builder(
-                builder: (context) {
-                  _reviewsSectionContext = context;
-                  return _WhiteBlock(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                'تقييمات العملاء',
-                                style: LexiTypography.h3,
-                              ),
-                            ),
-                            TextButton.icon(
-                              onPressed: () =>
-                                  _onAddReviewPressed(isLoggedIn: isLoggedIn),
-                              icon: FaIcon(
-                                isLoggedIn
-                                    ? FontAwesomeIcons.commentDots
-                                    : FontAwesomeIcons.rightToBracket,
-                                size: 12,
-                              ),
-                              label: Text(
-                                isLoggedIn
-                                    ? 'أضف تقييمك'
-                                    : 'سجّل للدخول للتقييم',
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: LexiSpacing.s8),
-                        extrasAsync.when(
-                          data: (value) {
-                            if (value.reviews.isEmpty) {
-                              return Text(
-                                'لا توجد تقييمات حتى الآن.',
-                                style: LexiTypography.body,
-                              );
-                            }
-                            return Column(
-                              children: value.reviews
-                                  .map((e) => _ReviewTile(review: e))
-                                  .toList(),
-                            );
-                          },
-                          loading: () => const _ReviewsSkeleton(),
+                          loading: () => const _VariationOptionsSkeleton(),
                           error: (error, stackTrace) => Text(
-                            'تعذر تحميل التقييمات حالياً.',
+                            'تعذر تحميل خيارات المنتج حالياً.',
                             style: LexiTypography.body,
                           ),
                         ),
                       ],
                     ),
-                  );
-                },
-              ),
-              const SizedBox(height: LexiSpacing.s12),
-              _WhiteBlock(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('منتجات مشابهة', style: LexiTypography.h3),
-                    const SizedBox(height: LexiSpacing.s12),
-                    similarAsync.when(
-                      loading: () => const _SimilarProductsSkeleton(),
-                      error: (error, stackTrace) => Text(
-                        'تعذر تحميل المنتجات المشابهة حالياً.',
-                        style: LexiTypography.body,
-                      ),
-                      data: (items) {
-                        final filtered = items
-                            .where((item) => item.id != widget.productId)
-                            .toList();
-                        if (filtered.isEmpty) {
-                          return Text(
-                            'لا توجد منتجات مشابهة حالياً.',
-                            style: LexiTypography.body,
-                          );
-                        }
-
-                        final wishlistIds = ref.watch(wishlistIdsProvider);
-
-                        return SizedBox(
-                          height: 318,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: filtered.length,
-                            separatorBuilder: (context, index) =>
-                                const SizedBox(width: LexiSpacing.s8),
-                            itemBuilder: (context, index) {
-                              final p = filtered[index];
-                              return SizedBox(
-                                width: 206,
-                                child: ProductCard(
-                                  productId: p.id,
-                                  heroTag: 'similar-${p.id}',
-                                  wishlistCount: p.wishlistCount,
-                                  name: p.name,
-                                  descriptionSnippet:
-                                      p.shortDescription.isNotEmpty
-                                      ? p.shortDescription
-                                      : p.description,
-                                  price: CurrencyFormatter.formatAmount(
-                                    p.price,
+                  ),
+                ],
+                const SizedBox(height: LexiSpacing.s12),
+                _WhiteBlock(
+                  child: _TrustSection(
+                    currentValue: effectivePrice,
+                    freeShippingThreshold: 2500,
+                  ),
+                ),
+                const SizedBox(height: LexiSpacing.s12),
+                bundlesAsync.when(
+                  data: (items) {
+                    if (items.isEmpty) return const SizedBox.shrink();
+                    return Column(
+                      children: [
+                        _WhiteBlock(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const FaIcon(
+                                    FontAwesomeIcons.layerGroup,
+                                    color: LexiColors.primaryPurple,
+                                    size: 16,
                                   ),
-                                  oldPrice: p.hasDiscount
-                                      ? CurrencyFormatter.formatAmount(
-                                          p.regularPrice,
-                                        )
-                                      : null,
-                                  imageUrls: p.effectiveCardImages,
-                                  rating: p.rating,
-                                  reviewsCount: p.reviewsCount,
-                                  brandName: p.brandName,
-                                  onBrandTap: p.brandName.trim().isNotEmpty
-                                      ? () {
-                                          context.push(
-                                            AppRoutePaths.brandProductsFromCard(
-                                              brandName: p.brandName,
-                                              brandId: p.brandId,
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'منتجات قد تعجبك',
+                                    style: LexiTypography.h3,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: LexiSpacing.s12),
+                              SizedBox(
+                                height: 318,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: items.length,
+                                  separatorBuilder: (context, index) =>
+                                      const SizedBox(width: LexiSpacing.s8),
+                                  itemBuilder: (context, index) {
+                                    final p = items[index];
+                                    final wishlistIds = ref.watch(
+                                      wishlistIdsProvider,
+                                    );
+
+                                    return SizedBox(
+                                      width: 206,
+                                      child: ProductCard(
+                                        productId: p.id,
+                                        heroTag: 'bundle-${p.id}',
+                                        name: p.name,
+                                        descriptionSnippet:
+                                            p.shortDescription.isNotEmpty
+                                            ? p.shortDescription
+                                            : p.description,
+                                        price: CurrencyFormatter.formatAmount(
+                                          p.effectivePrice,
+                                        ),
+                                        oldPrice: p.hasDiscount
+                                            ? CurrencyFormatter.formatAmount(
+                                                p.regularPrice,
+                                              )
+                                            : null,
+                                        imageUrls: p.effectiveCardImages,
+                                        rating: p.rating,
+                                        reviewsCount: p.reviewsCount,
+                                        brandName: p.brandName,
+                                        onBrandTap:
+                                            p.brandName.trim().isNotEmpty
+                                            ? () {
+                                                context.push(
+                                                  AppRoutePaths.brandProductsFromCard(
+                                                    brandName: p.brandName,
+                                                    brandId: p.brandId,
+                                                  ),
+                                                );
+                                              }
+                                            : null,
+                                        discountPercent: p.discountPercentage,
+                                        saleEndDate: p.saleEndDate,
+                                        isWishlisted: wishlistIds.contains(
+                                          p.id,
+                                        ),
+                                        canAddToCart:
+                                            p.inStock && p.effectivePrice > 0,
+                                        onTap: () =>
+                                            context.pushNamedIfNotCurrent(
+                                              AppRouteNames.product,
+                                              pathParameters: {'id': '${p.id}'},
                                             ),
+                                        onShare: () async {
+                                          await ShareService.instance
+                                              .shareProductById(
+                                                productId: p.id,
+                                                name: p.name,
+                                                priceText:
+                                                    CurrencyFormatter.formatAmountOrUnavailable(
+                                                      p.effectivePrice,
+                                                    ),
+                                              );
+                                        },
+                                        onComment: () async {
+                                          if (!ref
+                                              .read(appSessionProvider)
+                                              .isLoggedIn) {
+                                            await LexiAlert.info(
+                                              context,
+                                              text:
+                                                  'يرجى تسجيل الدخول لإضافة تعليق',
+                                            );
+                                            return;
+                                          }
+                                          if (!context.mounted) {
+                                            return;
+                                          }
+                                          context.pushNamedIfNotCurrent(
+                                            AppRouteNames.product,
+                                            pathParameters: {'id': '${p.id}'},
+                                            queryParameters: const {
+                                              'focus': 'reviews',
+                                            },
                                           );
-                                        }
-                                      : null,
-                                  discountPercent: p.discountPercentage,
-                                  isWishlisted: wishlistIds.contains(p.id),
-                                  canAddToCart: p.inStock && p.price > 0,
-                                  onTap: () => context.pushNamedIfNotCurrent(
-                                    AppRouteNames.product,
-                                    pathParameters: {'id': '${p.id}'},
-                                  ),
-                                  onShare: () async {
-                                    await ShareService.instance.shareProductById(
-                                      productId: p.id,
-                                      name: p.name,
-                                      priceText:
-                                          CurrencyFormatter.formatAmountOrUnavailable(
-                                            p.price,
-                                          ),
+                                        },
+                                        wishlistCount: p.wishlistCount,
+                                        onWishlistToggle: () async {
+                                          await ref
+                                              .read(
+                                                wishlistControllerProvider
+                                                    .notifier,
+                                              )
+                                              .toggle(p.id, product: p);
+                                        },
+                                        onAddToCart: () async {
+                                          await ref
+                                              .read(
+                                                cartControllerProvider.notifier,
+                                              )
+                                              .addItem(
+                                                CartItem(
+                                                  productId: p.id,
+                                                  name: p.name,
+                                                  price: p.effectivePrice,
+                                                  regularPrice:
+                                                      p.regularPrice >
+                                                          p.effectivePrice
+                                                      ? p.regularPrice
+                                                      : null,
+                                                  image:
+                                                      p.primaryImageUrl ??
+                                                      p.primaryImage,
+                                                  qty: 1,
+                                                ),
+                                              );
+                                        },
+                                      ),
                                     );
-                                  },
-                                  onComment: () async {
-                                    if (!ref
-                                        .read(appSessionProvider)
-                                        .isLoggedIn) {
-                                      await LexiAlert.info(
-                                        context,
-                                        text: 'يرجى تسجيل الدخول لإضافة تعليق',
-                                      );
-                                      return;
-                                    }
-                                    if (!context.mounted) {
-                                      return;
-                                    }
-                                    context.pushNamedIfNotCurrent(
-                                      AppRouteNames.product,
-                                      pathParameters: {'id': '${p.id}'},
-                                      queryParameters: const {
-                                        'focus': 'reviews',
-                                      },
-                                    );
-                                  },
-                                  onWishlistToggle: () async {
-                                    await ref
-                                        .read(
-                                          wishlistControllerProvider.notifier,
-                                        )
-                                        .toggle(p.id, product: p);
-                                  },
-                                  onAddToCart: () async {
-                                    await ref
-                                        .read(cartControllerProvider.notifier)
-                                        .addItem(
-                                          CartItem(
-                                            productId: p.id,
-                                            name: p.name,
-                                            price: p.effectivePrice,
-                                            regularPrice:
-                                                p.regularPrice >
-                                                    p.effectivePrice
-                                                ? p.regularPrice
-                                                : null,
-                                            image:
-                                                p.primaryImageUrl ??
-                                                p.primaryImage,
-                                            qty: 1,
-                                          ),
-                                        );
                                   },
                                 ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: LexiSpacing.s12),
+                      ],
+                    );
+                  },
+                  error: (e, s) => const SizedBox.shrink(),
+                  loading: () => const SizedBox.shrink(),
+                ),
+                _WhiteBlock(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('الوصف', style: LexiTypography.h3),
+                      const SizedBox(height: LexiSpacing.s8),
+                      Html(
+                        data: product.description.isNotEmpty
+                            ? product.description
+                            : product.shortDescription,
+                        style: {
+                          'body': Style(
+                            fontFamily: LexiTypography.fontFamily,
+                            fontSize: FontSize(14),
+                            color: LexiColors.neutral700,
+                            lineHeight: LineHeight(1.55),
+                            margin: Margins.zero,
+                            padding: HtmlPaddings.zero,
+                          ),
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: LexiSpacing.s12),
+                Builder(
+                  builder: (context) {
+                    _reviewsSectionContext = context;
+                    return _WhiteBlock(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'تقييمات العملاء',
+                                  style: LexiTypography.h3,
+                                ),
+                              ),
+                              TextButton.icon(
+                                onPressed: () =>
+                                    _onAddReviewPressed(isLoggedIn: isLoggedIn),
+                                icon: FaIcon(
+                                  isLoggedIn
+                                      ? FontAwesomeIcons.commentDots
+                                      : FontAwesomeIcons.rightToBracket,
+                                  size: 12,
+                                ),
+                                label: Text(
+                                  isLoggedIn
+                                      ? 'أضف تقييمك'
+                                      : 'سجّل للدخول للتقييم',
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: LexiSpacing.s8),
+                          extrasAsync.when(
+                            data: (value) {
+                              if (value.reviews.isEmpty) {
+                                return Text(
+                                  'لا توجد تقييمات حتى الآن.',
+                                  style: LexiTypography.body,
+                                );
+                              }
+                              return Column(
+                                children: value.reviews
+                                    .map((e) => _ReviewTile(review: e))
+                                    .toList(),
                               );
                             },
+                            loading: () => const _ReviewsSkeleton(),
+                            error: (error, stackTrace) => Text(
+                              'تعذر تحميل التقييمات حالياً.',
+                              style: LexiTypography.body,
+                            ),
                           ),
-                        );
-                      },
-                    ),
-                  ],
+                        ],
+                      ),
+                    );
+                  },
                 ),
-              ),
-              const SizedBox(height: 120),
-            ]),
+                const SizedBox(height: LexiSpacing.s12),
+                _WhiteBlock(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('منتجات مشابهة', style: LexiTypography.h3),
+                      const SizedBox(height: LexiSpacing.s12),
+                      similarAsync.when(
+                        loading: () => const _SimilarProductsSkeleton(),
+                        error: (error, stackTrace) => Text(
+                          'تعذر تحميل المنتجات المشابهة حالياً.',
+                          style: LexiTypography.body,
+                        ),
+                        data: (items) {
+                          final filtered = items
+                              .where((item) => item.id != widget.productId)
+                              .toList();
+                          if (filtered.isEmpty) {
+                            return Text(
+                              'لا توجد منتجات مشابهة حالياً.',
+                              style: LexiTypography.body,
+                            );
+                          }
+
+                          final wishlistIds = ref.watch(wishlistIdsProvider);
+
+                          return SizedBox(
+                            height: 318,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: filtered.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(width: LexiSpacing.s8),
+                              itemBuilder: (context, index) {
+                                final p = filtered[index];
+                                return SizedBox(
+                                  width: 206,
+                                  child: ProductCard(
+                                    productId: p.id,
+                                    heroTag: 'similar-${p.id}',
+                                    wishlistCount: p.wishlistCount,
+                                    name: p.name,
+                                    descriptionSnippet:
+                                        p.shortDescription.isNotEmpty
+                                        ? p.shortDescription
+                                        : p.description,
+                                    price: CurrencyFormatter.formatAmount(
+                                      p.effectivePrice,
+                                    ),
+                                    oldPrice: p.hasDiscount
+                                        ? CurrencyFormatter.formatAmount(
+                                            p.regularPrice,
+                                          )
+                                        : null,
+                                    imageUrls: p.effectiveCardImages,
+                                    rating: p.rating,
+                                    reviewsCount: p.reviewsCount,
+                                    brandName: p.brandName,
+                                    onBrandTap: p.brandName.trim().isNotEmpty
+                                        ? () {
+                                            context.push(
+                                              AppRoutePaths.brandProductsFromCard(
+                                                brandName: p.brandName,
+                                                brandId: p.brandId,
+                                              ),
+                                            );
+                                          }
+                                        : null,
+                                    discountPercent: p.discountPercentage,
+                                    saleEndDate: p.saleEndDate,
+                                    isWishlisted: wishlistIds.contains(p.id),
+                                    canAddToCart:
+                                        p.inStock && p.effectivePrice > 0,
+                                    onTap: () => context.pushNamedIfNotCurrent(
+                                      AppRouteNames.product,
+                                      pathParameters: {'id': '${p.id}'},
+                                    ),
+                                    onShare: () async {
+                                      await ShareService.instance.shareProductById(
+                                        productId: p.id,
+                                        name: p.name,
+                                        priceText:
+                                            CurrencyFormatter.formatAmountOrUnavailable(
+                                              p.effectivePrice,
+                                            ),
+                                      );
+                                    },
+                                    onComment: () async {
+                                      if (!ref
+                                          .read(appSessionProvider)
+                                          .isLoggedIn) {
+                                        await LexiAlert.info(
+                                          context,
+                                          text:
+                                              'يرجى تسجيل الدخول لإضافة تعليق',
+                                        );
+                                        return;
+                                      }
+                                      if (!context.mounted) {
+                                        return;
+                                      }
+                                      context.pushNamedIfNotCurrent(
+                                        AppRouteNames.product,
+                                        pathParameters: {'id': '${p.id}'},
+                                        queryParameters: const {
+                                          'focus': 'reviews',
+                                        },
+                                      );
+                                    },
+                                    onWishlistToggle: () async {
+                                      await ref
+                                          .read(
+                                            wishlistControllerProvider.notifier,
+                                          )
+                                          .toggle(p.id, product: p);
+                                    },
+                                    onAddToCart: () async {
+                                      await ref
+                                          .read(cartControllerProvider.notifier)
+                                          .addItem(
+                                            CartItem(
+                                              productId: p.id,
+                                              name: p.name,
+                                              price: p.effectivePrice,
+                                              regularPrice:
+                                                  p.regularPrice >
+                                                      p.effectivePrice
+                                                  ? p.regularPrice
+                                                  : null,
+                                              image:
+                                                  p.primaryImageUrl ??
+                                                  p.primaryImage,
+                                              qty: 1,
+                                            ),
+                                          );
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 120),
+              ]),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildStickyActions(ProductEntity product) {
+    final extrasAsync = ref.watch(productDetailsExtrasProvider(product.id));
+    final loadedVariations =
+        extrasAsync.valueOrNull?.variations ?? const <ProductVariationOption>[];
+    final hasLoadedVariationOptions = loadedVariations.isNotEmpty;
+    final hasInStockVariation = loadedVariations.any((v) => v.inStock);
+    final isVariableProduct = product.isVariable || hasLoadedVariationOptions;
+    final isWaitingForVariationOptions =
+        product.isVariable &&
+        extrasAsync.isLoading &&
+        !hasLoadedVariationOptions;
+    final didFailVariationOptions =
+        product.isVariable &&
+        extrasAsync.hasError &&
+        !hasLoadedVariationOptions;
+    final hasNoAvailableVariation =
+        isVariableProduct && extrasAsync.hasValue && !hasInStockVariation;
+
     final selectedPrice = _selectedVariation?.price ?? product.price;
     final selectedRegularPrice =
         _selectedVariation?.regularPrice ?? product.regularPrice;
     final selectedSalePrice =
         _selectedVariation?.salePrice ?? product.salePrice;
-    final hasDiscount =
-        selectedSalePrice != null && selectedSalePrice < selectedRegularPrice;
-    final finalPrice = hasDiscount ? selectedSalePrice : selectedPrice;
+    final finalPrice = _effectiveSelectedPrice(
+      product,
+      selectedPrice: selectedPrice,
+      regularPrice: selectedRegularPrice,
+      salePrice: selectedSalePrice,
+    );
     final hasPrice = finalPrice > 0;
+
     final isOutOfStock = _selectedVariation != null
         ? !_selectedVariation!.inStock
-        : !product.inStock;
-    final isUnavailableForPurchase = isOutOfStock || !hasPrice;
+        : (isVariableProduct
+              ? extrasAsync.hasValue && !hasInStockVariation
+              : !product.inStock);
+
+    final hasNoVariationSelected =
+        isVariableProduct && _selectedVariation == null;
+    final isUnavailableForPurchase =
+        isOutOfStock ||
+        !hasPrice ||
+        isWaitingForVariationOptions ||
+        didFailVariationOptions ||
+        hasNoAvailableVariation;
+    final addToCartLabel = isWaitingForVariationOptions
+        ? 'جاري تحميل الخيارات'
+        : didFailVariationOptions
+        ? 'تعذر تحميل الخيارات'
+        : hasNoAvailableVariation || isOutOfStock
+        ? 'غير متوفر'
+        : hasNoVariationSelected
+        ? 'اختر النوع'
+        : !hasPrice
+        ? 'السعر غير متاح'
+        : 'أضف للسلة';
 
     // --- Cart quantity lookup ---
     final cartState = ref.watch(cartControllerProvider).valueOrNull;
-    final cartKey = _selectedVariation != null
+    final cartKey = isVariableProduct && _selectedVariation != null
         ? '${product.id}_${_selectedVariation!.id}'
         : '${product.id}';
     final cartItem = cartState?.items
         .where((e) => e.cartKey == cartKey)
         .firstOrNull;
-    final inCartQty = cartItem?.qty ?? 0;
+    final inCartQty = isVariableProduct && _selectedVariation == null
+        ? 0
+        : cartItem?.qty ?? 0;
 
     return LexiSafeBottom(
       keyboardAware: false,
@@ -757,16 +844,13 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                   width: double.infinity,
                   height: _stickyActionHeight,
                   child: ElevatedButton.icon(
-                    onPressed: isUnavailableForPurchase
+                    onPressed:
+                        (isUnavailableForPurchase || hasNoVariationSelected)
                         ? null
                         : () => _addToCart(product: product),
                     icon: const FaIcon(FontAwesomeIcons.cartPlus, size: 14),
                     label: Text(
-                      isOutOfStock
-                          ? 'غير متوفر'
-                          : !hasPrice
-                          ? 'السعر غير متاح'
-                          : 'أضف للسلة',
+                      addToCartLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -848,16 +932,43 @@ class _ProductPageState extends ConsumerState<ProductPage> {
   Future<void> _addToCart({required ProductEntity product}) async {
     HapticFeedback.mediumImpact();
 
-    final selectedPrice = _selectedVariation?.price ?? product.price;
-    final selectedRegularPrice =
-        _selectedVariation?.regularPrice ?? product.regularPrice;
+    final extrasAsync = ref.read(productDetailsExtrasProvider(product.id));
+    final loadedVariations =
+        extrasAsync.valueOrNull?.variations ?? const <ProductVariationOption>[];
+    final isVariableProduct = product.isVariable || loadedVariations.isNotEmpty;
 
-    if (selectedPrice <= 0) {
+    if (isVariableProduct && _selectedVariation == null) {
       if (mounted) {
         await LexiAlert.warning(
           context,
-          text: 'يرجى اختيار نوع المنتج قبل المتابعة.',
+          text: 'يرجى اختيار النوع أو اللون المطلوب قبل الإضافة للسلة.',
         );
+      }
+      return;
+    }
+
+    if (_selectedVariation != null && !_selectedVariation!.inStock) {
+      if (mounted) {
+        await LexiAlert.warning(context, text: 'هذا الخيار غير متوفر حالياً.');
+      }
+      return;
+    }
+
+    final selectedPrice = _selectedVariation?.price ?? product.price;
+    final selectedRegularPrice =
+        _selectedVariation?.regularPrice ?? product.regularPrice;
+    final selectedSalePrice =
+        _selectedVariation?.salePrice ?? product.salePrice;
+    final effectivePrice = _effectiveSelectedPrice(
+      product,
+      selectedPrice: selectedPrice,
+      regularPrice: selectedRegularPrice,
+      salePrice: selectedSalePrice,
+    );
+
+    if (effectivePrice <= 0) {
+      if (mounted) {
+        await LexiAlert.warning(context, text: 'هذا المنتج غير متاح حالياً.');
       }
       return;
     }
@@ -866,8 +977,8 @@ class _ProductPageState extends ConsumerState<ProductPage> {
       variationId: _selectedVariation?.id,
       variationLabel: _selectedVariation?.label,
       name: product.name,
-      price: selectedPrice,
-      regularPrice: selectedRegularPrice > selectedPrice
+      price: effectivePrice,
+      regularPrice: selectedRegularPrice > effectivePrice
           ? selectedRegularPrice
           : null,
       image:
@@ -904,6 +1015,47 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     return unique;
   }
 
+  bool _hasActiveSelectedDiscount(
+    ProductEntity product, {
+    required double? salePrice,
+    required double regularPrice,
+  }) {
+    if (salePrice == null ||
+        salePrice <= 0 ||
+        regularPrice <= 0 ||
+        salePrice >= regularPrice) {
+      return false;
+    }
+
+    final saleEndDate = product.saleEndDate;
+    return saleEndDate == null || saleEndDate.isAfter(DateTime.now());
+  }
+
+  double _effectiveSelectedPrice(
+    ProductEntity product, {
+    required double selectedPrice,
+    required double regularPrice,
+    required double? salePrice,
+  }) {
+    if (_hasActiveSelectedDiscount(
+      product,
+      salePrice: salePrice,
+      regularPrice: regularPrice,
+    )) {
+      return salePrice!;
+    }
+
+    if (product.isSaleExpired && regularPrice > 0) {
+      return regularPrice;
+    }
+
+    if (selectedPrice > 0) {
+      return selectedPrice;
+    }
+
+    return regularPrice;
+  }
+
   int _discountPercent(double regularPrice, double salePrice) {
     if (regularPrice <= 0 || salePrice >= regularPrice) {
       return 0;
@@ -915,7 +1067,9 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     ShareService.instance.shareProductById(
       productId: product.id,
       name: product.name,
-      priceText: CurrencyFormatter.formatAmountOrUnavailable(product.price),
+      priceText: CurrencyFormatter.formatAmountOrUnavailable(
+        product.effectivePrice,
+      ),
     );
   }
 
@@ -1473,6 +1627,117 @@ class _PriceCommercialBlock extends StatelessWidget {
   }
 }
 
+class _VariationOptionsControl extends StatelessWidget {
+  final List<ProductVariationOption> options;
+  final ProductVariationOption? selectedVariation;
+  final ValueChanged<ProductVariationOption> onSelected;
+
+  const _VariationOptionsControl({
+    required this.options,
+    required this.selectedVariation,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (_shouldUseColorSwatches(options)) {
+      return Wrap(
+        spacing: LexiSpacing.s12,
+        runSpacing: LexiSpacing.s12,
+        children: options.map((option) {
+          final selected = selectedVariation?.id == option.id;
+          return _VariationTile(
+            option: option,
+            selected: selected,
+            onTap: () => onSelected(option),
+          );
+        }).toList(),
+      );
+    }
+
+    return _VariationDropdownField(
+      options: options,
+      selectedVariation: selectedVariation,
+      onSelected: onSelected,
+    );
+  }
+}
+
+class _VariationDropdownField extends StatelessWidget {
+  final List<ProductVariationOption> options;
+  final ProductVariationOption? selectedVariation;
+  final ValueChanged<ProductVariationOption> onSelected;
+
+  const _VariationDropdownField({
+    required this.options,
+    required this.selectedVariation,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final selectedId =
+        options.any((option) => option.id == selectedVariation?.id)
+        ? selectedVariation?.id
+        : null;
+
+    return DropdownButtonFormField<int>(
+      initialValue: selectedId,
+      isExpanded: true,
+      dropdownColor: LexiColors.white,
+      menuMaxHeight: 320,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
+      decoration: InputDecoration(
+        labelText: 'اختر السمة',
+        hintText: 'اختر النوع المناسب',
+        filled: true,
+        fillColor: LexiColors.neutral50,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: LexiSpacing.s12,
+          vertical: LexiSpacing.s12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LexiRadius.button),
+          borderSide: const BorderSide(color: LexiColors.neutral200),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LexiRadius.button),
+          borderSide: const BorderSide(color: LexiColors.neutral200),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LexiRadius.button),
+          borderSide: const BorderSide(
+            color: LexiColors.brandPrimary,
+            width: 1.4,
+          ),
+        ),
+      ),
+      items: options.map((option) {
+        return DropdownMenuItem<int>(
+          value: option.id,
+          child: Text(
+            _variationDropdownLabel(option),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: LexiTypography.body,
+          ),
+        );
+      }).toList(),
+      onChanged: (value) {
+        if (value == null) {
+          return;
+        }
+        for (final option in options) {
+          if (option.id == value) {
+            onSelected(option);
+            return;
+          }
+        }
+      },
+    );
+  }
+}
+
 class _VariationTile extends StatelessWidget {
   final ProductVariationOption option;
   final bool selected;
@@ -1488,17 +1753,18 @@ class _VariationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorName = _extractColorName(option);
     final swatchColor = _mapSwatchColor(colorName);
-    final isUnknownColor = swatchColor == null;
-    final displayColor = swatchColor ?? LexiColors.neutral300;
+    final displayColor = swatchColor ?? LexiColors.neutral200;
     final contrastColor = displayColor.computeLuminance() > 0.55
         ? LexiColors.textPrimary
         : LexiColors.white;
+    final imageUrl = option.imageUrl?.trim() ?? '';
+    final hasImage = imageUrl.isNotEmpty;
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(LexiRadius.button),
+      borderRadius: BorderRadius.circular(LexiRadius.full),
       child: SizedBox(
-        width: 56,
+        width: 64,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1506,54 +1772,81 @@ class _VariationTile extends StatelessWidget {
               opacity: option.inStock ? 1 : 0.4,
               child: AnimatedScale(
                 duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                scale: selected ? 1.05 : 1,
+                scale: selected ? 1.05 : 1.0,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOut,
-                  width: 36,
-                  height: 36,
+                  width: 52,
+                  height: 52,
+                  padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: displayColor,
+                    color: LexiColors.white,
                     border: Border.all(
                       color: selected
                           ? LexiColors.brandPrimary
                           : LexiColors.neutral300,
                       width: selected ? 2.5 : 1,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: LexiColors.brandBlack.withValues(alpha: 0.08),
-                        blurRadius: 8,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
+                    boxShadow: selected
+                        ? [
+                            BoxShadow(
+                              color: LexiColors.brandPrimary.withValues(
+                                alpha: 0.18,
+                              ),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ]
+                        : null,
                   ),
                   child: Stack(
-                    fit: StackFit.expand,
+                    clipBehavior: Clip.none,
                     children: [
-                      if (isUnknownColor)
-                        Center(
-                          child: Text(
-                            _initialLetter(colorName),
-                            style: LexiTypography.caption.copyWith(
-                              color: contrastColor,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
+                      Positioned.fill(
+                        child: ClipOval(
+                          child: hasImage
+                              ? LexiNetworkImage(
+                                  imageUrl: imageUrl,
+                                  fit: BoxFit.cover,
+                                  placeholder: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: displayColor.withValues(
+                                        alpha: 0.18,
+                                      ),
+                                    ),
+                                  ),
+                                  errorWidget: _ColorCircleFallback(
+                                    color: displayColor,
+                                    textColor: contrastColor,
+                                    label: colorName,
+                                  ),
+                                )
+                              : _ColorCircleFallback(
+                                  color: displayColor,
+                                  textColor: contrastColor,
+                                  label: colorName,
+                                ),
                         ),
-                      if (!option.inStock)
-                        Center(
-                          child: Transform.rotate(
-                            angle: -0.78,
-                            child: Container(
-                              width: 46,
-                              height: 2,
-                              decoration: BoxDecoration(
-                                color: LexiColors.error,
-                                borderRadius: BorderRadius.circular(12),
+                      ),
+                      if (selected)
+                        PositionedDirectional(
+                          end: -2,
+                          bottom: -2,
+                          child: Container(
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: LexiColors.brandPrimary,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: LexiColors.white,
+                                width: 2,
                               ),
+                            ),
+                            child: const Icon(
+                              Icons.check_rounded,
+                              size: 12,
+                              color: LexiColors.textPrimary,
                             ),
                           ),
                         ),
@@ -1562,18 +1855,50 @@ class _VariationTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 5),
             Text(
               colorName,
               maxLines: 1,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               style: LexiTypography.caption.copyWith(
-                fontSize: 11,
-                color: LexiColors.textPrimary,
+                fontSize: 10,
+                color: selected
+                    ? LexiColors.textPrimary
+                    : LexiColors.neutral600,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ColorCircleFallback extends StatelessWidget {
+  final Color color;
+  final Color textColor;
+  final String label;
+
+  const _ColorCircleFallback({
+    required this.color,
+    required this.textColor,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      child: Center(
+        child: Text(
+          _initialLetter(label),
+          style: LexiTypography.caption.copyWith(
+            color: textColor,
+            fontWeight: FontWeight.bold,
+            fontSize: 11,
+          ),
         ),
       ),
     );
@@ -1610,6 +1935,97 @@ String _extractColorName(ProductVariationOption option) {
 
 Color? _mapSwatchColor(String rawName) {
   return ColorSwatchMapper.map(rawName);
+}
+
+bool _shouldUseColorSwatches(List<ProductVariationOption> options) {
+  return options.every(_isColorOnlyVariation);
+}
+
+bool _isColorOnlyVariation(ProductVariationOption option) {
+  final colorName = _extractColorName(option);
+  final hasColorIdentity =
+      option.isColorType ||
+      option.color.trim().isNotEmpty ||
+      _mapSwatchColor(colorName) != null;
+
+  if (!hasColorIdentity) {
+    return false;
+  }
+
+  return !_labelContainsNonColorAttribute(option.label);
+}
+
+bool _labelContainsNonColorAttribute(String label) {
+  final parts = _splitVariationAttributeParts(label);
+  if (parts.isEmpty) {
+    return false;
+  }
+
+  return parts.any((part) => !_isColorAttributeName(part.name));
+}
+
+List<_VariationAttributePart> _splitVariationAttributeParts(String label) {
+  final parts = <_VariationAttributePart>[];
+  final chunks = label.split(RegExp(r'\s+(?:-|–|—|\|)\s+|,\s*'));
+
+  for (final rawChunk in chunks) {
+    final chunk = rawChunk.trim();
+    if (chunk.isEmpty) {
+      continue;
+    }
+
+    final separatorIndex = _attributeSeparatorIndex(chunk);
+    if (separatorIndex <= 0 || separatorIndex >= chunk.length - 1) {
+      continue;
+    }
+
+    final name = chunk.substring(0, separatorIndex).trim();
+    final value = chunk.substring(separatorIndex + 1).trim();
+    if (name.isEmpty || value.isEmpty) {
+      continue;
+    }
+
+    parts.add(_VariationAttributePart(name: name, value: value));
+  }
+
+  return parts;
+}
+
+int _attributeSeparatorIndex(String text) {
+  final colonIndex = text.indexOf(':');
+  final fullWidthColonIndex = text.indexOf('：');
+
+  if (colonIndex < 0) {
+    return fullWidthColonIndex;
+  }
+  if (fullWidthColonIndex < 0) {
+    return colonIndex;
+  }
+  return colonIndex < fullWidthColonIndex ? colonIndex : fullWidthColonIndex;
+}
+
+bool _isColorAttributeName(String name) {
+  final normalized = name.trim().toLowerCase();
+  return normalized.contains('color') ||
+      normalized.contains('colour') ||
+      normalized.contains('لون');
+}
+
+String _variationDropdownLabel(ProductVariationOption option) {
+  final label = option.label.trim();
+  if (label.isNotEmpty) {
+    return label;
+  }
+
+  final colorName = _extractColorName(option).trim();
+  return colorName.isEmpty ? 'خيار' : colorName;
+}
+
+class _VariationAttributePart {
+  final String name;
+  final String value;
+
+  const _VariationAttributePart({required this.name, required this.value});
 }
 
 String _initialLetter(String text) {
@@ -1802,6 +2218,26 @@ class _ProductPageSkeleton extends StatelessWidget {
           );
         }),
       ],
+    );
+  }
+}
+
+class _VariationOptionsSkeleton extends StatelessWidget {
+  const _VariationOptionsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: LexiSpacing.s12,
+      runSpacing: LexiSpacing.s12,
+      children: List.generate(
+        4,
+        (_) => const LexiSkeleton(
+          width: 52,
+          height: 52,
+          borderRadius: LexiRadius.full,
+        ),
+      ),
     );
   }
 }

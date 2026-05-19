@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/repositories/shipping_repository_impl.dart';
 import '../../domain/entities/city.dart';
 import '../../domain/usecases/shipping_usecases.dart';
+import '../../../cart/presentation/controllers/cart_controller.dart';
 
-// ?"??"? UseCases ?"??"?
+// UseCases
 final getCitiesUseCaseProvider = Provider<GetCities>((ref) {
   return GetCities(ref.watch(shippingRepositoryProvider));
 });
@@ -13,7 +14,7 @@ final getShippingRateUseCaseProvider = Provider<GetShippingRate>((ref) {
   return GetShippingRate(ref.watch(shippingRepositoryProvider));
 });
 
-// ?"??"? State ?"??"?
+// State
 
 /// Fetches list of available cities
 final citiesProvider = FutureProvider<List<City>>((ref) {
@@ -25,6 +26,11 @@ final selectedCityProvider = StateProvider<City?>((ref) => null);
 
 /// Calculates shipping cost based on selected city (async)
 final shippingCostProvider = FutureProvider.autoDispose<double>((ref) async {
+  final cart = ref.watch(cartControllerProvider).valueOrNull;
+  if (cart != null && cart.total >= 2500) {
+    return 0.0;
+  }
+
   final city = ref.watch(selectedCityProvider);
   if (city == null) return 0.0;
 

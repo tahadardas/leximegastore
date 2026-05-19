@@ -239,8 +239,8 @@ class AdminMerchRemoteDatasource {
       data: {
         'product_id': productId,
         'sale_price': salePrice,
-        'date_from': startsAt.toIso8601String(),
-        'date_to': endsAt.toIso8601String(),
+        'date_from': startsAt.millisecondsSinceEpoch ~/ 1000,
+        'date_to': endsAt.millisecondsSinceEpoch ~/ 1000,
       },
     );
   }

@@ -66,6 +66,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   String _lastPrefetchSignature = '';
 
   Timer? _scrollDebounce;
+  Timer? _flashDealsRefreshTimer;
+  bool _flashDealsRefreshEnabled = false;
   int _adBannerIndex = 0;
 
   @override
@@ -77,6 +79,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   void dispose() {
     _scrollDebounce?.cancel();
+    _flashDealsRefreshTimer?.cancel();
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
@@ -112,6 +115,12 @@ class _HomePageState extends ConsumerState<HomePage> {
         sectionsAsync.isLoading ||
         adBannersAsync.isLoading ||
         categoriesAsync.isLoading;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      _configureFlashDealsRefresh(true);
+    });
 
     if (!isTopContentLoading) {
       final prefetchProducts = buckets.bannerProducts
@@ -425,6 +434,40 @@ class _HomePageState extends ConsumerState<HomePage> {
         .refresh();
   }
 
+  void _configureFlashDealsRefresh(bool enabled) {
+    if (_flashDealsRefreshEnabled == enabled) {
+      return;
+    }
+
+    _flashDealsRefreshEnabled = enabled;
+    _flashDealsRefreshTimer?.cancel();
+    _flashDealsRefreshTimer = null;
+
+    if (!enabled) {
+      return;
+    }
+
+    _flashDealsRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) {
+        return;
+      }
+      final state = ref.read(homeSectionsControllerProvider);
+      if (state.isLoading) {
+        return;
+      }
+      unawaited(
+        ref.read(homeSectionsControllerProvider.notifier).refreshSilently(),
+      );
+      unawaited(
+        ref
+            .read(
+              paginatedProductsControllerProvider(_homeProductsQuery).notifier,
+            )
+            .refreshSilently(),
+      );
+    });
+  }
+
   List<Widget> _buildPaginatedProductsSlivers({
     required PaginatedProductsState state,
     required Set<int> wishlistIds,
@@ -582,7 +625,9 @@ class _HomePageState extends ConsumerState<HomePage> {
               descriptionSnippet: product.shortDescription.isNotEmpty
                   ? product.shortDescription
                   : product.description,
-              price: CurrencyFormatter.formatAmountOrUnavailable(product.price),
+              price: CurrencyFormatter.formatAmountOrUnavailable(
+                product.effectivePrice,
+              ),
               oldPrice: product.hasDiscount
                   ? CurrencyFormatter.formatAmount(product.regularPrice)
                   : null,
@@ -603,7 +648,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               discountPercent: product.discountPercentage,
               badgeText: product.hasDiscount ? 'خصم' : null,
               isWishlisted: wishlistIds.contains(product.id),
-              canAddToCart: product.inStock && product.price > 0,
+              canAddToCart: product.inStock && product.effectivePrice > 0,
               cartQty: pCartQty,
               onIncrement: () =>
                   ref.read(cartControllerProvider.notifier).increment(pCartKey),
@@ -753,7 +798,10 @@ class _HomePageState extends ConsumerState<HomePage> {
     final item = CartItem(
       productId: product.id,
       name: product.name,
-      price: product.price,
+      price: product.effectivePrice,
+      regularPrice: product.regularPrice > product.effectivePrice
+          ? product.regularPrice
+          : null,
       image: product.primaryImageUrl ?? product.primaryImage,
       qty: 1,
     );
@@ -765,7 +813,9 @@ class _HomePageState extends ConsumerState<HomePage> {
     await ShareService.instance.shareProductById(
       productId: product.id,
       name: product.name,
-      priceText: CurrencyFormatter.formatAmountOrUnavailable(product.price),
+      priceText: CurrencyFormatter.formatAmountOrUnavailable(
+        product.effectivePrice,
+      ),
     );
   }
 
@@ -1436,7 +1486,9 @@ class _GeneralProductsGrid extends StatelessWidget {
           descriptionSnippet: product.shortDescription.isNotEmpty
               ? product.shortDescription
               : product.description,
-          price: CurrencyFormatter.formatAmountOrUnavailable(product.price),
+          price: CurrencyFormatter.formatAmountOrUnavailable(
+            product.effectivePrice,
+          ),
           oldPrice: product.hasDiscount
               ? CurrencyFormatter.formatAmount(product.regularPrice)
               : null,
@@ -1457,7 +1509,7 @@ class _GeneralProductsGrid extends StatelessWidget {
           discountPercent: product.discountPercentage,
           badgeText: product.hasDiscount ? 'خصم' : null,
           isWishlisted: wishlistIds.contains(product.id),
-          canAddToCart: product.inStock && product.price > 0,
+          canAddToCart: product.inStock && product.effectivePrice > 0,
           showAddToCartSuccessAlert: false,
           onTap: () => context.push('/product/${product.id}?hero=$tag'),
           onWishlistToggle: () => onWishlistTap(product),

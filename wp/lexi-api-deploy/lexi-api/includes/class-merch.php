@@ -1075,6 +1075,41 @@ class Lexi_Merch
         return (float) $parsed;
     }
 
+    /**
+     * Prefer the explicit Lexi flash-deal metadata when WooCommerce sale props
+     * are not yet reflected in its price lookup caches.
+     *
+     * @return array{price:?float,regular_price:?float,sale_price:?float}
+     */
+    private static function apply_flash_deal_prices(
+        WC_Product $product,
+        ?float $price,
+        ?float $regular_price,
+        ?float $sale_price
+    ): array {
+        $flash_deal = self::get_flash_deal_meta($product);
+        if ((bool) $flash_deal['active'] && null !== $flash_deal['price']) {
+            $flash_price = (float) $flash_deal['price'];
+            $reference_regular = null !== $regular_price && $regular_price > 0
+                ? $regular_price
+                : (null !== $price && $price > 0 ? $price : null);
+
+            if (null === $reference_regular || $reference_regular <= 0 || $flash_price < $reference_regular) {
+                $sale_price = $flash_price;
+                $price = $flash_price;
+                if (null !== $reference_regular && $reference_regular > 0) {
+                    $regular_price = $reference_regular;
+                }
+            }
+        }
+
+        return array(
+            'price' => $price,
+            'regular_price' => $regular_price,
+            'sale_price' => $sale_price,
+        );
+    }
+
     private static function calculate_discount_percent(?float $regular_price, ?float $sale_price): ?int
     {
         if (null === $regular_price || null === $sale_price) {
@@ -1375,6 +1410,17 @@ class Lexi_Merch
         if ($product instanceof WC_Product_Variable && null === $sale_price && null !== $ranges['sale_min']) {
             $sale_price = $ranges['sale_min'];
         }
+        $flash_prices = self::apply_flash_deal_prices($product, $price, $regular_price, $sale_price);
+        $price = $flash_prices['price'];
+        $regular_price = $flash_prices['regular_price'];
+        $sale_price = $flash_prices['sale_price'];
+        $flash_deal = self::get_flash_deal_meta($product);
+        $date_on_sale_from = (bool) $flash_deal['active'] && (int) $flash_deal['from_ts'] > 0
+            ? (int) $flash_deal['from_ts']
+            : ($product->get_date_on_sale_from() ? $product->get_date_on_sale_from()->getTimestamp() : null);
+        $date_on_sale_to = (bool) $flash_deal['active'] && (int) $flash_deal['to_ts'] > 0
+            ? (int) $flash_deal['to_ts']
+            : ($product->get_date_on_sale_to() ? $product->get_date_on_sale_to()->getTimestamp() : null);
 
         $stock = self::build_stock_payload($product);
         $discount_percent = self::calculate_discount_percent($regular_price, $sale_price);
@@ -1433,8 +1479,8 @@ class Lexi_Merch
             'attributes' => self::build_product_attributes($product),
             'variations' => self::extract_variations_for_api($product),
 
-            'date_on_sale_from' => $product->get_date_on_sale_from() ? $product->get_date_on_sale_from()->getTimestamp() : null,
-            'date_on_sale_to' => $product->get_date_on_sale_to() ? $product->get_date_on_sale_to()->getTimestamp() : null,
+            'date_on_sale_from' => $date_on_sale_from,
+            'date_on_sale_to' => $date_on_sale_to,
             'created_at' => $product->get_date_created()
                 ? $product->get_date_created()->format('c')
                 : null,
@@ -1555,6 +1601,14 @@ class Lexi_Merch
         if (null === $regular_price && null !== $price) {
             $regular_price = $price;
         }
+        $flash_prices = self::apply_flash_deal_prices($product, $price, $regular_price, $sale_price);
+        $price = $flash_prices['price'];
+        $regular_price = $flash_prices['regular_price'];
+        $sale_price = $flash_prices['sale_price'];
+        $flash_deal = self::get_flash_deal_meta($product);
+        $date_on_sale_to = (bool) $flash_deal['active'] && (int) $flash_deal['to_ts'] > 0
+            ? (int) $flash_deal['to_ts']
+            : ($product->get_date_on_sale_to() ? $product->get_date_on_sale_to()->getTimestamp() : null);
 
         $short_description = self::normalize_text(wp_strip_all_tags((string) $product->get_short_description()));
         $description = self::normalize_text(wp_strip_all_tags((string) $product->get_description()));
@@ -1586,7 +1640,7 @@ class Lexi_Merch
             'card_images' => $card_images,
             'categories' => $categories,
             'category_ids' => $category_ids,
-            'date_on_sale_to' => $product->get_date_on_sale_to() ? $product->get_date_on_sale_to()->getTimestamp() : null,
+            'date_on_sale_to' => $date_on_sale_to,
             'created_at' => $product->get_date_created() ? $product->get_date_created()->format('c') : null,
             'wishlist_count' => self::get_wishlist_count_safe((int) $product->get_id()),
             'total_sales' => (int) $product->get_total_sales(),
@@ -2209,7 +2263,7 @@ class Lexi_Merch
         }
         $candidate_ids = array_values(array_unique(array_filter(array_map('intval', $candidate_ids))));
 
-        $now_ts = current_time('timestamp');
+        $now_ts = time();
         $ids = array();
 
         if (empty($candidate_ids)) {
@@ -2264,6 +2318,59 @@ class Lexi_Merch
         }
 
         return $result;
+    }
+
+    /**
+     * Build a stable cache token that changes when a Lexi flash deal crosses
+     * its scheduled start/end boundary.
+     */
+    public static function flash_deals_cache_token(): string
+    {
+        $query = new WP_Query(array(
+            'post_type' => 'product',
+            'post_status' => 'publish',
+            'posts_per_page' => -1,
+            'fields' => 'ids',
+            'no_found_rows' => true,
+            'meta_query' => array(
+                array(
+                    'key' => '_lexi_flash_deal_active',
+                    'value' => 'yes',
+                    'compare' => '=',
+                ),
+            ),
+        ));
+
+        $ids = is_array($query->posts) ? array_values(array_filter(array_map('intval', $query->posts))) : array();
+        if (empty($ids)) {
+            return 'none';
+        }
+
+        $now_ts = time();
+        $parts = array();
+
+        foreach ($ids as $product_id) {
+            if ($product_id <= 0) {
+                continue;
+            }
+
+            $from_ts = max(0, (int) get_post_meta($product_id, '_lexi_flash_deal_from_ts', true));
+            $to_ts = max(0, (int) get_post_meta($product_id, '_lexi_flash_deal_to_ts', true));
+            if ($to_ts > 0 && $to_ts < $now_ts) {
+                continue;
+            }
+
+            $state = ($from_ts > 0 && $from_ts > $now_ts) ? 'upcoming' : 'active';
+            $price = (string) get_post_meta($product_id, '_lexi_flash_deal_price', true);
+            $parts[] = implode(':', array($product_id, $state, $from_ts, $to_ts, $price));
+        }
+
+        if (empty($parts)) {
+            return 'none';
+        }
+
+        sort($parts, SORT_STRING);
+        return md5(implode('|', $parts));
     }
 
     /**
@@ -2335,13 +2442,32 @@ class Lexi_Merch
         }
     }
 
+    /**
+     * @return array{active:bool,price:?float,from_ts:int,to_ts:int}
+     */
+    private static function get_flash_deal_meta(WC_Product $product): array
+    {
+        $price = self::normalize_price_or_null($product->get_meta('_lexi_flash_deal_price', true));
+
+        return array(
+            'active' => 'yes' === (string) $product->get_meta('_lexi_flash_deal_active', true),
+            'price' => $price,
+            'from_ts' => max(0, (int) $product->get_meta('_lexi_flash_deal_from_ts', true)),
+            'to_ts' => max(0, (int) $product->get_meta('_lexi_flash_deal_to_ts', true)),
+        );
+    }
+
     private static function is_flash_deal_valid_for_time(
         WC_Product $product,
         int $now_ts,
         bool $include_upcoming
     ): bool {
+        $flash_deal = self::get_flash_deal_meta($product);
         $prices = self::resolve_product_prices($product);
         $sale_price = isset($prices['sale_price']) ? (float) $prices['sale_price'] : 0.0;
+        if ((bool) $flash_deal['active'] && null !== $flash_deal['price']) {
+            $sale_price = (float) $flash_deal['price'];
+        }
         if ($sale_price <= 0) {
             return false;
         }
@@ -2351,6 +2477,10 @@ class Lexi_Merch
 
         $from_ts = $from ? (int) $from->getTimestamp() : 0;
         $to_ts = $to ? (int) $to->getTimestamp() : 0;
+        if ((bool) $flash_deal['active']) {
+            $from_ts = (int) $flash_deal['from_ts'] > 0 ? (int) $flash_deal['from_ts'] : $from_ts;
+            $to_ts = (int) $flash_deal['to_ts'] > 0 ? (int) $flash_deal['to_ts'] : $to_ts;
+        }
 
         if ($to_ts > 0 && $to_ts < $now_ts) {
             return false;

@@ -181,7 +181,10 @@ class ProductModel with _$ProductModel {
           stockStatus == 'instock',
       description: parsedDescription,
       shortDescription: parsedShortDescription,
-      dateOnSaleTo: parseIntNullable(json['date_on_sale_to']),
+      dateOnSaleTo: _parseFirstTimestampSeconds([
+        json['date_on_sale_to'],
+        json['date_on_sale_to_gmt'],
+      ]),
       wishlistCount: parseInt(json['wishlist_count']),
       brandId: brand.id,
       brandName: resolvedBrandName,
@@ -573,6 +576,51 @@ DateTime? _parseDateTime(dynamic raw) {
 
   final parsed = DateTime.tryParse(text);
   return parsed?.toUtc();
+}
+
+int? _parseTimestampSeconds(dynamic raw) {
+  if (raw == null) {
+    return null;
+  }
+
+  if (raw is DateTime) {
+    return raw.toUtc().millisecondsSinceEpoch ~/ 1000;
+  }
+
+  if (raw is num) {
+    final timestamp = raw.toInt();
+    if (timestamp <= 0) {
+      return null;
+    }
+    return timestamp > 1000000000000 ? timestamp ~/ 1000 : timestamp;
+  }
+
+  final text = raw.toString().trim();
+  if (text.isEmpty) {
+    return null;
+  }
+
+  final numeric = int.tryParse(text);
+  if (numeric != null) {
+    return _parseTimestampSeconds(numeric);
+  }
+
+  final parsed = DateTime.tryParse(text);
+  if (parsed == null) {
+    return null;
+  }
+
+  return parsed.toUtc().millisecondsSinceEpoch ~/ 1000;
+}
+
+int? _parseFirstTimestampSeconds(Iterable<dynamic> values) {
+  for (final value in values) {
+    final parsed = _parseTimestampSeconds(value);
+    if (parsed != null) {
+      return parsed;
+    }
+  }
+  return null;
 }
 
 List<int> _parseCategoryIds(dynamic rawCategoryIds, dynamic rawCategories) {

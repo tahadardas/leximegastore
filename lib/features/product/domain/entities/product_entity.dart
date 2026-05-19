@@ -70,8 +70,33 @@ class ProductEntity {
   /// Whether this product is a variable product (has versions/colors).
   bool get isVariable => type == 'variable' || type == 'variation';
 
+  bool get _hasValidSalePrice =>
+      salePrice != null &&
+      salePrice! > 0 &&
+      regularPrice > 0 &&
+      salePrice! < regularPrice;
+
+  /// Whether this product has a sale end date.
+  bool get hasSaleEndDate => saleEndDate != null;
+
+  /// Whether the configured sale window has already ended.
+  bool get isSaleExpired {
+    final endDate = saleEndDate;
+    return endDate != null && !endDate.isAfter(DateTime.now());
+  }
+
+  /// Whether the sale price is currently valid.
+  bool get isSaleActive {
+    if (!_hasValidSalePrice) {
+      return false;
+    }
+
+    final endDate = saleEndDate;
+    return endDate == null || endDate.isAfter(DateTime.now());
+  }
+
   /// Whether this product currently has a discount.
-  bool get isOnSale => salePrice != null && salePrice! < regularPrice;
+  bool get isOnSale => isSaleActive;
 
   /// Alias for isOnSale for clearer naming.
   bool get hasDiscount => isOnSale;
@@ -83,7 +108,21 @@ class ProductEntity {
   }
 
   /// The price that should be charged (sale price when available, else price).
-  double get effectivePrice => isOnSale ? salePrice! : price;
+  double get effectivePrice {
+    if (isOnSale) {
+      return salePrice!;
+    }
+
+    if (isSaleExpired && regularPrice > 0) {
+      return regularPrice;
+    }
+
+    if (price > 0) {
+      return price;
+    }
+
+    return regularPrice;
+  }
 
   /// The savings amount (0 if not on sale).
   double get savingsAmount {

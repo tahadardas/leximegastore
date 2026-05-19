@@ -75,6 +75,30 @@ void main() {
       expect(model.inStock, isFalse);
     });
 
+    test('parses sale end date from ISO and GMT fallback values', () {
+      final isoModel = ProductModel.fromJson({
+        'id': 304,
+        'name': 'Timed Product',
+        'price': 100,
+        'regular_price': 200,
+        'sale_price': 100,
+        'date_on_sale_to': '2026-05-20T12:30:00Z',
+      });
+
+      final gmtModel = ProductModel.fromJson({
+        'id': 305,
+        'name': 'GMT Timed Product',
+        'price': 100,
+        'regular_price': 200,
+        'sale_price': 100,
+        'date_on_sale_to': '',
+        'date_on_sale_to_gmt': '2026-05-20T12:30:00Z',
+      });
+
+      expect(isoModel.dateOnSaleTo, 1779280200);
+      expect(gmtModel.dateOnSaleTo, 1779280200);
+    });
+
     test('falls back to a single image url when size map is missing', () {
       final model = ProductModel.fromJson({
         'id': 404,

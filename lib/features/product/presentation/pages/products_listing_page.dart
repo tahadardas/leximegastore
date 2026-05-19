@@ -54,7 +54,7 @@ class ProductsListingPage extends ConsumerStatefulWidget {
 }
 
 class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   static const int _perPage = 20;
   static const double _paginationThreshold = 200;
   static const int _nextPageSkeletonCount = 4;
@@ -79,6 +79,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   Timer? _scrollDebounce;
+  Timer? _dealsRefreshTimer;
 
   late String _selectedSort;
   late String _appliedSearch;
@@ -93,7 +94,10 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
     _selectedSort = _resolveInitialSort();
     _appliedSearch = widget.initialSearch.trim();
     _searchController.text = widget.initialSearch;
+    WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
+    _configureDealsAutoRefresh();
+    _refreshDealsOnEntry();
   }
 
   @override
@@ -114,17 +118,28 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
     if (_searchController.text != widget.initialSearch) {
       _searchController.text = widget.initialSearch;
     }
+    _configureDealsAutoRefresh();
+    _refreshDealsOnEntry();
     setState(() {});
   }
 
   @override
   void dispose() {
     _scrollDebounce?.cancel();
+    _dealsRefreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _isDealsPage) {
+      unawaited(_refreshDealsSilently());
+    }
   }
 
   int? get _resolvedCategoryId {
@@ -152,6 +167,8 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
 
   bool get _showHeaderCard =>
       widget.filterType == ProductsListingFilterType.brand;
+
+  bool get _isDealsPage => widget.filterType == ProductsListingFilterType.deals;
 
   PaginatedProductsQuery get _productsQuery => PaginatedProductsQuery(
     perPage: _perPage,
@@ -220,6 +237,46 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
     await ref
         .read(paginatedProductsControllerProvider(_productsQuery).notifier)
         .refresh();
+  }
+
+  Future<void> _refreshDealsSilently() async {
+    await ref
+        .read(paginatedProductsControllerProvider(_productsQuery).notifier)
+        .refreshSilently();
+  }
+
+  void _configureDealsAutoRefresh() {
+    _dealsRefreshTimer?.cancel();
+    _dealsRefreshTimer = null;
+    if (!_isDealsPage) {
+      return;
+    }
+
+    _dealsRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) {
+        return;
+      }
+      final state = ref.read(
+        paginatedProductsControllerProvider(_productsQuery),
+      );
+      if (state.isLoadingInitial || state.isLoadingNext) {
+        return;
+      }
+      unawaited(_refreshDealsSilently());
+    });
+  }
+
+  void _refreshDealsOnEntry() {
+    if (!_isDealsPage) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_isDealsPage) {
+        return;
+      }
+      unawaited(_refreshDealsSilently());
+    });
   }
 
   void _applySearch() {
@@ -519,7 +576,9 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
       await ShareService.instance.shareProductById(
         productId: product.id,
         name: product.name,
-        priceText: CurrencyFormatter.formatAmountOrUnavailable(product.price),
+        priceText: CurrencyFormatter.formatAmountOrUnavailable(
+          product.effectivePrice,
+        ),
       );
     }
 
@@ -636,7 +695,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
                             ? product.shortDescription
                             : product.description,
                         price: CurrencyFormatter.formatAmountOrUnavailable(
-                          product.price,
+                          product.effectivePrice,
                         ),
                         oldPrice: product.hasDiscount
                             ? CurrencyFormatter.formatAmount(
@@ -654,7 +713,8 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
                             ? '\u062e\u0635\u0645 ${product.discountPercentage}%'
                             : null,
                         isWishlisted: wishlistIds.contains(product.id),
-                        canAddToCart: product.inStock && product.price > 0,
+                        canAddToCart:
+                            product.inStock && product.effectivePrice > 0,
                         cartQty: cQty,
                         onIncrement: () => ref
                             .read(cartControllerProvider.notifier)
@@ -667,6 +727,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
                         onComment: () => onCommentProduct(product),
                         onWishlistToggle: () => onToggleWishlist(product),
                         onAddToCart: () => onAddProductToCart(product),
+                        saleEndDate: product.saleEndDate,
                         wishlistCount: product.wishlistCount,
                       );
                     },

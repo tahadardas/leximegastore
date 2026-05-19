@@ -91,7 +91,8 @@ class AppLockService extends ChangeNotifier {
   bool get locked => _lockEnabled && _locked;
   bool get biometricEnabled => _biometricEnabled;
   bool get setupPromptPending => _setupPromptPending;
-  bool get unlockRequiredToday => _lockEnabled && _lastUnlockedDay != _todayKey();
+  bool get unlockRequiredToday =>
+      _lockEnabled && _lastUnlockedDay != _todayKey();
 
   /// True when a cooldown is still active.
   bool get inCooldown {

@@ -28,7 +28,10 @@ extension ProductModelMapper on ProductModel {
       salesCount: salesCount,
       viewsCount: viewsCount,
       saleEndDate: dateOnSaleTo != null
-          ? DateTime.fromMillisecondsSinceEpoch(dateOnSaleTo! * 1000)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              dateOnSaleTo! * 1000,
+              isUtc: true,
+            )
           : null,
     );
   }
