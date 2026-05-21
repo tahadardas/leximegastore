@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_failure.dart';
@@ -68,7 +68,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                             ),
                             shape: BoxShape.circle,
                           ),
-                          child: FaIcon(
+                          child: Icon(
                             _stepIcon,
                             size: 28,
                             color: LexiColors.brandBlack,
@@ -100,8 +100,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           autofillHints: const [AutofillHints.email],
                           prefixIcon: const Padding(
                             padding: EdgeInsets.only(top: 10),
-                            child: FaIcon(
-                              FontAwesomeIcons.envelope,
+                            child: Icon(
+                              Icons.mail,
                               size: 15,
                               color: LexiColors.neutral500,
                             ),
@@ -126,8 +126,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           keyboardType: TextInputType.number,
                           prefixIcon: const Padding(
                             padding: EdgeInsets.only(top: 10),
-                            child: FaIcon(
-                              FontAwesomeIcons.shieldHalved,
+                            child: Icon(
+                              Icons.security,
                               size: 15,
                               color: LexiColors.neutral500,
                             ),
@@ -152,8 +152,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           obscureText: _obscurePassword,
                           prefixIcon: const Padding(
                             padding: EdgeInsets.only(top: 10),
-                            child: FaIcon(
-                              FontAwesomeIcons.lock,
+                            child: Icon(
+                              Icons.lock,
                               size: 15,
                               color: LexiColors.neutral500,
                             ),
@@ -187,8 +187,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           obscureText: _obscureConfirm,
                           prefixIcon: const Padding(
                             padding: EdgeInsets.only(top: 10),
-                            child: FaIcon(
-                              FontAwesomeIcons.lock,
+                            child: Icon(
+                              Icons.lock,
                               size: 15,
                               color: LexiColors.neutral500,
                             ),
@@ -247,9 +247,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   // ── Step state helpers ──────────────────────────────────────────
 
   IconData get _stepIcon => switch (_step) {
-    0 => FontAwesomeIcons.envelope,
-    1 => FontAwesomeIcons.shieldHalved,
-    _ => FontAwesomeIcons.lock,
+    0 => Icons.mail,
+    1 => Icons.security,
+    _ => Icons.lock,
   };
 
   String get _stepTitle => switch (_step) {
@@ -334,3 +334,6 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     return 'حدث خطأ. حاول مرة أخرى.';
   }
 }
+
+
+

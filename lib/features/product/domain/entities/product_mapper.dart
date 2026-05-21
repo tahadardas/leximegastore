@@ -27,12 +27,19 @@ extension ProductModelMapper on ProductModel {
       createdAt: createdAt,
       salesCount: salesCount,
       viewsCount: viewsCount,
+      saleStartDate: dateOnSaleFrom != null
+          ? DateTime.fromMillisecondsSinceEpoch(
+              dateOnSaleFrom! * 1000,
+              isUtc: true,
+            )
+          : null,
       saleEndDate: dateOnSaleTo != null
           ? DateTime.fromMillisecondsSinceEpoch(
               dateOnSaleTo! * 1000,
               isUtc: true,
             )
           : null,
+      dealStatus: dealStatus,
     );
   }
 }
@@ -63,9 +70,16 @@ extension ProductEntityMapper on ProductEntity {
       createdAt: createdAt,
       salesCount: salesCount,
       viewsCount: viewsCount,
+      dateOnSaleFrom: saleStartDate != null
+          ? (saleStartDate!.millisecondsSinceEpoch / 1000).round()
+          : null,
       dateOnSaleTo: saleEndDate != null
           ? (saleEndDate!.millisecondsSinceEpoch / 1000).round()
           : null,
+      dealStatus: dealStatus,
     );
   }
 }
+
+
+

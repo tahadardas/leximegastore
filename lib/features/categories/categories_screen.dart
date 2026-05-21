@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../design_system/lexi_tokens.dart';
@@ -197,7 +197,7 @@ class _CategoriesHeaderBlock extends StatelessWidget {
                       borderRadius: BorderRadius.circular(LexiRadius.sm),
                     ),
                     child: const Icon(
-                      FontAwesomeIcons.layerGroup,
+                      Icons.layers,
                       color: LexiColors.brandPrimary,
                       size: 22,
                     ),
@@ -327,7 +327,7 @@ class _EmptyCategories extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              FontAwesomeIcons.shapes,
+              Icons.category,
               size: 42,
               color: LexiColors.neutral400,
             ),
@@ -407,3 +407,6 @@ class _CategoriesSkeleton extends StatelessWidget {
     );
   }
 }
+
+
+

@@ -153,3 +153,6 @@ class LexiTouchTargets {
   static const double min = 44.0;
   static const double comfortable = 48.0;
 }
+
+
+

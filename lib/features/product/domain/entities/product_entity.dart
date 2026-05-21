@@ -50,7 +50,9 @@ class ProductEntity {
     this.createdAt,
     this.salesCount = 0,
     this.viewsCount = 0,
+    this.saleStartDate,
     this.saleEndDate,
+    this.dealStatus,
   }) : _image = image,
        _images = images,
        _categoryIds = categoryIds,
@@ -64,8 +66,14 @@ class ProductEntity {
 
   List<int> get categoryIds => _categoryIds ?? const <int>[];
 
+  /// The start date of the sale, if any.
+  final DateTime? saleStartDate;
+
   /// The end date of the sale, if any.
   final DateTime? saleEndDate;
+
+  /// The status of the deal, if any.
+  final String? dealStatus;
 
   /// Whether this product is a variable product (has versions/colors).
   bool get isVariable => type == 'variable' || type == 'variation';
@@ -79,23 +87,45 @@ class ProductEntity {
   /// Whether this product has a sale end date.
   bool get hasSaleEndDate => saleEndDate != null;
 
+  /// Whether the sale is scheduled to start in the future.
+  bool get isSaleScheduled {
+    if (!_hasValidSalePrice) {
+      return false;
+    }
+    final start = saleStartDate;
+    return start != null && start.isAfter(DateTime.now());
+  }
+
   /// Whether the configured sale window has already ended.
   bool get isSaleExpired {
+    if (!_hasValidSalePrice) {
+      return false;
+    }
     final endDate = saleEndDate;
     return endDate != null && !endDate.isAfter(DateTime.now());
   }
 
-  /// Whether the sale price is currently valid.
+  /// Whether the sale price is currently valid and active.
   bool get isSaleActive {
     if (!_hasValidSalePrice) {
       return false;
     }
-
+    if (!inStock) {
+      return false;
+    }
+    final now = DateTime.now();
+    final start = saleStartDate;
+    if (start != null && start.isAfter(now)) {
+      return false;
+    }
     final endDate = saleEndDate;
-    return endDate == null || endDate.isAfter(DateTime.now());
+    if (endDate != null && !endDate.isAfter(now)) {
+      return false;
+    }
+    return true;
   }
 
-  /// Whether this product currently has a discount.
+  /// Whether this product currently has an active discount.
   bool get isOnSale => isSaleActive;
 
   /// Alias for isOnSale for clearer naming.
@@ -107,21 +137,12 @@ class ProductEntity {
     return (((regularPrice - salePrice!) / regularPrice) * 100).floor();
   }
 
-  /// The price that should be charged (sale price when available, else price).
+  /// The price that should be charged (sale price when active, else regular price/original price).
   double get effectivePrice {
-    if (isOnSale) {
+    if (isSaleActive) {
       return salePrice!;
     }
-
-    if (isSaleExpired && regularPrice > 0) {
-      return regularPrice;
-    }
-
-    if (price > 0) {
-      return price;
-    }
-
-    return regularPrice;
+    return regularPrice > 0 ? regularPrice : price;
   }
 
   /// The savings amount (0 if not on sale).
@@ -208,3 +229,6 @@ class ProductEntity {
   @override
   String toString() => 'ProductEntity(id: $id, name: $name, price: $price)';
 }
+
+
+

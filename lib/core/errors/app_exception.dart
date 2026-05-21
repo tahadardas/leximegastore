@@ -43,3 +43,6 @@ class TimeoutException extends AppException {
 class UnknownException extends AppException {
   const UnknownException({super.message = 'حدث خطأ غير متوقع', super.data});
 }
+
+
+

@@ -324,3 +324,6 @@ abstract class _CategoryModel implements CategoryModel {
   _$$CategoryModelImplCopyWith<_$CategoryModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+
+

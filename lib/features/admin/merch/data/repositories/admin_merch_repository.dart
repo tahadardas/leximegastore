@@ -121,6 +121,10 @@ class AdminMerchRepository {
     );
   }
 
+  Future<void> deleteFlashDeal(int productId) {
+    return _remote.deleteFlashDeal(productId);
+  }
+
   Future<List<AdminReview>> getReviews({required String status, int page = 1}) {
     return _remote.getReviews(status: status, page: page);
   }
@@ -129,3 +133,6 @@ class AdminMerchRepository {
     return _remote.updateReviewStatus(id: id, status: status);
   }
 }
+
+
+

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 
 import '../../../design_system/lexi_tokens.dart';
 import '../../../design_system/lexi_typography.dart';
@@ -48,8 +48,8 @@ class SearchCategoryChip extends StatelessWidget {
                     errorWidget: Container(
                       color: LexiColors.neutral100,
                       alignment: Alignment.center,
-                      child: const FaIcon(
-                        FontAwesomeIcons.shapes,
+                      child: const Icon(
+                        Icons.category,
                         size: 12,
                         color: LexiColors.neutral500,
                       ),
@@ -77,3 +77,6 @@ class SearchCategoryChip extends StatelessWidget {
     );
   }
 }
+
+
+

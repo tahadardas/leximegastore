@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/session/app_session.dart';
@@ -164,7 +164,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: _openCreateTicket,
-                icon: const FaIcon(FontAwesomeIcons.plus, size: 15),
+                icon: const Icon(Icons.add, size: 15),
                 label: const Text('إنشاء تذكرة'),
               ),
             ),
@@ -245,8 +245,8 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                                         },
                                         icon: const Icon(Icons.share_outlined),
                                       ),
-                                      const FaIcon(
-                                        FontAwesomeIcons.chevronLeft,
+                                      const Icon(
+                                        Icons.chevron_left,
                                         size: 14,
                                       ),
                                     ],
@@ -319,8 +319,8 @@ class _EmptySupportTickets extends StatelessWidget {
       children: [
         const SizedBox(height: 120),
         const Center(
-          child: FaIcon(
-            FontAwesomeIcons.inbox,
+          child: Icon(
+            Icons.inbox,
             size: 40,
             color: LexiColors.neutral500,
           ),
@@ -340,7 +340,7 @@ class _EmptySupportTickets extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.lg),
           child: ElevatedButton.icon(
             onPressed: onCreateTap,
-            icon: const FaIcon(FontAwesomeIcons.plus, size: 14),
+            icon: const Icon(Icons.add, size: 14),
             label: const Text('إنشاء تذكرة'),
           ),
         ),
@@ -348,3 +348,6 @@ class _EmptySupportTickets extends StatelessWidget {
     );
   }
 }
+
+
+

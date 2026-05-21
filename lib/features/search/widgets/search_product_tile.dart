@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 
 import '../../../core/utils/currency_formatter.dart';
 import '../../../design_system/lexi_tokens.dart';
@@ -117,8 +117,8 @@ class SearchProductTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      const FaIcon(
-                        FontAwesomeIcons.solidStar,
+                      const Icon(
+                        Icons.star,
                         size: 11,
                         color: Color(0xFFFFB400),
                       ),
@@ -152,3 +152,6 @@ class SearchProductTile extends StatelessWidget {
     );
   }
 }
+
+
+

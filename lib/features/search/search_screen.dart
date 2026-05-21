@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../app/router/app_routes.dart';
@@ -457,8 +457,8 @@ class _TrendingSearchesSection extends StatelessWidget {
                 .map((value) {
                   return ActionChip(
                     onPressed: () => onSearchTap(value),
-                    avatar: const FaIcon(
-                      FontAwesomeIcons.fire,
+                    avatar: const Icon(
+                      Icons.local_fire_department,
                       size: 14,
                       color: LexiCommercialColors.discountRed,
                     ),
@@ -692,3 +692,6 @@ class _SearchProductSkeletonRow extends StatelessWidget {
     );
   }
 }
+
+
+

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:quickalert/quickalert.dart';
 
 import '../../../../../core/errors/user_friendly_errors.dart';
@@ -127,17 +127,17 @@ class _StoreIntelligencePageState extends ConsumerState<StoreIntelligencePage> {
             children: [
               const ListTile(title: Text('اختر القسم المراد التثبيت فيه')),
               ListTile(
-                leading: const FaIcon(FontAwesomeIcons.bolt, size: 16),
+                leading: const Icon(Icons.flash_on, size: 16),
                 title: const Text('عروض البرق'),
                 onTap: () => Navigator.of(context).pop('flash_deals'),
               ),
               ListTile(
-                leading: const FaIcon(FontAwesomeIcons.fire, size: 16),
+                leading: const Icon(Icons.local_fire_department, size: 16),
                 title: const Text('المنتجات الرائجة'),
                 onTap: () => Navigator.of(context).pop('trending'),
               ),
               ListTile(
-                leading: const FaIcon(FontAwesomeIcons.trophy, size: 16),
+                leading: const Icon(Icons.emoji_events, size: 16),
                 title: const Text('الأكثر مبيعًا'),
                 onTap: () => Navigator.of(context).pop('best_seller'),
               ),
@@ -158,7 +158,7 @@ class _StoreIntelligencePageState extends ConsumerState<StoreIntelligencePage> {
         floatingActionButton: FloatingActionButton.small(
           heroTag: 'intel_refresh',
           onPressed: _refreshAll,
-          child: const FaIcon(FontAwesomeIcons.arrowsRotate, size: 16),
+          child: const Icon(Icons.refresh, size: 16),
         ),
         body: Column(
           children: [
@@ -267,37 +267,37 @@ class _OverviewTab extends ConsumerWidget {
                     _KpiCard(
                       title: 'الجلسات',
                       value: overview.sessions.toString(),
-                      icon: FontAwesomeIcons.users,
+                      icon: Icons.people,
                       color: LexiColors.info,
                     ),
                     _KpiCard(
                       title: 'مشاهدات المنتجات',
                       value: overview.productViews.toString(),
-                      icon: FontAwesomeIcons.eye,
+                      icon: Icons.visibility,
                       color: LexiColors.brandBlack,
                     ),
                     _KpiCard(
                       title: 'الإضافة للسلة',
                       value: overview.addToCart.toString(),
-                      icon: FontAwesomeIcons.cartShopping,
+                      icon: Icons.shopping_cart,
                       color: LexiColors.warning,
                     ),
                     _KpiCard(
                       title: 'بدء الدفع',
                       value: overview.checkoutStart.toString(),
-                      icon: FontAwesomeIcons.cashRegister,
+                      icon: Icons.receipt,
                       color: LexiColors.info,
                     ),
                     _KpiCard(
                       title: 'المشتريات',
                       value: overview.purchases.toString(),
-                      icon: FontAwesomeIcons.receipt,
+                      icon: Icons.receipt,
                       color: LexiColors.success,
                     ),
                     _KpiCard(
                       title: 'الإيراد',
                       value: CurrencyFormatter.formatAmount(overview.revenue),
-                      icon: FontAwesomeIcons.coins,
+                      icon: Icons.attach_money,
                       color: LexiColors.brandPrimary,
                     ),
                   ],
@@ -461,8 +461,8 @@ class _OpportunitiesTab extends ConsumerWidget {
                                   Expanded(
                                     child: OutlinedButton.icon(
                                       onPressed: () => onCreateDraft(item),
-                                      icon: const FaIcon(
-                                        FontAwesomeIcons.wandMagicSparkles,
+                                      icon: const Icon(
+                                        Icons.auto_fix_high,
                                         size: 14,
                                       ),
                                       label: const Text('إنشاء عرض تجريبي'),
@@ -473,8 +473,8 @@ class _OpportunitiesTab extends ConsumerWidget {
                                     child: ElevatedButton.icon(
                                       onPressed: () =>
                                           onPinHome(item.productId),
-                                      icon: const FaIcon(
-                                        FontAwesomeIcons.thumbtack,
+                                      icon: const Icon(
+                                        Icons.push_pin,
                                         size: 14,
                                       ),
                                       label: const Text('تثبيت في الرئيسية'),
@@ -579,7 +579,7 @@ class _SearchTab extends ConsumerWidget {
                     (item) => _SimpleStatTile(
                       title: item.query,
                       value: '${item.searches} مرة',
-                      icon: FontAwesomeIcons.magnifyingGlass,
+                      icon: Icons.search,
                     ),
                   ),
                 const SizedBox(height: LexiSpacing.md),
@@ -593,7 +593,7 @@ class _SearchTab extends ConsumerWidget {
                       title: item.query,
                       value:
                           '${item.zeroResults} بدون نتائج • ${item.searches} بحث',
-                      icon: FontAwesomeIcons.circleExclamation,
+                      icon: Icons.error,
                       iconColor: LexiColors.warning,
                     ),
                   ),
@@ -820,10 +820,10 @@ class _ConversionCompareCard extends StatelessWidget {
 
     return Card(
       child: ListTile(
-        leading: FaIcon(
+        leading: Icon(
           trendUp
-              ? FontAwesomeIcons.arrowTrendUp
-              : FontAwesomeIcons.arrowTrendDown,
+              ? Icons.trending_up
+              : Icons.trending_down,
           color: trendUp ? LexiColors.success : LexiColors.error,
           size: 16,
         ),
@@ -858,22 +858,22 @@ class _RatePanel extends StatelessWidget {
             _SimpleStatTile(
               title: 'معدل التحويل',
               value: '${(overview.conversionRate * 100).toStringAsFixed(2)}%',
-              icon: FontAwesomeIcons.percent,
+              icon: Icons.percent,
             ),
             _SimpleStatTile(
               title: 'معدل الإضافة للسلة',
               value: '${(overview.addToCartRate * 100).toStringAsFixed(2)}%',
-              icon: FontAwesomeIcons.cartPlus,
+              icon: Icons.add_shopping_cart,
             ),
             _SimpleStatTile(
               title: 'معدل بدء الدفع',
               value: '${(overview.checkoutRate * 100).toStringAsFixed(2)}%',
-              icon: FontAwesomeIcons.cashRegister,
+              icon: Icons.receipt,
             ),
             _SimpleStatTile(
               title: 'متوسط قيمة الطلب',
               value: CurrencyFormatter.formatAmount(overview.avgOrderValue),
-              icon: FontAwesomeIcons.moneyBillTrendUp,
+              icon: Icons.trending_up,
             ),
           ],
         ),
@@ -903,7 +903,7 @@ class _KpiCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            FaIcon(icon, color: color, size: 16),
+            Icon(icon, color: color, size: 16),
             const SizedBox(height: LexiSpacing.xs),
             Text(
               value,
@@ -1017,7 +1017,7 @@ class _SimpleStatTile extends StatelessWidget {
       dense: true,
       visualDensity: const VisualDensity(vertical: -2),
       contentPadding: EdgeInsets.zero,
-      leading: FaIcon(icon, size: 14, color: iconColor),
+      leading: Icon(icon, size: 14, color: iconColor),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(
         value,
@@ -1091,3 +1091,6 @@ class _ErrorCard extends StatelessWidget {
     );
   }
 }
+
+
+

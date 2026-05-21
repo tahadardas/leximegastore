@@ -448,3 +448,6 @@ class AppLockService extends ChangeNotifier {
 final appLockServiceProvider = ChangeNotifierProvider<AppLockService>((ref) {
   throw UnimplementedError('appLockServiceProvider must be overridden in main');
 });
+
+
+

@@ -136,7 +136,7 @@ _$AdminOrderItemImpl _$$AdminOrderItemImplFromJson(Map<String, dynamic> json) =>
       subtotal: (json['subtotal'] as num?)?.toDouble() ?? 0,
       total: (json['total'] as num).toDouble(),
       image: json['image'] as String? ?? '',
-      variationLabel: json['variation_label'] as String?,
+      variationLabel: _readVariationLabel(json, 'variation_label') as String?,
     );
 
 Map<String, dynamic> _$$AdminOrderItemImplToJson(
@@ -176,3 +176,6 @@ Map<String, dynamic> _$$AdminOrdersResponseImplToJson(
   'total': instance.total,
   'total_pages': instance.totalPages,
 };
+
+
+

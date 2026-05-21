@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 
 import '../../../design_system/lexi_tokens.dart';
 import '../../../design_system/lexi_typography.dart';
@@ -56,13 +56,13 @@ class CategoryParentTile extends StatelessWidget {
                                   imageUrl: category.image,
                                   fit: BoxFit.cover,
                                   errorWidget: const Icon(
-                                    FontAwesomeIcons.shapes,
+                                    Icons.category,
                                     size: 18,
                                     color: LexiColors.neutral400,
                                   ),
                                 )
                               : const Icon(
-                                  FontAwesomeIcons.shapes,
+                                  Icons.category,
                                   size: 18,
                                   color: LexiColors.neutral400,
                                 ),
@@ -120,3 +120,6 @@ class CategoryParentTile extends StatelessWidget {
     );
   }
 }
+
+
+

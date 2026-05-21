@@ -4,7 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -1000,7 +1000,7 @@ class _SearchHeader extends StatelessWidget {
       child: Row(
         children: [
           _TopIconButton(
-            icon: FontAwesomeIcons.barsStaggered,
+            icon: Icons.menu,
             onTap: onMenuTap,
             tooltip: 'القائمة',
           ),
@@ -1087,7 +1087,7 @@ class _TopIconButton extends StatelessWidget {
             width: 44,
             height: 44,
             child: Center(
-              child: FaIcon(icon, size: 18, color: LexiColors.darkBlack),
+              child: Icon(icon, size: 18, color: LexiColors.darkBlack),
             ),
           ),
         ),
@@ -1302,8 +1302,8 @@ class _HomeCategoryItem extends StatelessWidget {
                     child: ClipOval(
                       child: (category.image ?? '').trim().isEmpty
                           ? Center(
-                              child: FaIcon(
-                                FontAwesomeIcons.shapes,
+                              child: Icon(
+                                Icons.category,
                                 size: 18,
                                 color: LexiColors.primaryYellow.withValues(
                                   alpha: 0.8,
@@ -1415,8 +1415,8 @@ class _HomeCategoryChildrenDropdown extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const FaIcon(
-                    FontAwesomeIcons.tag,
+                  const Icon(
+                    Icons.local_offer,
                     size: 12,
                     color: LexiColors.gray500,
                   ),
@@ -1599,3 +1599,6 @@ class _HomeAppBar extends StatelessWidget {
     );
   }
 }
+
+
+

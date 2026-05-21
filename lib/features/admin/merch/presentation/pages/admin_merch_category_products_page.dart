@@ -198,11 +198,8 @@ class _AdminMerchCategoryProductsPageState
     return ReorderableListView.builder(
       padding: const EdgeInsets.all(12),
       itemCount: pinned.length,
-      onReorder: (oldIndex, newIndex) {
+      onReorderItem: (oldIndex, newIndex) {
         setState(() {
-          if (newIndex > oldIndex) {
-            newIndex -= 1;
-          }
           final moved = pinned.removeAt(oldIndex);
           pinned.insert(newIndex, moved);
           final others = _working.where((item) => !item.pinned).toList();
@@ -229,11 +226,8 @@ class _AdminMerchCategoryProductsPageState
     return ReorderableListView.builder(
       padding: const EdgeInsets.all(12),
       itemCount: others.length,
-      onReorder: (oldIndex, newIndex) {
+      onReorderItem: (oldIndex, newIndex) {
         setState(() {
-          if (newIndex > oldIndex) {
-            newIndex -= 1;
-          }
           final moved = others.removeAt(oldIndex);
           others.insert(newIndex, moved);
           final pinned = _working.where((item) => item.pinned).toList();
@@ -383,3 +377,6 @@ class _SimpleError extends StatelessWidget {
     );
   }
 }
+
+
+

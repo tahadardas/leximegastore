@@ -1489,7 +1489,7 @@ mixin _$AdminOrderItem {
   double get subtotal => throw _privateConstructorUsedError;
   double get total => throw _privateConstructorUsedError;
   String get image => throw _privateConstructorUsedError;
-  @JsonKey(name: 'variation_label')
+  @JsonKey(name: 'variation_label', readValue: _readVariationLabel)
   String? get variationLabel => throw _privateConstructorUsedError;
 
   /// Serializes this AdminOrderItem to a JSON map.
@@ -1518,7 +1518,8 @@ abstract class $AdminOrderItemCopyWith<$Res> {
     double subtotal,
     double total,
     String image,
-    @JsonKey(name: 'variation_label') String? variationLabel,
+    @JsonKey(name: 'variation_label', readValue: _readVariationLabel)
+    String? variationLabel,
   });
 }
 
@@ -1609,7 +1610,8 @@ abstract class _$$AdminOrderItemImplCopyWith<$Res>
     double subtotal,
     double total,
     String image,
-    @JsonKey(name: 'variation_label') String? variationLabel,
+    @JsonKey(name: 'variation_label', readValue: _readVariationLabel)
+    String? variationLabel,
   });
 }
 
@@ -1692,7 +1694,8 @@ class _$AdminOrderItemImpl implements _AdminOrderItem {
     this.subtotal = 0,
     required this.total,
     this.image = '',
-    @JsonKey(name: 'variation_label') this.variationLabel,
+    @JsonKey(name: 'variation_label', readValue: _readVariationLabel)
+    this.variationLabel,
   });
 
   factory _$AdminOrderItemImpl.fromJson(Map<String, dynamic> json) =>
@@ -1720,7 +1723,7 @@ class _$AdminOrderItemImpl implements _AdminOrderItem {
   @JsonKey()
   final String image;
   @override
-  @JsonKey(name: 'variation_label')
+  @JsonKey(name: 'variation_label', readValue: _readVariationLabel)
   final String? variationLabel;
 
   @override
@@ -1789,7 +1792,8 @@ abstract class _AdminOrderItem implements AdminOrderItem {
     final double subtotal,
     required final double total,
     final String image,
-    @JsonKey(name: 'variation_label') final String? variationLabel,
+    @JsonKey(name: 'variation_label', readValue: _readVariationLabel)
+    final String? variationLabel,
   }) = _$AdminOrderItemImpl;
 
   factory _AdminOrderItem.fromJson(Map<String, dynamic> json) =
@@ -1813,7 +1817,7 @@ abstract class _AdminOrderItem implements AdminOrderItem {
   @override
   String get image;
   @override
-  @JsonKey(name: 'variation_label')
+  @JsonKey(name: 'variation_label', readValue: _readVariationLabel)
   String? get variationLabel;
 
   /// Create a copy of AdminOrderItem
@@ -2090,3 +2094,6 @@ abstract class _AdminOrdersResponse implements AdminOrdersResponse {
   _$$AdminOrdersResponseImplCopyWith<_$AdminOrdersResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+
+

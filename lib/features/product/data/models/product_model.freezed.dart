@@ -59,9 +59,17 @@ mixin _$ProductModel {
   @JsonKey(name: 'short_description')
   String get shortDescription => throw _privateConstructorUsedError;
 
+  /// Sale start date timestamp (seconds since epoch).
+  @JsonKey(name: 'date_on_sale_from')
+  int? get dateOnSaleFrom => throw _privateConstructorUsedError;
+
   /// Sale end date timestamp (seconds since epoch).
   @JsonKey(name: 'date_on_sale_to')
   int? get dateOnSaleTo => throw _privateConstructorUsedError;
+
+  /// Derived or API deal status ('scheduled', 'active', 'expired', or null).
+  @JsonKey(name: 'deal_status')
+  String? get dealStatus => throw _privateConstructorUsedError;
 
   /// Total number of wishlist additions.
   @JsonKey(name: 'wishlist_count')
@@ -123,7 +131,9 @@ abstract class $ProductModelCopyWith<$Res> {
     @JsonKey(name: 'in_stock') bool inStock,
     String description,
     @JsonKey(name: 'short_description') String shortDescription,
+    @JsonKey(name: 'date_on_sale_from') int? dateOnSaleFrom,
     @JsonKey(name: 'date_on_sale_to') int? dateOnSaleTo,
+    @JsonKey(name: 'deal_status') String? dealStatus,
     @JsonKey(name: 'wishlist_count') int wishlistCount,
     @JsonKey(name: 'brand_id') int? brandId,
     @JsonKey(name: 'brand_name') String brandName,
@@ -163,7 +173,9 @@ class _$ProductModelCopyWithImpl<$Res, $Val extends ProductModel>
     Object? inStock = null,
     Object? description = null,
     Object? shortDescription = null,
+    Object? dateOnSaleFrom = freezed,
     Object? dateOnSaleTo = freezed,
+    Object? dealStatus = freezed,
     Object? wishlistCount = null,
     Object? brandId = freezed,
     Object? brandName = null,
@@ -227,10 +239,18 @@ class _$ProductModelCopyWithImpl<$Res, $Val extends ProductModel>
                 ? _value.shortDescription
                 : shortDescription // ignore: cast_nullable_to_non_nullable
                       as String,
+            dateOnSaleFrom: freezed == dateOnSaleFrom
+                ? _value.dateOnSaleFrom
+                : dateOnSaleFrom // ignore: cast_nullable_to_non_nullable
+                      as int?,
             dateOnSaleTo: freezed == dateOnSaleTo
                 ? _value.dateOnSaleTo
                 : dateOnSaleTo // ignore: cast_nullable_to_non_nullable
                       as int?,
+            dealStatus: freezed == dealStatus
+                ? _value.dealStatus
+                : dealStatus // ignore: cast_nullable_to_non_nullable
+                      as String?,
             wishlistCount: null == wishlistCount
                 ? _value.wishlistCount
                 : wishlistCount // ignore: cast_nullable_to_non_nullable
@@ -292,7 +312,9 @@ abstract class _$$ProductModelImplCopyWith<$Res>
     @JsonKey(name: 'in_stock') bool inStock,
     String description,
     @JsonKey(name: 'short_description') String shortDescription,
+    @JsonKey(name: 'date_on_sale_from') int? dateOnSaleFrom,
     @JsonKey(name: 'date_on_sale_to') int? dateOnSaleTo,
+    @JsonKey(name: 'deal_status') String? dealStatus,
     @JsonKey(name: 'wishlist_count') int wishlistCount,
     @JsonKey(name: 'brand_id') int? brandId,
     @JsonKey(name: 'brand_name') String brandName,
@@ -331,7 +353,9 @@ class __$$ProductModelImplCopyWithImpl<$Res>
     Object? inStock = null,
     Object? description = null,
     Object? shortDescription = null,
+    Object? dateOnSaleFrom = freezed,
     Object? dateOnSaleTo = freezed,
+    Object? dealStatus = freezed,
     Object? wishlistCount = null,
     Object? brandId = freezed,
     Object? brandName = null,
@@ -395,10 +419,18 @@ class __$$ProductModelImplCopyWithImpl<$Res>
             ? _value.shortDescription
             : shortDescription // ignore: cast_nullable_to_non_nullable
                   as String,
+        dateOnSaleFrom: freezed == dateOnSaleFrom
+            ? _value.dateOnSaleFrom
+            : dateOnSaleFrom // ignore: cast_nullable_to_non_nullable
+                  as int?,
         dateOnSaleTo: freezed == dateOnSaleTo
             ? _value.dateOnSaleTo
             : dateOnSaleTo // ignore: cast_nullable_to_non_nullable
                   as int?,
+        dealStatus: freezed == dealStatus
+            ? _value.dealStatus
+            : dealStatus // ignore: cast_nullable_to_non_nullable
+                  as String?,
         wishlistCount: null == wishlistCount
             ? _value.wishlistCount
             : wishlistCount // ignore: cast_nullable_to_non_nullable
@@ -453,7 +485,9 @@ class _$ProductModelImpl implements _ProductModel {
     @JsonKey(name: 'in_stock') this.inStock = true,
     this.description = '',
     @JsonKey(name: 'short_description') this.shortDescription = '',
+    @JsonKey(name: 'date_on_sale_from') this.dateOnSaleFrom,
     @JsonKey(name: 'date_on_sale_to') this.dateOnSaleTo,
+    @JsonKey(name: 'deal_status') this.dealStatus,
     @JsonKey(name: 'wishlist_count') this.wishlistCount = 0,
     @JsonKey(name: 'brand_id') this.brandId,
     @JsonKey(name: 'brand_name') this.brandName = '',
@@ -539,10 +573,20 @@ class _$ProductModelImpl implements _ProductModel {
   @JsonKey(name: 'short_description')
   final String shortDescription;
 
+  /// Sale start date timestamp (seconds since epoch).
+  @override
+  @JsonKey(name: 'date_on_sale_from')
+  final int? dateOnSaleFrom;
+
   /// Sale end date timestamp (seconds since epoch).
   @override
   @JsonKey(name: 'date_on_sale_to')
   final int? dateOnSaleTo;
+
+  /// Derived or API deal status ('scheduled', 'active', 'expired', or null).
+  @override
+  @JsonKey(name: 'deal_status')
+  final String? dealStatus;
 
   /// Total number of wishlist additions.
   @override
@@ -593,7 +637,7 @@ class _$ProductModelImpl implements _ProductModel {
 
   @override
   String toString() {
-    return 'ProductModel(id: $id, name: $name, price: $price, regularPrice: $regularPrice, salePrice: $salePrice, image: $image, images: $images, cardImages: $cardImages, rating: $rating, reviewsCount: $reviewsCount, inStock: $inStock, description: $description, shortDescription: $shortDescription, dateOnSaleTo: $dateOnSaleTo, wishlistCount: $wishlistCount, brandId: $brandId, brandName: $brandName, categoryIds: $categoryIds, type: $type, createdAt: $createdAt, salesCount: $salesCount, viewsCount: $viewsCount)';
+    return 'ProductModel(id: $id, name: $name, price: $price, regularPrice: $regularPrice, salePrice: $salePrice, image: $image, images: $images, cardImages: $cardImages, rating: $rating, reviewsCount: $reviewsCount, inStock: $inStock, description: $description, shortDescription: $shortDescription, dateOnSaleFrom: $dateOnSaleFrom, dateOnSaleTo: $dateOnSaleTo, dealStatus: $dealStatus, wishlistCount: $wishlistCount, brandId: $brandId, brandName: $brandName, categoryIds: $categoryIds, type: $type, createdAt: $createdAt, salesCount: $salesCount, viewsCount: $viewsCount)';
   }
 
   @override
@@ -622,8 +666,12 @@ class _$ProductModelImpl implements _ProductModel {
                 other.description == description) &&
             (identical(other.shortDescription, shortDescription) ||
                 other.shortDescription == shortDescription) &&
+            (identical(other.dateOnSaleFrom, dateOnSaleFrom) ||
+                other.dateOnSaleFrom == dateOnSaleFrom) &&
             (identical(other.dateOnSaleTo, dateOnSaleTo) ||
                 other.dateOnSaleTo == dateOnSaleTo) &&
+            (identical(other.dealStatus, dealStatus) ||
+                other.dealStatus == dealStatus) &&
             (identical(other.wishlistCount, wishlistCount) ||
                 other.wishlistCount == wishlistCount) &&
             (identical(other.brandId, brandId) || other.brandId == brandId) &&
@@ -658,7 +706,9 @@ class _$ProductModelImpl implements _ProductModel {
     inStock,
     description,
     shortDescription,
+    dateOnSaleFrom,
     dateOnSaleTo,
+    dealStatus,
     wishlistCount,
     brandId,
     brandName,
@@ -693,7 +743,9 @@ abstract class _ProductModel implements ProductModel {
     @JsonKey(name: 'in_stock') final bool inStock,
     final String description,
     @JsonKey(name: 'short_description') final String shortDescription,
+    @JsonKey(name: 'date_on_sale_from') final int? dateOnSaleFrom,
     @JsonKey(name: 'date_on_sale_to') final int? dateOnSaleTo,
+    @JsonKey(name: 'deal_status') final String? dealStatus,
     @JsonKey(name: 'wishlist_count') final int wishlistCount,
     @JsonKey(name: 'brand_id') final int? brandId,
     @JsonKey(name: 'brand_name') final String brandName,
@@ -759,10 +811,20 @@ abstract class _ProductModel implements ProductModel {
   @JsonKey(name: 'short_description')
   String get shortDescription;
 
+  /// Sale start date timestamp (seconds since epoch).
+  @override
+  @JsonKey(name: 'date_on_sale_from')
+  int? get dateOnSaleFrom;
+
   /// Sale end date timestamp (seconds since epoch).
   @override
   @JsonKey(name: 'date_on_sale_to')
   int? get dateOnSaleTo;
+
+  /// Derived or API deal status ('scheduled', 'active', 'expired', or null).
+  @override
+  @JsonKey(name: 'deal_status')
+  String? get dealStatus;
 
   /// Total number of wishlist additions.
   @override
@@ -811,3 +873,6 @@ abstract class _ProductModel implements ProductModel {
   _$$ProductModelImplCopyWith<_$ProductModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+
+

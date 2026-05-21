@@ -26,3 +26,6 @@ Future<bool> showLocationPermissionRationaleDialog(BuildContext context) async {
 
   return result ?? false;
 }
+
+
+

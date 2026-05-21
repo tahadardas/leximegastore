@@ -244,3 +244,6 @@ class _ShippingRateCacheEntry {
 
   const _ShippingRateCacheEntry({required this.rate, required this.savedAt});
 }
+
+
+

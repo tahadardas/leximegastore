@@ -272,7 +272,7 @@ class HomeSectionsRemoteDatasource {
         continue;
       }
       final product = ProductModel.fromJson(item).toEntity();
-      if (isTimeSensitiveSection && !product.hasDiscount) {
+      if (isTimeSensitiveSection && !product.isSaleActive) {
         continue;
       }
       items.add(product);
@@ -308,7 +308,7 @@ class HomeSectionsRemoteDatasource {
 
     for (final item in products) {
       final product = ProductModel.fromJson(item).toEntity();
-      if (product.hasDiscount) {
+      if (product.isSaleActive) {
         deals.add(item);
       }
       if (deals.length >= 24) {
@@ -397,3 +397,6 @@ class HomeSectionsRemoteDatasource {
     return jsonDecode(jsonEncode(payload));
   }
 }
+
+
+

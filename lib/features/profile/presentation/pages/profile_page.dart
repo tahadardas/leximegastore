@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
@@ -66,35 +66,35 @@ class ProfilePage extends ConsumerWidget {
     final actions = <_ActionData>[
       if (isLoggedIn)
         _ActionData(
-          icon: FontAwesomeIcons.userPen,
+          icon: Icons.manage_accounts_outlined,
           title: 'تحديث البيانات',
           subtitle: 'تعديل العنوان ورقم الهاتف وبيانات الحساب',
           onTap: () => context.push('/profile/update'),
         ),
       if (isLoggedIn)
         _ActionData(
-          icon: FontAwesomeIcons.trashCan,
+          icon: Icons.delete_outline,
           title: 'حذف الحساب',
           subtitle: 'طلب حذف الحساب من الخادم بشكل نهائي',
           onTap: () => _startDeleteAccountFlow(context, ref),
         ),
       if (!isLoggedIn)
         _ActionData(
-          icon: FontAwesomeIcons.rightToBracket,
+          icon: Icons.login,
           title: 'تسجيل الدخول',
           subtitle: 'الدخول إلى حسابك لاستخدام بياناتك مباشرة عند الطلب',
           onTap: () => context.push('/login'),
         ),
       if (!isLoggedIn)
         _ActionData(
-          icon: FontAwesomeIcons.userPlus,
+          icon: Icons.person_add_outlined,
           title: 'إنشاء حساب',
           subtitle: 'سجّل حساباً جديداً إذا لم يكن لديك حساب',
           onTap: () => context.push('/register'),
         ),
       if (isLoggedIn)
         _ActionData(
-          icon: FontAwesomeIcons.rightFromBracket,
+          icon: Icons.logout,
           title: 'تسجيل الخروج',
           subtitle: 'إنهاء الجلسة الحالية',
           onTap: () async {
@@ -391,7 +391,7 @@ class _QuickActions extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      FaIcon(
+                      Icon(
                         item.icon,
                         color: LexiColors.brandPrimary,
                         size: LexiIcons.secondarySize,
@@ -487,7 +487,7 @@ class _ProfileHeader extends StatelessWidget {
             IconButton(
               tooltip: context.l10n.profileSupportTooltip,
               onPressed: onOpenSupport,
-              icon: const FaIcon(
+              icon: const Icon(
                 LexiIcons.support,
                 size: LexiIcons.secondarySize,
               ),
@@ -586,7 +586,7 @@ class _SettingsCard extends ConsumerWidget {
         children: [
           ListTile(
             leading: const Icon(
-              FontAwesomeIcons.shieldHalved,
+              Icons.security,
               color: LexiColors.neutral600,
             ),
             title: Text('الأمان', style: LexiTypography.labelLg),
@@ -596,7 +596,7 @@ class _SettingsCard extends ConsumerWidget {
           ListTile(
             onTap: onLanguageTap,
             leading: const Icon(
-              FontAwesomeIcons.language,
+              Icons.language,
               color: LexiColors.neutral600,
             ),
             title: Text('اللغة العربية', style: LexiTypography.bodyMd),
@@ -668,7 +668,7 @@ class _ProfileActionTile extends StatelessWidget {
         padding: EdgeInsets.zero,
         onTap: onTap,
         child: ListTile(
-          leading: FaIcon(
+          leading: Icon(
             icon,
             color: LexiColors.brandPrimary,
             size: LexiIcons.secondarySize,
@@ -685,3 +685,6 @@ class _ProfileActionTile extends StatelessWidget {
     );
   }
 }
+
+
+

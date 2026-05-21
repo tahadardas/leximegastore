@@ -12,3 +12,6 @@ abstract class LexiStyleColors {
   static const border = Color(0xFFE5E5E5);
   static const Color primaryPurple = Color(0xFF7C3AED);
 }
+
+
+

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
@@ -46,8 +46,8 @@ class WishlistPage extends ConsumerWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const FaIcon(
-                      FontAwesomeIcons.heartCrack,
+                    const Icon(
+                      Icons.heart_broken,
                       size: 64,
                       color: LexiColors.neutral300,
                     ),
@@ -146,3 +146,6 @@ class WishlistPage extends ConsumerWidget {
     );
   }
 }
+
+
+

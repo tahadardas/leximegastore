@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../design_system/lexi_tokens.dart';
@@ -368,7 +368,7 @@ class _SortMenuPillButton extends StatelessWidget {
             .toList(growable: false);
       },
       child: _FilterPillButton(
-        icon: FontAwesomeIcons.sliders,
+        icon: Icons.tune,
         label: 'تصفية: ${_labelFor(value)}',
         onTap: () {},
         interactive: false,
@@ -422,7 +422,7 @@ class _FilterPillButton extends StatelessWidget {
       ),
       child: Row(
         children: [
-          FaIcon(icon, size: 12, color: LexiColors.neutral700),
+          Icon(icon, size: 12, color: LexiColors.neutral700),
           const SizedBox(width: 6),
           Text(
             label,
@@ -482,3 +482,6 @@ class _SearchResultsSkeleton extends StatelessWidget {
     );
   }
 }
+
+
+

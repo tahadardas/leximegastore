@@ -4,7 +4,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 
 import '../../core/images/image_prefetcher.dart';
 import '../../design_system/lexi_motion.dart';
@@ -258,8 +258,8 @@ class _ProductCardState extends State<ProductCard>
                               scale: pulse,
                               child: LexiIconCircleButton(
                                 icon: widget.isWishlisted
-                                    ? FontAwesomeIcons.solidHeart
-                                    : FontAwesomeIcons.heart,
+                                    ? Icons.favorite
+                                    : Icons.favorite,
                                 iconColor: widget.isWishlisted
                                     ? LexiColors.discountRed
                                     : LexiColors.darkBlack,
@@ -334,8 +334,8 @@ class _ProductCardState extends State<ProductCard>
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const FaIcon(
-                                              FontAwesomeIcons.clock,
+                                            const Icon(
+                                              Icons.schedule,
                                               size: 12,
                                               color: LexiColors.discountRed,
                                             ),
@@ -391,8 +391,8 @@ class _ProductCardState extends State<ProductCard>
                                     const SizedBox(height: 1),
                                     Row(
                                       children: [
-                                        const FaIcon(
-                                          FontAwesomeIcons.solidStar,
+                                        const Icon(
+                                          Icons.star,
                                           size: 12,
                                           color: LexiColors.warning,
                                         ),
@@ -623,8 +623,8 @@ class _ProductCardState extends State<ProductCard>
                       shape: BoxShape.circle,
                     ),
                     child: const Center(
-                      child: FaIcon(
-                        FontAwesomeIcons.cartShopping,
+                      child: Icon(
+                        Icons.shopping_cart,
                         size: 12,
                         color: LexiColors.darkBlack,
                       ),
@@ -725,8 +725,8 @@ class _BrandBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FaIcon(
-            FontAwesomeIcons.chevronLeft,
+          Icon(
+            Icons.chevron_left,
             size: iconSize,
             color: palette.accent,
           ),
@@ -745,8 +745,8 @@ class _BrandBadge extends StatelessWidget {
             ),
           ),
           SizedBox(width: compact ? 4 : 5),
-          FaIcon(
-            FontAwesomeIcons.bagShopping,
+          Icon(
+            Icons.shopping_bag,
             size: iconSize,
             color: palette.accent,
           ),
@@ -852,8 +852,8 @@ class _PopularBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const FaIcon(
-            FontAwesomeIcons.fire,
+          const Icon(
+            Icons.local_fire_department,
             size: 10,
             color: LexiColors.white,
           ),
@@ -871,3 +871,6 @@ class _PopularBadge extends StatelessWidget {
     );
   }
 }
+
+
+

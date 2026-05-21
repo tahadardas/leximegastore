@@ -19,3 +19,6 @@ class HomeSectionEntity {
     this.isActive = true,
   });
 }
+
+
+

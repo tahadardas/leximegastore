@@ -25,3 +25,6 @@ class ShippingRepositoryImpl implements ShippingRepository {
   Future<double> getShippingRate(String cityId) =>
       _datasource.getShippingRate(cityId);
 }
+
+
+

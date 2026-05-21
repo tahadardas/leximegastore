@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
@@ -31,14 +31,14 @@ class LegalHubPage extends StatelessWidget {
             child: Column(
               children: [
                 _LegalTile(
-                  icon: FontAwesomeIcons.shieldHalved,
+                  icon: Icons.security,
                   title: 'سياسة الخصوصية',
                   subtitle: 'ما البيانات التي نجمعها ولماذا وكيف نحميها',
                   onTap: () => context.push(AppRoutePaths.privacyPolicy),
                 ),
                 const Divider(height: 1, color: LexiColors.neutral200),
                 _LegalTile(
-                  icon: FontAwesomeIcons.fileContract,
+                  icon: Icons.description,
                   title: 'شروط الاستخدام',
                   subtitle: 'قواعد استخدام التطبيق والطلبات والدفع والتوصيل',
                   onTap: () => context.push(AppRoutePaths.termsOfUse),
@@ -69,7 +69,7 @@ class _LegalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
-      leading: FaIcon(icon, color: LexiColors.brandBlack, size: 18),
+      leading: Icon(icon, color: LexiColors.brandBlack, size: 18),
       title: Text(title, style: LexiTypography.labelLg),
       subtitle: Text(subtitle, style: LexiTypography.bodySm),
       trailing: const Icon(
@@ -80,3 +80,6 @@ class _LegalTile extends StatelessWidget {
     );
   }
 }
+
+
+

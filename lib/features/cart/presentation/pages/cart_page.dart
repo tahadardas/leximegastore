@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../../../app/router/app_routes.dart';
@@ -53,7 +53,7 @@ class _CartPageState extends ConsumerState<CartPage> {
                     ? IconButton(
                         tooltip: 'إفراغ السلة',
                         onPressed: () => _confirmClear(context, ref),
-                        icon: const FaIcon(FontAwesomeIcons.trashCan, size: 16),
+                        icon: const Icon(Icons.delete_outline, size: 16),
                       )
                     : null,
               ) ??
@@ -157,8 +157,8 @@ class _EmptyCartCommercial extends StatelessWidget {
                 border: Border.all(color: LexiCommercialColors.gray200),
               ),
               child: const Center(
-                child: FaIcon(
-                  FontAwesomeIcons.cartShopping,
+                child: Icon(
+                  Icons.shopping_cart,
                   size: 38,
                   color: LexiCommercialColors.gray500,
                 ),
@@ -177,7 +177,7 @@ class _EmptyCartCommercial extends StatelessWidget {
               width: 180,
               child: ElevatedButton.icon(
                 onPressed: () => context.goNamedSafe(AppRouteNames.home),
-                icon: const FaIcon(FontAwesomeIcons.bagShopping, size: 14),
+                icon: const Icon(Icons.shopping_bag, size: 14),
                 label: const Text('ابدأ التسوق'),
               ),
             ),
@@ -207,8 +207,8 @@ class _CartItemCard extends ConsumerWidget {
           color: LexiCommercialColors.discountRed,
           borderRadius: BorderRadius.circular(LexiCommercialRadius.card),
         ),
-        child: const FaIcon(
-          FontAwesomeIcons.trashCan,
+        child: const Icon(
+          Icons.delete_outline,
           color: LexiCommercialColors.white,
           size: 16,
         ),
@@ -249,16 +249,16 @@ class _CartItemCard extends ConsumerWidget {
                         height: 84,
                         fit: BoxFit.cover,
                         errorWidget: const Center(
-                          child: FaIcon(
-                            FontAwesomeIcons.image,
+                          child: Icon(
+                            Icons.image,
                             size: 16,
                             color: LexiCommercialColors.gray500,
                           ),
                         ),
                       )
                     : const Center(
-                        child: FaIcon(
-                          FontAwesomeIcons.image,
+                        child: Icon(
+                          Icons.image,
                           size: 16,
                           color: LexiCommercialColors.gray500,
                         ),
@@ -337,8 +337,8 @@ class _CartItemCard extends ConsumerWidget {
                   .read(cartControllerProvider.notifier)
                   .removeItem(item.cartKey),
               tooltip: 'إزالة',
-              icon: const FaIcon(
-                FontAwesomeIcons.trash,
+              icon: const Icon(
+                Icons.delete,
                 size: 13,
                 color: LexiCommercialColors.discountRed,
               ),
@@ -368,8 +368,8 @@ class _QtyStepper extends ConsumerWidget {
         children: [
           _StepperButton(
             icon: item.qty > 1
-                ? FontAwesomeIcons.minus
-                : FontAwesomeIcons.trash,
+                ? Icons.remove
+                : Icons.delete,
             iconColor: item.qty > 1
                 ? LexiCommercialColors.darkBlack
                 : LexiCommercialColors.discountRed,
@@ -383,7 +383,7 @@ class _QtyStepper extends ConsumerWidget {
             child: Text('${item.qty}', style: LexiCommercialTypography.title),
           ),
           _StepperButton(
-            icon: FontAwesomeIcons.plus,
+            icon: Icons.add,
             onTap: () => ref
                 .read(cartControllerProvider.notifier)
                 .increment(item.cartKey),
@@ -416,7 +416,7 @@ class _StepperButton extends StatelessWidget {
           width: 30,
           height: 30,
           child: Center(
-            child: FaIcon(
+            child: Icon(
               icon,
               size: 11,
               color: iconColor ?? LexiCommercialColors.darkBlack,
@@ -557,7 +557,7 @@ class _CartCheckoutPanel extends ConsumerWidget {
                           context.pushNamedIfNotCurrent(AppRouteNames.checkout);
                         }
                       : null,
-                  icon: const FaIcon(FontAwesomeIcons.arrowLeftLong, size: 13),
+                  icon: const Icon(Icons.arrow_back, size: 13),
                   label: const Text('إتمام الطلب'),
                 ),
               ),
@@ -640,8 +640,8 @@ class _CouponInput extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            const FaIcon(
-              FontAwesomeIcons.circleCheck,
+            const Icon(
+              Icons.check_circle,
               size: 16,
               color: LexiCommercialColors.successGreen,
             ),
@@ -671,8 +671,8 @@ class _CouponInput extends ConsumerWidget {
                 ref.read(cartControllerProvider.notifier).removeCoupon();
                 controller.clear();
               },
-              icon: const FaIcon(
-                FontAwesomeIcons.xmark,
+              icon: const Icon(
+                Icons.close,
                 size: 16,
                 color: LexiCommercialColors.discountRed,
               ),
@@ -694,8 +694,8 @@ class _CouponInput extends ConsumerWidget {
               hintText: 'أدخل كود الحسم',
               prefixIcon: Padding(
                 padding: EdgeInsets.only(top: 14),
-                child: FaIcon(
-                  FontAwesomeIcons.ticket,
+                child: Icon(
+                  Icons.confirmation_num,
                   size: 14,
                   color: LexiCommercialColors.gray500,
                 ),
@@ -832,3 +832,6 @@ class _CartLoadingSkeleton extends StatelessWidget {
     );
   }
 }
+
+
+

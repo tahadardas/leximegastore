@@ -33,3 +33,6 @@ class LegalSectionCard extends StatelessWidget {
     );
   }
 }
+
+
+

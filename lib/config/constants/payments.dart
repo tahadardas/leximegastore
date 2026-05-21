@@ -16,3 +16,6 @@ class ShamCashConfig {
 
   static const String notesHint = 'اكتب رقم الطلب هنا...';
 }
+
+
+

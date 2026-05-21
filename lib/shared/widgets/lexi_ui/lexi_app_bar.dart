@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../design_system/lexi_tokens.dart';
@@ -66,8 +66,8 @@ class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
           }
           navigator.maybePop();
         },
-        icon: const FaIcon(
-          FontAwesomeIcons.chevronRight,
+        icon: const Icon(
+          Icons.chevron_right,
           size: LexiIconSizes.sm,
           color: LexiColors.brandBlack,
         ),
@@ -113,3 +113,6 @@ class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(showBottomAccent ? 66 : 64);
 }
+
+
+

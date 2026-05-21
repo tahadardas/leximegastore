@@ -91,3 +91,6 @@ Map<String, dynamic> _$$ShamCashVerificationResultImplToJson(
   'status_label_ar': instance.statusLabelAr,
   'message': instance.message,
 };
+
+
+

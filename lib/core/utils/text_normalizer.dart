@@ -148,3 +148,6 @@ class TextNormalizer {
 
   static int _arabicScore(String text) => _arabicChars.allMatches(text).length;
 }
+
+
+

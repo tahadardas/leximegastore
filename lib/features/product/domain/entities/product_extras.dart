@@ -275,3 +275,6 @@ String? _extractVariationImageUrl(dynamic raw) {
 
   return normalizeNullableHttpUrl(raw.toString());
 }
+
+
+

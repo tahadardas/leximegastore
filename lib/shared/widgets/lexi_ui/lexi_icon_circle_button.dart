@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 
 import '../../../design_system/lexi_motion.dart';
 import '../../../design_system/lexi_tokens.dart';
@@ -96,7 +96,7 @@ class _LexiIconCircleButtonState extends State<LexiIconCircleButton> {
               width: widget.size,
               height: widget.size,
               child: Center(
-                child: FaIcon(
+                child: Icon(
                   widget.icon,
                   size: widget.iconSize,
                   color: isEnabled ? widget.iconColor : LexiColors.gray500,
@@ -115,3 +115,6 @@ class _LexiIconCircleButtonState extends State<LexiIconCircleButton> {
     return Tooltip(message: message, child: button);
   }
 }
+
+
+

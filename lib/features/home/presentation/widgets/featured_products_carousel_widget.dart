@@ -131,3 +131,6 @@ class FeaturedProductsCarouselWidget extends StatelessWidget {
     return 0.58;
   }
 }
+
+
+

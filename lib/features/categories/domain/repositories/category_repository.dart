@@ -10,3 +10,6 @@ abstract class CategoryRepository {
   /// Fetches a single category by [id].
   Future<CategoryEntity> getCategoryById(String id, {bool preferCache = true});
 }
+
+
+

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
@@ -101,7 +101,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                 IconButton(
                   tooltip: 'مشاركة',
                   onPressed: () => _shareProduct(state.value!),
-                  icon: const FaIcon(FontAwesomeIcons.shareNodes, size: 17),
+                  icon: const Icon(Icons.share, size: 17),
                 ),
                 IconButton(
                   tooltip: 'المفضلة',
@@ -111,10 +111,10 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                         .read(wishlistControllerProvider.notifier)
                         .toggle(widget.productId, product: state.valueOrNull);
                   },
-                  icon: FaIcon(
+                  icon: Icon(
                     isWishlisted
-                        ? FontAwesomeIcons.solidHeart
-                        : FontAwesomeIcons.heart,
+                        ? Icons.favorite
+                        : Icons.favorite,
                     size: 17,
                     color: isWishlisted
                         ? LexiColors.error
@@ -234,8 +234,8 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                       const SizedBox(height: LexiSpacing.s8),
                       Row(
                         children: [
-                          const FaIcon(
-                            FontAwesomeIcons.solidStar,
+                          const Icon(
+                            Icons.star,
                             size: 14,
                             color: LexiColors.warning,
                           ),
@@ -317,8 +317,8 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                             children: [
                               Row(
                                 children: [
-                                  const FaIcon(
-                                    FontAwesomeIcons.layerGroup,
+                                  const Icon(
+                                    Icons.layers,
                                     color: LexiColors.primaryPurple,
                                     size: 16,
                                   ),
@@ -510,10 +510,10 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                               TextButton.icon(
                                 onPressed: () =>
                                     _onAddReviewPressed(isLoggedIn: isLoggedIn),
-                                icon: FaIcon(
+                                icon: Icon(
                                   isLoggedIn
-                                      ? FontAwesomeIcons.commentDots
-                                      : FontAwesomeIcons.rightToBracket,
+                                      ? Icons.comment
+                                      : Icons.login,
                                   size: 12,
                                 ),
                                 label: Text(
@@ -805,8 +805,8 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                         child: OutlinedButton.icon(
                           onPressed: () =>
                               context.goNamedSafe(AppRouteNames.cart),
-                          icon: const FaIcon(
-                            FontAwesomeIcons.cartShopping,
+                          icon: const Icon(
+                            Icons.shopping_cart,
                             size: 14,
                           ),
                           label: const Text(
@@ -848,7 +848,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                         (isUnavailableForPurchase || hasNoVariationSelected)
                         ? null
                         : () => _addToCart(product: product),
-                    icon: const FaIcon(FontAwesomeIcons.cartPlus, size: 14),
+                    icon: const Icon(Icons.add_shopping_cart, size: 14),
                     label: Text(
                       addToCartLabel,
                       maxLines: 1,
@@ -891,8 +891,8 @@ class _ProductPageState extends ConsumerState<ProductPage> {
             },
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            icon: FaIcon(
-              qty == 1 ? FontAwesomeIcons.trashCan : FontAwesomeIcons.minus,
+            icon: Icon(
+              qty == 1 ? Icons.delete_outline : Icons.remove,
               size: 16,
               color: qty == 1 ? LexiColors.discountRed : LexiColors.textPrimary,
             ),
@@ -918,8 +918,8 @@ class _ProductPageState extends ConsumerState<ProductPage> {
             },
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            icon: const FaIcon(
-              FontAwesomeIcons.plus,
+            icon: const Icon(
+              Icons.add,
               size: 16,
               color: LexiColors.textPrimary,
             ),
@@ -1244,10 +1244,10 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                 onPressed: isSubmitting
                                     ? null
                                     : () => setSheetState(() => rating = value),
-                                icon: FaIcon(
+                                icon: Icon(
                                   value <= rating
-                                      ? FontAwesomeIcons.solidStar
-                                      : FontAwesomeIcons.star,
+                                      ? Icons.star
+                                      : Icons.star_outline,
                                   color: LexiColors.warning,
                                   size: 18,
                                 ),
@@ -1351,8 +1351,8 @@ class _ProductGalleryState extends State<_ProductGallery> {
             color: LexiColors.white,
             child: widget.images.isEmpty
                 ? const Center(
-                    child: FaIcon(
-                      FontAwesomeIcons.image,
+                    child: Icon(
+                      Icons.image,
                       size: 56,
                       color: LexiColors.neutral300,
                     ),
@@ -2061,7 +2061,7 @@ class _TrustSection extends StatelessWidget {
         Row(
           children: [
             _TrustBadge(
-              icon: FontAwesomeIcons.shieldHalved,
+              icon: Icons.security,
               text: 'دفع آمن 100%',
             ),
           ],
@@ -2114,7 +2114,7 @@ class _TrustBadge extends StatelessWidget {
         ),
         child: Row(
           children: [
-            FaIcon(icon, size: 12, color: LexiColors.textPrimary),
+            Icon(icon, size: 12, color: LexiColors.textPrimary),
             const SizedBox(width: LexiSpacing.s8),
             Expanded(
               child: Text(
@@ -2181,10 +2181,10 @@ class _ReviewTile extends StatelessWidget {
                   final active = index < review.rating;
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 1),
-                    child: FaIcon(
+                    child: Icon(
                       active
-                          ? FontAwesomeIcons.solidStar
-                          : FontAwesomeIcons.star,
+                          ? Icons.star
+                          : Icons.star_outline,
                       size: 11,
                       color: LexiColors.warning,
                     ),
@@ -2266,3 +2266,6 @@ class _SimilarProductsSkeleton extends StatelessWidget {
     return const LexiHorizontalStripSkeleton(height: 318, itemWidth: 206);
   }
 }
+
+
+

@@ -39,3 +39,6 @@ class CategoryEntity {
     return 'CategoryEntity(id: $id, name: $name, count: $count, parentId: $parentId)';
   }
 }
+
+
+

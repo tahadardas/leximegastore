@@ -239,10 +239,15 @@ class AdminMerchRemoteDatasource {
       data: {
         'product_id': productId,
         'sale_price': salePrice,
-        'date_from': startsAt.millisecondsSinceEpoch ~/ 1000,
-        'date_to': endsAt.millisecondsSinceEpoch ~/ 1000,
+        // Convert to UTC explicitly and output Unix seconds timestamp
+        'date_from': startsAt.toUtc().millisecondsSinceEpoch ~/ 1000,
+        'date_to': endsAt.toUtc().millisecondsSinceEpoch ~/ 1000,
       },
     );
+  }
+
+  Future<void> deleteFlashDeal(int productId) async {
+    await _client.delete(Endpoints.adminMerchDeal(productId));
   }
 
   Future<List<AdminReview>> getReviews({
@@ -273,3 +278,6 @@ class AdminMerchRemoteDatasource {
     );
   }
 }
+
+
+

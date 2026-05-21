@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_session_controller.dart';
@@ -34,61 +34,61 @@ class LexiDrawer extends ConsumerWidget {
               padding: EdgeInsets.zero,
               children: [
                 _DrawerItem(
-                  icon: FontAwesomeIcons.house,
+                  icon: Icons.home,
                   title: 'الرئيسية',
                   onTap: () => _go(context, '/'),
                 ),
                 _DrawerItem(
-                  icon: FontAwesomeIcons.shapes,
+                  icon: Icons.category,
                   title: 'الأقسام',
                   onTap: () => _go(context, '/categories'),
                 ),
                 _DrawerItem(
-                  icon: FontAwesomeIcons.bolt,
+                  icon: Icons.flash_on,
                   title: 'العروض',
                   onTap: () => _go(context, '/deals'),
                 ),
                 _DrawerItem(
-                  icon: FontAwesomeIcons.cartShopping,
+                  icon: Icons.shopping_cart,
                   title: 'السلة',
                   onTap: () => _go(context, '/cart'),
                 ),
                 _DrawerItem(
-                  icon: FontAwesomeIcons.clockRotateLeft,
+                  icon: Icons.history,
                   title: 'شام كاش غير المكتملة',
                   onTap: () => _go(context, '/orders/incomplete-shamcash'),
                 ),
                 if (isLoggedIn)
                   _DrawerItem(
-                    icon: FontAwesomeIcons.box,
+                    icon: Icons.inventory,
                     title: 'طلباتي',
                     onTap: () => _go(context, '/orders'),
                   )
                 else
                   _DrawerItem(
-                    icon: FontAwesomeIcons.locationCrosshairs,
+                    icon: Icons.my_location,
                     title: 'تتبع طلب',
                     onTap: () => _go(context, '/track-order'),
                   ),
                 if (isLoggedIn)
                   _DrawerItem(
-                    icon: FontAwesomeIcons.user,
+                    icon: Icons.person,
                     title: 'حسابي',
                     onTap: () => _go(context, '/profile'),
                   )
                 else
                   _DrawerItem(
-                    icon: FontAwesomeIcons.rightToBracket,
+                    icon: Icons.login,
                     title: 'تسجيل الدخول',
                     onTap: () => _go(context, '/login'),
                   ),
                 _DrawerItem(
-                  icon: FontAwesomeIcons.heart,
+                  icon: Icons.favorite,
                   title: 'المفضلة',
                   onTap: () => _go(context, '/wishlist'),
                 ),
                 _DrawerItem(
-                  icon: FontAwesomeIcons.shieldHalved,
+                  icon: Icons.security,
                   title: 'شروط الاستخدام وسياسة الخصوصية',
                   onTap: () => _go(context, '/legal'),
                 ),
@@ -105,7 +105,7 @@ class LexiDrawer extends ConsumerWidget {
                   ),
                 if (canAccessCourierDashboard)
                   _DrawerItem(
-                    icon: FontAwesomeIcons.truck,
+                    icon: Icons.local_shipping,
                     title: 'لوحة تحكم المندوب',
                     subtitle: 'طلبات التوصيل والحالة',
                     onTap: () => _go(context, '/delivery/dashboard'),
@@ -194,7 +194,7 @@ class _DrawerItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
-      leading: FaIcon(icon, color: LexiColors.brandBlack, size: 18),
+      leading: Icon(icon, color: LexiColors.brandBlack, size: 18),
       title: Text(title, style: LexiTypography.bodyMd),
       subtitle: subtitle == null
           ? null
@@ -207,3 +207,6 @@ class _DrawerItem extends StatelessWidget {
     );
   }
 }
+
+
+

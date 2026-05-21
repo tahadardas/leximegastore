@@ -2,7 +2,7 @@ import 'package:convex_bottom_bar/convex_bottom_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../core/errors/global_error_handler.dart';
@@ -163,7 +163,7 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
               top: -10,
               style: TabStyle.react,
               items: const [
-                TabItem(icon: FontAwesomeIcons.house, title: 'الرئيسية'),
+                TabItem(icon: Icons.home, title: 'الرئيسية'),
                 TabItem(icon: LexiIcons.categories, title: 'الأقسام'),
                 TabItem(icon: LexiIcons.deals, title: 'العروض'),
                 TabItem(icon: LexiIcons.wishlist, title: 'المفضلة'),
@@ -177,3 +177,6 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
     );
   }
 }
+
+
+

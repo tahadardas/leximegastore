@@ -84,3 +84,6 @@ class CourierAssignmentPayload {
 
   String toJson() => jsonEncode(toMap());
 }
+
+
+

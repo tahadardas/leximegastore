@@ -44,3 +44,6 @@ final shippingCostProvider = FutureProvider.autoDispose<double>((ref) async {
     rethrow;
   }
 });
+
+
+

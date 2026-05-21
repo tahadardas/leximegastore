@@ -39,3 +39,6 @@ class AdminIntelController extends AutoDisposeAsyncNotifier<AdminIntelStats> {
     state = await AsyncValue.guard(() => _fetch(range: range));
   }
 }
+
+
+

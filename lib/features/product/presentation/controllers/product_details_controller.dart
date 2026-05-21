@@ -20,3 +20,6 @@ final productDetailsControllerProvider = FutureProvider.family
       final getProduct = ref.watch(getProductUseCaseProvider);
       return getProduct(id, preferCache: false);
     });
+
+
+

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_failure.dart';
@@ -120,8 +120,8 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                                 backgroundColor: LexiColors.brandBlack,
                                 foregroundColor: LexiColors.brandWhite,
                               ),
-                              icon: const FaIcon(
-                                FontAwesomeIcons.fingerprint,
+                              icon: const Icon(
+                                Icons.fingerprint,
                                 size: 18,
                               ),
                               label: Text(l10n.loginBiometric),
@@ -146,8 +146,8 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                           autofillHints: const [AutofillHints.username],
                           prefixIcon: const Padding(
                             padding: EdgeInsets.only(top: 10),
-                            child: FaIcon(
-                              FontAwesomeIcons.user,
+                            child: Icon(
+                              Icons.person,
                               size: 15,
                               color: LexiColors.neutral500,
                             ),
@@ -168,8 +168,8 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                           obscureText: _obscurePassword,
                           prefixIcon: const Padding(
                             padding: EdgeInsets.only(top: 10),
-                            child: FaIcon(
-                              FontAwesomeIcons.lock,
+                            child: Icon(
+                              Icons.lock,
                               size: 15,
                               color: LexiColors.neutral500,
                             ),
@@ -372,3 +372,6 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
     }
   }
 }
+
+
+

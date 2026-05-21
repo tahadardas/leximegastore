@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 
 import '../../../design_system/lexi_tokens.dart';
 import '../../../design_system/lexi_typography.dart';
@@ -28,8 +28,8 @@ class SearchSuggestionTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const FaIcon(
-              FontAwesomeIcons.magnifyingGlass,
+            const Icon(
+              Icons.search,
               size: 13,
               color: LexiColors.neutral500,
             ),
@@ -109,3 +109,6 @@ class _HighlightedText extends StatelessWidget {
     );
   }
 }
+
+
+

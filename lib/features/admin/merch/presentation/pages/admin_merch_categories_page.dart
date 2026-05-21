@@ -54,11 +54,8 @@ class _AdminMerchCategoriesPageState
           return ReorderableListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: _items.length,
-            onReorder: (oldIndex, newIndex) {
+            onReorderItem: (oldIndex, newIndex) {
               setState(() {
-                if (newIndex > oldIndex) {
-                  newIndex -= 1;
-                }
                 final item = _items.removeAt(oldIndex);
                 _items.insert(newIndex, item);
                 _items = List.generate(
@@ -148,3 +145,6 @@ class _AdminMerchCategoriesPageState
     }
   }
 }
+
+
+

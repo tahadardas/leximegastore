@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/lexi_theme.dart';
@@ -33,8 +33,8 @@ class PendingOrdersPage extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    const FaIcon(
-                      FontAwesomeIcons.clockRotateLeft,
+                    const Icon(
+                      Icons.history,
                       size: 60,
                       color: LexiColors.primary,
                     ),
@@ -108,3 +108,6 @@ class PendingOrdersPage extends StatelessWidget {
     );
   }
 }
+
+
+

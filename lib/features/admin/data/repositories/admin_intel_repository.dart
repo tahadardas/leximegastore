@@ -15,3 +15,6 @@ class AdminIntelRepository {
     return _remote.getOverview(range: range);
   }
 }
+
+
+

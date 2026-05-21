@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:intl/intl.dart';
 
 import '../../../../core/utils/order_number_utils.dart';
@@ -28,12 +28,12 @@ const List<_OrderStepDefinition> _kOrderSteps = <_OrderStepDefinition>[
   _OrderStepDefinition(
     key: 'preparing',
     title: 'قيد التجهيز',
-    icon: FontAwesomeIcons.boxOpen,
+    icon: Icons.inventory_2,
   ),
   _OrderStepDefinition(
     key: 'ready_to_ship',
     title: 'جاهز للشحن',
-    icon: FontAwesomeIcons.box,
+    icon: Icons.inventory,
   ),
   _OrderStepDefinition(
     key: 'out_for_delivery',
@@ -43,7 +43,7 @@ const List<_OrderStepDefinition> _kOrderSteps = <_OrderStepDefinition>[
   _OrderStepDefinition(
     key: 'delivered',
     title: 'تم التسليم',
-    icon: FontAwesomeIcons.handHoldingHeart,
+    icon: Icons.favorite_border,
   ),
 ];
 
@@ -217,7 +217,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const FaIcon(LexiIcons.refresh, size: 16),
+                : const Icon(LexiIcons.refresh, size: 16),
           ),
         ],
       ),
@@ -338,7 +338,7 @@ class _HeaderChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FaIcon(icon, size: 12, color: color),
+          Icon(icon, size: 12, color: color),
           const SizedBox(width: 6),
           Text(
             text,
@@ -449,7 +449,7 @@ class _OrderStepTile extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Center(
-                  child: FaIcon(
+                  child: Icon(
                     state == _ProgressVisualState.completed
                         ? LexiIcons.success
                         : icon,
@@ -549,7 +549,7 @@ class _OutcomeTile extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Center(
-                  child: FaIcon(outcome.icon, size: 11, color: outcome.color),
+                  child: Icon(outcome.icon, size: 11, color: outcome.color),
                 ),
               ),
               if (showConnector)
@@ -638,7 +638,7 @@ class _TimelineSection extends StatelessWidget {
                   children: [
                     const Padding(
                       padding: EdgeInsets.only(top: 3),
-                      child: FaIcon(
+                      child: Icon(
                         LexiIcons.notifications,
                         size: 12,
                         color: LexiColors.brandPrimary,
@@ -741,7 +741,7 @@ class _OrderStatusError extends StatelessWidget {
             children: [
               const Padding(
                 padding: EdgeInsets.only(top: 2),
-                child: FaIcon(
+                child: Icon(
                   LexiIcons.error,
                   size: 16,
                   color: LexiColors.error,
@@ -761,7 +761,7 @@ class _OrderStatusError extends StatelessWidget {
                     const SizedBox(height: LexiSpacing.s8),
                     OutlinedButton.icon(
                       onPressed: () => onRetry(),
-                      icon: const FaIcon(LexiIcons.refresh, size: 14),
+                      icon: const Icon(LexiIcons.refresh, size: 14),
                       label: const Text('إعادة المحاولة'),
                     ),
                   ],
@@ -866,7 +866,7 @@ abstract final class _OrderFlowResolver {
         title: 'ملغي',
         reason: _resolveReason(info),
         dateLabel: _resolveOutcomeDate(info, const ['cancel', 'rejected']),
-        icon: FontAwesomeIcons.ban,
+        icon: Icons.block,
         color: LexiColors.error,
       );
     }
@@ -875,7 +875,7 @@ abstract final class _OrderFlowResolver {
         title: 'فشل التوصيل',
         reason: _resolveReason(info),
         dateLabel: _resolveOutcomeDate(info, const ['failed', 'delivery']),
-        icon: FontAwesomeIcons.triangleExclamation,
+        icon: Icons.warning,
         color: LexiColors.warning,
       );
     }
@@ -888,7 +888,7 @@ abstract final class _OrderFlowResolver {
           'refund',
           'refunded',
         ]),
-        icon: FontAwesomeIcons.rotateLeft,
+        icon: Icons.undo,
         color: LexiColors.brandAccent,
       );
     }
@@ -897,7 +897,7 @@ abstract final class _OrderFlowResolver {
         title: 'ملغي',
         reason: _resolveReason(info),
         dateLabel: _resolveOutcomeDate(info, const ['reject']),
-        icon: FontAwesomeIcons.ban,
+        icon: Icons.block,
         color: LexiColors.error,
       );
     }
@@ -998,3 +998,6 @@ String _formatDate(String raw) {
   }
   return DateFormat('yyyy/MM/dd HH:mm').format(date);
 }
+
+
+

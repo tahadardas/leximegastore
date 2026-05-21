@@ -272,3 +272,6 @@ abstract class _AdminShippingCity implements AdminShippingCity {
   _$$AdminShippingCityImplCopyWith<_$AdminShippingCityImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+
+

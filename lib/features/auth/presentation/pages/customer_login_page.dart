@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -86,8 +86,8 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                         label: 'البريد أو اسم المستخدم أو رقم الهاتف',
                         prefixIcon: const Padding(
                           padding: EdgeInsets.only(top: 10),
-                          child: FaIcon(
-                            FontAwesomeIcons.user,
+                          child: Icon(
+                            Icons.person,
                             size: 15,
                             color: LexiColors.neutral500,
                           ),
@@ -107,8 +107,8 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                         obscureText: true,
                         prefixIcon: const Padding(
                           padding: EdgeInsets.only(top: 10),
-                          child: FaIcon(
-                            FontAwesomeIcons.lock,
+                          child: Icon(
+                            Icons.lock,
                             size: 15,
                             color: LexiColors.neutral500,
                           ),
@@ -198,3 +198,6 @@ class _ErrorBox extends StatelessWidget {
     );
   }
 }
+
+
+

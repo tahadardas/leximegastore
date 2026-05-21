@@ -93,3 +93,6 @@ class RecentSearchStore {
     return output;
   }
 }
+
+
+

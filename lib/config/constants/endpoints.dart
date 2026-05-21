@@ -135,6 +135,7 @@ abstract class Endpoints {
   static String adminMerchAdBanners() => '$lexiV1/admin/merch/ad-banners';
 
   static String adminMerchDeals() => '$lexiV1/admin/merch/deals';
+  static String adminMerchDeal(int id) => '${adminMerchDeals()}/$id';
   static String adminMerchDealsSchedule() =>
       '$lexiV1/admin/merch/deals/schedule';
   static String adminMerchReviews() => '$lexiV1/admin/merch/reviews';
@@ -236,3 +237,6 @@ abstract class Endpoints {
   static String adminNotifyCourier() => '$lexiV1/admin/notify/courier';
   static String adminNotifyOrder() => '$lexiV1/admin/notify/order';
 }
+
+
+

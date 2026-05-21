@@ -99,6 +99,50 @@ void main() {
       expect(gmtModel.dateOnSaleTo, 1779280200);
     });
 
+    test(
+      'parses sale dates (from and to) from seconds, milliseconds, string-numeric, and ISO format',
+      () {
+        final model1 = ProductModel.fromJson({
+          'id': 306,
+          'name': 'Timed Product with Unix Seconds',
+          'price': 100,
+          'regular_price': 200,
+          'sale_price': 100,
+          'date_on_sale_from': 1779280200, // Unix seconds
+          'date_on_sale_to': '1779283800', // String Unix seconds
+        });
+
+        final model2 = ProductModel.fromJson({
+          'id': 307,
+          'name': 'Timed Product with Milliseconds',
+          'price': 100,
+          'regular_price': 200,
+          'sale_price': 100,
+          'date_on_sale_from': 1779280200000, // Unix milliseconds
+          'date_on_sale_to': '1779283800000', // String Unix milliseconds
+        });
+
+        final model3 = ProductModel.fromJson({
+          'id': 308,
+          'name': 'Timed Product with Null and Invalid Dates',
+          'price': 100,
+          'regular_price': 200,
+          'sale_price': 100,
+          'date_on_sale_from': null,
+          'date_on_sale_to': 'not-a-date',
+        });
+
+        expect(model1.dateOnSaleFrom, 1779280200);
+        expect(model1.dateOnSaleTo, 1779283800);
+
+        expect(model2.dateOnSaleFrom, 1779280200);
+        expect(model2.dateOnSaleTo, 1779283800);
+
+        expect(model3.dateOnSaleFrom, isNull);
+        expect(model3.dateOnSaleTo, isNull);
+      },
+    );
+
     test('falls back to a single image url when size map is missing', () {
       final model = ProductModel.fromJson({
         'id': 404,

@@ -17,3 +17,6 @@ String normalizeSearchQueryKey(String raw) {
 
   return withoutArabicMarks.replaceAll(RegExp('[\u0300-\u036f]'), '');
 }
+
+
+

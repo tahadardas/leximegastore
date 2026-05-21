@@ -79,3 +79,6 @@ final wishlistIdsProvider = Provider<Set<int>>((ref) {
   final state = ref.watch(wishlistControllerProvider);
   return state.valueOrNull?.map((e) => e.id).toSet() ?? const <int>{};
 });
+
+
+

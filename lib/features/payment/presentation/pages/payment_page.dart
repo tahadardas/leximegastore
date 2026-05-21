@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/lexi_theme.dart';
@@ -22,8 +22,8 @@ class PaymentPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const FaIcon(
-              FontAwesomeIcons.moneyBillWave,
+            const Icon(
+              Icons.payments,
               size: 58,
               color: LexiColors.primary,
             ),
@@ -53,3 +53,6 @@ class PaymentPage extends StatelessWidget {
     );
   }
 }
+
+
+

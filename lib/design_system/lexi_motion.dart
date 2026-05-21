@@ -144,3 +144,6 @@ class _LexiPulseOnChangeState extends State<LexiPulseOnChange>
     return ScaleTransition(scale: _animation, child: widget.child);
   }
 }
+
+
+

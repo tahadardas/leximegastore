@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 
 import '../../design_system/lexi_motion.dart';
 import '../../design_system/lexi_tokens.dart';
@@ -99,8 +99,8 @@ class _AddToCartButtonState extends State<AddToCartButton>
             width: widget.size,
             height: widget.size,
             child: Center(
-              child: FaIcon(
-                FontAwesomeIcons.cartShopping,
+              child: Icon(
+                Icons.shopping_cart,
                 size: widget.iconSize,
                 color: isEnabled ? LexiColors.darkBlack : LexiColors.gray500,
               ),
@@ -141,10 +141,10 @@ class _AddToCartButtonState extends State<AddToCartButton>
                   customBorder: const CircleBorder(),
                   onTap: _handleDecrement,
                   child: Center(
-                    child: FaIcon(
+                    child: Icon(
                       widget.qty == 1
-                          ? FontAwesomeIcons.trashCan
-                          : FontAwesomeIcons.minus,
+                          ? Icons.delete_outline
+                          : Icons.remove,
                       size: 12,
                       color: widget.qty == 1
                           ? LexiColors.discountRed
@@ -185,8 +185,8 @@ class _AddToCartButtonState extends State<AddToCartButton>
                   customBorder: const CircleBorder(),
                   onTap: _handleIncrement,
                   child: const Center(
-                    child: FaIcon(
-                      FontAwesomeIcons.plus,
+                    child: Icon(
+                      Icons.add,
                       size: 12,
                       color: LexiColors.darkBlack,
                     ),
@@ -200,3 +200,6 @@ class _AddToCartButtonState extends State<AddToCartButton>
     );
   }
 }
+
+
+

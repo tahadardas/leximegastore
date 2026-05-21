@@ -16,3 +16,6 @@ class GetShippingRate {
 
   Future<double> call(String cityId) => repository.getShippingRate(cityId);
 }
+
+
+

@@ -19,3 +19,6 @@ abstract final class LexiCommercialColors {
   static const Color primaryPurple = LexiColors.primaryPurple;
   static const Color error = discountRed;
 }
+
+
+

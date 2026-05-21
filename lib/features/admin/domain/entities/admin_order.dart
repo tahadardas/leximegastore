@@ -74,6 +74,25 @@ class AdminOrderBilling with _$AdminOrderBilling {
       _$AdminOrderBillingFromJson(json);
 }
 
+Object? _readVariationLabel(Map json, String key) {
+  final val = json[key];
+  if (val != null) {
+    return val;
+  }
+  final metaData = json['meta_data'];
+  if (metaData is List) {
+    for (final meta in metaData) {
+      if (meta is Map) {
+        final k = meta['key']?.toString().toLowerCase() ?? '';
+        if (k.contains('color') || k.contains('اللون') || k.startsWith('pa_')) {
+          return meta['value'];
+        }
+      }
+    }
+  }
+  return null;
+}
+
 @freezed
 class AdminOrderItem with _$AdminOrderItem {
   const factory AdminOrderItem({
@@ -85,28 +104,12 @@ class AdminOrderItem with _$AdminOrderItem {
     @Default(0) double subtotal,
     required double total,
     @Default('') String image,
-    @JsonKey(name: 'variation_label') String? variationLabel,
+    @JsonKey(name: 'variation_label', readValue: _readVariationLabel)
+    String? variationLabel,
   }) = _AdminOrderItem;
 
-  factory AdminOrderItem.fromJson(Map<String, dynamic> json) {
-    if (json['variation_label'] == null) {
-      final metaData = json['meta_data'];
-      if (metaData is List) {
-        for (final meta in metaData) {
-          if (meta is Map) {
-            final key = meta['key']?.toString().toLowerCase() ?? '';
-            if (key.contains('color') ||
-                key.contains('اللون') ||
-                key.startsWith('pa_')) {
-              json['variation_label'] = meta['value'];
-              break;
-            }
-          }
-        }
-      }
-    }
-    return _$AdminOrderItemFromJson(json);
-  }
+  factory AdminOrderItem.fromJson(Map<String, dynamic> json) =>
+      _$AdminOrderItemFromJson(json);
 }
 
 @freezed
@@ -122,3 +125,6 @@ class AdminOrdersResponse with _$AdminOrdersResponse {
   factory AdminOrdersResponse.fromJson(Map<String, dynamic> json) =>
       _$AdminOrdersResponseFromJson(json);
 }
+
+
+

@@ -32,3 +32,6 @@ extension CategoryEntityMapper on CategoryEntity {
     );
   }
 }
+
+
+

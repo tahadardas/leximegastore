@@ -257,16 +257,62 @@ class _AdminEditFlashDealPageState
         ).showSnackBar(const SnackBar(content: Text('برجاء اختيار منتج')));
         return;
       }
+      if (!_selectedProduct!.inStock) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('عذراً، هذا المنتج غير متوفر في المخزن حالياً'),
+          ),
+        );
+        return;
+      }
       setState(() => _currentStep++);
     } else if (_currentStep == 1) {
-      if (_priceController.text.isEmpty) {
+      final text = _priceController.text.trim();
+      if (text.isEmpty) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('برجاء تحديد سعر العرض')));
         return;
       }
+      final price = double.tryParse(text);
+      if (price == null || price <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('برجاء إدخال سعر صالح أكبر من الصفر')),
+        );
+        return;
+      }
+      final originalPrice = _selectedProduct!.regularPrice > 0
+          ? _selectedProduct!.regularPrice
+          : _selectedProduct!.price;
+      if (price >= originalPrice) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'يجب أن يكون سعر العرض أقل من السعر الأصلي للمنتج (${CurrencyFormatter.formatAmount(originalPrice)})',
+            ),
+          ),
+        );
+        return;
+      }
       setState(() => _currentStep++);
     } else if (_currentStep == 2) {
+      final now = DateTime.now();
+      if (_endDate.isBefore(now)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('يجب أن يكون تاريخ الانتهاء في المستقبل'),
+          ),
+        );
+        return;
+      }
+      if (!_startDate.isBefore(_endDate)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء'),
+          ),
+        );
+        return;
+      }
       _submit();
     }
   }
@@ -280,8 +326,46 @@ class _AdminEditFlashDealPageState
   }
 
   Future<void> _submit() async {
-    final price = double.tryParse(_priceController.text);
-    if (price == null) return;
+    if (_selectedProduct == null) return;
+
+    final price = double.tryParse(_priceController.text.trim());
+    if (price == null || price <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('برجاء إدخال سعر صالح أكبر من الصفر')),
+      );
+      return;
+    }
+
+    final originalPrice = _selectedProduct!.regularPrice > 0
+        ? _selectedProduct!.regularPrice
+        : _selectedProduct!.price;
+    if (price >= originalPrice) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'يجب أن يكون سعر العرض أقل من السعر الأصلي للمنتج (${CurrencyFormatter.formatAmount(originalPrice)})',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final now = DateTime.now();
+    if (_endDate.isBefore(now)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يجب أن يكون تاريخ الانتهاء في المستقبل')),
+      );
+      return;
+    }
+
+    if (!_startDate.isBefore(_endDate)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء'),
+        ),
+      );
+      return;
+    }
 
     await LexiAlert.loading(context, text: 'جاري جدولة العرض...');
     try {
@@ -377,3 +461,6 @@ class _ProductList extends ConsumerWidget {
     );
   }
 }
+
+
+

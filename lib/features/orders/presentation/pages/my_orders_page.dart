@@ -86,7 +86,8 @@ class _MyOrdersPageState extends ConsumerState<MyOrdersPage> {
 
     return ListView.separated(
       controller: _scrollController,
-      cacheExtent: 600,
+      // ignore: deprecated_member_use
+      cacheExtent: 600.0,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(LexiSpacing.s16),
       itemCount: state.items.length + (state.isStale ? 1 : 0),

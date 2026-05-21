@@ -100,3 +100,6 @@ class AdminAdBanner {
     'badge_color': badgeColorHex.trim(),
   };
 }
+
+
+

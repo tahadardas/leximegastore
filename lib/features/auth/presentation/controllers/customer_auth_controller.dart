@@ -290,3 +290,6 @@ class CustomerAuthController extends StateNotifier<AsyncValue<CustomerUser?>> {
 
   bool get isAuthenticated => state.asData?.value != null;
 }
+
+
+

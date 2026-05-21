@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../shared/ui/lexi_alert.dart';
@@ -72,11 +72,8 @@ class _AdminHomeSectionsPageState extends ConsumerState<AdminHomeSectionsPage> {
           return ReorderableListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: _sections.length,
-            onReorder: (oldIndex, newIndex) {
+            onReorderItem: (oldIndex, newIndex) {
               setState(() {
-                if (newIndex > oldIndex) {
-                  newIndex -= 1;
-                }
                 final section = _sections.removeAt(oldIndex);
                 _sections.insert(newIndex, section);
                 _sections = List.generate(
@@ -454,3 +451,6 @@ class _AddSectionSheetContentState extends State<_AddSectionSheetContent> {
     );
   }
 }
+
+
+

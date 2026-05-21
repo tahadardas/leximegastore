@@ -315,3 +315,6 @@ extension AppNavigationX on BuildContext {
     return GoRouter.of(this).push<T>(location, extra: extra);
   }
 }
+
+
+

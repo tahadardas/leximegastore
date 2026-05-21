@@ -22,26 +22,53 @@ class LexiCountdownTimer extends StatefulWidget {
 class _LexiCountdownTimerState extends State<LexiCountdownTimer> {
   Timer? _timer;
   Duration _remaining = Duration.zero;
+  bool _finishedCalled = false;
 
   @override
   void initState() {
     super.initState();
     _calculateRemaining();
-    _startTimer();
+    if (_remaining > Duration.zero) {
+      _startTimer();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant LexiCountdownTimer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.endTime != widget.endTime) {
+      _finishedCalled = false;
+      _calculateRemaining();
+      _timer?.cancel();
+      if (_remaining > Duration.zero) {
+        _startTimer();
+      } else {
+        setState(() {});
+      }
+    }
   }
 
   void _calculateRemaining() {
     final now = DateTime.now();
     if (widget.endTime.isBefore(now)) {
       _remaining = Duration.zero;
-      widget.onFinished?.call();
       _timer?.cancel();
+      _timer = null;
+      if (!_finishedCalled) {
+        _finishedCalled = true;
+        if (widget.onFinished != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            widget.onFinished?.call();
+          });
+        }
+      }
     } else {
       _remaining = widget.endTime.difference(now);
     }
   }
 
   void _startTimer() {
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       setState(() {
@@ -120,3 +147,6 @@ class _LexiCountdownTimerState extends State<LexiCountdownTimer> {
     );
   }
 }
+
+
+

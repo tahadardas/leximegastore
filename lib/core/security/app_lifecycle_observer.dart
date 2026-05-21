@@ -37,3 +37,6 @@ final appLifecycleObserverProvider = Provider<AppLifecycleObserver>((ref) {
   ref.onDispose(() => WidgetsBinding.instance.removeObserver(observer));
   return observer;
 });
+
+
+

@@ -76,6 +76,13 @@ class Lexi_Routes_Merch
             'permission_callback' => array('Lexi_Security', 'admin_access'),
         ));
 
+        register_rest_route($ns, '/admin/merch/deals/(?P<id>\d+)', array(
+            'methods' => WP_REST_Server::DELETABLE,
+            'callback' => array(__CLASS__, 'admin_delete_deal'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+            'args' => array('id' => array('required' => true, 'sanitize_callback' => 'absint')),
+        ));
+
         register_rest_route($ns, '/admin/merch/reviews/pending', array(
             'methods' => WP_REST_Server::READABLE,
             'callback' => array(__CLASS__, 'admin_get_pending_reviews'),
@@ -109,7 +116,7 @@ class Lexi_Routes_Merch
 
     public static function admin_get_deals(WP_REST_Request $request): WP_REST_Response
     {
-        return Lexi_Security::success(array('items' => Lexi_Merch::get_flash_deals()));
+        return Lexi_Security::success(array('items' => Lexi_Merch::get_flash_deals(true, true)));
     }
 
     public static function admin_get_categories(WP_REST_Request $request): WP_REST_Response
@@ -894,5 +901,43 @@ class Lexi_Routes_Merch
             return 'trash';
         }
         return 'hold';
+    }
+
+    public static function admin_delete_deal(WP_REST_Request $request): WP_REST_Response
+    {
+        $product_id = absint((int) $request->get_param('id'));
+
+        if ($product_id <= 0) {
+            return Lexi_Security::error('product_required', 'Product ID is required.', 422);
+        }
+
+        $product = wc_get_product($product_id);
+        if (!$product || !($product instanceof WC_Product)) {
+            return Lexi_Security::error('product_not_found', 'Product not found.', 404);
+        }
+
+        try {
+            $product->set_sale_price('');
+            $product->set_date_on_sale_from('');
+            $product->set_date_on_sale_to('');
+            $product->delete_meta_data('_lexi_flash_deal_active');
+            $product->delete_meta_data('_lexi_flash_deal_from_ts');
+            $product->delete_meta_data('_lexi_flash_deal_to_ts');
+            $product->delete_meta_data('_lexi_flash_deal_price');
+            $product->save();
+
+            if (function_exists('wc_delete_product_transients')) {
+                wc_delete_product_transients($product_id);
+            }
+            clean_post_cache($product_id);
+            Lexi_Merch::invalidate_products_list_cache();
+
+            return Lexi_Security::success(array(
+                'message' => 'Deal removed/cancelled successfully.',
+                'product_id' => $product_id,
+            ));
+        } catch (\Exception $e) {
+            return Lexi_Security::error('delete_failed', 'Unable to delete deal: ' . $e->getMessage(), 500);
+        }
     }
 }

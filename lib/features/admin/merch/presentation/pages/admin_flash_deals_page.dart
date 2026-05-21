@@ -67,18 +67,61 @@ class AdminFlashDealsPage extends ConsumerWidget {
   }
 }
 
-class _DealCard extends ConsumerWidget {
+enum DealState { scheduled, active, expired }
+
+class _DealCard extends ConsumerStatefulWidget {
   final AdminMerchProduct deal;
 
   const _DealCard({required this.deal});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final endsAt = deal.dateOnSaleTo;
+  ConsumerState<_DealCard> createState() => _DealCardState();
+}
+
+class _DealCardState extends ConsumerState<_DealCard> {
+  void _onStatusChange() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final deal = widget.deal;
+    final now = DateTime.now();
     final startsAt = deal.dateOnSaleFrom;
-    final remains = endsAt != null
-        ? endsAt.difference(DateTime.now())
-        : Duration.zero;
+    final endsAt = deal.dateOnSaleTo;
+
+    final DealState status;
+    if (endsAt != null && !endsAt.isAfter(now)) {
+      status = DealState.expired;
+    } else if (startsAt != null && startsAt.isAfter(now)) {
+      status = DealState.scheduled;
+    } else {
+      status = DealState.active;
+    }
+
+    final Color badgeColor;
+    final Color badgeTextColor;
+    final String statusLabel;
+
+    switch (status) {
+      case DealState.expired:
+        badgeColor = LexiColors.brandGrey.withValues(alpha: 0.12);
+        badgeTextColor = LexiColors.brandGrey;
+        statusLabel = 'منتهي';
+        break;
+      case DealState.scheduled:
+        badgeColor = Colors.orange.withValues(alpha: 0.12);
+        badgeTextColor = Colors.orange.shade800;
+        statusLabel = 'مجدول';
+        break;
+      case DealState.active:
+        badgeColor = Colors.green.withValues(alpha: 0.12);
+        badgeTextColor = Colors.green.shade800;
+        statusLabel = 'نشط الآن';
+        break;
+    }
 
     return LexiCard(
       margin: const EdgeInsets.only(bottom: LexiSpacing.md),
@@ -99,11 +142,35 @@ class _DealCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      deal.name,
-                      style: LexiTypography.h4,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            deal.name,
+                            style: LexiTypography.h4,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: LexiSpacing.xs),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: LexiSpacing.sm,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeColor,
+                            borderRadius: BorderRadius.circular(LexiRadius.sm),
+                          ),
+                          child: Text(
+                            statusLabel,
+                            style: LexiTypography.caption.copyWith(
+                              color: badgeTextColor,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: LexiSpacing.xs),
                     Wrap(
@@ -158,13 +225,13 @@ class _DealCard extends ConsumerWidget {
               ),
             ],
           ),
-          if (endsAt != null && remains.isNegative)
+          if (status == DealState.expired)
             Container(
               margin: const EdgeInsets.only(top: LexiSpacing.md),
               padding: const EdgeInsets.all(LexiSpacing.xs),
               width: double.infinity,
               decoration: BoxDecoration(
-                color: LexiColors.error.withValues(alpha: 0.1),
+                color: LexiColors.error.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(LexiSpacing.xs),
               ),
               child: const Text(
@@ -173,7 +240,7 @@ class _DealCard extends ConsumerWidget {
                 style: TextStyle(color: LexiColors.error, fontSize: 12),
               ),
             ),
-          if (endsAt != null && !remains.isNegative)
+          if (status == DealState.scheduled && startsAt != null)
             Container(
               margin: const EdgeInsets.only(top: LexiSpacing.md),
               padding: const EdgeInsets.symmetric(
@@ -181,19 +248,69 @@ class _DealCard extends ConsumerWidget {
                 vertical: LexiSpacing.xs,
               ),
               decoration: BoxDecoration(
-                color: LexiColors.brandPrimary.withValues(alpha: 0.12),
+                color: Colors.orange.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(LexiRadius.sm),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.flash_on_rounded, size: 16),
+                  const Icon(
+                    Icons.timer_rounded,
+                    size: 16,
+                    color: Colors.orange,
+                  ),
                   const SizedBox(width: LexiSpacing.xs),
-                  Text('الوقت المتبقي:', style: LexiTypography.bodySmallBold),
+                  Text(
+                    'يبدأ بعد:',
+                    style: LexiTypography.bodySmallBold.copyWith(
+                      color: Colors.orange.shade800,
+                    ),
+                  ),
+                  const SizedBox(width: LexiSpacing.xs),
+                  LexiCountdownTimer(
+                    endTime: startsAt,
+                    boxColor: Colors.orange.shade800,
+                    onFinished: _onStatusChange,
+                    textStyle: LexiTypography.caption.copyWith(
+                      color: LexiColors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (status == DealState.active && endsAt != null)
+            Container(
+              margin: const EdgeInsets.only(top: LexiSpacing.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: LexiSpacing.sm,
+                vertical: LexiSpacing.xs,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.green.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(LexiRadius.sm),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.flash_on_rounded,
+                    size: 16,
+                    color: Colors.green,
+                  ),
+                  const SizedBox(width: LexiSpacing.xs),
+                  Text(
+                    'نشط الآن! ينتهي بعد:',
+                    style: LexiTypography.bodySmallBold.copyWith(
+                      color: Colors.green.shade800,
+                    ),
+                  ),
                   const SizedBox(width: LexiSpacing.xs),
                   LexiCountdownTimer(
                     endTime: endsAt,
-                    boxColor: LexiColors.darkBlack,
+                    boxColor: Colors.green.shade800,
+                    onFinished: _onStatusChange,
                     textStyle: LexiTypography.caption.copyWith(
                       color: LexiColors.white,
                       fontSize: 11,
@@ -213,7 +330,7 @@ class _DealCard extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('إلغاء العرض؟'),
-        content: Text('هل أنت متأكد من إلغاء العرض على "${deal.name}"؟'),
+        content: Text('هل أنت متأكد من إلغاء العرض على "${widget.deal.name}"؟'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -223,7 +340,7 @@ class _DealCard extends ConsumerWidget {
             onPressed: () {
               ref
                   .read(adminFlashDealsControllerProvider.notifier)
-                  .cancelDeal(deal.id);
+                  .cancelDeal(widget.deal.id);
               Navigator.pop(context);
             },
             child: const Text(
@@ -278,7 +395,7 @@ class _BuildEmptyDeals extends StatelessWidget {
             color: LexiColors.brandGrey.withValues(alpha: 0.5),
           ),
           const SizedBox(height: LexiSpacing.lg),
-          Text('لا يوجد عروض فلاش نشطة حالياً', style: LexiTypography.h4),
+          Text('لا توجد عروض حالياً', style: LexiTypography.h4),
           const SizedBox(height: LexiSpacing.md),
           LexiButton(label: 'إضافة عرض جديد', onPressed: onAdd),
         ],
@@ -286,3 +403,6 @@ class _BuildEmptyDeals extends StatelessWidget {
     );
   }
 }
+
+
+

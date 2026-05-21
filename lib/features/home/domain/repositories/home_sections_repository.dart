@@ -5,3 +5,6 @@ abstract class HomeSectionsRepository {
   Future<List<HomeSectionEntity>> getSections({bool preferCache = true});
   Future<List<HomeAdBannerEntity>> getAdBanners();
 }
+
+
+

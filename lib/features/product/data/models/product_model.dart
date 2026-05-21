@@ -49,8 +49,14 @@ class ProductModel with _$ProductModel {
     /// HTML short description of the product.
     @JsonKey(name: 'short_description') @Default('') String shortDescription,
 
+    /// Sale start date timestamp (seconds since epoch).
+    @JsonKey(name: 'date_on_sale_from') int? dateOnSaleFrom,
+
     /// Sale end date timestamp (seconds since epoch).
     @JsonKey(name: 'date_on_sale_to') int? dateOnSaleTo,
+
+    /// Derived or API deal status ('scheduled', 'active', 'expired', or null).
+    @JsonKey(name: 'deal_status') String? dealStatus,
 
     /// Total number of wishlist additions.
     @JsonKey(name: 'wishlist_count') @Default(0) int wishlistCount,
@@ -181,10 +187,15 @@ class ProductModel with _$ProductModel {
           stockStatus == 'instock',
       description: parsedDescription,
       shortDescription: parsedShortDescription,
+      dateOnSaleFrom: _parseFirstTimestampSeconds([
+        json['date_on_sale_from'],
+        json['date_on_sale_from_gmt'],
+      ]),
       dateOnSaleTo: _parseFirstTimestampSeconds([
         json['date_on_sale_to'],
         json['date_on_sale_to_gmt'],
       ]),
+      dealStatus: json['deal_status']?.toString().toLowerCase(),
       wishlistCount: parseInt(json['wishlist_count']),
       brandId: brand.id,
       brandName: resolvedBrandName,
@@ -654,3 +665,6 @@ List<int> _parseCategoryIds(dynamic rawCategoryIds, dynamic rawCategories) {
 
   return output;
 }
+
+
+

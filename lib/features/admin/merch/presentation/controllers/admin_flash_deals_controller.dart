@@ -56,15 +56,7 @@ class AdminFlashDealsController extends AsyncNotifier<List<AdminMerchProduct>> {
   Future<void> cancelDeal(int productId) async {
     state = const AsyncLoading();
     try {
-      // Sending sale_price 0 or null cancels the deal in our backend implementation
-      await ref
-          .read(adminMerchRepositoryProvider)
-          .scheduleFlashDeal(
-            productId: productId,
-            salePrice: 0,
-            startsAt: DateTime.now(),
-            endsAt: DateTime.now().add(const Duration(minutes: 1)),
-          );
+      await ref.read(adminMerchRepositoryProvider).deleteFlashDeal(productId);
       await _invalidatePublicDeals(productId);
       state = await AsyncValue.guard(_fetch);
     } catch (e, st) {
@@ -96,3 +88,6 @@ class AdminFlashDealsController extends AsyncNotifier<List<AdminMerchProduct>> {
     ref.invalidate(productDetailsExtrasProvider(productId));
   }
 }
+
+
+

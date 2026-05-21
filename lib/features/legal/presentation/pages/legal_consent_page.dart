@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
@@ -75,28 +75,28 @@ class _LegalConsentPageState extends ConsumerState<LegalConsentPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: const [
               _ConsentPoint(
-                icon: FontAwesomeIcons.database,
+                icon: Icons.storage,
                 title: 'البيانات التي قد نجمعها',
                 body:
                     'الاسم، رقم الهاتف، العنوان، المدينة، بيانات الطلبات، السلة، المفضلة، بيانات الدفع أو إثبات الدفع عند الحاجة، رمز إشعارات الجهاز، وبيانات تقنية وسجلات أخطاء لتحسين الاستقرار.',
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
-                icon: FontAwesomeIcons.circleQuestion,
+                icon: Icons.help,
                 title: 'سبب جمع البيانات',
                 body:
                     'إنشاء الحساب، إتمام الطلبات، التوصيل، الدعم، الإشعارات المتعلقة بالطلبات، تحسين الأداء، منع الأخطاء، وتأمين الحساب.',
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
-                icon: FontAwesomeIcons.lock,
+                icon: Icons.lock,
                 title: 'كلمة المرور والجلسة',
                 body:
                     'كلمة المرور لا تُعرض داخل التطبيق، ويتم التعامل مع الجلسة عبر tokens آمنة.',
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
-                icon: FontAwesomeIcons.locationDot,
+                icon: Icons.location_on,
                 title: 'الموقع',
                 body:
                     'لا نطلب الموقع إلا عندما تختار بنفسك استخدام موقعي لتعبئة العنوان.',
@@ -195,7 +195,7 @@ class _ConsentPoint extends StatelessWidget {
             borderRadius: BorderRadius.circular(LexiRadius.sm),
           ),
           child: Center(
-            child: FaIcon(icon, size: 15, color: LexiColors.brandBlack),
+            child: Icon(icon, size: 15, color: LexiColors.brandBlack),
           ),
         ),
         const SizedBox(width: LexiSpacing.s12),
@@ -218,3 +218,6 @@ class _ConsentPoint extends StatelessWidget {
     );
   }
 }
+
+
+

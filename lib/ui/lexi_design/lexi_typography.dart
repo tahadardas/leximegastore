@@ -16,3 +16,6 @@ abstract final class LexiCommercialTypography {
   static final TextStyle caption = LexiTypography.caption;
   static final TextStyle price = LexiTypography.priceLg;
 }
+
+
+

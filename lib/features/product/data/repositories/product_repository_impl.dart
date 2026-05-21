@@ -66,16 +66,22 @@ class ProductRepositoryImpl implements ProductRepository {
       );
       final products = response.products.map((m) => m.toEntity()).toList();
       final effectiveProducts = isTimeSensitiveSort
-          ? products.where((product) => product.hasDiscount).toList()
+          ? products.where((product) => product.isSaleActive).toList()
           : products;
+
+      // Adjust total and hasMore based on filtered count
+      final totalDiff = products.length - effectiveProducts.length;
+      final int effectiveTotal = response.total > 0
+          ? (response.total - totalDiff).clamp(0, response.total)
+          : effectiveProducts.length;
 
       final result = ProductListResult(
         products: effectiveProducts,
-        total: response.total,
+        total: effectiveTotal,
         totalPages: response.totalPages,
         currentPage: response.currentPage,
         perPage: response.perPage,
-        hasMore: response.hasMore,
+        hasMore: effectiveProducts.isNotEmpty && response.hasMore,
         fromCache: response.fromCache,
         cachedAt: response.cachedAt,
       );
@@ -197,3 +203,6 @@ class _ProductListMemoryCacheEntry {
     required this.expiresAt,
   });
 }
+
+
+

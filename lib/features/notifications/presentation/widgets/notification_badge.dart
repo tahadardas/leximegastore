@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 
 import '../../../../design_system/lexi_tokens.dart';
 import '../../data/notifications_realtime_service.dart';
@@ -28,8 +28,8 @@ class NotificationBadge extends ConsumerWidget {
             unawaited(ref.read(notificationsRealtimeServiceProvider).prime());
             context.push('/notifications');
           },
-          icon: FaIcon(
-            FontAwesomeIcons.bell,
+          icon: Icon(
+            Icons.notifications,
             size: size,
             color: color ?? LexiColors.brandBlack,
           ),
@@ -63,3 +63,6 @@ class NotificationBadge extends ConsumerWidget {
     );
   }
 }
+
+
+

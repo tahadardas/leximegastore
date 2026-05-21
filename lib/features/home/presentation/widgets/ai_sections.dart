@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
@@ -183,8 +183,8 @@ class AITrendingSection extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s12),
               child: Row(
                 children: [
-                  const FaIcon(
-                    FontAwesomeIcons.fire,
+                  const Icon(
+                    Icons.local_fire_department,
                     color: LexiColors.error,
                     size: 18,
                   ),
@@ -312,8 +312,8 @@ class AITrendingSection extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s12),
             child: Row(
               children: [
-                const FaIcon(
-                  FontAwesomeIcons.fire,
+                const Icon(
+                  Icons.local_fire_department,
                   color: LexiColors.error,
                   size: 18,
                 ),
@@ -330,3 +330,6 @@ class AITrendingSection extends ConsumerWidget {
     );
   }
 }
+
+
+

@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
@@ -175,7 +175,7 @@ class _NetworkStatusSnackbarListenerState
             context,
             backgroundColor: LexiColors.error,
             icon: Icons.wifi_off_rounded,
-            message: 'لا يوجد اتصال بالإنترنت',
+            message: '?? ???? ????? ?????????',
             duration: const Duration(seconds: 3),
           ),
         );
@@ -187,7 +187,7 @@ class _NetworkStatusSnackbarListenerState
             context,
             backgroundColor: LexiColors.success,
             icon: Icons.wifi_rounded,
-            message: 'تم استعادة الاتصال بالإنترنت',
+            message: '?? ??????? ??????? ?????????',
             duration: const Duration(seconds: 3),
           ),
         );
@@ -243,3 +243,6 @@ class _NetworkStatusSnackbarListenerState
     );
   }
 }
+
+
+

@@ -63,3 +63,6 @@ class HomeAdBannerEntity {
 
   String get effectiveCtaText => ctaText.trim().isEmpty ? 'تسوق الآن' : ctaText;
 }
+
+
+

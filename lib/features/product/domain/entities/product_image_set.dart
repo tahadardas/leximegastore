@@ -106,3 +106,6 @@ class ProductImageSet {
   String toString() =>
       'ProductImageSet(thumb: $thumb, medium: $medium, large: $large)';
 }
+
+
+
