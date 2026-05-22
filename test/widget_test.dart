@@ -1,3 +1,5 @@
+import 'features/quick_offers/quick_offer_error_mapper_test.dart'
+    as quick_offer_error_mapper_test;
 import 'helpers/extract_list_suite.dart' show extractListTests;
 import 'helpers/extract_map_suite.dart' show extractMapTests;
 import 'helpers/extract_data_suite.dart' show extractDataTests;
@@ -12,4 +14,5 @@ void main() {
   sanitizerTests();
   environmentTests();
   endpointTests();
+  quick_offer_error_mapper_test.main();
 }

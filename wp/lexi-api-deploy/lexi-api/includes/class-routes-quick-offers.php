@@ -126,22 +126,27 @@ class Lexi_Routes_Quick_Offers
      */
     public static function create(WP_REST_Request $request): WP_REST_Response
     {
-        $body = (array) $request->get_json_params();
+        try {
+            $body = (array) $request->get_json_params();
 
-        $result = Lexi_Quick_Offers::create($body);
+            $result = Lexi_Quick_Offers::create($body);
 
-        if ('error' === ($result['_type'] ?? '')) {
-            return self::error_response($result['code'] ?? 'error', $result['message'] ?? 'Error.', $result['status'] ?? 400);
+            if ('error' === ($result['_type'] ?? '')) {
+                return self::error_response($result['code'] ?? 'error', $result['message'] ?? 'Error.', $result['status'] ?? 400);
+            }
+
+            $data = $result['data'] ?? array();
+            $offer_id = isset($data['id']) ? (int) $data['id'] : 0;
+
+            return Lexi_Security::success(array(
+                'offer' => $data,
+                'offer_id' => $offer_id,
+                'message' => 'Quick offer created successfully.',
+            ), 201);
+        } catch (Throwable $e) {
+            error_log('[Lexi QuickOffers] create error: ' . $e->getMessage());
+            return self::error_response('server_error', 'تعذر إنشاء العرض السريع. يرجى مراجعة سجلات الخادم.', 500);
         }
-
-        $data = $result['data'] ?? array();
-        $offer_id = isset($data['id']) ? (int) $data['id'] : 0;
-
-        return Lexi_Security::success(array(
-            'offer' => $data,
-            'offer_id' => $offer_id,
-            'message' => 'Quick offer created successfully.',
-        ), 201);
     }
 
     /**
@@ -150,19 +155,24 @@ class Lexi_Routes_Quick_Offers
      */
     public static function update(WP_REST_Request $request): WP_REST_Response
     {
-        $id = absint((int) $request->get_param('id'));
-        $body = (array) $request->get_json_params();
+        try {
+            $id = absint((int) $request->get_param('id'));
+            $body = (array) $request->get_json_params();
 
-        $result = Lexi_Quick_Offers::update($id, $body);
+            $result = Lexi_Quick_Offers::update($id, $body);
 
-        if ('error' === ($result['_type'] ?? '')) {
-            return self::error_response($result['code'] ?? 'error', $result['message'] ?? 'Error.', $result['status'] ?? 400);
+            if ('error' === ($result['_type'] ?? '')) {
+                return self::error_response($result['code'] ?? 'error', $result['message'] ?? 'Error.', $result['status'] ?? 400);
+            }
+
+            return Lexi_Security::success(array(
+                'offer' => $result['data'] ?? array(),
+                'message' => 'Quick offer updated successfully.',
+            ));
+        } catch (Throwable $e) {
+            error_log('[Lexi QuickOffers] update error: ' . $e->getMessage());
+            return self::error_response('server_error', 'تعذر تحديث العرض السريع. يرجى مراجعة سجلات الخادم.', 500);
         }
-
-        return Lexi_Security::success(array(
-            'offer' => $result['data'] ?? array(),
-            'message' => 'Quick offer updated successfully.',
-        ));
     }
 
     /**
@@ -171,15 +181,20 @@ class Lexi_Routes_Quick_Offers
      */
     public static function delete(WP_REST_Request $request): WP_REST_Response
     {
-        $id = absint((int) $request->get_param('id'));
+        try {
+            $id = absint((int) $request->get_param('id'));
 
-        $result = Lexi_Quick_Offers::delete($id);
+            $result = Lexi_Quick_Offers::delete($id);
 
-        if ('error' === ($result['_type'] ?? '')) {
-            return self::error_response($result['code'] ?? 'error', $result['message'] ?? 'Error.', $result['status'] ?? 400);
+            if ('error' === ($result['_type'] ?? '')) {
+                return self::error_response($result['code'] ?? 'error', $result['message'] ?? 'Error.', $result['status'] ?? 400);
+            }
+
+            return Lexi_Security::success(array('message' => 'Quick offer deleted.'));
+        } catch (Throwable $e) {
+            error_log('[Lexi QuickOffers] delete error: ' . $e->getMessage());
+            return self::error_response('server_error', 'تعذر حذف العرض السريع. يرجى مراجعة سجلات الخادم.', 500);
         }
-
-        return Lexi_Security::success(array('message' => 'Quick offer deleted.'));
     }
 
     /**
@@ -188,18 +203,23 @@ class Lexi_Routes_Quick_Offers
      */
     public static function activate(WP_REST_Request $request): WP_REST_Response
     {
-        $id = absint((int) $request->get_param('id'));
+        try {
+            $id = absint((int) $request->get_param('id'));
 
-        $result = Lexi_Quick_Offers::activate($id);
+            $result = Lexi_Quick_Offers::activate($id);
 
-        if ('error' === ($result['_type'] ?? '')) {
-            return self::error_response($result['code'] ?? 'error', $result['message'] ?? 'Error.', $result['status'] ?? 400);
+            if ('error' === ($result['_type'] ?? '')) {
+                return self::error_response($result['code'] ?? 'error', $result['message'] ?? 'Error.', $result['status'] ?? 400);
+            }
+
+            return Lexi_Security::success(array(
+                'message' => 'Quick offer activated.',
+                'status' => $result['data']['status'] ?? 'active',
+            ));
+        } catch (Throwable $e) {
+            error_log('[Lexi QuickOffers] activate error: ' . $e->getMessage());
+            return self::error_response('server_error', 'تعذر تفعيل العرض السريع. يرجى مراجعة سجلات الخادم.', 500);
         }
-
-        return Lexi_Security::success(array(
-            'message' => 'Quick offer activated.',
-            'status' => $result['data']['status'] ?? 'active',
-        ));
     }
 
     /**
@@ -208,15 +228,20 @@ class Lexi_Routes_Quick_Offers
      */
     public static function cancel(WP_REST_Request $request): WP_REST_Response
     {
-        $id = absint((int) $request->get_param('id'));
+        try {
+            $id = absint((int) $request->get_param('id'));
 
-        $result = Lexi_Quick_Offers::cancel($id);
+            $result = Lexi_Quick_Offers::cancel($id);
 
-        if ('error' === ($result['_type'] ?? '')) {
-            return self::error_response($result['code'] ?? 'error', $result['message'] ?? 'Error.', $result['status'] ?? 400);
+            if ('error' === ($result['_type'] ?? '')) {
+                return self::error_response($result['code'] ?? 'error', $result['message'] ?? 'Error.', $result['status'] ?? 400);
+            }
+
+            return Lexi_Security::success(array('message' => 'Quick offer cancelled.'));
+        } catch (Throwable $e) {
+            error_log('[Lexi QuickOffers] cancel error: ' . $e->getMessage());
+            return self::error_response('server_error', 'تعذر إلغاء العرض السريع. يرجى مراجعة سجلات الخادم.', 500);
         }
-
-        return Lexi_Security::success(array('message' => 'Quick offer cancelled.'));
     }
 
     /**
@@ -236,14 +261,19 @@ class Lexi_Routes_Quick_Offers
      */
     public static function version(WP_REST_Request $request): WP_REST_Response
     {
-        $version = Lexi_Quick_Offers::get_version();
-        $count = Lexi_Quick_Offers::active_count();
+        try {
+            $version = Lexi_Quick_Offers::get_version();
+            $count = Lexi_Quick_Offers::active_count();
 
-        return Lexi_Security::success(array(
-            'version' => $version,
-            'server_time' => gmdate('c'),
-            'count' => $count,
-        ));
+            return Lexi_Security::success(array(
+                'version' => $version,
+                'server_time' => gmdate('c'),
+                'count' => $count,
+            ));
+        } catch (Throwable $e) {
+            error_log('[Lexi QuickOffers] version error: ' . $e->getMessage());
+            return self::error_response('server_error', 'Unable to fetch version.', 500);
+        }
     }
 
     private static function error_response(string $code, string $message, int $status = 400): WP_REST_Response

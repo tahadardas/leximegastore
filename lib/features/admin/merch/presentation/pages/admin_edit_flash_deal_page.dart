@@ -11,6 +11,7 @@ import '../controllers/admin_flash_deals_controller.dart';
 import '../controllers/admin_merch_categories_controller.dart';
 import '../controllers/admin_category_merch_controller.dart';
 import '../../../../../core/utils/currency_formatter.dart';
+import '../../../../quick_offers/data/quick_offer_error_mapper.dart';
 import '../../../../../shared/ui/lexi_alert.dart';
 
 class AdminEditFlashDealPage extends ConsumerStatefulWidget {
@@ -398,11 +399,10 @@ class _AdminEditFlashDealPageState
       if (!mounted) return;
       await LexiAlert.dismiss(context);
       if (!mounted) return;
-      // Show specific error code if available
-      final errorMsg = e.toString().contains('QuickOfferApiException')
-          ? e.toString().replaceAll('QuickOfferApiException', 'خطأ')
-          : 'خطأ: $e';
-      await LexiAlert.error(context, text: errorMsg);
+      await LexiAlert.error(
+        context,
+        text: QuickOfferErrorMapper.toArabicMessage(e),
+      );
     }
   }
 }

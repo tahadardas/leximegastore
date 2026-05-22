@@ -572,7 +572,7 @@ class Lexi_Quick_Offers
 
         self::bump_version();
         self::clear_cache();
-        do_action('lexi_quick_offers_updated', 'expired', array('count' => count($now_expired)));
+        do_action('lexi_quick_offers_updated', 'expired', array('count' => count($expired)));
     }
 
     /**

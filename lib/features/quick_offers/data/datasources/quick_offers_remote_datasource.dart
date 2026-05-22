@@ -67,7 +67,10 @@ class QuickOffersRemoteDatasource {
 
   /// Fetch admin offers + full meta as QuickOffersResult.
   Future<QuickOffersResult> fetchAdminQuickOffersResult() async {
-    final response = await _client.get(Endpoints.quickOffersAdmin());
+    final response = await _client.get(
+      Endpoints.quickOffersAdmin(),
+      options: Options(extra: const {'requiresAuth': true}),
+    );
     final apiResponse =
         QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
     if (!apiResponse.success) {
@@ -130,24 +133,29 @@ class QuickOffersRemoteDatasource {
     int? maxQuantityPerUser,
     String source = 'admin_app',
   }) async {
+    final data = <String, dynamic>{
+      'product_id': productId,
+      'product_name': productName,
+      'product_sku': productSku,
+      'image_url': imageUrl,
+      'regular_price': regularPrice,
+      'sale_price': salePrice,
+      'discount_type': discountType,
+      'discount_value': discountValue,
+      'starts_at': startsAt.toUtc().millisecondsSinceEpoch ~/ 1000,
+      'ends_at': endsAt.toUtc().millisecondsSinceEpoch ~/ 1000,
+      'priority': priority,
+      'stock_scope': stockScope,
+      'source': source,
+    };
+    if (maxQuantityPerUser != null) {
+      data['max_quantity_per_user'] = maxQuantityPerUser;
+    }
+
     final response = await _client.post(
       Endpoints.quickOffers(),
-      data: {
-        'product_id': productId,
-        'product_name': productName,
-        'product_sku': productSku,
-        'image_url': imageUrl,
-        'regular_price': regularPrice,
-        'sale_price': salePrice,
-        'discount_type': discountType,
-        'discount_value': discountValue,
-        'starts_at': startsAt.toUtc().millisecondsSinceEpoch ~/ 1000,
-        'ends_at': endsAt.toUtc().millisecondsSinceEpoch ~/ 1000,
-        'priority': priority,
-        'stock_scope': stockScope,
-        'max_quantity_per_user': maxQuantityPerUser,
-        'source': source,
-      },
+      data: data,
+      options: Options(extra: const {'requiresAuth': true}),
     );
     final apiResponse =
         QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
@@ -194,6 +202,7 @@ class QuickOffersRemoteDatasource {
     final response = await _client.put(
       Endpoints.quickOffer(id),
       data: data,
+      options: Options(extra: const {'requiresAuth': true}),
     );
     final apiResponse =
         QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
@@ -209,7 +218,10 @@ class QuickOffersRemoteDatasource {
   }
 
   Future<void> deleteQuickOffer(int id) async {
-    final response = await _client.delete(Endpoints.quickOffer(id));
+    final response = await _client.delete(
+      Endpoints.quickOffer(id),
+      options: Options(extra: const {'requiresAuth': true}),
+    );
     final apiResponse =
         QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
     if (!apiResponse.success) {
@@ -221,7 +233,10 @@ class QuickOffersRemoteDatasource {
   }
 
   Future<void> activateQuickOffer(int id) async {
-    final response = await _client.post(Endpoints.quickOfferActivate(id));
+    final response = await _client.post(
+      Endpoints.quickOfferActivate(id),
+      options: Options(extra: const {'requiresAuth': true}),
+    );
     final apiResponse =
         QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
     if (!apiResponse.success) {
@@ -233,7 +248,10 @@ class QuickOffersRemoteDatasource {
   }
 
   Future<void> cancelQuickOffer(int id) async {
-    final response = await _client.post(Endpoints.quickOfferCancel(id));
+    final response = await _client.post(
+      Endpoints.quickOfferCancel(id),
+      options: Options(extra: const {'requiresAuth': true}),
+    );
     final apiResponse =
         QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
     if (!apiResponse.success) {

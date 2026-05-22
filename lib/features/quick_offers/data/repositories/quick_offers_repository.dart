@@ -204,6 +204,17 @@ class QuickOffersRepository {
     String stockScope = 'all',
     int? maxQuantityPerUser,
   }) async {
+    _validateCreatePayload(
+      productId: productId,
+      productName: productName,
+      regularPrice: regularPrice,
+      salePrice: salePrice,
+      discountType: discountType,
+      startsAt: startsAt,
+      endsAt: endsAt,
+      stockScope: stockScope,
+    );
+
     final offer = await _remote.createQuickOffer(
       productId: productId,
       productName: productName,
@@ -223,6 +234,68 @@ class QuickOffersRepository {
     await invalidateCache();
     _logger.d('[QuickOffers] Created offer #${offer.id} for product $productId');
     return offer;
+  }
+
+  /// Validates create payload before sending to server.
+  /// Throws [QuickOfferValidationException] with Arabic message on invalid input.
+  void _validateCreatePayload({
+    required int productId,
+    required String productName,
+    required double regularPrice,
+    required double salePrice,
+    required String discountType,
+    required DateTime startsAt,
+    required DateTime endsAt,
+    required String stockScope,
+  }) {
+    if (productId <= 0) {
+      throw QuickOfferValidationException(
+        'productId',
+        'المنتج المحدد غير صالح. يرجى اختيار منتج صحيح.',
+      );
+    }
+    if (productName.trim().isEmpty) {
+      throw QuickOfferValidationException(
+        'productName',
+        'اسم المنتج لا يمكن أن يكون فارغاً.',
+      );
+    }
+    if (regularPrice <= 0) {
+      throw QuickOfferValidationException(
+        'regularPrice',
+        'السعر الأصلي يجب أن يكون أكبر من الصفر.',
+      );
+    }
+    if (salePrice <= 0) {
+      throw QuickOfferValidationException(
+        'salePrice',
+        'سعر العرض يجب أن يكون أكبر من الصفر.',
+      );
+    }
+    if (salePrice >= regularPrice) {
+      throw QuickOfferValidationException(
+        'salePrice',
+        'سعر العرض يجب أن يكون أقل من السعر الأصلي.',
+      );
+    }
+    if (discountType != 'fixed' && discountType != 'percentage') {
+      throw QuickOfferValidationException(
+        'discountType',
+        'نوع الخصم يجب أن يكون "fixed" أو "percentage".',
+      );
+    }
+    if (!startsAt.isBefore(endsAt)) {
+      throw QuickOfferValidationException(
+        'dates',
+        'تاريخ البدء يجب أن يكون قبل تاريخ الانتهاء.',
+      );
+    }
+    if (stockScope != 'all' && stockScope != 'in_stock_only') {
+      throw QuickOfferValidationException(
+        'stockScope',
+        'نطاق المخزون غير صالح.',
+      );
+    }
   }
 
   Future<QuickOfferModel> updateQuickOffer(
