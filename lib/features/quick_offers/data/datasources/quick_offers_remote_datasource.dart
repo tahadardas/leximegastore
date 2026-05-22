@@ -11,12 +11,39 @@ final quickOffersRemoteDatasourceProvider =
       return QuickOffersRemoteDatasource(ref.watch(dioClientProvider));
     });
 
+class QuickOffersResult {
+  final List<QuickOfferModel> offers;
+  final String version;
+  final DateTime serverTime;
+  final int count;
+
+  const QuickOffersResult({
+    required this.offers,
+    required this.version,
+    required this.serverTime,
+    required this.count,
+  });
+}
+
+class QuickOfferVersionResult {
+  final String version;
+  final DateTime serverTime;
+  final int count;
+
+  const QuickOfferVersionResult({
+    required this.version,
+    required this.serverTime,
+    required this.count,
+  });
+}
+
 class QuickOffersRemoteDatasource {
   final DioClient _client;
 
   QuickOffersRemoteDatasource(this._client);
 
-  Future<List<QuickOfferModel>> fetchActiveQuickOffers() async {
+  /// Fetch active offers + full meta as QuickOffersResult.
+  Future<QuickOffersResult> fetchActiveQuickOffersResult() async {
     final response = await _client.get(
       Endpoints.quickOffers(),
       options: Options(extra: const {'requiresAuth': false}),
@@ -29,10 +56,17 @@ class QuickOffersRemoteDatasource {
         apiResponse.error?.message ?? 'Failed to fetch active quick offers',
       );
     }
-    return apiResponse.offers ?? [];
+    return QuickOffersResult(
+      offers: apiResponse.offers ?? [],
+      version: apiResponse.meta?.version ?? '',
+      serverTime: DateTime.tryParse(apiResponse.meta?.serverTime ?? '') ??
+          DateTime.now(),
+      count: apiResponse.meta?.count ?? 0,
+    );
   }
 
-  Future<List<QuickOfferModel>> fetchAdminQuickOffers() async {
+  /// Fetch admin offers + full meta as QuickOffersResult.
+  Future<QuickOffersResult> fetchAdminQuickOffersResult() async {
     final response = await _client.get(Endpoints.quickOffersAdmin());
     final apiResponse =
         QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
@@ -42,7 +76,42 @@ class QuickOffersRemoteDatasource {
         apiResponse.error?.message ?? 'Failed to fetch admin quick offers',
       );
     }
-    return apiResponse.offers ?? [];
+    return QuickOffersResult(
+      offers: apiResponse.offers ?? [],
+      version: apiResponse.meta?.version ?? '',
+      serverTime: DateTime.tryParse(apiResponse.meta?.serverTime ?? '') ??
+          DateTime.now(),
+      count: apiResponse.meta?.count ?? 0,
+    );
+  }
+
+  /// Lightweight version endpoint — does NOT load all offers.
+  Future<QuickOfferVersionResult> fetchQuickOffersVersion() async {
+    final response = await _client.get(
+      Endpoints.quickOffersVersion(),
+      options: Options(extra: const {'requiresAuth': false}),
+    );
+    final body = response.data as Map<String, dynamic>;
+    final data = body['data'] as Map<String, dynamic>? ?? {};
+    return QuickOfferVersionResult(
+      version: (data['version'] ?? '').toString(),
+      serverTime:
+          DateTime.tryParse((data['server_time'] ?? '').toString()) ??
+              DateTime.now(),
+      count: (data['count'] as int?) ?? 0,
+    );
+  }
+
+  /// Legacy: fetch active offers as list only (for backward compat).
+  Future<List<QuickOfferModel>> fetchActiveQuickOffers() async {
+    final result = await fetchActiveQuickOffersResult();
+    return result.offers;
+  }
+
+  /// Legacy: fetch admin offers as list only.
+  Future<List<QuickOfferModel>> fetchAdminQuickOffers() async {
+    final result = await fetchAdminQuickOffersResult();
+    return result.offers;
   }
 
   Future<QuickOfferModel> createQuickOffer({

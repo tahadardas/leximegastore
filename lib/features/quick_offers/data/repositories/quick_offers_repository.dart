@@ -12,15 +12,32 @@ final quickOffersRepositoryProvider = Provider<QuickOffersRepository>((ref) {
   );
 });
 
+/// Data state wrapper that distinguishes fresh vs stale data.
+class CachedDataState<T> {
+  final T data;
+  final bool isStale;
+  final DateTime fetchedAt;
+  final String source;
+
+  const CachedDataState({
+    required this.data,
+    this.isStale = false,
+    required this.fetchedAt,
+    this.source = 'server',
+  });
+}
+
 class QuickOffersCacheEntry {
   final List<QuickOfferModel> offers;
   final DateTime fetchedAt;
   final String version;
+  final DateTime? serverTime;
 
   const QuickOffersCacheEntry({
     required this.offers,
     required this.fetchedAt,
     required this.version,
+    this.serverTime,
   });
 }
 
@@ -35,64 +52,141 @@ class QuickOffersRepository {
   static const _activeCacheKey = 'quick_offers_active';
   static const _adminCacheKey = 'quick_offers_admin';
 
-  Future<List<QuickOfferModel>> getActiveQuickOffers({
+  /// Returns active offers with stale-tracking.
+  /// Uses server version to avoid re-fetching when data hasn't changed.
+  Future<CachedDataState<List<QuickOfferModel>>> getActiveQuickOffers({
     bool forceRefresh = false,
   }) async {
     if (!forceRefresh) {
       final cached = await _readCache(_activeCacheKey);
-      if (cached != null) {
-        final now = DateTime.now();
-        if (now.difference(cached.fetchedAt) <= _ttl) {
-          _logger.d('[QuickOffers] Serving active offers from cache');
-          return cached.offers;
+      if (cached != null && cached.fetchedAt.isBefore(DateTime.now())) {
+        // Within TTL → serve immediately
+        if (DateTime.now().difference(cached.fetchedAt) <= _ttl) {
+          _logger.d('[QuickOffers] Serving active from cache (within TTL)');
+          return CachedDataState(
+            data: cached.offers,
+            fetchedAt: cached.fetchedAt,
+            source: 'cache',
+          );
         }
-        final latestVersion = await _fetchVersion();
-        if (cached.version == latestVersion) {
-          _logger.d('[QuickOffers] Cache version matches, serving cached');
-          return cached.offers;
+
+        // TTL expired → check version endpoint (lightweight)
+        try {
+          final versionResult = await _remote.fetchQuickOffersVersion();
+          if (cached.version == versionResult.version) {
+            _logger.d(
+              '[QuickOffers] Cache version matches server (${cached.version}), serving cached',
+            );
+            return CachedDataState(
+              data: cached.offers,
+              fetchedAt: cached.fetchedAt,
+              source: 'cache',
+            );
+          }
+          _logger.d(
+            '[QuickOffers] Cache version ${cached.version} != server version ${versionResult.version}, fetching fresh',
+          );
+        } catch (e) {
+          _logger.e('[QuickOffers] Version check failed: $e, serving stale');
+          return CachedDataState(
+            data: cached.offers,
+            isStale: true,
+            fetchedAt: cached.fetchedAt,
+            source: 'stale_cache',
+          );
         }
       }
     }
 
+    // Fetch from server
     try {
-      final offers = await _remote.fetchActiveQuickOffers();
-      final version = DateTime.now().millisecondsSinceEpoch.toString();
-      await _saveCache(_activeCacheKey, offers, version);
-      _logger.d('[QuickOffers] Fetched ${offers.length} active offers from server');
-      return offers;
+      final result = await _remote.fetchActiveQuickOffersResult();
+      final validated = _filterValidOffers(result.offers);
+      await _saveCache(_activeCacheKey, validated, result.version,
+          serverTime: result.serverTime);
+      _logger.d(
+        '[QuickOffers] Fetched ${validated.length} active offers from server (version=${result.version})',
+      );
+      return CachedDataState(
+        data: validated,
+        fetchedAt: DateTime.now(),
+        source: 'server',
+      );
     } catch (e) {
       _logger.e('[QuickOffers] Server fetch failed: $e');
       final cached = await _readCache(_activeCacheKey);
       if (cached != null) {
-        _logger.d('[QuickOffers] Falling back to stale cache (source=cache)');
-        return cached.offers;
+        _logger.d('[QuickOffers] Falling back to stale cache');
+        return CachedDataState(
+          data: cached.offers,
+          isStale: true,
+          fetchedAt: cached.fetchedAt,
+          source: 'stale_cache',
+        );
       }
       rethrow;
     }
   }
 
-  Future<List<QuickOfferModel>> getAdminQuickOffers({
+  /// Returns admin offers with stale-tracking.
+  Future<CachedDataState<List<QuickOfferModel>>> getAdminQuickOffers({
     bool forceRefresh = false,
   }) async {
     if (!forceRefresh) {
       final cached = await _readCache(_adminCacheKey);
-      if (cached != null && DateTime.now().difference(cached.fetchedAt) <= _ttl) {
-        _logger.d('[QuickOffers] Serving admin offers from cache');
-        return cached.offers;
+      if (cached != null &&
+          DateTime.now().difference(cached.fetchedAt) <= _ttl) {
+        _logger.d('[QuickOffers] Serving admin from cache (within TTL)');
+        return CachedDataState(
+          data: cached.offers,
+          fetchedAt: cached.fetchedAt,
+          source: 'cache',
+        );
       }
     }
 
     try {
-      final offers = await _remote.fetchAdminQuickOffers();
-      await _saveCache(_adminCacheKey, offers, '');
-      _logger.d('[QuickOffers] Fetched ${offers.length} admin offers from server');
-      return offers;
+      final result = await _remote.fetchAdminQuickOffersResult();
+      final validated = _filterValidOffers(result.offers);
+      await _saveCache(_adminCacheKey, validated, result.version,
+          serverTime: result.serverTime);
+      _logger.d(
+        '[QuickOffers] Fetched ${validated.length} admin offers from server',
+      );
+      return CachedDataState(
+        data: validated,
+        fetchedAt: DateTime.now(),
+        source: 'server',
+      );
     } catch (e) {
       _logger.e('[QuickOffers] Admin fetch failed: $e');
       final cached = await _readCache(_adminCacheKey);
-      if (cached != null) return cached.offers;
+      if (cached != null) {
+        return CachedDataState(
+          data: cached.offers,
+          isStale: true,
+          fetchedAt: cached.fetchedAt,
+          source: 'stale_cache',
+        );
+      }
       rethrow;
     }
+  }
+
+  /// Legacy getter that returns just the list (hides staled-ness).
+  Future<List<QuickOfferModel>> getActiveQuickOffersLegacy({
+    bool forceRefresh = false,
+  }) async {
+    final result = await getActiveQuickOffers(forceRefresh: forceRefresh);
+    return result.data;
+  }
+
+  /// Legacy getter for admin.
+  Future<List<QuickOfferModel>> getAdminQuickOffersLegacy({
+    bool forceRefresh = false,
+  }) async {
+    final result = await getAdminQuickOffers(forceRefresh: forceRefresh);
+    return result.data;
   }
 
   Future<QuickOfferModel> createQuickOffer({
@@ -182,41 +276,68 @@ class QuickOffersRepository {
   Future<void> invalidateCache() async {
     await _cacheStore.delete(_activeCacheKey);
     await _cacheStore.delete(_adminCacheKey);
+    _logger.d('[QuickOffers] Hive cache cleared');
   }
 
-  Future<String> _fetchVersion() async {
-    try {
-      final response = await _remote.fetchActiveQuickOffers();
-      return response.length.toString();
-    } catch (_) {
-      return '';
+  /// Filter out invalid offers, logging warnings for each.
+  List<QuickOfferModel> _filterValidOffers(List<QuickOfferModel> offers) {
+    final valid = <QuickOfferModel>[];
+    for (final offer in offers) {
+      try {
+        // Re-validate through the strict factory
+        QuickOfferModel.fromJson(offer.toJson());
+        valid.add(offer);
+      } on QuickOfferValidationException catch (e) {
+        _logger.w(
+          '[QuickOffers] Filtered invalid offer #${offer.id}: $e',
+        );
+      }
     }
+    return valid;
   }
 
   Future<QuickOffersCacheEntry?> _readCache(String key) async {
-    final cached = await _cacheStore.readJson(key);
+    final cached = await _cacheStore.readJsonWithMeta(key);
     if (cached == null) return null;
     final raw = cached.data['offers'] as List<dynamic>?;
     if (raw == null) return null;
-    return QuickOffersCacheEntry(
-      offers: raw
+
+    List<QuickOfferModel> offers;
+    try {
+      offers = raw
           .whereType<Map<String, dynamic>>()
           .map((e) => QuickOfferModel.fromJson(e))
-          .toList(),
+          .toList();
+    } on QuickOfferValidationException catch (e) {
+      _logger.w('[QuickOffers] Cache validation error for key=$key: $e');
+      return null;
+    }
+
+    return QuickOffersCacheEntry(
+      offers: offers,
       fetchedAt: cached.savedAt,
-      version: (cached.data['version'] as String?) ?? '',
+      version: cached.version,
+      serverTime: cached.serverTime,
     );
   }
 
   Future<void> _saveCache(
-      String key, List<QuickOfferModel> offers, String version) async {
-    await _cacheStore.saveJson(
+    String key,
+    List<QuickOfferModel> offers,
+    String version, {
+    DateTime? serverTime,
+  }) async {
+    await _cacheStore.saveJsonWithMeta(
       key,
       {
         'offers': offers.map((o) => o.toJson()).toList(),
         'version': version,
       },
-      DateTime.now(),
+      savedAt: DateTime.now(),
+      version: version,
+      serverTime: serverTime,
+      ttlSeconds: _ttl.inSeconds,
+      source: 'server',
     );
   }
 }

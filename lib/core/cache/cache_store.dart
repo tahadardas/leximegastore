@@ -2,21 +2,45 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:logger/logger.dart';
 
 final cacheStoreProvider = Provider<CacheStore>((ref) {
   return CacheStore.instance;
 });
 
+/// Extended cache entry with version, serverTime, and source tracking.
 class CachedJsonEntry {
   final Map<String, dynamic> data;
   final DateTime savedAt;
+  final String version;
+  final DateTime? serverTime;
+  final int? ttlSeconds;
+  final String source;
 
-  const CachedJsonEntry({required this.data, required this.savedAt});
+  const CachedJsonEntry({
+    required this.data,
+    required this.savedAt,
+    this.version = '',
+    this.serverTime,
+    this.ttlSeconds,
+    this.source = 'cache',
+  });
+
+  bool isFresh(Duration ttl) {
+    return DateTime.now().difference(savedAt) <= ttl;
+  }
+
+  bool isExpired(Duration ttl) {
+    return !isFresh(ttl);
+  }
+
+  int get ageSeconds => DateTime.now().difference(savedAt).inSeconds;
 }
 
 class CacheStore {
   static const String _boxName = 'lexi_cache_box_v1';
   static final CacheStore instance = CacheStore._();
+  final Logger _logger = Logger();
 
   Box<dynamic>? _box;
 
@@ -26,19 +50,49 @@ class CacheStore {
     _box ??= await Hive.openBox<dynamic>(_boxName);
   }
 
+  /// Save with full metadata including version and serverTime.
+  Future<void> saveJsonWithMeta(
+    String key,
+    Map<String, dynamic> data, {
+    required DateTime savedAt,
+    String version = '',
+    DateTime? serverTime,
+    int? ttlSeconds,
+    String source = 'server',
+  }) async {
+    await init();
+    final entry = <String, dynamic>{
+      'data': _jsonSafe(data),
+      'saved_at': savedAt.toIso8601String(),
+      'version': version,
+      'source': source,
+    };
+    if (serverTime != null) {
+      entry['server_time'] = serverTime.toIso8601String();
+    }
+    if (ttlSeconds != null) {
+      entry['ttl_seconds'] = ttlSeconds;
+    }
+    await _box!.put(key, entry);
+    _logger.d('[CacheStore] Saved key=$key source=$source version=$version');
+  }
+
+  /// Legacy save (kept for backward compatibility).
   Future<void> saveJson(
     String key,
     Map<String, dynamic> data,
     DateTime savedAt,
   ) async {
-    await init();
-    await _box!.put(key, <String, dynamic>{
-      'data': _jsonSafe(data),
-      'saved_at': savedAt.toIso8601String(),
-    });
+    await saveJsonWithMeta(
+      key,
+      data,
+      savedAt: savedAt,
+      source: 'server',
+    );
   }
 
-  Future<CachedJsonEntry?> readJson(String key) async {
+  /// Read with full metadata extraction.
+  Future<CachedJsonEntry?> readJsonWithMeta(String key) async {
     await init();
     final raw = _box!.get(key);
     if (raw is! Map) {
@@ -57,10 +111,36 @@ class CacheStore {
       return null;
     }
 
+    final version = (map['version'] ?? '').toString();
+    final source = (map['source'] ?? 'cache').toString();
+
+    DateTime? serverTime;
+    final stRaw = (map['server_time'] ?? '').toString().trim();
+    if (stRaw.isNotEmpty) {
+      serverTime = DateTime.tryParse(stRaw);
+    }
+
+    int? ttlSeconds;
+    if (map['ttl_seconds'] is int) {
+      ttlSeconds = map['ttl_seconds'] as int;
+    }
+
     return CachedJsonEntry(
       data: dataRaw.map((k, v) => MapEntry(k.toString(), v)),
       savedAt: savedAt,
+      version: version,
+      serverTime: serverTime,
+      ttlSeconds: ttlSeconds,
+      source: source,
     );
+  }
+
+  /// Legacy read (returns basic CachedJsonEntry with version/source).
+  Future<CachedJsonEntry?> readJson(String key) async {
+    final entry = await readJsonWithMeta(key);
+    if (entry == null) return null;
+    // Ensure backward compat: return entry even without extended fields
+    return entry;
   }
 
   Future<bool> isFresh(String key, Duration ttl) async {
@@ -68,12 +148,21 @@ class CacheStore {
     if (item == null) {
       return false;
     }
-    return DateTime.now().difference(item.savedAt) <= ttl;
+    return item.isFresh(ttl);
+  }
+
+  Future<bool> isExpired(String key, Duration ttl) async {
+    final item = await readJson(key);
+    if (item == null) {
+      return true;
+    }
+    return item.isExpired(ttl);
   }
 
   Future<void> delete(String key) async {
     await init();
     await _box!.delete(key);
+    _logger.d('[CacheStore] Deleted key=$key');
   }
 
   Future<void> deleteByPrefix(String prefix) async {
@@ -90,11 +179,13 @@ class CacheStore {
       return;
     }
     await _box!.deleteAll(keys);
+    _logger.d('[CacheStore] Deleted ${keys.length} keys with prefix=$normalizedPrefix');
   }
 
   Future<void> clear() async {
     await init();
     await _box!.clear();
+    _logger.d('[CacheStore] Cleared all cache');
   }
 
   Map<String, dynamic> _jsonSafe(Map<String, dynamic> data) {

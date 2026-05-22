@@ -22,6 +22,7 @@ import '../session/app_session.dart';
 import '../storage/secure_store.dart';
 import '../auth/auth_session_controller.dart';
 import '../device/device_id_provider.dart';
+import '../../features/quick_offers/data/repositories/quick_offers_repository.dart';
 import '../../features/quick_offers/presentation/controllers/quick_offers_controller.dart';
 import 'device_token_store.dart';
 import 'notification_contract.dart';
@@ -337,10 +338,15 @@ class FirebasePushService {
     try {
       final token = await messaging.getToken();
       if ((token ?? '').trim().isNotEmpty) {
-        AppLogger.info('--- FCM TOKEN START ---');
-        AppLogger.info(token!.trim());
-        AppLogger.info('--- FCM TOKEN END ---');
-        await _registerToken(token.trim());
+        final safeToken = token!.trim();
+        if (kDebugMode) {
+          AppLogger.info('--- FCM TOKEN START ---');
+          AppLogger.info(safeToken);
+          AppLogger.info('--- FCM TOKEN END ---');
+        } else {
+          AppLogger.info('FCM token acquired');
+        }
+        await _registerToken(safeToken);
       }
     } catch (error, stackTrace) {
       await AppLogger.error('FCM getToken failed', error, stackTrace);
@@ -517,11 +523,22 @@ class FirebasePushService {
 
   void _invalidateQuickOffers() {
     try {
+      // 1. Clear Hive cache first
+      unawaited(
+        _ref.read(quickOffersRepositoryProvider).invalidateCache(),
+      );
+      // 2. Then invalidate all providers to force server refetch
       _ref.invalidate(activeQuickOffersProvider);
+      _ref.invalidate(activeQuickOffersStateProvider);
       _ref.invalidate(adminQuickOffersProvider);
+      _ref.invalidate(adminQuickOffersStateProvider);
       _ref.invalidate(quickOffersControllerProvider);
+      // 3. Trigger a background refresh so cached data is replaced
+      unawaited(
+        _ref.read(quickOffersControllerProvider.notifier).refreshActive(forceRefresh: true),
+      );
       AppLogger.info(
-        '[QuickOffers] Cache invalidated via FCM notification',
+        '[QuickOffers] Hive cache cleared + providers invalidated via FCM',
       );
     } catch (error, stackTrace) {
       AppLogger.error(

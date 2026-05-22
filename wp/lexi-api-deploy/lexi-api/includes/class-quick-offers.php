@@ -506,6 +506,24 @@ class Lexi_Quick_Offers
         return $version;
     }
 
+    public static function count(): int
+    {
+        global $wpdb;
+        return (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i",
+            self::table()
+        ));
+    }
+
+    public static function active_count(): int
+    {
+        global $wpdb;
+        return (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i WHERE status = 'active' AND is_active = 1",
+            self::table()
+        ));
+    }
+
     /* ─── Expiration ────────────────────────────────────────── */
 
     public static function expire_offers(): void
@@ -738,7 +756,28 @@ class Lexi_Quick_Offers
 
     private static function bump_version(): void
     {
-        set_transient(self::TRANSIENT_VERSION, (string) self::now_ts(), 3600);
+        global $wpdb;
+
+        $count = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i",
+            self::table()
+        ));
+
+        $active_count = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM %i WHERE status = 'active' AND is_active = 1",
+            self::table()
+        ));
+
+        $max_updated = $wpdb->get_var($wpdb->prepare(
+            "SELECT MAX(updated_at) FROM %i",
+            self::table()
+        ));
+
+        $raw = ($max_updated ?: '0') . '|' . $count . '|' . $active_count;
+        $version = md5($raw);
+
+        set_transient(self::TRANSIENT_VERSION, $version, 3600);
+        update_option('lexi_quick_offers_version_ts', (string) self::now_ts());
     }
 
     public static function clear_cache(): void

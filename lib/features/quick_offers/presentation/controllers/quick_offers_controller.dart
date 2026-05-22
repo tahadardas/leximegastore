@@ -8,11 +8,26 @@ final activeQuickOffersProvider =
     FutureProvider.autoDispose<List<QuickOfferModel>>((ref) {
       return ref
           .watch(quickOffersRepositoryProvider)
+          .getActiveQuickOffersLegacy(forceRefresh: false);
+    });
+
+/// Provides offer list with stale tracking (isStale, source).
+final activeQuickOffersStateProvider =
+    FutureProvider.autoDispose<CachedDataState<List<QuickOfferModel>>>((ref) {
+      return ref
+          .watch(quickOffersRepositoryProvider)
           .getActiveQuickOffers(forceRefresh: false);
     });
 
 final adminQuickOffersProvider =
     FutureProvider.autoDispose<List<QuickOfferModel>>((ref) {
+      return ref
+          .watch(quickOffersRepositoryProvider)
+          .getAdminQuickOffersLegacy(forceRefresh: false);
+    });
+
+final adminQuickOffersStateProvider =
+    FutureProvider.autoDispose<CachedDataState<List<QuickOfferModel>>>((ref) {
       return ref
           .watch(quickOffersRepositoryProvider)
           .getAdminQuickOffers(forceRefresh: false);
@@ -32,9 +47,10 @@ class QuickOffersController extends AsyncNotifier<List<QuickOfferModel>> {
   }
 
   Future<List<QuickOfferModel>> _fetch({bool forceRefresh = false}) async {
-    return ref
+    final result = await ref
         .read(quickOffersRepositoryProvider)
         .getAdminQuickOffers(forceRefresh: forceRefresh);
+    return result.data;
   }
 
   Future<void> refresh({bool forceRefresh = false}) async {
@@ -42,8 +58,13 @@ class QuickOffersController extends AsyncNotifier<List<QuickOfferModel>> {
     state = await AsyncValue.guard(() => _fetch(forceRefresh: forceRefresh));
   }
 
-  Future<void> refreshActive() async {
+  /// Refresh active offers with server force fetch (ignores cache).
+  Future<void> refreshActive({bool forceRefresh = true}) async {
+    await ref
+        .read(quickOffersRepositoryProvider)
+        .invalidateCache();
     ref.invalidate(activeQuickOffersProvider);
+    ref.invalidate(activeQuickOffersStateProvider);
   }
 
   Future<QuickOfferModel> createQuickOffer({
@@ -127,6 +148,8 @@ class QuickOffersController extends AsyncNotifier<List<QuickOfferModel>> {
   Future<void> _invalidatePublic() async {
     await ref.read(quickOffersRepositoryProvider).invalidateCache();
     ref.invalidate(activeQuickOffersProvider);
+    ref.invalidate(activeQuickOffersStateProvider);
     ref.invalidate(adminQuickOffersProvider);
+    ref.invalidate(adminQuickOffersStateProvider);
   }
 }

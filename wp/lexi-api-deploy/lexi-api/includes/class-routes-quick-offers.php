@@ -221,13 +221,28 @@ class Lexi_Routes_Quick_Offers
 
     /**
      * GET /quick-offers/version
-     * Public: returns current version for cache invalidation.
+     * Public: returns current version + server time + count for cache invalidation.
+     * This is lightweight — does NOT load all offers.
+     *
+     * Response:
+     * {
+     *   "success": true,
+     *   "data": {
+     *     "version": "md5hash",
+     *     "server_time": "2026-05-22T12:00:00+00:00",
+     *     "count": 5
+     *   }
+     * }
      */
     public static function version(WP_REST_Request $request): WP_REST_Response
     {
+        $version = Lexi_Quick_Offers::get_version();
+        $count = Lexi_Quick_Offers::active_count();
+
         return Lexi_Security::success(array(
-            'version' => Lexi_Quick_Offers::get_version(),
+            'version' => $version,
             'server_time' => gmdate('c'),
+            'count' => $count,
         ));
     }
 

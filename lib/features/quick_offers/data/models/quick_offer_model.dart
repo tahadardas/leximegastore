@@ -45,27 +45,87 @@ class QuickOfferModel {
     required this.source,
   });
 
+  static const _allowedStatuses = [
+    'draft',
+    'active',
+    'expired',
+    'cancelled',
+  ];
+
+  static const _allowedDiscountTypes = ['fixed', 'percentage'];
+
+  /// Strict factory: throws [QuickOfferValidationException] on invalid data.
   factory QuickOfferModel.fromJson(Map<String, dynamic> json) {
+    final id = parseInt(json['id']);
+    final productId = parseInt(json['product_id']);
+    final regularPrice = parseDouble(json['regular_price']);
+    final salePrice = parseDouble(json['sale_price']);
+    final startsAt = _parseDateTimeStrict(json['starts_at']);
+    final endsAt = _parseDateTimeStrict(json['ends_at']);
+    final status = (json['status'] ?? '').toString().trim();
+    final discountType = (json['discount_type'] ?? '').toString().trim();
+
+    if (id <= 0) {
+      throw QuickOfferValidationException(
+          'id', 'Invalid or missing id: $id');
+    }
+    if (productId <= 0) {
+      throw QuickOfferValidationException(
+          'productId', 'Invalid or missing product_id: $productId');
+    }
+    if (regularPrice <= 0) {
+      throw QuickOfferValidationException(
+          'regularPrice', 'regular_price must be > 0, got $regularPrice');
+    }
+    if (salePrice <= 0) {
+      throw QuickOfferValidationException(
+          'salePrice', 'sale_price must be > 0, got $salePrice');
+    }
+    if (salePrice >= regularPrice) {
+      throw QuickOfferValidationException(
+        'salePrice',
+        'sale_price ($salePrice) must be < regular_price ($regularPrice)',
+      );
+    }
+    if (!startsAt.isBefore(endsAt)) {
+      throw QuickOfferValidationException(
+        'dates',
+        'starts_at ($startsAt) must be before ends_at ($endsAt)',
+      );
+    }
+    if (!_allowedStatuses.contains(status)) {
+      throw QuickOfferValidationException(
+        'status',
+        'Invalid status "$status". Allowed: ${_allowedStatuses.join(', ')}',
+      );
+    }
+    if (!_allowedDiscountTypes.contains(discountType)) {
+      throw QuickOfferValidationException(
+        'discountType',
+        'Invalid discount_type "$discountType". Allowed: ${_allowedDiscountTypes.join(', ')}',
+      );
+    }
+
     return QuickOfferModel(
-      id: parseInt(json['id']),
-      productId: parseInt(json['product_id']),
+      id: id,
+      productId: productId,
       productName: (json['product_name'] ?? '').toString(),
       productSku: (json['product_sku'] ?? '').toString(),
       imageUrl: (json['image_url'] ?? '').toString(),
-      regularPrice: parseDouble(json['regular_price']),
-      salePrice: parseDouble(json['sale_price']),
-      discountType: (json['discount_type'] ?? 'fixed').toString(),
+      regularPrice: regularPrice,
+      salePrice: salePrice,
+      discountType: discountType,
       discountValue: parseDouble(json['discount_value']),
-      startsAt: _parseDateTime(json['starts_at']),
-      endsAt: _parseDateTime(json['ends_at']),
+      startsAt: startsAt,
+      endsAt: endsAt,
       isActive: parseBool(json['is_active']),
-      status: (json['status'] ?? 'draft').toString(),
+      status: status,
       priority: parseInt(json['priority']),
       stockScope: (json['stock_scope'] ?? 'all').toString(),
       maxQuantityPerUser: parseIntNullable(json['max_quantity_per_user']),
       createdBy: parseInt(json['created_by']),
-      createdAt: _parseDateTime(json['created_at']),
-      updatedAt: _parseDateTime(json['updated_at']),
+      createdAt: _parseDateTimeStrict(json['created_at']),
+      updatedAt: _parseDateTimeStrict(json['updated_at']),
       source: (json['source'] ?? 'admin_app').toString(),
     );
   }
@@ -152,8 +212,9 @@ class QuickOfferModel {
     return true;
   }
 
-  static DateTime _parseDateTime(dynamic value) {
-    if (value == null) return DateTime.now();
+  /// Strict parsing: throws on invalid/missing values.
+  /// Never returns DateTime.now() as fallback.
+  static DateTime _parseDateTimeStrict(dynamic value) {
     if (value is int) {
       return DateTime.fromMillisecondsSinceEpoch(value * 1000);
     }
@@ -163,6 +224,19 @@ class QuickOfferModel {
       final ts = int.tryParse(value);
       if (ts != null) return DateTime.fromMillisecondsSinceEpoch(ts * 1000);
     }
-    return DateTime.now();
+    throw QuickOfferValidationException(
+      'date',
+      'Cannot parse datetime: $value (type: ${value?.runtimeType})',
+    );
   }
+}
+
+class QuickOfferValidationException implements Exception {
+  final String field;
+  final String message;
+
+  const QuickOfferValidationException(this.field, this.message);
+
+  @override
+  String toString() => 'QuickOfferValidationException($field): $message';
 }

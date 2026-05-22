@@ -56,7 +56,11 @@ android {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                throw GradleException(
+                    "Missing release signing config: key.properties not found. " +
+                    "Create android/key.properties with storeFile, storePassword, keyAlias, keyPassword. " +
+                    "See key.properties.example for reference."
+                )
             }
         }
     }
