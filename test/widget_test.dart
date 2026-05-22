@@ -1,13 +1,15 @@
-// Basic smoke test for Lexi Mega Store.
-//
-// Verifies the app widget tree can be built without errors.
-
-import 'package:flutter_test/flutter_test.dart';
+import 'helpers/extract_list_suite.dart' show extractListTests;
+import 'helpers/extract_map_suite.dart' show extractMapTests;
+import 'helpers/extract_data_suite.dart' show extractDataTests;
+import 'helpers/sanitizer_suite.dart' show sanitizerTests;
+import 'helpers/environment_suite.dart' show environmentTests;
+import 'helpers/endpoint_suite.dart' show endpointTests;
 
 void main() {
-  testWidgets('App smoke test', (WidgetTester tester) async {
-    // Placeholder – replace with a real widget test once the app
-    // supports running without async bootstrap (Hive, secure storage, etc.).
-    expect(1 + 1, equals(2));
-  });
+  extractListTests();
+  extractMapTests();
+  extractDataTests();
+  sanitizerTests();
+  environmentTests();
+  endpointTests();
 }

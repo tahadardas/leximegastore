@@ -22,7 +22,7 @@ dependencies:
 
   # Networking
   dio: ^5.7.0
-  pretty_dio_logger: ^1.4.0
+  pretty_dio_logger: ^1.4.0 # Only used in debug mode; see dio_client.dart
 
   # Secure Storage
   flutter_secure_storage: ^9.2.4
@@ -32,7 +32,7 @@ dependencies:
   cryptography: ^2.7.0
 
   # Internationalization
-  intl: any
+  intl: ^0.20.2
 
   # Code Generation Annotations
   freezed_annotation: ^2.4.4
