@@ -9,15 +9,15 @@ import '../../../../../design_system/lexi_typography.dart';
 import '../../../../../shared/widgets/lexi_countdown_timer.dart';
 import '../../../../../shared/widgets/lexi_ui/lexi_ui.dart';
 import '../../../../../ui/widgets/lexi_image.dart';
-import '../../domain/entities/admin_merch_product.dart';
-import '../controllers/admin_flash_deals_controller.dart';
+import '../../../../quick_offers/data/models/quick_offer_model.dart';
+import '../../../../quick_offers/presentation/controllers/quick_offers_controller.dart';
 
 class AdminFlashDealsPage extends ConsumerWidget {
   const AdminFlashDealsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dealsState = ref.watch(adminFlashDealsControllerProvider);
+    final dealsState = ref.watch(quickOffersControllerProvider);
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
@@ -27,7 +27,9 @@ class AdminFlashDealsPage extends ConsumerWidget {
       body: dealsState.when(
         data: (deals) => RefreshIndicator(
           onRefresh: () =>
-              ref.read(adminFlashDealsControllerProvider.notifier).refresh(),
+              ref.read(quickOffersControllerProvider.notifier).refresh(
+                    forceRefresh: true,
+                  ),
           child: deals.isEmpty
               ? _BuildEmptyDeals(
                   onAdd: () => context.push('/admin/merch/deals/new'),
@@ -56,8 +58,8 @@ class AdminFlashDealsPage extends ConsumerWidget {
               LexiButton(
                 label: 'إعادة المحاولة',
                 onPressed: () => ref
-                    .read(adminFlashDealsControllerProvider.notifier)
-                    .refresh(),
+                    .read(quickOffersControllerProvider.notifier)
+                    .refresh(forceRefresh: true),
               ),
             ],
           ),
@@ -67,10 +69,10 @@ class AdminFlashDealsPage extends ConsumerWidget {
   }
 }
 
-enum DealState { scheduled, active, expired }
+enum DealState { scheduled, active, expired, cancelled }
 
 class _DealCard extends ConsumerStatefulWidget {
-  final AdminMerchProduct deal;
+  final QuickOfferModel deal;
 
   const _DealCard({required this.deal});
 
@@ -80,22 +82,20 @@ class _DealCard extends ConsumerStatefulWidget {
 
 class _DealCardState extends ConsumerState<_DealCard> {
   void _onStatusChange() {
-    if (mounted) {
-      setState(() {});
-    }
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final deal = widget.deal;
     final now = DateTime.now();
-    final startsAt = deal.dateOnSaleFrom;
-    final endsAt = deal.dateOnSaleTo;
 
     final DealState status;
-    if (endsAt != null && !endsAt.isAfter(now)) {
+    if (deal.status == 'cancelled') {
+      status = DealState.cancelled;
+    } else if (deal.endsAt.isBefore(now)) {
       status = DealState.expired;
-    } else if (startsAt != null && startsAt.isAfter(now)) {
+    } else if (deal.startsAt.isAfter(now)) {
       status = DealState.scheduled;
     } else {
       status = DealState.active;
@@ -106,6 +106,11 @@ class _DealCardState extends ConsumerState<_DealCard> {
     final String statusLabel;
 
     switch (status) {
+      case DealState.cancelled:
+        badgeColor = LexiColors.brandGrey.withValues(alpha: 0.12);
+        badgeTextColor = LexiColors.brandGrey;
+        statusLabel = 'ملغي';
+        break;
       case DealState.expired:
         badgeColor = LexiColors.brandGrey.withValues(alpha: 0.12);
         badgeTextColor = LexiColors.brandGrey;
@@ -130,9 +135,9 @@ class _DealCardState extends ConsumerState<_DealCard> {
         children: [
           Row(
             children: [
-              if (deal.featuredImage != null)
+              if (deal.imageUrl.isNotEmpty)
                 LexiImage(
-                  imageUrl: deal.featuredImage!,
+                  imageUrl: deal.imageUrl,
                   width: 60,
                   height: 60,
                   borderRadius: BorderRadius.circular(LexiSpacing.sm),
@@ -146,7 +151,7 @@ class _DealCardState extends ConsumerState<_DealCard> {
                       children: [
                         Expanded(
                           child: Text(
-                            deal.name,
+                            deal.productName,
                             style: LexiTypography.h4,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -178,7 +183,7 @@ class _DealCardState extends ConsumerState<_DealCard> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          CurrencyFormatter.formatAmount(deal.salePrice ?? 0),
+                          CurrencyFormatter.formatAmount(deal.salePrice),
                           style: LexiTypography.bodyBold.copyWith(
                             color: LexiColors.error,
                           ),
@@ -195,12 +200,20 @@ class _DealCardState extends ConsumerState<_DealCard> {
                 ),
               ),
               const SizedBox(width: LexiSpacing.sm),
-              LexiButton(
-                label: 'إلغاء',
-                onPressed: () => _confirmCancel(context, ref),
-                variant: LexiButtonVariant.outline,
-                size: LexiButtonSize.small,
-              ),
+              if (status == DealState.active || status == DealState.scheduled)
+                LexiButton(
+                  label: 'إلغاء',
+                  onPressed: () => _confirmCancel(context, ref),
+                  variant: LexiButtonVariant.outline,
+                  size: LexiButtonSize.small,
+                ),
+              if (status == DealState.cancelled)
+                LexiButton(
+                  label: 'تفعيل',
+                  onPressed: () => _confirmActivate(context, ref),
+                  variant: LexiButtonVariant.outline,
+                  size: LexiButtonSize.small,
+                ),
             ],
           ),
           const Divider(height: LexiSpacing.xl),
@@ -212,20 +225,16 @@ class _DealCardState extends ConsumerState<_DealCard> {
               _InfoItem(
                 icon: Icons.calendar_today_rounded,
                 label: 'يبدأ',
-                value: startsAt != null
-                    ? intl.DateFormat('yyyy/MM/dd HH:mm').format(startsAt)
-                    : '-',
+                value: intl.DateFormat('yyyy/MM/dd HH:mm').format(deal.startsAt),
               ),
               _InfoItem(
                 icon: Icons.timer_outlined,
                 label: 'ينتهي',
-                value: endsAt != null
-                    ? intl.DateFormat('yyyy/MM/dd HH:mm').format(endsAt)
-                    : '-',
+                value: intl.DateFormat('yyyy/MM/dd HH:mm').format(deal.endsAt),
               ),
             ],
           ),
-          if (status == DealState.expired)
+          if (status == DealState.expired || status == DealState.cancelled)
             Container(
               margin: const EdgeInsets.only(top: LexiSpacing.md),
               padding: const EdgeInsets.all(LexiSpacing.xs),
@@ -234,13 +243,13 @@ class _DealCardState extends ConsumerState<_DealCard> {
                 color: LexiColors.error.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(LexiSpacing.xs),
               ),
-              child: const Text(
-                'العرض منتهي',
+              child: Text(
+                status == DealState.expired ? 'العرض منتهي' : 'العرض ملغي',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: LexiColors.error, fontSize: 12),
+                style: const TextStyle(color: LexiColors.error, fontSize: 12),
               ),
             ),
-          if (status == DealState.scheduled && startsAt != null)
+          if (status == DealState.scheduled)
             Container(
               margin: const EdgeInsets.only(top: LexiSpacing.md),
               padding: const EdgeInsets.symmetric(
@@ -268,7 +277,7 @@ class _DealCardState extends ConsumerState<_DealCard> {
                   ),
                   const SizedBox(width: LexiSpacing.xs),
                   LexiCountdownTimer(
-                    endTime: startsAt,
+                    endTime: deal.startsAt,
                     boxColor: Colors.orange.shade800,
                     onFinished: _onStatusChange,
                     textStyle: LexiTypography.caption.copyWith(
@@ -280,7 +289,7 @@ class _DealCardState extends ConsumerState<_DealCard> {
                 ],
               ),
             ),
-          if (status == DealState.active && endsAt != null)
+          if (status == DealState.active)
             Container(
               margin: const EdgeInsets.only(top: LexiSpacing.md),
               padding: const EdgeInsets.symmetric(
@@ -308,7 +317,7 @@ class _DealCardState extends ConsumerState<_DealCard> {
                   ),
                   const SizedBox(width: LexiSpacing.xs),
                   LexiCountdownTimer(
-                    endTime: endsAt,
+                    endTime: deal.endsAt,
                     boxColor: Colors.green.shade800,
                     onFinished: _onStatusChange,
                     textStyle: LexiTypography.caption.copyWith(
@@ -330,7 +339,8 @@ class _DealCardState extends ConsumerState<_DealCard> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('إلغاء العرض؟'),
-        content: Text('هل أنت متأكد من إلغاء العرض على "${widget.deal.name}"؟'),
+        content: Text(
+            'هل أنت متأكد من إلغاء العرض على "${widget.deal.productName}"؟'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -339,13 +349,42 @@ class _DealCardState extends ConsumerState<_DealCard> {
           TextButton(
             onPressed: () {
               ref
-                  .read(adminFlashDealsControllerProvider.notifier)
-                  .cancelDeal(widget.deal.id);
+                  .read(quickOffersControllerProvider.notifier)
+                  .cancelQuickOffer(widget.deal.id);
               Navigator.pop(context);
             },
             child: const Text(
               'نعم، إلغاء',
               style: TextStyle(color: LexiColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmActivate(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('تفعيل العرض؟'),
+        content: Text(
+            'هل أنت متأكد من إعادة تفعيل العرض على "${widget.deal.productName}"؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('رجوع'),
+          ),
+          TextButton(
+            onPressed: () {
+              ref
+                  .read(quickOffersControllerProvider.notifier)
+                  .activateQuickOffer(widget.deal.id);
+              Navigator.pop(context);
+            },
+            child: const Text(
+              'نعم، تفعيل',
+              style: TextStyle(color: LexiColors.brandPrimary),
             ),
           ),
         ],
@@ -403,6 +442,3 @@ class _BuildEmptyDeals extends StatelessWidget {
     );
   }
 }
-
-
-

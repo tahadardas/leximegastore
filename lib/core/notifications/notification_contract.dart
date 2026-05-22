@@ -12,6 +12,7 @@ class NotificationActions {
 
 class NotificationTypes {
   static const courierAssignment = 'courier_assignment';
+  static const quickOffersUpdated = 'quick_offers_updated';
 }
 
 class CourierAssignmentPayload {

@@ -22,6 +22,7 @@ import '../session/app_session.dart';
 import '../storage/secure_store.dart';
 import '../auth/auth_session_controller.dart';
 import '../device/device_id_provider.dart';
+import '../../features/quick_offers/presentation/controllers/quick_offers_controller.dart';
 import 'device_token_store.dart';
 import 'notification_contract.dart';
 
@@ -479,12 +480,18 @@ class FirebasePushService {
   }
 
   Future<void> _handleForegroundRemoteMessage(RemoteMessage message) async {
-    await _showLocalNotificationFromRemoteMessage(message);
-
     final data = message.data.map(
       (key, value) => MapEntry(key.toString(), '$value'),
     );
     final type = (data['type'] ?? '').trim();
+
+    // Invalidate quick offers cache when server notifies of changes
+    if (type == NotificationTypes.quickOffersUpdated) {
+      _invalidateQuickOffers();
+      return;
+    }
+
+    await _showLocalNotificationFromRemoteMessage(message);
 
     final title = message.notification?.title?.trim().isNotEmpty == true
         ? message.notification!.title!.trim()
@@ -506,6 +513,23 @@ class FirebasePushService {
           : body,
       highPriority: type == NotificationTypes.courierAssignment,
     );
+  }
+
+  void _invalidateQuickOffers() {
+    try {
+      _ref.invalidate(activeQuickOffersProvider);
+      _ref.invalidate(adminQuickOffersProvider);
+      _ref.invalidate(quickOffersControllerProvider);
+      AppLogger.info(
+        '[QuickOffers] Cache invalidated via FCM notification',
+      );
+    } catch (error, stackTrace) {
+      AppLogger.error(
+        '[QuickOffers] FCM invalidation error',
+        error,
+        stackTrace,
+      );
+    }
   }
 
   void _showInAppBanner({

@@ -43,6 +43,7 @@ import '../widgets/featured_products_carousel_widget.dart';
 import '../../../../features/notifications/presentation/widgets/notification_badge.dart';
 import '../widgets/home_skeletons.dart';
 import '../../../../shared/widgets/product_card_skeleton.dart';
+import '../../../quick_offers/presentation/widgets/quick_offers_banner.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -313,6 +314,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     ),
                                     const SizedBox(height: LexiSpacing.s12),
                                   ],
+                                  const QuickOffersBanner(),
+                                  const SizedBox(height: LexiSpacing.s4),
                                   if (buckets.bannerProducts.isNotEmpty) ...[
                                     _SectionBlock(
                                       title: 'منتجات مميزة',

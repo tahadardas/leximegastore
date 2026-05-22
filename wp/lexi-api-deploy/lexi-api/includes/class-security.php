@@ -31,6 +31,26 @@ class Lexi_Security
     }
 
     /**
+     * Success response with meta (server time, version, count).
+     *
+     * @param mixed $data    Payload.
+     * @param array $meta    Metadata (server_time, version, count, etc).
+     * @param int   $status  HTTP status code.
+     * @return WP_REST_Response
+     */
+    public static function success_with_meta($data = null, array $meta = array(), int $status = 200): WP_REST_Response
+    {
+        $response = array(
+            'success' => true,
+            'data' => $data,
+        );
+        if (!empty($meta)) {
+            $response['meta'] = $meta;
+        }
+        return new WP_REST_Response($response, $status);
+    }
+
+    /**
      * Wrap error in a consistent error envelope.
      *
      * @param string $code    Machine-readable code.

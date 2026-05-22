@@ -138,6 +138,15 @@ abstract class Endpoints {
   static String adminMerchDeal(int id) => '${adminMerchDeals()}/$id';
   static String adminMerchDealsSchedule() =>
       '$lexiV1/admin/merch/deals/schedule';
+
+  // Quick Offers (server-driven, unified)
+  static String quickOffers() => '$lexiV1/quick-offers';
+  static String quickOffersAdmin() => '$lexiV1/quick-offers/admin';
+  static String quickOffer(int id) => '$lexiV1/quick-offers/$id';
+  static String quickOfferActivate(int id) =>
+      '$lexiV1/quick-offers/$id/activate';
+  static String quickOfferCancel(int id) => '$lexiV1/quick-offers/$id/cancel';
+  static String quickOffersVersion() => '$lexiV1/quick-offers/version';
   static String adminMerchReviews() => '$lexiV1/admin/merch/reviews';
   static String adminMerchReview(int id) => '$lexiV1/admin/merch/reviews/$id';
   static String adminIntelOverview() => '$lexiV1/admin/intel/overview';

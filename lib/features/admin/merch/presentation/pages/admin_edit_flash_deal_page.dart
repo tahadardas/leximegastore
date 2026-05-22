@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../../../design_system/lexi_tokens.dart';
 import '../../../../../design_system/lexi_typography.dart';
 import '../../../../../shared/widgets/lexi_ui/lexi_ui.dart';
+import '../../../../quick_offers/presentation/controllers/quick_offers_controller.dart';
 import '../../domain/entities/admin_merch_product.dart';
 import '../controllers/admin_flash_deals_controller.dart';
 import '../controllers/admin_merch_categories_controller.dart';
@@ -367,27 +368,41 @@ class _AdminEditFlashDealPageState
       return;
     }
 
-    await LexiAlert.loading(context, text: 'جاري جدولة العرض...');
+    await LexiAlert.loading(context, text: 'جاري إنشاء العرض على السيرفر...');
     try {
+      // Use the new QuickOffersController which saves to server first,
+      // then updates local state only after server confirmation.
       await ref
-          .read(adminFlashDealsControllerProvider.notifier)
-          .scheduleDeal(
+          .read(quickOffersControllerProvider.notifier)
+          .createQuickOffer(
             productId: _selectedProduct!.id,
+            productName: _selectedProduct!.name,
+            regularPrice: originalPrice,
             salePrice: price,
             startsAt: _startDate,
             endsAt: _endDate,
+            imageUrl: _selectedProduct!.featuredImage ?? '',
           );
+
       if (!mounted) return;
       await LexiAlert.dismiss(context);
       if (!mounted) return;
-      await LexiAlert.success(context, text: 'تمت جدولة العرض بنجاح');
+
+      // Invalidate old flash deals provider to keep backward compatibility
+      ref.invalidate(adminFlashDealsControllerProvider);
+
+      await LexiAlert.success(context, text: 'تم إنشاء العرض بنجاح');
       if (!mounted) return;
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
       await LexiAlert.dismiss(context);
       if (!mounted) return;
-      await LexiAlert.error(context, text: 'خطأ: $e');
+      // Show specific error code if available
+      final errorMsg = e.toString().contains('QuickOfferApiException')
+          ? e.toString().replaceAll('QuickOfferApiException', 'خطأ')
+          : 'خطأ: $e';
+      await LexiAlert.error(context, text: errorMsg);
     }
   }
 }
@@ -461,6 +476,3 @@ class _ProductList extends ConsumerWidget {
     );
   }
 }
-
-
-

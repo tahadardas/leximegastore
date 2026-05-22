@@ -11,6 +11,7 @@ class Lexi_Plugin
 {
     private const HOOK_DAILY_SHAMCASH_CLEANUP = 'lexi_daily_cleanup_shamcash';
     private const HOOK_ASSIGNMENT_TTL_CLEANUP = 'lexi_assignment_ttl_cleanup';
+    private const HOOK_QUICK_OFFERS_EXPIRE = 'lexi_quick_offers_expire';
     private const OPTION_SHAMCASH_METHOD_MIGRATION = 'lexi_shamcash_method_migrated_v1';
     private const ORDER_EVENTS_META_BOX_ID = 'lexi_order_events_audit';
 
@@ -61,6 +62,11 @@ class Lexi_Plugin
         add_filter('cron_schedules', array(__CLASS__, 'register_cron_schedules'));
         add_action(self::HOOK_DAILY_SHAMCASH_CLEANUP, array($this, 'cleanup_old_shamcash_orders'));
         add_action(self::HOOK_ASSIGNMENT_TTL_CLEANUP, array($this, 'cleanup_expired_assignments'));
+        add_action(self::HOOK_QUICK_OFFERS_EXPIRE, array($this, 'expire_quick_offers'));
+
+        if (class_exists('Lexi_Quick_Offers')) {
+            add_action('lexi_quick_offers_updated', array('Lexi_Quick_Offers', 'send_fcm_notification'), 10, 2);
+        }
 
         add_action('init', array($this, 'maybe_run_shamcash_method_migration'), 20);
 
@@ -76,6 +82,16 @@ class Lexi_Plugin
         add_action('updated_term_meta', array($this, 'maybe_invalidate_product_cat_order_cache'), 20, 4);
         add_action('deleted_term_meta', array($this, 'maybe_invalidate_product_cat_order_cache'), 20, 4);
         add_action('woocommerce_after_term_ordering', array($this, 'invalidate_category_ordering_cache'), 20);
+    }
+
+    /**
+     * Periodic quick offers expiration check.
+     */
+    public function expire_quick_offers(): void
+    {
+        if (class_exists('Lexi_Quick_Offers')) {
+            Lexi_Quick_Offers::expire_offers();
+        }
     }
 
     /**
@@ -127,6 +143,10 @@ class Lexi_Plugin
 
         if (!wp_next_scheduled(self::HOOK_ASSIGNMENT_TTL_CLEANUP)) {
             wp_schedule_event(time(), 'lexi_every_five_minutes', self::HOOK_ASSIGNMENT_TTL_CLEANUP);
+        }
+
+        if (!wp_next_scheduled(self::HOOK_QUICK_OFFERS_EXPIRE)) {
+            wp_schedule_event(time(), 'lexi_every_five_minutes', self::HOOK_QUICK_OFFERS_EXPIRE);
         }
     }
 
@@ -505,6 +525,7 @@ class Lexi_Plugin
             'class-routes-delivery.php',
             'class-routes-intel.php',
             'class-routes-merch.php',
+            'class-routes-quick-offers.php',
             'class-routes-support.php',
             'class-routes-notifications.php',
             'class-ai-routes.php',
@@ -524,6 +545,7 @@ class Lexi_Plugin
         Lexi_Routes_Delivery::register();
         Lexi_Routes_Intel::register();
         Lexi_Routes_Merch::register();
+        Lexi_Routes_Quick_Offers::register();
         Lexi_Routes_Support::register();
         Lexi_Routes_Notifications::register();
         Lexi_AI_Routes::instance()->register_routes();

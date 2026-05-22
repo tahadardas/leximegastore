@@ -47,6 +47,7 @@ function lexi_api_activate()
 	require_once LEXI_API_PLUGIN_DIR . 'includes/class-support.php';
 	require_once LEXI_API_PLUGIN_DIR . 'includes/class-text.php';
 	require_once LEXI_API_PLUGIN_DIR . 'includes/class-merch.php';
+	require_once LEXI_API_PLUGIN_DIR . 'includes/class-quick-offers.php';
 	require_once LEXI_API_PLUGIN_DIR . 'includes/class-emails.php';
 	require_once LEXI_API_PLUGIN_DIR . 'includes/class-notifications.php';
 	require_once LEXI_API_PLUGIN_DIR . 'includes/class-push.php';
@@ -65,6 +66,7 @@ function lexi_api_activate()
 	Lexi_Shipping_Cities::seed();
 	Lexi_Support::create_tables();
 	Lexi_Merch::create_tables();
+	Lexi_Quick_Offers::create_table();
 	Lexi_Notifications::create_table();
 	Lexi_Push::create_tables();
 	Lexi_Intel::create_tables();
@@ -136,6 +138,7 @@ function lexi_api_init()
 		'class-shipping-cities.php',
 		'class-support.php',
 		'class-merch.php',
+		'class-quick-offers.php',
 		'class-auth-tokens.php',
 		'class-auth-session.php',
 		'class-emails.php',
@@ -167,6 +170,7 @@ function lexi_api_init()
 	if ($installed_db_version !== LEXI_API_DB_VERSION) {
 		Lexi_Support::create_tables();
 		Lexi_Merch::create_tables();
+		Lexi_Quick_Offers::create_table();
 		Lexi_Intel::create_tables();
 		Lexi_Notifications::create_table();
 		Lexi_Push::create_tables();
