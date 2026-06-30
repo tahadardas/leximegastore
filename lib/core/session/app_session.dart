@@ -551,6 +551,3 @@ final appSessionProvider = ChangeNotifierProvider<AppSession>((ref) {
   // Overridden in main.dart
   throw UnimplementedError('Provider was not overridden');
 });
-
-
-

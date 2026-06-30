@@ -73,6 +73,21 @@ class CategoriesController
     );
   }
 
+  Future<void> refreshSilently() async {
+    final previous = state.valueOrNull;
+    final result = await AsyncValue.guard(
+      () => _fetchWithMinimumDelay(preferCache: false),
+    );
+    final value = result.valueOrNull;
+    if (value != null) {
+      state = AsyncData(value);
+      return;
+    }
+    if (previous == null) {
+      state = result;
+    }
+  }
+
   Future<List<CategoryEntity>> _fetchWithMinimumDelay({
     required bool preferCache,
   }) async {
@@ -88,6 +103,3 @@ class CategoriesController
     }
   }
 }
-
-
-

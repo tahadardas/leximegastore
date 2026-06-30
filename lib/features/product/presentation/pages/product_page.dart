@@ -30,6 +30,9 @@ import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
 import '../../../../ui/widgets/lexi_safe_bottom.dart';
 import '../../../cart/presentation/controllers/cart_controller.dart';
+import '../../../cart/presentation/utils/product_cart_actions.dart';
+import '../../../shipping/domain/entities/shipping_settings.dart';
+import '../../../shipping/presentation/controllers/shipping_controller.dart';
 import '../../../wishlist/presentation/controllers/wishlist_controller.dart';
 import '../../domain/entities/product_entity.dart';
 import '../../domain/entities/product_extras.dart';
@@ -112,9 +115,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                         .toggle(widget.productId, product: state.valueOrNull);
                   },
                   icon: Icon(
-                    isWishlisted
-                        ? Icons.favorite
-                        : Icons.favorite,
+                    isWishlisted ? Icons.favorite : Icons.favorite,
                     size: 17,
                     color: isWishlisted
                         ? LexiColors.error
@@ -156,6 +157,9 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     AsyncValue<ProductDetailsExtras> extrasAsync,
   ) {
     final extras = extrasAsync.valueOrNull ?? const ProductDetailsExtras();
+    final shippingSettings =
+        ref.watch(shippingSettingsProvider).valueOrNull ??
+        ShippingSettings.fallback();
     final shouldShowVariationSection =
         product.isVariable || extras.variations.isNotEmpty;
     final imageList = _resolvedGallery(product, _selectedVariation);
@@ -302,7 +306,8 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                 _WhiteBlock(
                   child: _TrustSection(
                     currentValue: effectivePrice,
-                    freeShippingThreshold: 2500,
+                    freeShippingThreshold:
+                        shippingSettings.freeShippingThreshold,
                   ),
                 ),
                 const SizedBox(height: LexiSpacing.s12),
@@ -331,7 +336,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                               ),
                               const SizedBox(height: LexiSpacing.s12),
                               SizedBox(
-                                height: 318,
+                                height: 364,
                                 child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: items.length,
@@ -342,11 +347,28 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                     final wishlistIds = ref.watch(
                                       wishlistIdsProvider,
                                     );
+                                    final cartItems =
+                                        ref
+                                            .watch(cartControllerProvider)
+                                            .valueOrNull
+                                            ?.items ??
+                                        const <CartItem>[];
+                                    final cartKey = '${p.id}';
+                                    final cartQty = p.requiresOptionSelection
+                                        ? 0
+                                        : cartItems
+                                                  .where(
+                                                    (e) => e.cartKey == cartKey,
+                                                  )
+                                                  .firstOrNull
+                                                  ?.qty ??
+                                              0;
 
                                     return SizedBox(
                                       width: 206,
                                       child: ProductCard(
                                         productId: p.id,
+                                        density: ProductCardDensity.compact,
                                         heroTag: 'bundle-${p.id}',
                                         name: p.name,
                                         descriptionSnippet:
@@ -383,6 +405,23 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                         ),
                                         canAddToCart:
                                             p.inStock && p.effectivePrice > 0,
+                                        cartQty: cartQty,
+                                        onIncrement: p.requiresOptionSelection
+                                            ? null
+                                            : () => ref
+                                                  .read(
+                                                    cartControllerProvider
+                                                        .notifier,
+                                                  )
+                                                  .increment(cartKey),
+                                        onDecrement: p.requiresOptionSelection
+                                            ? null
+                                            : () => ref
+                                                  .read(
+                                                    cartControllerProvider
+                                                        .notifier,
+                                                  )
+                                                  .decrement(cartKey),
                                         onTap: () =>
                                             context.pushNamedIfNotCurrent(
                                               AppRouteNames.product,
@@ -431,26 +470,11 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                               .toggle(p.id, product: p);
                                         },
                                         onAddToCart: () async {
-                                          await ref
-                                              .read(
-                                                cartControllerProvider.notifier,
-                                              )
-                                              .addItem(
-                                                CartItem(
-                                                  productId: p.id,
-                                                  name: p.name,
-                                                  price: p.effectivePrice,
-                                                  regularPrice:
-                                                      p.regularPrice >
-                                                          p.effectivePrice
-                                                      ? p.regularPrice
-                                                      : null,
-                                                  image:
-                                                      p.primaryImageUrl ??
-                                                      p.primaryImage,
-                                                  qty: 1,
-                                                ),
-                                              );
+                                          await handleProductCardAddToCart(
+                                            context: context,
+                                            ref: ref,
+                                            product: p,
+                                          );
                                         },
                                       ),
                                     );
@@ -511,9 +535,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                 onPressed: () =>
                                     _onAddReviewPressed(isLoggedIn: isLoggedIn),
                                 icon: Icon(
-                                  isLoggedIn
-                                      ? Icons.comment
-                                      : Icons.login,
+                                  isLoggedIn ? Icons.comment : Icons.login,
                                   size: 12,
                                 ),
                                 label: Text(
@@ -575,9 +597,15 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                           }
 
                           final wishlistIds = ref.watch(wishlistIdsProvider);
+                          final cartItems =
+                              ref
+                                  .watch(cartControllerProvider)
+                                  .valueOrNull
+                                  ?.items ??
+                              const <CartItem>[];
 
                           return SizedBox(
-                            height: 318,
+                            height: 364,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               itemCount: filtered.length,
@@ -585,10 +613,21 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                   const SizedBox(width: LexiSpacing.s8),
                               itemBuilder: (context, index) {
                                 final p = filtered[index];
+                                final cartKey = '${p.id}';
+                                final cartQty = p.requiresOptionSelection
+                                    ? 0
+                                    : cartItems
+                                              .where(
+                                                (e) => e.cartKey == cartKey,
+                                              )
+                                              .firstOrNull
+                                              ?.qty ??
+                                          0;
                                 return SizedBox(
                                   width: 206,
                                   child: ProductCard(
                                     productId: p.id,
+                                    density: ProductCardDensity.compact,
                                     heroTag: 'similar-${p.id}',
                                     wishlistCount: p.wishlistCount,
                                     name: p.name,
@@ -623,6 +662,21 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                     isWishlisted: wishlistIds.contains(p.id),
                                     canAddToCart:
                                         p.inStock && p.effectivePrice > 0,
+                                    cartQty: cartQty,
+                                    onIncrement: p.requiresOptionSelection
+                                        ? null
+                                        : () => ref
+                                              .read(
+                                                cartControllerProvider.notifier,
+                                              )
+                                              .increment(cartKey),
+                                    onDecrement: p.requiresOptionSelection
+                                        ? null
+                                        : () => ref
+                                              .read(
+                                                cartControllerProvider.notifier,
+                                              )
+                                              .decrement(cartKey),
                                     onTap: () => context.pushNamedIfNotCurrent(
                                       AppRouteNames.product,
                                       pathParameters: {'id': '${p.id}'},
@@ -667,24 +721,11 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                           .toggle(p.id, product: p);
                                     },
                                     onAddToCart: () async {
-                                      await ref
-                                          .read(cartControllerProvider.notifier)
-                                          .addItem(
-                                            CartItem(
-                                              productId: p.id,
-                                              name: p.name,
-                                              price: p.effectivePrice,
-                                              regularPrice:
-                                                  p.regularPrice >
-                                                      p.effectivePrice
-                                                  ? p.regularPrice
-                                                  : null,
-                                              image:
-                                                  p.primaryImageUrl ??
-                                                  p.primaryImage,
-                                              qty: 1,
-                                            ),
-                                          );
+                                      await handleProductCardAddToCart(
+                                        context: context,
+                                        ref: ref,
+                                        product: p,
+                                      );
                                     },
                                   ),
                                 );
@@ -805,10 +846,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                         child: OutlinedButton.icon(
                           onPressed: () =>
                               context.goNamedSafe(AppRouteNames.cart),
-                          icon: const Icon(
-                            Icons.shopping_cart,
-                            size: 14,
-                          ),
+                          icon: const Icon(Icons.shopping_cart, size: 14),
                           label: const Text(
                             'عرض السلة',
                             maxLines: 1,
@@ -2059,12 +2097,7 @@ class _TrustSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          children: [
-            _TrustBadge(
-              icon: Icons.security,
-              text: 'دفع آمن 100%',
-            ),
-          ],
+          children: [_TrustBadge(icon: Icons.security, text: 'دفع آمن 100%')],
         ),
         const SizedBox(height: LexiSpacing.s12),
         Text(
@@ -2182,9 +2215,7 @@ class _ReviewTile extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 1),
                     child: Icon(
-                      active
-                          ? Icons.star
-                          : Icons.star_outline,
+                      active ? Icons.star : Icons.star_outline,
                       size: 11,
                       color: LexiColors.warning,
                     ),
@@ -2266,6 +2297,3 @@ class _SimilarProductsSkeleton extends StatelessWidget {
     return const LexiHorizontalStripSkeleton(height: 318, itemWidth: 206);
   }
 }
-
-
-

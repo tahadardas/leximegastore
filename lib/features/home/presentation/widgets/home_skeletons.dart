@@ -156,6 +156,3 @@ class HomeProductGridSkeleton extends StatelessWidget {
     );
   }
 }
-
-
-

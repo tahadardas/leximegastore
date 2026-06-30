@@ -15,6 +15,3 @@ abstract class OrderRepository {
   Future<void> confirmReceived(int orderId);
   Future<void> refuseOrder(int orderId, String reason);
 }
-
-
-

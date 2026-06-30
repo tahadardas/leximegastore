@@ -741,11 +741,7 @@ class _OrderStatusError extends StatelessWidget {
             children: [
               const Padding(
                 padding: EdgeInsets.only(top: 2),
-                child: Icon(
-                  LexiIcons.error,
-                  size: 16,
-                  color: LexiColors.error,
-                ),
+                child: Icon(LexiIcons.error, size: 16, color: LexiColors.error),
               ),
               const SizedBox(width: LexiSpacing.s8),
               Expanded(
@@ -998,6 +994,3 @@ String _formatDate(String raw) {
   }
   return DateFormat('yyyy/MM/dd HH:mm').format(date);
 }
-
-
-

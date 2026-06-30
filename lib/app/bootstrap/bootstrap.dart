@@ -20,21 +20,19 @@ Future<void> bootstrap() async {
     overlays: SystemUiOverlay.values,
   );
 
-  // Set system UI overlay style.
-  // Use opaque bars to reduce edge-to-edge overlap issues on Android.
+  // Set system UI overlay style. Pages keep important content inside their own
+  // safe insets while the app background paints behind iOS system areas.
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
-      statusBarColor: Colors.white,
+      statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
-      systemStatusBarContrastEnforced: true,
-      systemNavigationBarColor: Colors.white,
+      statusBarBrightness: Brightness.light,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarColor: Colors.transparent,
       systemNavigationBarIconBrightness: Brightness.dark,
-      systemNavigationBarContrastEnforced: true,
+      systemNavigationBarContrastEnforced: false,
     ),
   );
 
   logger.i('🚀 Bootstrap complete');
 }
-
-
-

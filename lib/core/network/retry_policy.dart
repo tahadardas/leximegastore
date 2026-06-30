@@ -71,7 +71,6 @@ class RetryPolicy {
     }
     final route = _canonicalRoute(request).toLowerCase();
     return route.contains('/payments/') ||
-        route.contains('/payment-settings') ||
         route.contains('/checkout/create-order') ||
         route.contains('/checkout/guest');
   }
@@ -102,6 +101,3 @@ final retryPolicyProvider = Provider<RetryPolicy>((ref) {
   // Allow one extra retry there without changing mobile behavior.
   return RetryPolicy(maxAttempts: kIsWeb ? 3 : 2);
 });
-
-
-

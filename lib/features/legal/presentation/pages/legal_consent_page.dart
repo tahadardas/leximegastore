@@ -218,6 +218,3 @@ class _ConsentPoint extends StatelessWidget {
     );
   }
 }
-
-
-

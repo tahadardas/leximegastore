@@ -10,6 +10,3 @@ abstract class SupportRepository {
   );
   Future<Either<AppFailure, void>> replyToTicket(int ticketId, String message);
 }
-
-
-

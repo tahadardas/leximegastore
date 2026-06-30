@@ -17,6 +17,12 @@ class HomeAdBannerModel {
   final String ctaText;
   final String textColorHex;
   final String badgeColorHex;
+  final bool showOverlay;
+  final bool showTitle;
+  final bool showSubtitle;
+  final bool showCta;
+  final bool showBadge;
+  final bool showScrim;
 
   const HomeAdBannerModel({
     required this.id,
@@ -29,9 +35,15 @@ class HomeAdBannerModel {
     required this.sortOrder,
     this.gradientStart = 'FF131313',
     this.gradientEnd = 'FF2A2417',
-    this.ctaText = 'تسوق الآن',
+    this.ctaText = '\u062a\u0633\u0648\u0642 \u0627\u0644\u0622\u0646',
     this.textColorHex = 'FFFFFFFF',
     this.badgeColorHex = 'FFFACB21',
+    this.showOverlay = true,
+    this.showTitle = true,
+    this.showSubtitle = true,
+    this.showCta = true,
+    this.showBadge = true,
+    this.showScrim = true,
   });
 
   factory HomeAdBannerModel.fromJson(Map<String, dynamic> json) {
@@ -46,11 +58,29 @@ class HomeAdBannerModel {
       sortOrder: parseInt(json['sort_order']),
       gradientStart: (json['gradient_start'] ?? '').toString(),
       gradientEnd: (json['gradient_end'] ?? '').toString(),
-      ctaText: (json['cta_text'] ?? '').toString(),
+      ctaText: TextNormalizer.normalize(json['cta_text']),
       textColorHex: (json['text_color'] ?? json['text_color_hex'] ?? '')
           .toString(),
       badgeColorHex: (json['badge_color'] ?? json['badge_color_hex'] ?? '')
           .toString(),
+      showOverlay: json.containsKey('show_overlay')
+          ? parseBool(json['show_overlay'])
+          : true,
+      showTitle: json.containsKey('show_title')
+          ? parseBool(json['show_title'])
+          : true,
+      showSubtitle: json.containsKey('show_subtitle')
+          ? parseBool(json['show_subtitle'])
+          : true,
+      showCta: json.containsKey('show_cta')
+          ? parseBool(json['show_cta'])
+          : true,
+      showBadge: json.containsKey('show_badge')
+          ? parseBool(json['show_badge'])
+          : true,
+      showScrim: json.containsKey('show_scrim')
+          ? parseBool(json['show_scrim'])
+          : true,
     );
   }
 
@@ -66,12 +96,17 @@ class HomeAdBannerModel {
       sortOrder: sortOrder,
       gradientStart: gradientStart.isNotEmpty ? gradientStart : 'FF131313',
       gradientEnd: gradientEnd.isNotEmpty ? gradientEnd : 'FF2A2417',
-      ctaText: ctaText.isNotEmpty ? ctaText : 'تسوق الآن',
+      ctaText: ctaText.isNotEmpty
+          ? ctaText
+          : '\u062a\u0633\u0648\u0642 \u0627\u0644\u0622\u0646',
       textColorHex: textColorHex.isNotEmpty ? textColorHex : 'FFFFFFFF',
       badgeColorHex: badgeColorHex.isNotEmpty ? badgeColorHex : 'FFFACB21',
+      showOverlay: showOverlay,
+      showTitle: showTitle,
+      showSubtitle: showSubtitle,
+      showCta: showCta,
+      showBadge: showBadge,
+      showScrim: showScrim,
     );
   }
 }
-
-
-

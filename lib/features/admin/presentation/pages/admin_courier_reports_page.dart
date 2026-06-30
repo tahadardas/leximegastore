@@ -760,6 +760,3 @@ class _TinyBadge extends StatelessWidget {
     );
   }
 }
-
-
-

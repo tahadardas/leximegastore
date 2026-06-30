@@ -71,7 +71,8 @@ class _CreateTicketPageState extends ConsumerState<CreateTicketPage> {
           );
           ref.invalidate(supportControllerProvider);
           context.pushReplacement(
-            '/support/tickets/${ticket.id}/chat?token=${Uri.encodeComponent(ticket.chatToken)}',
+            '/support/tickets/${ticket.id}/chat',
+            extra: ticket.chatToken,
           );
         },
       );
@@ -183,6 +184,3 @@ class _CreateTicketPageState extends ConsumerState<CreateTicketPage> {
     );
   }
 }
-
-
-

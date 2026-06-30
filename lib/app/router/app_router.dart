@@ -13,6 +13,7 @@ import '../../features/auth/presentation/pages/unified_login_page.dart';
 import '../../features/auth/presentation/pages/customer_register_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/home/presentation/pages/discovery_tab_products_page.dart';
 import '../../features/admin/presentation/pages/dashboard_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 
@@ -625,6 +626,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        name: AppRouteNames.discoveryTabProducts,
+        path: AppRoutePaths.discoveryTabProductsTemplate,
+        pageBuilder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          final title =
+              (state.uri.queryParameters['title'] ?? '').trim().isEmpty
+              ? 'وصل حديثاً'
+              : state.uri.queryParameters['title']!;
+          final key = (state.uri.queryParameters['key'] ?? '').trim();
+          return _fadeSlidePage(
+            state,
+            DiscoveryTabProductsPage(tabId: id, title: title, tabKey: key),
+            fallbackRouteName: AppRouteNames.home,
+          );
+        },
+      ),
+      GoRoute(
         name: AppRouteNames.search,
         path: AppRoutePaths.search,
         pageBuilder: (context, state) {
@@ -707,7 +725,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutePaths.supportChatTemplate,
         pageBuilder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
-          final token = (state.uri.queryParameters['token'] ?? '').trim();
+          final token = (state.extra is String ? state.extra as String : '')
+              .trim();
           return _fadeSlidePage(
             state,
             SupportTicketChatPage(ticketId: id, token: token),
@@ -1004,6 +1023,3 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
   );
 });
-
-
-

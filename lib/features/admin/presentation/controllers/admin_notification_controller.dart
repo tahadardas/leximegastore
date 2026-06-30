@@ -214,6 +214,3 @@ class AdminNotificationController
     return fallback;
   }
 }
-
-
-

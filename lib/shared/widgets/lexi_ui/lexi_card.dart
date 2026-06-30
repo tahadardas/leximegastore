@@ -82,6 +82,3 @@ class _LexiCardState extends State<LexiCard> {
     );
   }
 }
-
-
-

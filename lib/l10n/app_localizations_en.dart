@@ -244,6 +244,3 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paymentGoToCart => 'Go to cart';
 }
-
-
-

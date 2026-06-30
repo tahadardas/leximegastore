@@ -19,6 +19,44 @@ class Lexi_Routes_Merch
             array('methods' => WP_REST_Server::EDITABLE, 'callback' => array(__CLASS__, 'admin_patch_categories'), 'permission_callback' => array('Lexi_Security', 'admin_access')),
         ));
 
+        register_rest_route($ns, '/admin/merch/categories-strip', array(
+            'methods' => WP_REST_Server::READABLE,
+            'callback' => array(__CLASS__, 'admin_get_categories_strip'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+        ));
+
+        register_rest_route($ns, '/admin/merch/categories-strip/settings', array(
+            'methods' => WP_REST_Server::EDITABLE,
+            'callback' => array(__CLASS__, 'admin_patch_categories_strip_settings'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+        ));
+
+        register_rest_route($ns, '/admin/merch/categories-strip/items', array(
+            'methods' => WP_REST_Server::EDITABLE,
+            'callback' => array(__CLASS__, 'admin_patch_categories_strip_items'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+        ));
+
+        register_rest_route($ns, '/admin/merch/categories-strip/items/(?P<id>\d+)', array(
+            'methods' => WP_REST_Server::EDITABLE,
+            'callback' => array(__CLASS__, 'admin_patch_categories_strip_item'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+            'args' => array('id' => array('required' => true, 'sanitize_callback' => 'absint')),
+        ));
+
+        register_rest_route($ns, '/admin/merch/categories-strip/reorder', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => array(__CLASS__, 'admin_reorder_categories_strip'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+        ));
+
+        register_rest_route($ns, '/admin/merch/categories-strip/items/(?P<id>\d+)/reset-colors', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => array(__CLASS__, 'admin_reset_categories_strip_item_colors'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+            'args' => array('id' => array('required' => true, 'sanitize_callback' => 'absint')),
+        ));
+
         register_rest_route($ns, '/admin/merch/category-products', array(
             'methods' => WP_REST_Server::READABLE,
             'callback' => array(__CLASS__, 'admin_get_category_products'),
@@ -63,11 +101,11 @@ class Lexi_Routes_Merch
             array('methods' => WP_REST_Server::EDITABLE, 'callback' => array(__CLASS__, 'admin_patch_ad_banners'), 'permission_callback' => array('Lexi_Security', 'admin_access')),
         ));
 
-        register_rest_route($ns, '/admin/merch/ad-banners/(?P<id>\d+)', array(
+        register_rest_route($ns, '/admin/merch/ad-banners/(?P<id>[A-Za-z0-9_-]+)', array(
             'methods' => WP_REST_Server::DELETABLE,
             'callback' => array(__CLASS__, 'admin_delete_ad_banner'),
             'permission_callback' => array('Lexi_Security', 'admin_access'),
-            'args' => array('id' => array('required' => true, 'sanitize_callback' => 'absint')),
+            'args' => array('id' => array('required' => true, 'sanitize_callback' => 'sanitize_key')),
         ));
 
         register_rest_route($ns, '/admin/merch/deals/schedule', array(
@@ -111,6 +149,74 @@ class Lexi_Routes_Merch
             array('methods' => WP_REST_Server::EDITABLE, 'callback' => array(__CLASS__, 'admin_patch_review'), 'permission_callback' => array('Lexi_Security', 'admin_access')),
             array('methods' => WP_REST_Server::DELETABLE, 'callback' => array(__CLASS__, 'admin_delete_review'), 'permission_callback' => array('Lexi_Security', 'admin_access')),
             'args' => array('id' => array('required' => true, 'sanitize_callback' => 'absint')),
+        ));
+
+        register_rest_route($ns, '/admin/merch/brands', array(
+            array(
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => array(__CLASS__, 'admin_get_brands'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+            ),
+            array(
+                'methods' => WP_REST_Server::CREATABLE,
+                'callback' => array(__CLASS__, 'admin_create_brand'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+            ),
+        ));
+
+        register_rest_route($ns, '/admin/merch/brands/(?P<id>\d+)', array(
+            array(
+                'methods' => WP_REST_Server::EDITABLE,
+                'callback' => array(__CLASS__, 'admin_update_brand'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+                'args' => array('id' => array('required' => true, 'sanitize_callback' => 'absint')),
+            ),
+            array(
+                'methods' => WP_REST_Server::DELETABLE,
+                'callback' => array(__CLASS__, 'admin_delete_brand'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+                'args' => array('id' => array('required' => true, 'sanitize_callback' => 'absint')),
+            ),
+        ));
+
+        register_rest_route($ns, '/admin/merch/brands/reorder', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => array(__CLASS__, 'admin_reorder_brands'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+        ));
+
+        // Discovery Tabs CRUD & Selection
+        register_rest_route($ns, '/admin/merch/discovery-tabs', array(
+            array('methods' => WP_REST_Server::READABLE, 'callback' => array(__CLASS__, 'admin_get_discovery_tabs'), 'permission_callback' => array('Lexi_Security', 'admin_access')),
+            array('methods' => WP_REST_Server::CREATABLE, 'callback' => array(__CLASS__, 'admin_create_discovery_tab'), 'permission_callback' => array('Lexi_Security', 'admin_access')),
+        ));
+
+        register_rest_route($ns, '/admin/merch/discovery-tabs/reorder', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => array(__CLASS__, 'admin_reorder_discovery_tabs'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+        ));
+
+        register_rest_route($ns, '/admin/merch/discovery-tabs/(?P<id>\d+)', array(
+            array('methods' => WP_REST_Server::EDITABLE, 'callback' => array(__CLASS__, 'admin_update_discovery_tab'), 'permission_callback' => array('Lexi_Security', 'admin_access')),
+            array('methods' => WP_REST_Server::DELETABLE, 'callback' => array(__CLASS__, 'admin_delete_discovery_tab'), 'permission_callback' => array('Lexi_Security', 'admin_access')),
+        ));
+
+        register_rest_route($ns, '/admin/merch/discovery-tabs/(?P<id>\d+)/items', array(
+            array('methods' => WP_REST_Server::READABLE, 'callback' => array(__CLASS__, 'admin_get_discovery_tab_items'), 'permission_callback' => array('Lexi_Security', 'admin_access')),
+            array('methods' => WP_REST_Server::CREATABLE, 'callback' => array(__CLASS__, 'admin_add_discovery_tab_item'), 'permission_callback' => array('Lexi_Security', 'admin_access')),
+        ));
+
+        register_rest_route($ns, '/admin/merch/discovery-tabs/(?P<id>\d+)/items/reorder', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => array(__CLASS__, 'admin_reorder_discovery_tab_items'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+        ));
+
+        register_rest_route($ns, '/admin/merch/discovery-tabs/(?P<id>\d+)/items/(?P<product_id>\d+)', array(
+            'methods' => WP_REST_Server::DELETABLE,
+            'callback' => array(__CLASS__, 'admin_delete_discovery_tab_item'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
         ));
     }
 
@@ -184,7 +290,123 @@ class Lexi_Routes_Merch
 
         Lexi_Merch::invalidate_category_ordering_cache();
 
-        return Lexi_Security::success(array('message' => 'Categories order saved.'));
+        return Lexi_Security::success(array(
+            'message' => 'Categories order saved.',
+            'items' => Lexi_Merch::get_admin_categories_strip_items(),
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
+        ));
+    }
+
+    public static function admin_get_categories_strip(WP_REST_Request $request): WP_REST_Response
+    {
+        $response = Lexi_Security::success(array(
+            'settings' => Lexi_Merch::get_categories_strip_settings(),
+            'items' => Lexi_Merch::get_admin_categories_strip_items(),
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
+        ));
+        $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        $response->header('Pragma', 'no-cache');
+        $response->header('Expires', '0');
+        return $response;
+    }
+
+    public static function admin_patch_categories_strip_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        $settings = (array) $request->get_json_params();
+        $saved = Lexi_Merch::save_categories_strip_settings($settings);
+        if (is_wp_error($saved)) {
+            return Lexi_Security::error($saved->get_error_code(), $saved->get_error_message(), 422);
+        }
+
+        return Lexi_Security::success(array(
+            'message' => 'تم حفظ إعدادات شريط التصنيفات.',
+            'settings' => $saved,
+            'items' => Lexi_Merch::get_admin_categories_strip_items(),
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
+        ));
+    }
+
+    public static function admin_patch_categories_strip_items(WP_REST_Request $request): WP_REST_Response
+    {
+        $body = (array) $request->get_json_params();
+        $items = isset($body['items']) && is_array($body['items']) ? $body['items'] : array();
+        if (empty($items)) {
+            return Lexi_Security::error('items_required', 'Categories strip items are required.', 422);
+        }
+
+        $saved = array();
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $term_id = absint((int) ($item['id'] ?? 0));
+            if ($term_id <= 0) {
+                continue;
+            }
+            $updated = Lexi_Merch::update_category_strip_item($term_id, $item);
+            if (is_wp_error($updated)) {
+                return Lexi_Security::error($updated->get_error_code(), $updated->get_error_message(), 422);
+            }
+            $saved[] = $updated;
+        }
+
+        return Lexi_Security::success(array(
+            'message' => 'تم حفظ تصنيفات الشريط.',
+            'items' => Lexi_Merch::get_admin_categories_strip_items(),
+            'saved_items' => $saved,
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
+        ));
+    }
+
+    public static function admin_patch_categories_strip_item(WP_REST_Request $request): WP_REST_Response
+    {
+        $term_id = absint((int) $request->get_param('id'));
+        $body = (array) $request->get_json_params();
+        $body['id'] = $term_id;
+
+        $updated = Lexi_Merch::update_category_strip_item($term_id, $body);
+        if (is_wp_error($updated)) {
+            return Lexi_Security::error($updated->get_error_code(), $updated->get_error_message(), 422);
+        }
+
+        return Lexi_Security::success(array(
+            'message' => 'تم حفظ إعدادات التصنيف.',
+            'item' => $updated,
+            'items' => Lexi_Merch::get_admin_categories_strip_items(),
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
+        ));
+    }
+
+    public static function admin_reorder_categories_strip(WP_REST_Request $request): WP_REST_Response
+    {
+        $body = (array) $request->get_json_params();
+        $ids = isset($body['ids']) && is_array($body['ids']) ? $body['ids'] : array();
+        $items = Lexi_Merch::reorder_categories_strip($ids);
+        if (is_wp_error($items)) {
+            return Lexi_Security::error($items->get_error_code(), $items->get_error_message(), 422);
+        }
+
+        return Lexi_Security::success(array(
+            'message' => 'تم حفظ ترتيب التصنيفات.',
+            'items' => $items,
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
+        ));
+    }
+
+    public static function admin_reset_categories_strip_item_colors(WP_REST_Request $request): WP_REST_Response
+    {
+        $term_id = absint((int) $request->get_param('id'));
+        $item = Lexi_Merch::reset_category_strip_colors($term_id);
+        if (is_wp_error($item)) {
+            return Lexi_Security::error($item->get_error_code(), $item->get_error_message(), 422);
+        }
+
+        return Lexi_Security::success(array(
+            'message' => 'تمت إعادة تعيين ألوان التصنيف.',
+            'item' => $item,
+            'items' => Lexi_Merch::get_admin_categories_strip_items(),
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
+        ));
     }
 
     public static function admin_get_category_products(WP_REST_Request $request): WP_REST_Response
@@ -351,8 +573,21 @@ class Lexi_Routes_Merch
 
         $body = (array) $request->get_json_params();
         $title_ar = trim(sanitize_text_field(self::normalize_text($body['title_ar'] ?? '')));
+        $subtitle_ar = trim(sanitize_text_field(self::normalize_text($body['subtitle_ar'] ?? '')));
         $type = Lexi_Merch::normalize_section_type((string) ($body['type'] ?? 'manual_products'));
-        $term_id = isset($body['term_id']) ? absint((int) $body['term_id']) : null;
+        $layout = sanitize_key((string) ($body['layout'] ?? ''));
+        $show_view_all = Lexi_Merch::bool_int($body['show_view_all'] ?? false);
+        $view_all_url = self::normalize_home_section_url((string) ($body['view_all_url'] ?? ''));
+        $icon = sanitize_key((string) ($body['icon'] ?? ''));
+        $background_color = self::normalize_optional_argb_color($body['background_color'] ?? '', 'background_color');
+        if (is_wp_error($background_color)) {
+            return Lexi_Security::error($background_color->get_error_code(), $background_color->get_error_message(), 422);
+        }
+        $accent_color = self::normalize_optional_argb_color($body['accent_color'] ?? '', 'accent_color');
+        if (is_wp_error($accent_color)) {
+            return Lexi_Security::error($accent_color->get_error_code(), $accent_color->get_error_message(), 422);
+        }
+        $term_id = isset($body['term_id']) && (int) $body['term_id'] > 0 ? absint((int) $body['term_id']) : null;
         $is_active = Lexi_Merch::bool_int($body['is_active'] ?? true);
         $sort_order = isset($body['sort_order']) ? (int) $body['sort_order'] : 0;
 
@@ -370,19 +605,25 @@ class Lexi_Routes_Merch
         $table = Lexi_Merch::home_sections_table();
         $now = Lexi_Merch::now();
 
-        $ok = $wpdb->insert(
-            $table,
-            array(
-                'title_ar' => $title_ar,
-                'type' => $type,
-                'term_id' => $term_id,
-                'sort_order' => max(0, $sort_order),
-                'is_active' => $is_active,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ),
-            array('%s', '%s', '%d', '%d', '%d', '%s', '%s')
+        $insert_data = array(
+            'title_ar' => $title_ar,
+            'subtitle_ar' => $subtitle_ar,
+            'type' => $type,
+            'layout' => $layout,
+            'show_view_all' => $show_view_all,
+            'view_all_url' => $view_all_url,
+            'icon' => $icon,
+            'background_color' => $background_color,
+            'accent_color' => $accent_color,
+            'term_id' => $term_id,
+            'sort_order' => max(0, $sort_order),
+            'is_active' => $is_active,
+            'created_at' => $now,
+            'updated_at' => $now,
         );
+        $insert_format = array('%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', null === $term_id ? null : '%d', '%d', '%d', '%s', '%s');
+
+        $ok = $wpdb->insert($table, $insert_data, $insert_format);
 
         if (false === $ok) {
             return Lexi_Security::error('create_failed', 'Unable to create section right now.', 500);
@@ -390,7 +631,13 @@ class Lexi_Routes_Merch
 
         Lexi_Merch::invalidate_products_list_cache();
 
-        return Lexi_Security::success(array('id' => (int) $wpdb->insert_id, 'message' => 'Section created.'), 201);
+        $new_id = (int) $wpdb->insert_id;
+        return Lexi_Security::success(array(
+            'id' => $new_id,
+            'message' => 'Section created.',
+            'item' => self::get_section($new_id),
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ), 201);
     }
 
     public static function admin_patch_home_section(WP_REST_Request $request): WP_REST_Response
@@ -415,20 +662,57 @@ class Lexi_Routes_Merch
             $data['title_ar'] = $title;
             $format[] = '%s';
         }
+        if (array_key_exists('subtitle_ar', $body)) {
+            $data['subtitle_ar'] = trim(sanitize_text_field(self::normalize_text($body['subtitle_ar'])));
+            $format[] = '%s';
+        }
         if (array_key_exists('type', $body)) {
             $data['type'] = Lexi_Merch::normalize_section_type((string) $body['type']);
             $format[] = '%s';
         }
+        if (array_key_exists('layout', $body)) {
+            $data['layout'] = sanitize_key((string) $body['layout']);
+            $format[] = '%s';
+        }
+        if (array_key_exists('show_view_all', $body)) {
+            $data['show_view_all'] = Lexi_Merch::bool_int($body['show_view_all']);
+            $format[] = null === $data['term_id'] ? null : '%d';
+        }
+        if (array_key_exists('view_all_url', $body)) {
+            $data['view_all_url'] = self::normalize_home_section_url((string) $body['view_all_url']);
+            $format[] = '%s';
+        }
+        if (array_key_exists('icon', $body)) {
+            $data['icon'] = sanitize_key((string) $body['icon']);
+            $format[] = '%s';
+        }
+        if (array_key_exists('background_color', $body)) {
+            $background_color = self::normalize_optional_argb_color($body['background_color'], 'background_color');
+            if (is_wp_error($background_color)) {
+                return Lexi_Security::error($background_color->get_error_code(), $background_color->get_error_message(), 422);
+            }
+            $data['background_color'] = $background_color;
+            $format[] = '%s';
+        }
+        if (array_key_exists('accent_color', $body)) {
+            $accent_color = self::normalize_optional_argb_color($body['accent_color'], 'accent_color');
+            if (is_wp_error($accent_color)) {
+                return Lexi_Security::error($accent_color->get_error_code(), $accent_color->get_error_message(), 422);
+            }
+            $data['accent_color'] = $accent_color;
+            $format[] = '%s';
+        }
         if (array_key_exists('term_id', $body)) {
-            $term_id = absint((int) $body['term_id']);
-            if ($term_id > 0) {
+            $val = $body['term_id'];
+            if (null === $val || '' === $val || 0 === (int) $val) {
+                $data['term_id'] = null;
+            } else {
+                $term_id = absint((int) $val);
                 $term = get_term($term_id, 'product_cat');
                 if (!$term || is_wp_error($term)) {
                     return Lexi_Security::error('term_not_found', 'Category not found.', 422);
                 }
                 $data['term_id'] = $term_id;
-            } else {
-                $data['term_id'] = null;
             }
             $format[] = '%d';
         }
@@ -445,8 +729,9 @@ class Lexi_Routes_Merch
             return Lexi_Security::error('missing_fields', 'No fields to update.', 422);
         }
 
-        if (isset($data['type']) && 'category' === $data['type']) {
-            $final_term_id = isset($data['term_id']) ? (int) $data['term_id'] : (int) ($section['term_id'] ?? 0);
+        $final_type = isset($data['type']) ? (string) $data['type'] : (string) ($section['type'] ?? 'manual_products');
+        if ('category' === $final_type) {
+            $final_term_id = array_key_exists('term_id', $data) ? (int) $data['term_id'] : (int) ($section['term_id'] ?? 0);
             $term = get_term($final_term_id, 'product_cat');
             if (!$term || is_wp_error($term)) {
                 return Lexi_Security::error('term_required', 'Category is required for this section type.', 422);
@@ -463,7 +748,11 @@ class Lexi_Routes_Merch
 
         Lexi_Merch::invalidate_products_list_cache();
 
-        return Lexi_Security::success(array('message' => 'Section updated.'));
+        return Lexi_Security::success(array(
+            'message' => 'Section updated.',
+            'item' => self::get_section($id),
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
     }
 
     public static function admin_delete_home_section(WP_REST_Request $request): WP_REST_Response
@@ -477,11 +766,22 @@ class Lexi_Routes_Merch
         }
 
         $wpdb->delete(Lexi_Merch::home_section_items_table(), array('section_id' => $id), array('%d'));
-        $wpdb->delete(Lexi_Merch::home_sections_table(), array('id' => $id), array('%d'));
+        $deleted = $wpdb->delete(Lexi_Merch::home_sections_table(), array('id' => $id), array('%d'));
+        if (false === $deleted) {
+            return Lexi_Security::error('delete_failed', 'Unable to delete section right now.', 500);
+        }
+        if (0 === (int) $deleted) {
+            return Lexi_Security::error('section_not_deleted', 'Section was not deleted.', 404);
+        }
 
         Lexi_Merch::invalidate_products_list_cache();
 
-        return Lexi_Security::success(array('message' => 'Section deleted.'));
+        return Lexi_Security::success(array(
+            'message' => 'Section deleted.',
+            'id' => $id,
+            'deleted' => true,
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
     }
 
     public static function admin_reorder_home_sections(WP_REST_Request $request): WP_REST_Response
@@ -557,6 +857,7 @@ class Lexi_Routes_Merch
         $table = Lexi_Merch::home_section_items_table();
         $now = Lexi_Merch::now();
         $valid_ids = array();
+        $rejected_items = array();
 
         foreach ($items as $index => $item) {
             if (!is_array($item)) {
@@ -564,10 +865,18 @@ class Lexi_Routes_Merch
             }
             $product_id = absint((int) ($item['product_id'] ?? 0));
             if ($product_id <= 0) {
+                $rejected_items[] = array(
+                    'product_id' => $product_id,
+                    'reason' => 'رقم المنتج غير صالح.'
+                );
                 continue;
             }
             $product = wc_get_product($product_id);
             if (!$product instanceof WC_Product || 'publish' !== get_post_status($product_id)) {
+                $rejected_items[] = array(
+                    'product_id' => $product_id,
+                    'reason' => 'المنتج غير موجود أو غير منشور.'
+                );
                 continue;
             }
 
@@ -587,6 +896,16 @@ class Lexi_Routes_Merch
         }
 
         $valid_ids = array_values(array_unique(array_filter(array_map('intval', $valid_ids))));
+
+        if (empty($valid_ids) && !empty($items) && !empty($rejected_items)) {
+            return Lexi_Security::error(
+                'all_products_invalid',
+                'جميع المنتجات المرسلة غير صالحة أو غير منشورة.',
+                422,
+                array('rejected_items' => $rejected_items)
+            );
+        }
+
         if (empty($valid_ids)) {
             $wpdb->query($wpdb->prepare("DELETE FROM {$table} WHERE section_id = %d", $section_id));
         } else {
@@ -598,12 +917,20 @@ class Lexi_Routes_Merch
 
         error_log(sprintf('[Lexi Merch] Home section items save section=%d items=%d', $section_id, count($valid_ids)));
         Lexi_Merch::invalidate_products_list_cache();
-        return Lexi_Security::success(array('message' => 'Home section items saved.', 'saved_items' => count($valid_ids)));
+        return Lexi_Security::success(array(
+            'message' => 'Home section items saved.',
+            'saved_items' => count($valid_ids),
+            'rejected_items' => $rejected_items,
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
     }
 
     public static function admin_get_ad_banners(WP_REST_Request $request): WP_REST_Response
     {
-        return Lexi_Security::success(array('items' => Lexi_Merch::get_home_ad_banners(false)));
+        return Lexi_Security::success(array(
+            'items' => Lexi_Merch::get_home_ad_banners(false),
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
     }
 
     public static function admin_patch_ad_banners(WP_REST_Request $request): WP_REST_Response
@@ -611,21 +938,46 @@ class Lexi_Routes_Merch
         $body = (array) $request->get_json_params();
         $items = isset($body['items']) && is_array($body['items']) ? $body['items'] : array();
         $saved = Lexi_Merch::save_home_ad_banners($items);
-        return Lexi_Security::success(array('message' => 'Ad banners saved successfully.', 'items' => $saved));
+        if (is_wp_error($saved)) {
+            return Lexi_Security::error($saved->get_error_code(), $saved->get_error_message(), 422);
+        }
+        Lexi_Merch::invalidate_products_list_cache();
+        return Lexi_Security::success(array(
+            'message' => 'Ad banners saved successfully.',
+            'items' => $saved,
+            'count' => count($saved),
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
     }
 
     public static function admin_delete_ad_banner(WP_REST_Request $request): WP_REST_Response
     {
-        $id = absint((int) $request->get_param('id'));
+        $id = sanitize_key((string) $request->get_param('id'));
+        if ('' === $id) {
+            return Lexi_Security::error('banner_id_required', 'Banner ID is required.', 422);
+        }
+
         $banners = Lexi_Merch::get_home_ad_banners(false);
         $filtered = array();
+        $found = false;
         foreach ($banners as $banner) {
-            if ((int) $banner['id'] !== $id) {
+            if ((string) ($banner['id'] ?? '') !== $id) {
                 $filtered[] = $banner;
+            } else {
+                $found = true;
             }
         }
+        if (!$found) {
+            return Lexi_Security::error('banner_not_found', 'Banner not found.', 404);
+        }
         Lexi_Merch::save_home_ad_banners($filtered);
-        return Lexi_Security::success(array('message' => 'Banner deleted.'));
+        Lexi_Merch::invalidate_products_list_cache();
+        return Lexi_Security::success(array(
+            'message' => 'Banner deleted.',
+            'id' => $id,
+            'deleted' => true,
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
     }
 
     public static function admin_get_pending_reviews(WP_REST_Request $request): WP_REST_Response
@@ -657,7 +1009,7 @@ class Lexi_Routes_Merch
         $table = Lexi_Merch::home_sections_table();
         $row = $wpdb->get_row(
             $wpdb->prepare(
-                "SELECT id, title_ar, type, term_id, sort_order, is_active, created_at, updated_at FROM {$table} WHERE id = %d",
+                "SELECT id, title_ar, subtitle_ar, type, layout, show_view_all, view_all_url, icon, background_color, accent_color, term_id, sort_order, is_active, created_at, updated_at FROM {$table} WHERE id = %d",
                 $id
             ),
             ARRAY_A
@@ -676,12 +1028,27 @@ class Lexi_Routes_Merch
             }
         }
 
+        $items_count = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                'SELECT COUNT(*) FROM ' . Lexi_Merch::home_section_items_table() . ' WHERE section_id = %d',
+                $id
+            )
+        );
+
         return array(
             'id' => (int) ($row['id'] ?? 0),
             'title_ar' => self::normalize_text($row['title_ar'] ?? ''),
+            'subtitle_ar' => self::normalize_text($row['subtitle_ar'] ?? ''),
             'type' => Lexi_Merch::normalize_section_type((string) ($row['type'] ?? 'manual_products')),
+            'layout' => sanitize_key((string) ($row['layout'] ?? '')),
+            'show_view_all' => ((int) ($row['show_view_all'] ?? 0)) === 1,
+            'view_all_url' => (string) ($row['view_all_url'] ?? ''),
+            'icon' => (string) ($row['icon'] ?? ''),
+            'background_color' => Lexi_Merch::normalize_argb_hex((string) ($row['background_color'] ?? ''), ''),
+            'accent_color' => Lexi_Merch::normalize_argb_hex((string) ($row['accent_color'] ?? ''), ''),
             'term_id' => isset($row['term_id']) ? (int) $row['term_id'] : null,
             'term_name' => $term_name,
+            'items_count' => $items_count,
             'sort_order' => (int) ($row['sort_order'] ?? 0),
             'is_active' => ((int) ($row['is_active'] ?? 0)) === 1,
             'created_at' => (string) ($row['created_at'] ?? ''),
@@ -939,5 +1306,723 @@ class Lexi_Routes_Merch
         } catch (\Exception $e) {
             return Lexi_Security::error('delete_failed', 'Unable to delete deal: ' . $e->getMessage(), 500);
         }
+    }
+
+    private static function normalize_home_section_url(string $url): string
+    {
+        $url = trim($url);
+        if ('' === $url) {
+            return '';
+        }
+
+        if (0 === strpos($url, '/')) {
+            return $url;
+        }
+
+        if (0 === strpos($url, '//')) {
+            $url = 'https:' . $url;
+        }
+
+        if (0 === strpos($url, 'http://')) {
+            $url = 'https://' . substr($url, 7);
+        }
+
+        if (0 === strpos($url, 'https://')) {
+            return esc_url_raw($url);
+        }
+
+        return '';
+    }
+
+    public static function admin_get_brands(WP_REST_Request $request): WP_REST_Response
+    {
+        if (!class_exists('Lexi_Routes_Public')) {
+            return Lexi_Security::error('public_routes_missing', 'Public routes class not found.', 500);
+        }
+
+        $taxonomy = Lexi_Routes_Public::resolve_brand_taxonomy();
+        if ('' === $taxonomy) {
+            return Lexi_Security::success(array('items' => array(), 'brands_version' => (int) get_option('lexi_brands_version', 1)));
+        }
+
+        $terms = get_terms(array(
+            'taxonomy'   => $taxonomy,
+            'hide_empty' => false,
+        ));
+
+        if (is_wp_error($terms) || empty($terms)) {
+            return Lexi_Security::success(array('items' => array(), 'brands_version' => (int) get_option('lexi_brands_version', 1)));
+        }
+
+        $items = array();
+        foreach ($terms as $term) {
+            $term_id = (int) $term->term_id;
+            $is_active_meta = get_term_meta($term_id, 'lexi_brand_is_active', true);
+            $is_active = ('' === $is_active_meta) ? true : filter_var($is_active_meta, FILTER_VALIDATE_BOOLEAN);
+            $logo_url = Lexi_Routes_Public::resolve_brand_logo_url($term_id);
+            $sort_order = (int) get_term_meta($term_id, 'lexi_brand_sort_order', true);
+
+            $items[] = array(
+                'id'             => $term_id,
+                'name'           => self::normalize_text($term->name),
+                'slug'           => (string) $term->slug,
+                'logo_url'       => $logo_url,
+                'image_url'      => $logo_url,
+                'logo'           => $logo_url,
+                'image'          => $logo_url,
+                'thumbnail'      => $logo_url,
+                'is_active'      => $is_active,
+                'sort_order'     => $sort_order,
+                'products_count' => (int) $term->count,
+            );
+        }
+
+        usort($items, function($a, $b) {
+            if ($a['sort_order'] !== $b['sort_order']) {
+                return $a['sort_order'] <=> $b['sort_order'];
+            }
+            return strcasecmp($a['name'], $b['name']);
+        });
+
+        return Lexi_Security::success(array(
+            'items' => $items,
+            'brands_version' => (int) get_option('lexi_brands_version', 1),
+        ));
+    }
+
+    public static function admin_create_brand(WP_REST_Request $request): WP_REST_Response
+    {
+        if (!class_exists('Lexi_Routes_Public')) {
+            return Lexi_Security::error('public_routes_missing', 'Public routes class not found.', 500);
+        }
+
+        $taxonomy = Lexi_Routes_Public::resolve_brand_taxonomy();
+        if ('' === $taxonomy) {
+            return Lexi_Security::error('no_brand_taxonomy', 'Brand taxonomy not registered.', 500);
+        }
+
+        $body = (array) $request->get_json_params();
+        $name = isset($body['name']) ? trim(sanitize_text_field($body['name'])) : '';
+        if ('' === $name) {
+            return Lexi_Security::error('name_required', 'Brand name is required.', 422);
+        }
+
+        $slug = isset($body['slug']) ? trim(sanitize_title($body['slug'])) : '';
+        if ('' === $slug) {
+            $slug = sanitize_title($name);
+        }
+
+        $term_data = wp_insert_term($name, $taxonomy, array('slug' => $slug));
+        if (is_wp_error($term_data)) {
+            return Lexi_Security::error('create_failed', $term_data->get_error_message(), 400);
+        }
+
+        $term_id = (int) $term_data['term_id'];
+
+        $logo_url = isset($body['logo_url']) ? esc_url_raw($body['logo_url']) : '';
+        $is_active = isset($body['is_active']) ? filter_var($body['is_active'], FILTER_VALIDATE_BOOLEAN) : true;
+        $sort_order = isset($body['sort_order']) ? (int) $body['sort_order'] : 0;
+
+        update_term_meta($term_id, 'lexi_brand_logo_url', $logo_url);
+        update_term_meta($term_id, 'lexi_brand_is_active', $is_active ? '1' : '0');
+        update_term_meta($term_id, 'lexi_brand_sort_order', $sort_order);
+
+        Lexi_Merch::invalidate_brands_cache($term_id);
+        $new_version = (int) get_option('lexi_brands_version', 1);
+        Lexi_Merch::invalidate_products_list_cache();
+
+        return Lexi_Security::success(array(
+            'id' => $term_id,
+            'name' => $name,
+            'slug' => $slug,
+            'logo_url' => $logo_url,
+            'image_url' => $logo_url,
+            'logo' => $logo_url,
+            'image' => $logo_url,
+            'thumbnail' => $logo_url,
+            'is_active' => $is_active,
+            'sort_order' => $sort_order,
+            'products_count' => 0,
+            'brands_version' => $new_version,
+            'message' => 'Brand created successfully.',
+        ), 201);
+    }
+
+    public static function admin_update_brand(WP_REST_Request $request): WP_REST_Response
+    {
+        if (!class_exists('Lexi_Routes_Public')) {
+            return Lexi_Security::error('public_routes_missing', 'Public routes class not found.', 500);
+        }
+
+        $taxonomy = Lexi_Routes_Public::resolve_brand_taxonomy();
+        if ('' === $taxonomy) {
+            return Lexi_Security::error('no_brand_taxonomy', 'Brand taxonomy not registered.', 500);
+        }
+
+        $term_id = absint((int) $request->get_param('id'));
+        $term = get_term($term_id, $taxonomy);
+        if (!$term || is_wp_error($term)) {
+            return Lexi_Security::error('brand_not_found', 'Brand not found.', 404);
+        }
+
+        $body = (array) $request->get_json_params();
+        $update_args = array();
+
+        if (isset($body['name'])) {
+            $name = trim(sanitize_text_field($body['name']));
+            if ('' !== $name) {
+                $update_args['name'] = $name;
+            }
+        }
+
+        if (isset($body['slug'])) {
+            $slug = trim(sanitize_title($body['slug']));
+            if ('' !== $slug) {
+                $update_args['slug'] = $slug;
+            }
+        }
+
+        if (!empty($update_args)) {
+            $updated = wp_update_term($term_id, $taxonomy, $update_args);
+            if (is_wp_error($updated)) {
+                return Lexi_Security::error('update_failed', $updated->get_error_message(), 400);
+            }
+        }
+
+        if (isset($body['logo_url'])) {
+            update_term_meta($term_id, 'lexi_brand_logo_url', esc_url_raw($body['logo_url']));
+        }
+
+        if (isset($body['is_active'])) {
+            $is_active = filter_var($body['is_active'], FILTER_VALIDATE_BOOLEAN);
+            update_term_meta($term_id, 'lexi_brand_is_active', $is_active ? '1' : '0');
+        }
+
+        if (isset($body['sort_order'])) {
+            update_term_meta($term_id, 'lexi_brand_sort_order', (int) $body['sort_order']);
+        }
+
+        Lexi_Merch::invalidate_brands_cache($term_id);
+        $new_version = (int) get_option('lexi_brands_version', 1);
+        Lexi_Merch::invalidate_products_list_cache();
+
+        $updated_term = get_term($term_id, $taxonomy);
+        $logo_url = (string) get_term_meta($term_id, 'lexi_brand_logo_url', true);
+        $is_active_meta = get_term_meta($term_id, 'lexi_brand_is_active', true);
+        $is_active = ('' === $is_active_meta) ? true : filter_var($is_active_meta, FILTER_VALIDATE_BOOLEAN);
+        $sort_order = (int) get_term_meta($term_id, 'lexi_brand_sort_order', true);
+
+        return Lexi_Security::success(array(
+            'message' => 'Brand updated successfully.',
+            'item' => array(
+                'id' => $term_id,
+                'name' => self::normalize_text($updated_term->name),
+                'slug' => (string) $updated_term->slug,
+                'logo_url' => $logo_url,
+                'image_url' => $logo_url,
+                'logo' => $logo_url,
+                'image' => $logo_url,
+                'thumbnail' => $logo_url,
+                'is_active' => $is_active,
+                'sort_order' => $sort_order,
+                'products_count' => (int) $updated_term->count,
+            ),
+            'brands_version' => $new_version,
+        ));
+    }
+
+    public static function admin_delete_brand(WP_REST_Request $request): WP_REST_Response
+    {
+        if (!class_exists('Lexi_Routes_Public')) {
+            return Lexi_Security::error('public_routes_missing', 'Public routes class not found.', 500);
+        }
+
+        $taxonomy = Lexi_Routes_Public::resolve_brand_taxonomy();
+        if ('' === $taxonomy) {
+            return Lexi_Security::error('no_brand_taxonomy', 'Brand taxonomy not registered.', 500);
+        }
+
+        $term_id = absint((int) $request->get_param('id'));
+        $term = get_term($term_id, $taxonomy);
+        if (!$term || is_wp_error($term)) {
+            return Lexi_Security::error('brand_not_found', 'Brand not found.', 404);
+        }
+
+        $deleted = wp_delete_term($term_id, $taxonomy);
+        if (is_wp_error($deleted)) {
+            return Lexi_Security::error('delete_failed', $deleted->get_error_message(), 400);
+        }
+        if (false === $deleted) {
+            return Lexi_Security::error('brand_not_deleted', 'Brand was not deleted.', 404);
+        }
+
+        Lexi_Merch::invalidate_brands_cache($term_id);
+        $new_version = (int) get_option('lexi_brands_version', 1);
+        Lexi_Merch::invalidate_products_list_cache();
+
+        return Lexi_Security::success(array(
+            'message' => 'Brand deleted successfully.',
+            'id' => $term_id,
+            'deleted' => true,
+            'brands_version' => $new_version,
+        ));
+    }
+
+    public static function admin_reorder_brands(WP_REST_Request $request): WP_REST_Response
+    {
+        if (!class_exists('Lexi_Routes_Public')) {
+            return Lexi_Security::error('public_routes_missing', 'Public routes class not found.', 500);
+        }
+
+        $taxonomy = Lexi_Routes_Public::resolve_brand_taxonomy();
+        if ('' === $taxonomy) {
+            return Lexi_Security::error('no_brand_taxonomy', 'Brand taxonomy not registered.', 500);
+        }
+
+        $body = (array) $request->get_json_params();
+        $items = isset($body['items']) && is_array($body['items']) ? $body['items'] : array();
+        if (empty($items)) {
+            return Lexi_Security::error('items_required', 'Brands reorder list is required.', 422);
+        }
+
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $term_id = absint((int) ($item['id'] ?? 0));
+            if ($term_id <= 0) {
+                continue;
+            }
+            $sort_order = max(0, (int) ($item['sort_order'] ?? 0));
+            update_term_meta($term_id, 'lexi_brand_sort_order', $sort_order);
+        }
+
+        Lexi_Merch::invalidate_brands_cache(0);
+        $new_version = (int) get_option('lexi_brands_version', 1);
+        Lexi_Merch::invalidate_products_list_cache();
+
+        return Lexi_Security::success(array(
+            'message' => 'Brands reordered successfully.',
+            'brands_version' => $new_version,
+        ));
+    }
+
+    public static function admin_get_discovery_tabs(WP_REST_Request $request): WP_REST_Response
+    {
+        $tabs = Lexi_Merch::get_discovery_tabs();
+        return Lexi_Security::success(array(
+            'items' => $tabs,
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
+    }
+
+    public static function admin_create_discovery_tab(WP_REST_Request $request): WP_REST_Response
+    {
+        $body = (array) $request->get_json_params();
+        $tabs = Lexi_Merch::get_discovery_tabs();
+
+        $max_id = 0;
+        foreach ($tabs as $t) {
+            if ($t['id'] > $max_id) {
+                $max_id = $t['id'];
+            }
+        }
+        $new_id = $max_id + 1;
+
+        $background_color = self::normalize_optional_argb_color($body['background_color'] ?? '', 'background_color');
+        if (is_wp_error($background_color)) {
+            return Lexi_Security::error($background_color->get_error_code(), $background_color->get_error_message(), 422);
+        }
+        $accent_color = self::normalize_optional_argb_color($body['accent_color'] ?? '', 'accent_color');
+        if (is_wp_error($accent_color)) {
+            return Lexi_Security::error($accent_color->get_error_code(), $accent_color->get_error_message(), 422);
+        }
+
+        $new_tab = array(
+            'id' => $new_id,
+            'key' => sanitize_key($body['key'] ?? 'tab_' . $new_id),
+            'title_ar' => sanitize_text_field($body['title_ar'] ?? ''),
+            'source' => sanitize_key($body['source'] ?? 'manual_products'),
+            'icon_key' => sanitize_key($body['icon_key'] ?? ''),
+            'icon_url' => esc_url_raw($body['icon_url'] ?? ''),
+            'background_color' => $background_color,
+            'accent_color' => $accent_color,
+            'is_active' => !isset($body['is_active']) || !empty($body['is_active']),
+            'sort_order' => (int) ($body['sort_order'] ?? count($tabs)),
+            'limit' => (int) ($body['limit'] ?? 12),
+            'product_ids' => array(),
+        );
+
+        $tabs[] = $new_tab;
+        if (!Lexi_Merch::save_discovery_tabs($tabs)) {
+            return Lexi_Security::error('tab_save_verification_failed', 'تم تنفيذ الحفظ لكن التبويب لم يثبت في التخزين.', 500);
+        }
+
+        $new_tab['home_version'] = (string) get_option('lexi_home_content_version');
+        return Lexi_Security::success($new_tab);
+    }
+
+    public static function admin_reorder_discovery_tabs(WP_REST_Request $request): WP_REST_Response
+    {
+        $body = (array) $request->get_json_params();
+        $orders = isset($body['orders']) && is_array($body['orders']) ? $body['orders'] : array();
+
+        $tabs = Lexi_Merch::get_discovery_tabs();
+        $tab_map = array();
+        foreach ($tabs as $t) {
+            $tab_map[$t['id']] = $t;
+        }
+
+        foreach ($orders as $order) {
+            if (!is_array($order)) {
+                continue;
+            }
+            $id = (int) ($order['id'] ?? 0);
+            $sort = (int) ($order['sort_order'] ?? 0);
+            if (isset($tab_map[$id])) {
+                $tab_map[$id]['sort_order'] = $sort;
+            }
+        }
+
+        $new_tabs = array_values($tab_map);
+        usort($new_tabs, function($a, $b) {
+            return $a['sort_order'] <=> $b['sort_order'];
+        });
+
+        if (!Lexi_Merch::save_discovery_tabs($new_tabs)) {
+            return Lexi_Security::error('tabs_reorder_verification_failed', 'تم تنفيذ الترتيب لكن التبويبات لم تثبت في التخزين.', 500);
+        }
+        return Lexi_Security::success(array(
+            'message' => 'Tabs reordered successfully.',
+            'items' => $new_tabs,
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
+    }
+
+    public static function admin_update_discovery_tab(WP_REST_Request $request): WP_REST_Response
+    {
+        $id = (int) $request->get_param('id');
+        $body = (array) $request->get_json_params();
+        $tabs = Lexi_Merch::get_discovery_tabs();
+
+        $found_index = -1;
+        for ($i = 0; $i < count($tabs); $i++) {
+            if ($tabs[$i]['id'] === $id) {
+                $found_index = $i;
+                break;
+            }
+        }
+
+        if ($found_index === -1) {
+            return Lexi_Security::error('tab_not_found', 'Discovery tab not found.', 404);
+        }
+
+        $tab = $tabs[$found_index];
+        if (isset($body['key'])) {
+            $tab['key'] = sanitize_key($body['key']);
+        }
+        if (isset($body['title_ar'])) {
+            $tab['title_ar'] = sanitize_text_field($body['title_ar']);
+        }
+        if (isset($body['source'])) {
+            $tab['source'] = sanitize_key($body['source']);
+        }
+        if (isset($body['icon_key'])) {
+            $tab['icon_key'] = sanitize_key($body['icon_key']);
+        }
+        if (isset($body['icon_url'])) {
+            $tab['icon_url'] = esc_url_raw($body['icon_url']);
+        }
+        if (isset($body['background_color'])) {
+            $background_color = self::normalize_optional_argb_color($body['background_color'], 'background_color');
+            if (is_wp_error($background_color)) {
+                return Lexi_Security::error($background_color->get_error_code(), $background_color->get_error_message(), 422);
+            }
+            $tab['background_color'] = $background_color;
+        }
+        if (isset($body['accent_color'])) {
+            $accent_color = self::normalize_optional_argb_color($body['accent_color'], 'accent_color');
+            if (is_wp_error($accent_color)) {
+                return Lexi_Security::error($accent_color->get_error_code(), $accent_color->get_error_message(), 422);
+            }
+            $tab['accent_color'] = $accent_color;
+        }
+        if (isset($body['is_active'])) {
+            $tab['is_active'] = !empty($body['is_active']);
+        }
+        if (isset($body['sort_order'])) {
+            $tab['sort_order'] = (int) $body['sort_order'];
+        }
+        if (isset($body['limit'])) {
+            $tab['limit'] = (int) $body['limit'];
+        }
+
+        $tabs[$found_index] = $tab;
+        if (!Lexi_Merch::save_discovery_tabs($tabs)) {
+            return Lexi_Security::error('tab_save_verification_failed', 'تم تنفيذ الحفظ لكن التبويب لم يثبت في التخزين.', 500);
+        }
+
+        $tab['home_version'] = (string) get_option('lexi_home_content_version');
+        return Lexi_Security::success($tab);
+    }
+
+    public static function admin_delete_discovery_tab(WP_REST_Request $request): WP_REST_Response
+    {
+        $id = (int) $request->get_param('id');
+        $tabs = Lexi_Merch::get_discovery_tabs();
+
+        $new_tabs = array();
+        $found = false;
+        foreach ($tabs as $tab) {
+            if ($tab['id'] === $id) {
+                $found = true;
+                continue;
+            }
+            $new_tabs[] = $tab;
+        }
+
+        if (!$found) {
+            return Lexi_Security::error('tab_not_found', 'Discovery tab not found.', 404);
+        }
+
+        if (!Lexi_Merch::save_discovery_tabs($new_tabs)) {
+            return Lexi_Security::error('tab_delete_verification_failed', 'تم تنفيذ الحذف لكن التبويبات لم تثبت في التخزين.', 500);
+        }
+        return Lexi_Security::success(array(
+            'message' => 'Tab deleted successfully.',
+            'id' => $id,
+            'deleted' => true,
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
+    }
+
+    public static function admin_get_discovery_tab_items(WP_REST_Request $request): WP_REST_Response
+    {
+        $id = (int) $request->get_param('id');
+        $tabs = Lexi_Merch::get_discovery_tabs();
+
+        $found_tab = null;
+        foreach ($tabs as $tab) {
+            if ($tab['id'] === $id) {
+                $found_tab = $tab;
+                break;
+            }
+        }
+
+        if (!$found_tab) {
+            return Lexi_Security::error('tab_not_found', 'Discovery tab not found.', 404);
+        }
+
+        $product_ids = isset($found_tab['product_ids']) && is_array($found_tab['product_ids']) ? $found_tab['product_ids'] : array();
+        if (empty($product_ids)) {
+            return Lexi_Security::success(array(
+                'items' => array(),
+                'tab_id' => $id,
+                'product_ids' => array(),
+                'items_count' => 0,
+                'home_version' => (string) get_option('lexi_home_content_version'),
+            ));
+        }
+
+        $products = Lexi_Merch::get_products_by_ids($product_ids);
+        $result = array();
+        foreach ($product_ids as $pid) {
+            if (isset($products[$pid])) {
+                $result[] = Lexi_Merch::format_product_for_list_api($products[$pid]);
+            }
+        }
+
+        return Lexi_Security::success(array(
+            'items' => $result,
+            'tab_id' => $id,
+            'product_ids' => array_values(array_map('intval', $product_ids)),
+            'items_count' => count($result),
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
+    }
+
+    public static function admin_add_discovery_tab_item(WP_REST_Request $request): WP_REST_Response
+    {
+        $id = (int) $request->get_param('id');
+        $body = (array) $request->get_json_params();
+        $product_id = (int) ($body['product_id'] ?? 0);
+        $product = wc_get_product($product_id);
+        if (!$product instanceof WC_Product || 'publish' !== get_post_status($product_id)) {
+            return Lexi_Security::error('product_not_available', 'المنتج غير موجود أو غير منشور.', 422);
+        }
+
+        $tabs = Lexi_Merch::get_discovery_tabs();
+        $found_index = -1;
+        for ($i = 0; $i < count($tabs); $i++) {
+            if ($tabs[$i]['id'] === $id) {
+                $found_index = $i;
+                break;
+            }
+        }
+
+        if ($found_index === -1) {
+            return Lexi_Security::error('tab_not_found', 'Discovery tab not found.', 404);
+        }
+
+        $tab = $tabs[$found_index];
+        if (!is_array($tab['product_ids'])) {
+            $tab['product_ids'] = array();
+        }
+
+        if (in_array($product_id, $tab['product_ids'], true)) {
+            return Lexi_Security::error(
+                'product_already_in_tab',
+                'هذا المنتج مضاف مسبقاً لهذا التبويب.',
+                409
+            );
+        }
+
+        $tab['product_ids'][] = $product_id;
+        $tabs[$found_index] = $tab;
+        if (!Lexi_Merch::save_discovery_tabs($tabs)) {
+            return Lexi_Security::error('tab_item_save_verification_failed', 'تم تنفيذ الإضافة لكن منتجات التبويب لم تثبت في التخزين.', 500);
+        }
+
+        return Lexi_Security::success(array(
+            'message' => 'Product added to tab successfully.',
+            'tab_id' => $id,
+            'product_ids' => $tab['product_ids'],
+            'items_count' => count($tab['product_ids']),
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
+    }
+
+    public static function admin_reorder_discovery_tab_items(WP_REST_Request $request): WP_REST_Response
+    {
+        $id = (int) $request->get_param('id');
+        $body = (array) $request->get_json_params();
+        $product_ids = isset($body['product_ids']) && is_array($body['product_ids']) ? array_map('intval', $body['product_ids']) : array();
+
+        $tabs = Lexi_Merch::get_discovery_tabs();
+        $found_index = -1;
+        for ($i = 0; $i < count($tabs); $i++) {
+            if ($tabs[$i]['id'] === $id) {
+                $found_index = $i;
+                break;
+            }
+        }
+
+        if ($found_index === -1) {
+            return Lexi_Security::error('tab_not_found', 'Discovery tab not found.', 404);
+        }
+
+        $current_ids = isset($tabs[$found_index]['product_ids']) && is_array($tabs[$found_index]['product_ids'])
+            ? array_values(array_unique(array_map('intval', $tabs[$found_index]['product_ids'])))
+            : array();
+        $product_ids = array_values(array_unique(array_filter(array_map('intval', $product_ids))));
+
+        $current_sorted = $current_ids;
+        $requested_sorted = $product_ids;
+        sort($current_sorted, SORT_NUMERIC);
+        sort($requested_sorted, SORT_NUMERIC);
+        if ($current_sorted !== $requested_sorted) {
+            return Lexi_Security::error(
+                'invalid_reorder_items',
+                'قائمة الترتيب يجب أن تحتوي نفس منتجات التبويب الحالية بدون إضافة أو حذف.',
+                422,
+                array(
+                    'current_product_ids' => $current_ids,
+                    'requested_product_ids' => $product_ids,
+                )
+            );
+        }
+
+        $tabs[$found_index]['product_ids'] = $product_ids;
+        if (!Lexi_Merch::save_discovery_tabs($tabs)) {
+            return Lexi_Security::error('tab_items_reorder_verification_failed', 'تم تنفيذ الترتيب لكن منتجات التبويب لم تثبت في التخزين.', 500);
+        }
+
+        return Lexi_Security::success(array(
+            'message' => 'Items reordered successfully.',
+            'tab_id' => $id,
+            'product_ids' => $product_ids,
+            'items_count' => count($product_ids),
+            'home_version' => (string) get_option('lexi_home_content_version'),
+        ));
+    }
+
+    public static function admin_delete_discovery_tab_item(WP_REST_Request $request): WP_REST_Response
+    {
+        $id = (int) $request->get_param('id');
+        $product_id = (int) $request->get_param('product_id');
+
+        $tabs = Lexi_Merch::get_discovery_tabs();
+        $found_index = -1;
+        for ($i = 0; $i < count($tabs); $i++) {
+            if ($tabs[$i]['id'] === $id) {
+                $found_index = $i;
+                break;
+            }
+        }
+
+        if ($found_index === -1) {
+            return Lexi_Security::error('tab_not_found', 'Discovery tab not found.', 404);
+        }
+
+        $tab = $tabs[$found_index];
+        if (!isset($tab['product_ids']) || !is_array($tab['product_ids'])) {
+            return Lexi_Security::error('invalid_tab_products', 'قائمة منتجات التبويب غير صالحة.', 422);
+        }
+
+        $tab['product_ids'] = array_values(array_unique(array_map('intval', $tab['product_ids'])));
+        $key = array_search($product_id, $tab['product_ids'], true);
+        if (false === $key) {
+            return Lexi_Security::error(
+                'product_not_in_tab',
+                'المنتج غير موجود داخل هذا التبويب.',
+                404
+            );
+        }
+
+        unset($tab['product_ids'][$key]);
+        $tab['product_ids'] = array_values($tab['product_ids']);
+
+        $tabs[$found_index] = $tab;
+        if (!Lexi_Merch::save_discovery_tabs($tabs)) {
+            return Lexi_Security::error('tab_item_delete_verification_failed', 'تم تنفيذ الحذف لكن منتجات التبويب لم تثبت في التخزين.', 500);
+        }
+
+        return Lexi_Security::success(array(
+            'message' => 'تم حذف المنتج من التبويب.',
+            'tab_id' => $id,
+            'product_id' => $product_id,
+            'remaining_product_ids' => $tab['product_ids'],
+            'items_count' => count($tab['product_ids']),
+            'home_version' => (string) get_option('lexi_home_content_version'),
+            'removed' => true,
+        ));
+    }
+
+    /**
+     * Normalize optional admin color payloads without silently accepting invalid values.
+     *
+     * @param mixed  $value Raw request value.
+     * @param string $field Field name for the REST error code.
+     * @return string|WP_Error
+     */
+    private static function normalize_optional_argb_color($value, string $field)
+    {
+        $raw = strtoupper(trim(str_replace('#', '', (string) $value)));
+        if ('' === $raw) {
+            return '';
+        }
+
+        if (6 === strlen($raw) && preg_match('/^[0-9A-F]{6}$/', $raw)) {
+            return 'FF' . $raw;
+        }
+
+        if (8 === strlen($raw) && preg_match('/^[0-9A-F]{8}$/', $raw)) {
+            return $raw;
+        }
+
+        return new WP_Error(
+            'invalid_' . sanitize_key($field),
+            'لون غير صالح. استخدم #RRGGBB أو AARRGGBB.'
+        );
     }
 }

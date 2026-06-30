@@ -213,6 +213,3 @@ class _AppLockReauthPageState extends ConsumerState<AppLockReauthPage> {
     );
   }
 }
-
-
-

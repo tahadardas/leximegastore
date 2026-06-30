@@ -90,6 +90,12 @@ mixin _$ProductModel {
   /// Product type (simple, variable, etc.)
   @JsonKey(name: 'type')
   String get type => throw _privateConstructorUsedError;
+  @JsonKey(name: 'has_options')
+  bool get hasOptions => throw _privateConstructorUsedError;
+  @JsonKey(name: 'has_variations')
+  bool get hasVariations => throw _privateConstructorUsedError;
+  @JsonKey(name: 'variations_count')
+  int get variationsCount => throw _privateConstructorUsedError;
 
   /// Product publish/create timestamp (if available from API).
   @JsonKey(name: 'created_at')
@@ -139,6 +145,9 @@ abstract class $ProductModelCopyWith<$Res> {
     @JsonKey(name: 'brand_name') String brandName,
     @JsonKey(name: 'category_ids') List<int> categoryIds,
     @JsonKey(name: 'type') String type,
+    @JsonKey(name: 'has_options') bool hasOptions,
+    @JsonKey(name: 'has_variations') bool hasVariations,
+    @JsonKey(name: 'variations_count') int variationsCount,
     @JsonKey(name: 'created_at') DateTime? createdAt,
     @JsonKey(name: 'total_sales') int salesCount,
     @JsonKey(name: 'views') int viewsCount,
@@ -181,6 +190,9 @@ class _$ProductModelCopyWithImpl<$Res, $Val extends ProductModel>
     Object? brandName = null,
     Object? categoryIds = null,
     Object? type = null,
+    Object? hasOptions = null,
+    Object? hasVariations = null,
+    Object? variationsCount = null,
     Object? createdAt = freezed,
     Object? salesCount = null,
     Object? viewsCount = null,
@@ -271,6 +283,18 @@ class _$ProductModelCopyWithImpl<$Res, $Val extends ProductModel>
                 ? _value.type
                 : type // ignore: cast_nullable_to_non_nullable
                       as String,
+            hasOptions: null == hasOptions
+                ? _value.hasOptions
+                : hasOptions // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            hasVariations: null == hasVariations
+                ? _value.hasVariations
+                : hasVariations // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            variationsCount: null == variationsCount
+                ? _value.variationsCount
+                : variationsCount // ignore: cast_nullable_to_non_nullable
+                      as int,
             createdAt: freezed == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -320,6 +344,9 @@ abstract class _$$ProductModelImplCopyWith<$Res>
     @JsonKey(name: 'brand_name') String brandName,
     @JsonKey(name: 'category_ids') List<int> categoryIds,
     @JsonKey(name: 'type') String type,
+    @JsonKey(name: 'has_options') bool hasOptions,
+    @JsonKey(name: 'has_variations') bool hasVariations,
+    @JsonKey(name: 'variations_count') int variationsCount,
     @JsonKey(name: 'created_at') DateTime? createdAt,
     @JsonKey(name: 'total_sales') int salesCount,
     @JsonKey(name: 'views') int viewsCount,
@@ -361,6 +388,9 @@ class __$$ProductModelImplCopyWithImpl<$Res>
     Object? brandName = null,
     Object? categoryIds = null,
     Object? type = null,
+    Object? hasOptions = null,
+    Object? hasVariations = null,
+    Object? variationsCount = null,
     Object? createdAt = freezed,
     Object? salesCount = null,
     Object? viewsCount = null,
@@ -451,6 +481,18 @@ class __$$ProductModelImplCopyWithImpl<$Res>
             ? _value.type
             : type // ignore: cast_nullable_to_non_nullable
                   as String,
+        hasOptions: null == hasOptions
+            ? _value.hasOptions
+            : hasOptions // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        hasVariations: null == hasVariations
+            ? _value.hasVariations
+            : hasVariations // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        variationsCount: null == variationsCount
+            ? _value.variationsCount
+            : variationsCount // ignore: cast_nullable_to_non_nullable
+                  as int,
         createdAt: freezed == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -493,6 +535,9 @@ class _$ProductModelImpl implements _ProductModel {
     @JsonKey(name: 'brand_name') this.brandName = '',
     @JsonKey(name: 'category_ids') final List<int> categoryIds = const <int>[],
     @JsonKey(name: 'type') this.type = 'simple',
+    @JsonKey(name: 'has_options') this.hasOptions = false,
+    @JsonKey(name: 'has_variations') this.hasVariations = false,
+    @JsonKey(name: 'variations_count') this.variationsCount = 0,
     @JsonKey(name: 'created_at') this.createdAt,
     @JsonKey(name: 'total_sales') this.salesCount = 0,
     @JsonKey(name: 'views') this.viewsCount = 0,
@@ -619,6 +664,15 @@ class _$ProductModelImpl implements _ProductModel {
   @override
   @JsonKey(name: 'type')
   final String type;
+  @override
+  @JsonKey(name: 'has_options')
+  final bool hasOptions;
+  @override
+  @JsonKey(name: 'has_variations')
+  final bool hasVariations;
+  @override
+  @JsonKey(name: 'variations_count')
+  final int variationsCount;
 
   /// Product publish/create timestamp (if available from API).
   @override
@@ -637,7 +691,7 @@ class _$ProductModelImpl implements _ProductModel {
 
   @override
   String toString() {
-    return 'ProductModel(id: $id, name: $name, price: $price, regularPrice: $regularPrice, salePrice: $salePrice, image: $image, images: $images, cardImages: $cardImages, rating: $rating, reviewsCount: $reviewsCount, inStock: $inStock, description: $description, shortDescription: $shortDescription, dateOnSaleFrom: $dateOnSaleFrom, dateOnSaleTo: $dateOnSaleTo, dealStatus: $dealStatus, wishlistCount: $wishlistCount, brandId: $brandId, brandName: $brandName, categoryIds: $categoryIds, type: $type, createdAt: $createdAt, salesCount: $salesCount, viewsCount: $viewsCount)';
+    return 'ProductModel(id: $id, name: $name, price: $price, regularPrice: $regularPrice, salePrice: $salePrice, image: $image, images: $images, cardImages: $cardImages, rating: $rating, reviewsCount: $reviewsCount, inStock: $inStock, description: $description, shortDescription: $shortDescription, dateOnSaleFrom: $dateOnSaleFrom, dateOnSaleTo: $dateOnSaleTo, dealStatus: $dealStatus, wishlistCount: $wishlistCount, brandId: $brandId, brandName: $brandName, categoryIds: $categoryIds, type: $type, hasOptions: $hasOptions, hasVariations: $hasVariations, variationsCount: $variationsCount, createdAt: $createdAt, salesCount: $salesCount, viewsCount: $viewsCount)';
   }
 
   @override
@@ -682,6 +736,12 @@ class _$ProductModelImpl implements _ProductModel {
               _categoryIds,
             ) &&
             (identical(other.type, type) || other.type == type) &&
+            (identical(other.hasOptions, hasOptions) ||
+                other.hasOptions == hasOptions) &&
+            (identical(other.hasVariations, hasVariations) ||
+                other.hasVariations == hasVariations) &&
+            (identical(other.variationsCount, variationsCount) ||
+                other.variationsCount == variationsCount) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.salesCount, salesCount) ||
@@ -714,6 +774,9 @@ class _$ProductModelImpl implements _ProductModel {
     brandName,
     const DeepCollectionEquality().hash(_categoryIds),
     type,
+    hasOptions,
+    hasVariations,
+    variationsCount,
     createdAt,
     salesCount,
     viewsCount,
@@ -751,6 +814,9 @@ abstract class _ProductModel implements ProductModel {
     @JsonKey(name: 'brand_name') final String brandName,
     @JsonKey(name: 'category_ids') final List<int> categoryIds,
     @JsonKey(name: 'type') final String type,
+    @JsonKey(name: 'has_options') final bool hasOptions,
+    @JsonKey(name: 'has_variations') final bool hasVariations,
+    @JsonKey(name: 'variations_count') final int variationsCount,
     @JsonKey(name: 'created_at') final DateTime? createdAt,
     @JsonKey(name: 'total_sales') final int salesCount,
     @JsonKey(name: 'views') final int viewsCount,
@@ -850,6 +916,15 @@ abstract class _ProductModel implements ProductModel {
   @override
   @JsonKey(name: 'type')
   String get type;
+  @override
+  @JsonKey(name: 'has_options')
+  bool get hasOptions;
+  @override
+  @JsonKey(name: 'has_variations')
+  bool get hasVariations;
+  @override
+  @JsonKey(name: 'variations_count')
+  int get variationsCount;
 
   /// Product publish/create timestamp (if available from API).
   @override
@@ -873,6 +948,3 @@ abstract class _ProductModel implements ProductModel {
   _$$ProductModelImplCopyWith<_$ProductModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
-
-
-

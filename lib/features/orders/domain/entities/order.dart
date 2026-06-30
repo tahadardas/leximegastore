@@ -666,6 +666,3 @@ class Order {
     return '';
   }
 }
-
-
-

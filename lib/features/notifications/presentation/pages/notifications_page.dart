@@ -537,6 +537,16 @@ Future<void> _openNotificationAction(
   final openMode = (data['open_mode'] ?? 'in_app').toString().trim();
   final deepLink = (data['deep_link'] ?? '').toString().trim();
 
+  if (openMode == 'home') {
+    context.push('/');
+    return;
+  }
+
+  if (openMode == 'notifications') {
+    context.push('/notifications');
+    return;
+  }
+
   if (openMode == 'deals') {
     context.push('/deals');
     return;
@@ -587,6 +597,3 @@ Future<void> _openNotificationAction(
     context.push('/orders');
   }
 }
-
-
-

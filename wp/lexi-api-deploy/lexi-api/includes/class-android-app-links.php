@@ -144,7 +144,3 @@ class Lexi_Android_App_Links
     }
 }
 
-if (class_exists('Lexi_Android_App_Links')) {
-    Lexi_Android_App_Links::init();
-}
-

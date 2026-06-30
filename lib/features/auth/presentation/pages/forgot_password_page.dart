@@ -334,6 +334,3 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     return 'حدث خطأ. حاول مرة أخرى.';
   }
 }
-
-
-

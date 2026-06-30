@@ -23,9 +23,6 @@ class Lexi_Notification_Hooks
 
         // Order status changed
         add_action('woocommerce_order_status_changed', [__CLASS__, 'on_order_status_changed'], 10, 4);
-
-        // REST API attachment of device_id to order
-        add_action('rest_api_init', [__CLASS__, 'register_device_attachment_route']);
     }
 
     /**
@@ -272,78 +269,4 @@ class Lexi_Notification_Hooks
         return $labels[$status] ?? $status;
     }
 
-    /**
-     * Register REST route for attaching device_id to order.
-     */
-    public static function register_device_attachment_route(): void
-    {
-        register_rest_route('lexi/v1', '/orders/(?P<id>\d+)/attach-device', [
-            'methods' => 'POST',
-            'callback' => [__CLASS__, 'attach_device_to_order'],
-            'permission_callback' => [__CLASS__, 'attach_device_permission'],
-            'args' => [
-                'id' => [
-                    'required' => true,
-                    'validate_callback' => function ($v) {
-                        return is_numeric($v) && (int) $v > 0;
-                    },
-                    'sanitize_callback' => 'absint',
-                ],
-                'device_id' => [
-                    'required' => true,
-                    'validate_callback' => function ($v) {
-                        return is_string($v) && strlen($v) >= 8 && strlen($v) <= 64;
-                    },
-                    'sanitize_callback' => 'sanitize_text_field',
-                ],
-            ],
-        ]);
-    }
-
-    /**
-     * Permission callback for device attachment.
-     *
-     * @param WP_REST_Request $request Request object.
-     * @return bool|WP_Error
-     */
-    public static function attach_device_permission(WP_REST_Request $request)
-    {
-        // Allow public access (guest orders)
-        // Security: device_id is stored but order ownership is verified via other means
-        return true;
-    }
-
-    /**
-     * Attach device_id to order.
-     *
-     * @param WP_REST_Request $request Request object.
-     * @return WP_REST_Response|WP_Error
-     */
-    public static function attach_device_to_order(WP_REST_Request $request)
-    {
-        $order_id = (int) $request->get_param('id');
-        $device_id = sanitize_text_field($request->get_param('device_id'));
-
-        $order = wc_get_order($order_id);
-        if (!$order) {
-            return new WP_Error(
-                'order_not_found',
-                'الطلب غير موجود.',
-                ['status' => 404]
-            );
-        }
-
-        // Store device_id in order meta
-        $order->update_meta_data('_lexi_device_id', $device_id);
-        $order->save();
-
-        return new WP_REST_Response([
-            'success' => true,
-            'message' => 'تم ربط الجهاز بالطلب بنجاح.',
-            'data' => [
-                'order_id' => $order_id,
-                'device_id' => $device_id,
-            ],
-        ]);
-    }
 }

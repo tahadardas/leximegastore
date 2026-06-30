@@ -9,10 +9,21 @@ import '../../shared/widgets/error_state.dart';
 import '../../shared/widgets/lexi_ui/lexi_app_bar.dart';
 import '../../shared/widgets/lexi_ui/lexi_drawer.dart';
 import '../../ui/widgets/offline_banner.dart';
+import '../../ui/widgets/lexi_safe_bottom.dart';
 import 'domain/entities/category_entity.dart';
 import 'presentation/controllers/categories_controller.dart';
 import 'widgets/category_child_tile.dart';
 import 'widgets/category_parent_tile.dart';
+
+bool _isUncategorized(CategoryEntity category) {
+  final name = category.name.trim();
+  final slug = (category.slug ?? '').trim().toLowerCase();
+  return slug == 'uncategorized' ||
+      name == 'متفرقة' ||
+      name == 'غير مصنف' ||
+      name == 'Uncategorized' ||
+      name.toLowerCase() == 'uncategorized';
+}
 
 /// Builds `{ parentId: [children...] }` for categories tree rendering.
 Map<int, List<CategoryEntity>> buildChildrenMap(
@@ -20,7 +31,7 @@ Map<int, List<CategoryEntity>> buildChildrenMap(
 ) {
   final map = <int, List<CategoryEntity>>{};
   for (final category in categories) {
-    if (category.parentId <= 0) {
+    if (category.parentId <= 0 || _isUncategorized(category)) {
       continue;
     }
     map.putIfAbsent(category.parentId, () => <CategoryEntity>[]).add(category);
@@ -104,7 +115,9 @@ class _CategoriesListState extends State<_CategoriesList> {
   @override
   Widget build(BuildContext context) {
     final mainCategories =
-        widget.categories.where((c) => c.parentId == 0).toList()
+        widget.categories
+            .where((c) => c.parentId == 0 && !_isUncategorized(c))
+            .toList()
           ..sort(_sortCategories);
     final childrenMap = buildChildrenMap(widget.categories);
 
@@ -112,7 +125,13 @@ class _CategoriesListState extends State<_CategoriesList> {
       color: LexiColors.brandPrimary,
       onRefresh: widget.onRefresh,
       child: ListView.builder(
-        padding: const EdgeInsets.all(LexiSpacing.md),
+        padding: LexiLayout.scrollPadding(
+          context,
+          start: LexiSpacing.md,
+          top: LexiSpacing.md,
+          end: LexiSpacing.md,
+          bottom: LexiSpacing.md,
+        ),
         itemCount: mainCategories.isEmpty ? 2 : mainCategories.length + 1,
         itemBuilder: (context, index) {
           if (index == 0) {
@@ -326,11 +345,7 @@ class _EmptyCategories extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.category,
-              size: 42,
-              color: LexiColors.neutral400,
-            ),
+            const Icon(Icons.category, size: 42, color: LexiColors.neutral400),
             const SizedBox(height: LexiSpacing.sm),
             Text('لا توجد أقسام متاحة حالياً', style: LexiTypography.bodyLg),
           ],
@@ -346,7 +361,13 @@ class _CategoriesSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: const EdgeInsets.all(LexiSpacing.md),
+      padding: LexiLayout.scrollPadding(
+        context,
+        start: LexiSpacing.md,
+        top: LexiSpacing.md,
+        end: LexiSpacing.md,
+        bottom: LexiSpacing.md,
+      ),
       itemCount: 8,
       itemBuilder: (context, index) {
         return Container(
@@ -407,6 +428,3 @@ class _CategoriesSkeleton extends StatelessWidget {
     );
   }
 }
-
-
-

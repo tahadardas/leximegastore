@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:go_router/go_router.dart';
 
-import '../../../../design_system/lexi_tokens.dart';
-import '../../../../design_system/lexi_typography.dart';
+import 'package:lexi_mega_store/design_system/lexi_tokens.dart';
+import 'package:lexi_mega_store/design_system/lexi_typography.dart';
 
 class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -113,6 +113,3 @@ class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(showBottomAccent ? 66 : 64);
 }
-
-
-

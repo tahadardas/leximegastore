@@ -4,6 +4,7 @@ enum CacheKey {
   homeAdBanners,
   homeProducts,
   categoriesList,
+  categoriesStrip,
   productsByCategory,
   productDetails,
 }
@@ -20,6 +21,7 @@ abstract final class CachePolicy {
       CacheKey.homeAdBanners => _ttl30Minutes,
       CacheKey.homeProducts => _ttl30Minutes,
       CacheKey.categoriesList => _ttl24Hours,
+      CacheKey.categoriesStrip => const Duration(seconds: 15),
       CacheKey.productsByCategory => _ttl30Minutes,
       CacheKey.productDetails => _ttl24Hours,
     };
@@ -37,6 +39,3 @@ abstract final class CachePolicy {
     return DateTime.now().difference(savedAt) <= ttl(key);
   }
 }
-
-
-

@@ -539,6 +539,3 @@ class SearchState {
     );
   }
 }
-
-
-

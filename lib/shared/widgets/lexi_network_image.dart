@@ -56,6 +56,3 @@ class LexiNetworkImage extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -146,7 +146,3 @@ class Lexi_iOS_App_Links
         return array_values(array_unique($normalized));
     }
 }
-
-if (class_exists('Lexi_iOS_App_Links')) {
-    Lexi_iOS_App_Links::init();
-}

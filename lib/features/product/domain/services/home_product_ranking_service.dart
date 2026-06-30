@@ -488,6 +488,3 @@ class _BinaryMaxHeap<T> {
     }
   }
 }
-
-
-

@@ -123,6 +123,3 @@ class AuthInterceptor extends Interceptor {
     return source.copyWith(headers: headers, extra: extra);
   }
 }
-
-
-

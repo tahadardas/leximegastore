@@ -88,6 +88,3 @@ class AdminFlashDealsController extends AsyncNotifier<List<AdminMerchProduct>> {
     ref.invalidate(productDetailsExtrasProvider(productId));
   }
 }
-
-
-

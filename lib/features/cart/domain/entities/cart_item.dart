@@ -149,6 +149,3 @@ class CartItem {
   String toString() =>
       'CartItem(productId: $productId, name: $name, qty: $qty, price: $price)';
 }
-
-
-

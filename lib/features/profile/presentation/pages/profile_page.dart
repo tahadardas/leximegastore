@@ -585,20 +585,14 @@ class _SettingsCard extends ConsumerWidget {
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(
-              Icons.security,
-              color: LexiColors.neutral600,
-            ),
+            leading: const Icon(Icons.security, color: LexiColors.neutral600),
             title: Text('الأمان', style: LexiTypography.labelLg),
           ),
           _buildAppLockTile(context, ref, isLoggedIn),
           const Divider(height: 1, color: LexiColors.neutral200),
           ListTile(
             onTap: onLanguageTap,
-            leading: const Icon(
-              Icons.language,
-              color: LexiColors.neutral600,
-            ),
+            leading: const Icon(Icons.language, color: LexiColors.neutral600),
             title: Text('اللغة العربية', style: LexiTypography.bodyMd),
             subtitle: Text(
               'الواجهة مضبوطة على العربية فقط',
@@ -685,6 +679,3 @@ class _ProfileActionTile extends StatelessWidget {
     );
   }
 }
-
-
-

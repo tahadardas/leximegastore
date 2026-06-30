@@ -198,6 +198,3 @@ abstract final class ShareLinks {
     return value.trim().toLowerCase();
   }
 }
-
-
-

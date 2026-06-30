@@ -9,8 +9,6 @@ import '../../app/router/app_routes.dart';
 import '../../design_system/lexi_tokens.dart';
 import '../../design_system/lexi_typography.dart';
 import '../../shared/widgets/lexi_ui/lexi_skeleton.dart';
-import '../../ui/lexi_design/lexi_colors.dart';
-import '../../ui/lexi_design/lexi_spacing.dart';
 import 'search_controller.dart';
 import 'widgets/search_category_chip.dart';
 import 'widgets/search_product_tile.dart';
@@ -176,7 +174,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         isLoading: state.isLoadingTrending,
                         onSearchTap: _useSuggestionAndSubmit,
                       ),
-                      const SizedBox(height: LexiCommercialSpacing.s24),
+                      const SizedBox(height: LexiSpacing.s24),
                     ],
                   ),
                 )
@@ -234,10 +232,10 @@ class _SearchHeaderBar extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
-        LexiCommercialSpacing.s8,
-        LexiCommercialSpacing.s8,
-        LexiCommercialSpacing.s8,
-        LexiCommercialSpacing.s8,
+        LexiSpacing.s8,
+        LexiSpacing.s8,
+        LexiSpacing.s8,
+        LexiSpacing.s8,
       ),
       child: Row(
         children: [
@@ -250,9 +248,9 @@ class _SearchHeaderBar extends StatelessWidget {
             child: Container(
               height: 48,
               decoration: BoxDecoration(
-                color: LexiCommercialColors.white,
+                color: LexiColors.white,
                 borderRadius: BorderRadius.circular(LexiRadius.full),
-                border: Border.all(color: LexiCommercialColors.gray200),
+                border: Border.all(color: LexiColors.gray200),
               ),
               child: TextField(
                 controller: controller,
@@ -280,8 +278,8 @@ class _SearchHeaderBar extends StatelessWidget {
                     color: LexiColors.neutral500,
                   ),
                   prefixIconConstraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 44,
+                    minWidth: 48,
+                    minHeight: 48,
                   ),
                   suffixIcon: hasValue
                       ? IconButton(
@@ -290,13 +288,13 @@ class _SearchHeaderBar extends StatelessWidget {
                           icon: const Icon(
                             Icons.close,
                             size: 18,
-                            color: LexiCommercialColors.gray500,
+                            color: LexiColors.gray500,
                           ),
                         )
                       : null,
                   suffixIconConstraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 44,
+                    minWidth: 48,
+                    minHeight: 48,
                   ),
                 ),
               ),
@@ -329,9 +327,9 @@ class _RecentSearchesSection extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
-            LexiCommercialSpacing.s16,
-            LexiCommercialSpacing.s8,
-            LexiCommercialSpacing.s16,
+            LexiSpacing.s16,
+            LexiSpacing.s8,
+            LexiSpacing.s16,
             0,
           ),
           child: Row(
@@ -348,7 +346,7 @@ class _RecentSearchesSection extends StatelessWidget {
                   child: Text(
                     'مسح الكل',
                     style: LexiTypography.bodySm.copyWith(
-                      color: LexiCommercialColors.darkBlack,
+                      color: LexiColors.darkBlack,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -356,27 +354,21 @@ class _RecentSearchesSection extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: LexiCommercialSpacing.s4),
+        const SizedBox(height: LexiSpacing.s4),
         if (recentSearches.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: LexiCommercialSpacing.s16,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s16),
             child: Text(
               'لا توجد عمليات بحث حديثة بعد.',
-              style: LexiTypography.bodySm.copyWith(
-                color: LexiCommercialColors.gray500,
-              ),
+              style: LexiTypography.bodySm.copyWith(color: LexiColors.gray500),
             ),
           )
         else
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: LexiCommercialSpacing.s16,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s16),
             child: Wrap(
-              spacing: LexiCommercialSpacing.s8,
-              runSpacing: LexiCommercialSpacing.s8,
+              spacing: LexiSpacing.s8,
+              runSpacing: LexiSpacing.s8,
               children: recentSearches
                   .map((value) {
                     return InputChip(
@@ -390,11 +382,11 @@ class _RecentSearchesSection extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       shape: StadiumBorder(
-                        side: BorderSide(color: LexiCommercialColors.gray200),
+                        side: BorderSide(color: LexiColors.gray200),
                       ),
-                      backgroundColor: LexiCommercialColors.white,
+                      backgroundColor: LexiColors.white,
                       labelStyle: LexiTypography.bodySm.copyWith(
-                        color: LexiCommercialColors.darkBlack,
+                        color: LexiColors.darkBlack,
                         fontWeight: FontWeight.w700,
                       ),
                     );
@@ -422,7 +414,7 @@ class _TrendingSearchesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isLoading) {
       return const Padding(
-        padding: EdgeInsets.all(LexiCommercialSpacing.s16),
+        padding: EdgeInsets.all(LexiSpacing.s16),
         child: LexiSkeleton(height: 100, borderRadius: 12),
       );
     }
@@ -435,24 +427,20 @@ class _TrendingSearchesSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: LexiCommercialSpacing.s24),
+        const SizedBox(height: LexiSpacing.s24),
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: LexiCommercialSpacing.s16,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s16),
           child: Text(
             'الأكثر رواجاً',
             style: LexiTypography.h3.copyWith(fontSize: 16),
           ),
         ),
-        const SizedBox(height: LexiCommercialSpacing.s8),
+        const SizedBox(height: LexiSpacing.s8),
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: LexiCommercialSpacing.s16,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s16),
           child: Wrap(
-            spacing: LexiCommercialSpacing.s8,
-            runSpacing: LexiCommercialSpacing.s8,
+            spacing: LexiSpacing.s8,
+            runSpacing: LexiSpacing.s8,
             children: trendingSearches
                 .map((value) {
                   return ActionChip(
@@ -460,7 +448,7 @@ class _TrendingSearchesSection extends StatelessWidget {
                     avatar: const Icon(
                       Icons.local_fire_department,
                       size: 14,
-                      color: LexiCommercialColors.discountRed,
+                      color: LexiColors.discountRed,
                     ),
                     label: Text(
                       value,
@@ -468,11 +456,11 @@ class _TrendingSearchesSection extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     shape: StadiumBorder(
-                      side: BorderSide(color: LexiCommercialColors.gray200),
+                      side: BorderSide(color: LexiColors.gray200),
                     ),
-                    backgroundColor: LexiCommercialColors.white,
+                    backgroundColor: LexiColors.white,
                     labelStyle: LexiTypography.bodySm.copyWith(
-                      color: LexiCommercialColors.darkBlack,
+                      color: LexiColors.darkBlack,
                       fontWeight: FontWeight.w700,
                     ),
                   );
@@ -512,12 +500,10 @@ class _SuggestionsSection extends StatelessWidget {
     if (query.length < 2) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(LexiCommercialSpacing.s16),
+          padding: const EdgeInsets.all(LexiSpacing.s16),
           child: Text(
             'اكتب حرفين على الأقل لعرض الاقتراحات.',
-            style: LexiTypography.bodyMd.copyWith(
-              color: LexiCommercialColors.gray500,
-            ),
+            style: LexiTypography.bodyMd.copyWith(color: LexiColors.gray500),
             textAlign: TextAlign.center,
           ),
         ),
@@ -532,21 +518,28 @@ class _SuggestionsSection extends StatelessWidget {
       if (state.phase == SearchPhase.error) {
         return Center(
           child: Padding(
-            padding: const EdgeInsets.all(LexiCommercialSpacing.s16),
+            padding: const EdgeInsets.all(LexiSpacing.s24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                const Icon(
+                  Icons.wifi_off_rounded,
+                  size: 48,
+                  color: LexiColors.neutral400,
+                ),
+                const SizedBox(height: LexiSpacing.s12),
                 Text(
                   state.suggestionMessage ?? 'تعذر تحميل الاقتراحات حالياً.',
                   style: LexiTypography.bodyMd.copyWith(
-                    color: LexiCommercialColors.gray500,
+                    color: LexiColors.neutral500,
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: LexiCommercialSpacing.s8),
-                FilledButton(
+                const SizedBox(height: LexiSpacing.s16),
+                FilledButton.icon(
                   onPressed: onRetry,
-                  child: const Text('إعادة المحاولة'),
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: const Text('إعادة المحاولة'),
                 ),
               ],
             ),
@@ -556,13 +549,32 @@ class _SuggestionsSection extends StatelessWidget {
 
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(LexiCommercialSpacing.s16),
-          child: Text(
-            'لا توجد اقتراحات متاحة حالياً.',
-            style: LexiTypography.bodyMd.copyWith(
-              color: LexiCommercialColors.gray500,
-            ),
-            textAlign: TextAlign.center,
+          padding: const EdgeInsets.all(LexiSpacing.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.search_off_rounded,
+                size: 48,
+                color: LexiColors.neutral400,
+              ),
+              const SizedBox(height: LexiSpacing.s12),
+              Text(
+                'لا توجد نتائج لـ "$query"',
+                style: LexiTypography.bodyMd.copyWith(
+                  color: LexiColors.neutral500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: LexiSpacing.s4),
+              Text(
+                'جرّب كلمات بحث مختلفة',
+                style: LexiTypography.bodySm.copyWith(
+                  color: LexiColors.neutral400,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
         ),
       );
@@ -570,15 +582,15 @@ class _SuggestionsSection extends StatelessWidget {
 
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(
-        LexiCommercialSpacing.s16,
-        LexiCommercialSpacing.s8,
-        LexiCommercialSpacing.s16,
-        LexiCommercialSpacing.s16,
+        LexiSpacing.s16,
+        LexiSpacing.s8,
+        LexiSpacing.s16,
+        LexiSpacing.s16,
       ),
       children: [
         if (state.suggestions.isNotEmpty) ...[
           const _SectionTitle(title: 'اقتراحات البحث'),
-          const SizedBox(height: LexiCommercialSpacing.s4),
+          const SizedBox(height: LexiSpacing.s4),
           ...state.suggestions.map(
             (item) => SearchSuggestionTile(
               text: item.text,
@@ -586,11 +598,11 @@ class _SuggestionsSection extends StatelessWidget {
               onTap: () => onSuggestionTap(item.text),
             ),
           ),
-          const SizedBox(height: LexiCommercialSpacing.s16),
+          const SizedBox(height: LexiSpacing.s16),
         ],
         if (state.suggestedProducts.isNotEmpty) ...[
           const _SectionTitle(title: 'المنتجات'),
-          const SizedBox(height: LexiCommercialSpacing.s4),
+          const SizedBox(height: LexiSpacing.s4),
           ...state.suggestedProducts.map(
             (item) => SearchProductTile(
               id: item.id,
@@ -605,14 +617,14 @@ class _SuggestionsSection extends StatelessWidget {
               onTap: () => onProductTap(item.id),
             ),
           ),
-          const SizedBox(height: LexiCommercialSpacing.s16),
+          const SizedBox(height: LexiSpacing.s16),
         ],
         if (state.suggestedCategories.isNotEmpty) ...[
           const _SectionTitle(title: 'الأقسام'),
-          const SizedBox(height: LexiCommercialSpacing.s8),
+          const SizedBox(height: LexiSpacing.s8),
           Wrap(
-            spacing: LexiCommercialSpacing.s8,
-            runSpacing: LexiCommercialSpacing.s8,
+            spacing: LexiSpacing.s8,
+            runSpacing: LexiSpacing.s8,
             children: state.suggestedCategories
                 .map((item) {
                   return SearchCategoryChip(
@@ -630,10 +642,10 @@ class _SuggestionsSection extends StatelessWidget {
 
   Widget _buildSkeleton() {
     return ListView(
-      padding: const EdgeInsets.all(LexiCommercialSpacing.s16),
+      padding: const EdgeInsets.all(LexiSpacing.s16),
       children: [
         const _SectionTitle(title: 'اقتراحات البحث'),
-        const SizedBox(height: LexiCommercialSpacing.s8),
+        const SizedBox(height: LexiSpacing.s8),
         ...List.generate(
           3,
           (_) => const Padding(
@@ -641,9 +653,9 @@ class _SuggestionsSection extends StatelessWidget {
             child: LexiSkeleton(height: 18, borderRadius: 10),
           ),
         ),
-        const SizedBox(height: LexiCommercialSpacing.s16),
+        const SizedBox(height: LexiSpacing.s16),
         const _SectionTitle(title: 'المنتجات'),
-        const SizedBox(height: LexiCommercialSpacing.s8),
+        const SizedBox(height: LexiSpacing.s8),
         ...List.generate(
           3,
           (_) => const Padding(
@@ -675,7 +687,7 @@ class _SearchProductSkeletonRow extends StatelessWidget {
     return Row(
       children: const [
         LexiSkeleton(width: 44, height: 44, borderRadius: 12),
-        SizedBox(width: LexiCommercialSpacing.s12),
+        SizedBox(width: LexiSpacing.s12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -692,6 +704,3 @@ class _SearchProductSkeletonRow extends StatelessWidget {
     );
   }
 }
-
-
-

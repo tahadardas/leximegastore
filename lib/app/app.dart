@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import '../design_system/lexi_theme.dart';
 import 'app_keys.dart';
 import 'router/app_router.dart';
@@ -61,14 +62,22 @@ class LexiMegaStoreApp extends ConsumerWidget {
           return const SizedBox.shrink();
         }
 
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: SafeArea(
-            top: true,
-            bottom: true,
-            left: false,
-            right: false,
-            child: NetworkStatusSnackbarListener(child: child),
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.dark,
+            statusBarBrightness: Brightness.light,
+            systemNavigationBarColor: Colors.transparent,
+            systemNavigationBarIconBrightness: Brightness.dark,
+            systemStatusBarContrastEnforced: false,
+            systemNavigationBarContrastEnforced: false,
+          ),
+          child: ColoredBox(
+            color: LexiTheme.light.scaffoldBackgroundColor,
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: NetworkStatusSnackbarListener(child: child),
+            ),
           ),
         );
       },
@@ -78,6 +87,3 @@ class LexiMegaStoreApp extends ConsumerWidget {
     );
   }
 }
-
-
-

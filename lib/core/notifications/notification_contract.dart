@@ -13,6 +13,9 @@ class NotificationActions {
 class NotificationTypes {
   static const courierAssignment = 'courier_assignment';
   static const quickOffersUpdated = 'quick_offers_updated';
+  static const homeSectionsUpdated = 'home_sections_updated';
+  static const homeCategoriesStripUpdated = 'home_categories_strip_updated';
+  static const brandsUpdated = 'brands_updated';
 }
 
 class CourierAssignmentPayload {
@@ -85,6 +88,3 @@ class CourierAssignmentPayload {
 
   String toJson() => jsonEncode(toMap());
 }
-
-
-

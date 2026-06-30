@@ -1,13 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../config/constants/endpoints.dart';
 import '../../../../core/cache/cache_policy.dart';
 import '../../../../core/cache/cache_store.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../domain/entities/categories_strip_payload.dart';
 import '../models/category_model.dart';
 
 /// Remote data source for Categories.
@@ -25,6 +28,108 @@ class CategoryRemoteDatasource {
     required CacheStore cacheStore,
   }) : _client = client,
        _cacheStore = cacheStore;
+
+  Future<bool> _hasConnection() async {
+    try {
+      final connectivity = Connectivity();
+      final results = await connectivity.checkConnectivity();
+      if (results.isEmpty) {
+        return false;
+      }
+      return results.any((item) => item != ConnectivityResult.none);
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<bool> _syncHomeVersionAndInvalidateCache() async {
+    try {
+      final response = await _client.get(
+        Endpoints.homeVersion(),
+        options: Options(extra: const {'requiresAuth': false}),
+      );
+      if (response.data != null && response.data is Map) {
+        final data = response.data as Map;
+        if (data['success'] == true &&
+            data['data'] != null &&
+            data['data'] is Map) {
+          final verData = Map<String, dynamic>.from(data['data']);
+          final serverVersion = verData['version'] is int
+              ? verData['version'] as int
+              : int.tryParse(verData['version']?.toString() ?? '') ?? 0;
+          if (serverVersion <= 0) {
+            return false;
+          }
+
+          final prefs = await SharedPreferences.getInstance();
+          final localVersion = prefs.getInt('lexi_home_content_version') ?? 0;
+          if (serverVersion == localVersion) {
+            return false;
+          }
+
+          await _cacheStore.delete(CachePolicy.key(CacheKey.categoriesStrip));
+          await _cacheStore.delete(
+            CachePolicy.key(CacheKey.categoriesList, suffix: 'strip_payload'),
+          );
+          await prefs.setInt('lexi_home_content_version', serverVersion);
+          return true;
+        }
+      }
+    } catch (_) {
+      // Ignore network errors for version check.
+    }
+    return false;
+  }
+
+  /// Fetches categories strip payload.
+  Future<CategoriesStripPayload> getCategoriesStrip({
+    bool forceRefresh = false,
+  }) async {
+    final cacheKey = CachePolicy.key(CacheKey.categoriesStrip);
+    final hasConnection = await _hasConnection();
+    bool preferCache = !forceRefresh;
+
+    if (hasConnection && preferCache) {
+      final versionChanged = await _syncHomeVersionAndInvalidateCache();
+      if (versionChanged) {
+        preferCache = false;
+      }
+    }
+
+    final cached = preferCache
+        ? await _cacheStore.readJsonWithMeta(cacheKey)
+        : null;
+
+    if (preferCache &&
+        cached != null &&
+        cached.isFresh(CachePolicy.ttl(CacheKey.categoriesStrip))) {
+      final payloadMap = _extractItem(cached.data['payload']);
+      if (payloadMap != null) {
+        unawaited(_refreshCategoriesStripSilently());
+        return CategoriesStripPayload.fromJson(payloadMap);
+      }
+    }
+
+    try {
+      return await _fetchAndCacheCategoriesStrip(cacheKey, forceRefresh: forceRefresh);
+    } catch (_) {
+      final fallbackCache = await _cacheStore.readJsonWithMeta(cacheKey);
+      if (fallbackCache != null) {
+        final payloadMap = _extractItem(fallbackCache.data['payload']);
+        if (payloadMap != null) {
+          return CategoriesStripPayload.fromJson(payloadMap);
+        }
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> clearCategoriesStripCache() async {
+    await _cacheStore.delete(CachePolicy.key(CacheKey.categoriesStrip));
+    await _cacheStore.delete(
+      CachePolicy.key(CacheKey.categoriesList, suffix: 'strip_payload'),
+    );
+  }
 
   /// Fetches all categories.
   Future<List<CategoryModel>> getCategories({bool preferCache = true}) async {
@@ -144,6 +249,43 @@ class CategoryRemoteDatasource {
     } catch (_) {
       // Keep stale cache when background refresh fails.
     }
+  }
+
+  Future<void> _refreshCategoriesStripSilently() async {
+    try {
+      await _fetchAndCacheCategoriesStrip(
+        CachePolicy.key(CacheKey.categoriesStrip),
+      );
+    } catch (_) {
+      // Keep stale cache when background refresh fails.
+    }
+  }
+
+  Future<CategoriesStripPayload> _fetchAndCacheCategoriesStrip(
+    String cacheKey, {
+    bool forceRefresh = false,
+  }) async {
+    final response = await _client.get(
+      Endpoints.homeCategoriesStrip(),
+      queryParameters: forceRefresh ? const {'nocache': '1'} : null,
+      options: _publicNoCacheOptions,
+    );
+
+    final payloadMap = _extractItem(response.data);
+    if (payloadMap == null) {
+      throw const FormatException('Invalid categories strip payload shape');
+    }
+
+    final version = (payloadMap['version'] ?? '').toString();
+    await _cacheStore.saveJsonWithMeta(
+      cacheKey,
+      {'payload': _jsonSafe(response.data)},
+      savedAt: DateTime.now(),
+      version: version,
+      ttlSeconds: CachePolicy.ttl(CacheKey.categoriesStrip).inSeconds,
+    );
+
+    return CategoriesStripPayload.fromJson(payloadMap);
   }
 
   Future<List<dynamic>> _fetchStoreCategories() async {
@@ -436,6 +578,3 @@ class CategoryRemoteDatasource {
     }
   }
 }
-
-
-

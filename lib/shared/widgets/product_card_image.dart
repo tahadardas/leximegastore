@@ -25,6 +25,7 @@ class ProductCardImage extends StatelessWidget {
   final int? memCacheWidth;
   final BorderRadius borderRadius;
   final BoxFit fit;
+  final double? height;
 
   const ProductCardImage({
     super.key,
@@ -37,6 +38,7 @@ class ProductCardImage extends StatelessWidget {
     this.memCacheWidth,
     this.borderRadius = BorderRadius.zero,
     this.fit = BoxFit.contain,
+    this.height,
   });
 
   static double aspectRatioForLayout(ProductCardImageLayout layout) {
@@ -57,51 +59,62 @@ class ProductCardImage extends StatelessWidget {
         : currentPage.clamp(0, images.length - 1).toInt();
     final aspectRatio = aspectRatioForLayout(layout);
 
+    final imageWidget = ColoredBox(
+      color: LexiColors.neutral100,
+      child: images.isEmpty
+          ? const _CardImageFallback()
+          : images.length == 1
+          ? Hero(
+              tag: heroTag,
+              child: _CardNetworkImage(
+                imageUrl: images.first,
+                fallbackImageUrls: images.skip(1).toList(growable: false),
+                fit: fit,
+                memCacheWidth: memCacheWidth,
+                aspectRatio: aspectRatio,
+              ),
+            )
+          : PageView.builder(
+              controller: pageController,
+              physics: const ClampingScrollPhysics(),
+              dragStartBehavior: DragStartBehavior.down,
+              itemCount: images.length,
+              onPageChanged: onPageChanged,
+              itemBuilder: (context, index) {
+                final image = _CardNetworkImage(
+                  imageUrl: images[index],
+                  fallbackImageUrls: [
+                    ...images.skip(index + 1),
+                    ...images.take(index),
+                  ],
+                  fit: fit,
+                  memCacheWidth: memCacheWidth,
+                  aspectRatio: aspectRatio,
+                );
+                if (index == safePage) {
+                  return Hero(tag: heroTag, child: image);
+                }
+                return image;
+              },
+            ),
+    );
+
+    if (height != null) {
+      return ClipRRect(
+        borderRadius: borderRadius,
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          height: height,
+          width: double.infinity,
+          child: imageWidget,
+        ),
+      );
+    }
+
     return ClipRRect(
       borderRadius: borderRadius,
       clipBehavior: Clip.antiAlias,
-      child: AspectRatio(
-        aspectRatio: aspectRatio,
-        child: ColoredBox(
-          color: LexiColors.neutral100,
-          child: images.isEmpty
-              ? const _CardImageFallback()
-              : images.length == 1
-              ? Hero(
-                  tag: heroTag,
-                  child: _CardNetworkImage(
-                    imageUrl: images.first,
-                    fallbackImageUrls: images.skip(1).toList(growable: false),
-                    fit: fit,
-                    memCacheWidth: memCacheWidth,
-                    aspectRatio: aspectRatio,
-                  ),
-                )
-              : PageView.builder(
-                  controller: pageController,
-                  physics: const ClampingScrollPhysics(),
-                  dragStartBehavior: DragStartBehavior.down,
-                  itemCount: images.length,
-                  onPageChanged: onPageChanged,
-                  itemBuilder: (context, index) {
-                    final image = _CardNetworkImage(
-                      imageUrl: images[index],
-                      fallbackImageUrls: [
-                        ...images.skip(index + 1),
-                        ...images.take(index),
-                      ],
-                      fit: fit,
-                      memCacheWidth: memCacheWidth,
-                      aspectRatio: aspectRatio,
-                    );
-                    if (index == safePage) {
-                      return Hero(tag: heroTag, child: image);
-                    }
-                    return image;
-                  },
-                ),
-        ),
-      ),
+      child: AspectRatio(aspectRatio: aspectRatio, child: imageWidget),
     );
   }
 }
@@ -270,6 +283,3 @@ class _CardImageFallback extends StatelessWidget {
     );
   }
 }
-
-
-

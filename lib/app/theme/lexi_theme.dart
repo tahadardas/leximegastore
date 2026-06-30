@@ -53,6 +53,3 @@ abstract final class LexiRadius {
 abstract final class LexiTheme {
   static ThemeData get light => ds.LexiTheme.light;
 }
-
-
-

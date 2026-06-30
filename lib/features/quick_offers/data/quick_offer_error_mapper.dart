@@ -7,17 +7,14 @@ import 'models/quick_offer_model.dart';
 abstract class QuickOfferErrorMapper {
   /// Maps a caught error to a user-friendly Arabic message.
   static String toArabicMessage(Object error) {
-    // QuickOfferApiException from server business logic
     if (error is QuickOfferApiException) {
       return _mapApiCode(error.code, error.message);
     }
 
-    // QuickOfferValidationException from client validation
     if (error is QuickOfferValidationException) {
       return error.message;
     }
 
-    // AppException from DioExceptionMapper
     if (error is UnauthorizedException) {
       return 'ليست لديك صلاحية لإضافة عرض سريع. يرجى تسجيل الدخول كمدير.';
     }
@@ -28,16 +25,43 @@ abstract class QuickOfferErrorMapper {
       return 'انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
     }
     if (error is ServerException) {
-      return _mapServerError(error.statusCode, error.data as String?,
-          error.message);
+      return _mapServerError(
+        error.statusCode,
+        _extractCode(error.data),
+        error.message,
+      );
     }
 
-    // Raw DioException
     if (error is DioException) {
       return _mapDioException(error);
     }
 
     return 'تعذر حفظ العرض السريع. حاول مرة أخرى.';
+  }
+
+  /// Safely extracts a string code from [data] which may be dynamic.
+  static String? _extractCode(dynamic data) {
+    if (data == null) return null;
+    if (data is String) return data;
+    if (data is Map) {
+      final code = data['code'];
+      return code?.toString();
+    }
+    return data.toString();
+  }
+
+  /// Tries to extract error code+message from a DioException response body.
+  /// Returns a [QuickOfferServerError] if the body contains a structured error,
+  /// or null if the body is not a structured error response.
+  static QuickOfferServerError? _extractFromBody(DioException error) {
+    final body = error.response?.data;
+    if (body is! Map<String, dynamic>) return null;
+    final errorMap = body['error'];
+    if (errorMap is! Map<String, dynamic>) return null;
+    final code = errorMap['code']?.toString() ?? '';
+    final message = errorMap['message']?.toString() ?? '';
+    if (code.isEmpty) return null;
+    return QuickOfferServerError(code, message);
   }
 
   static String _mapApiCode(String code, String message) {
@@ -68,7 +92,9 @@ abstract class QuickOfferErrorMapper {
       case 'INVALID_RESPONSE':
         return 'استجابة غير متوقعة من الخادم. حاول مرة أخرى.';
       default:
-        return message.isNotEmpty ? message : 'حدث خطأ في الخادم. حاول مرة أخرى.';
+        return message.isNotEmpty
+            ? message
+            : 'حدث خطأ في الخادم. حاول مرة أخرى.';
     }
   }
 
@@ -108,14 +134,25 @@ abstract class QuickOfferErrorMapper {
       return 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
     }
 
+    if (error.type == DioExceptionType.badResponse && statusCode != null) {
+      final extracted = _extractFromBody(error);
+      if (extracted != null) {
+        return _mapApiCode(extracted.code, extracted.message);
+      }
+    }
+
     if (statusCode != null) {
-      return _mapServerError(
-        statusCode,
-        null,
-        '',
-      );
+      return _mapServerError(statusCode, null, '');
     }
 
     return 'تعذر حفظ العرض السريع. حاول مرة أخرى.';
   }
+}
+
+/// Structured error from the server JSON response body.
+class QuickOfferServerError {
+  final String code;
+  final String message;
+
+  const QuickOfferServerError(this.code, this.message);
 }

@@ -377,6 +377,3 @@ class _SimpleError extends StatelessWidget {
     );
   }
 }
-
-
-

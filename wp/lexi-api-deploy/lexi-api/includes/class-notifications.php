@@ -65,7 +65,7 @@ class Lexi_Notifications
      * @param array $args Notification data.
      * @return int|false Inserted ID or false on failure.
      */
-    public static function insert(array $args): int|false
+    public static function insert(array $args)
     {
         global $wpdb;
 

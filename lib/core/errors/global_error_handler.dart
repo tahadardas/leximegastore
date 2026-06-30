@@ -33,6 +33,3 @@ final globalErrorProvider =
     NotifierProvider<GlobalErrorNotifier, GlobalErrorState>(() {
       return GlobalErrorNotifier();
     });
-
-
-

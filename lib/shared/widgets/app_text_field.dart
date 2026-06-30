@@ -58,6 +58,3 @@ class AppTextField extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -316,7 +316,7 @@ class PaginatedProductsController
     await loadInitial();
   }
 
-  Future<void> refreshSilently() async {
+  Future<void> refreshSilently({bool forceRefresh = false}) async {
     if (state.isLoadingInitial || state.isLoadingNext) {
       return;
     }
@@ -324,7 +324,7 @@ class PaginatedProductsController
     final requestId = ++_activeRequestId;
 
     try {
-      final result = await _fetchPage(page: 1, preferCache: false);
+      final result = await _fetchPage(page: 1, preferCache: !forceRefresh);
       if (requestId != _activeRequestId) {
         return;
       }
@@ -593,6 +593,3 @@ class PaginatedProductsController
     return 'unknown:${item.id}';
   }
 }
-
-
-

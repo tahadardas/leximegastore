@@ -2176,6 +2176,3 @@ class _TotalRow extends StatelessWidget {
     );
   }
 }
-
-
-

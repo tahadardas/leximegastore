@@ -16,6 +16,18 @@ class Lexi_Merch
     private const TABLE_HOME_SECTION_ITEMS = 'lexi_home_section_items';
     private const TABLE_SEARCH_HISTORY = 'lexi_search_history';
     private const OPTION_HOME_AD_BANNERS = 'lexi_home_ad_banners';
+    private const OPTION_CATEGORIES_STRIP_SETTINGS = 'lexi_categories_strip_settings';
+    private const TRANSIENT_CATEGORIES_STRIP = 'lexi_categories_strip_payload_v1';
+    private const META_CATEGORY_STRIP_VISIBLE = 'lexi_visible_in_home_strip';
+    private const META_CATEGORY_STRIP_LABEL = 'lexi_strip_label_ar';
+    private const META_CATEGORY_STRIP_ICON = 'lexi_strip_icon_url';
+    private const META_CATEGORY_STRIP_BACKGROUND = 'lexi_strip_background_color';
+    private const META_CATEGORY_STRIP_CARD_BACKGROUND = 'lexi_strip_card_background_color';
+    private const META_CATEGORY_STRIP_BORDER = 'lexi_strip_border_color';
+    private const META_CATEGORY_STRIP_CIRCLE_BACKGROUND = 'lexi_strip_circle_background_color';
+    private const META_CATEGORY_STRIP_ACCENT = 'lexi_strip_accent_color';
+    private const META_CATEGORY_STRIP_TEXT = 'lexi_strip_text_color';
+    private const META_CATEGORY_STRIP_SORT = 'lexi_category_sort_order';
 
     /**
      * Create/upgrade merchandising tables.
@@ -50,7 +62,14 @@ class Lexi_Merch
         $sql_home_sections = "CREATE TABLE {$table_home_sections} (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             title_ar VARCHAR(120) NOT NULL,
+            subtitle_ar VARCHAR(180) NOT NULL DEFAULT '',
             type VARCHAR(30) NOT NULL,
+            layout VARCHAR(30) NOT NULL DEFAULT '',
+            show_view_all TINYINT(1) NOT NULL DEFAULT 0,
+            view_all_url VARCHAR(255) NOT NULL DEFAULT '',
+            icon VARCHAR(80) NOT NULL DEFAULT '',
+            background_color VARCHAR(12) NOT NULL DEFAULT '',
+            accent_color VARCHAR(12) NOT NULL DEFAULT '',
             term_id BIGINT UNSIGNED NULL,
             sort_order INT NOT NULL DEFAULT 0,
             is_active TINYINT(1) NOT NULL DEFAULT 1,
@@ -230,10 +249,421 @@ class Lexi_Merch
         $normalized = max(0, $sort_order);
         update_term_meta($term_id, self::CATEGORY_SORT_META, $normalized);
         update_term_meta($term_id, 'order', $normalized);
+        update_term_meta($term_id, self::META_CATEGORY_STRIP_SORT, $normalized);
         clean_term_cache(array($term_id), 'product_cat');
         if ($invalidate) {
             self::invalidate_category_ordering_cache();
         }
+    }
+
+    public static function get_home_version_data(): array
+    {
+        $version = (int) get_option('lexi_home_content_version', 1);
+        $time = (int) get_option('lexi_home_content_version_time', time());
+
+        return array(
+            'version' => $version,
+            'updated_at' => date('c', $time),
+            'time' => date('c', $time),
+        );
+    }
+
+    public static function default_categories_strip_settings(): array
+    {
+        return array(
+            'enabled' => true,
+            'title_ar' => 'تسوق حسب التصنيف',
+            'subtitle_ar' => '',
+            'layout_style' => 'circle_icons',
+            'auto_scroll_enabled' => false,
+            'auto_scroll_speed' => 3200,
+            'max_visible_items' => 20,
+            'show_images' => true,
+            'show_names' => true,
+            'show_product_count' => false,
+            'open_behavior' => 'category_page',
+            'background_color' => 'FFFFFFFF',
+            'title_color' => 'FF111827',
+            'text_color' => 'FF111827',
+            'accent_color' => 'FFFFC107',
+            'card_background_color' => 'FFFFFFFF',
+            'card_border_color' => 'FFE5E7EB',
+            'circle_background_color' => 'FFF8FAFC',
+        );
+    }
+
+    public static function get_categories_strip_settings(): array
+    {
+        $stored = get_option(self::OPTION_CATEGORIES_STRIP_SETTINGS, array());
+        $stored = is_array($stored) ? $stored : array();
+
+        return self::sanitize_categories_strip_settings($stored, false);
+    }
+
+    public static function save_categories_strip_settings(array $settings)
+    {
+        $normalized = self::sanitize_categories_strip_settings($settings, true);
+        if (is_wp_error($normalized)) {
+            return $normalized;
+        }
+
+        update_option(self::OPTION_CATEGORIES_STRIP_SETTINGS, $normalized, false);
+        $stored = self::get_categories_strip_settings();
+        foreach ($normalized as $key => $value) {
+            if ((string) wp_json_encode($stored[$key] ?? null) !== (string) wp_json_encode($value)) {
+                return new WP_Error('categories_strip_settings_verification_failed', 'تم تنفيذ الحفظ لكن إعدادات شريط التصنيفات لم تثبت في التخزين.');
+            }
+        }
+
+        self::invalidate_categories_strip_cache();
+        self::invalidate_home_cache();
+        self::bump_home_version();
+        return $stored;
+    }
+
+    public static function get_admin_categories_strip_items(): array
+    {
+        $rows = self::get_admin_ordered_category_rows(false);
+        $items = array();
+
+        foreach ($rows as $index => $row) {
+            $term = isset($row['term']) && $row['term'] instanceof WP_Term ? $row['term'] : null;
+            if (!$term instanceof WP_Term) {
+                continue;
+            }
+            $items[] = self::format_category_strip_item($term, (int) ($row['depth'] ?? 0), false, $index);
+        }
+
+        return $items;
+    }
+
+    public static function get_public_categories_strip_payload(bool $nocache = false): array
+    {
+        $cache_key = self::categories_strip_cache_key();
+        if (!$nocache) {
+            $cached = get_transient($cache_key);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
+        $settings = self::get_categories_strip_settings();
+        $all_items = self::get_admin_categories_strip_items();
+        $max = max(1, (int) ($settings['max_visible_items'] ?? 20));
+        $visible_parents = array();
+        foreach ($all_items as $item) {
+            $parent_id = (int) ($item['parent_id'] ?? $item['parent'] ?? 0);
+            $image_url = trim((string) ($item['image_url'] ?? $item['image'] ?? ''));
+            if ($parent_id <= 0 && !empty($item['visible_in_home_strip']) && '' !== $image_url) {
+                $visible_parents[] = $item;
+            }
+        }
+        usort($visible_parents, static function ($a, $b) {
+            return ((int) ($a['sort_order'] ?? 0)) <=> ((int) ($b['sort_order'] ?? 0));
+        });
+        $visible_parents = array_slice($visible_parents, 0, $max);
+
+        $visible_parent_ids = array();
+        foreach ($visible_parents as $item) {
+            $visible_parent_ids[(int) ($item['id'] ?? 0)] = true;
+        }
+        $items = array_values(array_filter($all_items, static function ($item) use ($visible_parent_ids) {
+            $id = (int) ($item['id'] ?? 0);
+            $parent_id = (int) ($item['parent_id'] ?? $item['parent'] ?? 0);
+            if ($parent_id <= 0) {
+                return isset($visible_parent_ids[$id]);
+            }
+
+            return isset($visible_parent_ids[$parent_id]);
+        }));
+
+        usort($items, static function ($a, $b) {
+            return ((int) ($a['sort_order'] ?? 0)) <=> ((int) ($b['sort_order'] ?? 0));
+        });
+
+        $payload = array(
+            'settings' => $settings,
+            'items' => $items,
+            'version' => (string) get_option('lexi_categories_strip_version', 1),
+            'server_time' => gmdate('c'),
+        );
+
+        set_transient($cache_key, $payload, 15);
+        return $payload;
+    }
+
+    public static function update_category_strip_item(int $term_id, array $data)
+    {
+        $term = get_term($term_id, 'product_cat');
+        if (!$term || is_wp_error($term)) {
+            return new WP_Error('category_not_found', 'Category not found.');
+        }
+
+        $color_fields = array(
+            'strip_background_color' => self::META_CATEGORY_STRIP_BACKGROUND,
+            'strip_card_background_color' => self::META_CATEGORY_STRIP_CARD_BACKGROUND,
+            'strip_border_color' => self::META_CATEGORY_STRIP_BORDER,
+            'strip_circle_background_color' => self::META_CATEGORY_STRIP_CIRCLE_BACKGROUND,
+            'strip_accent_color' => self::META_CATEGORY_STRIP_ACCENT,
+            'strip_text_color' => self::META_CATEGORY_STRIP_TEXT,
+        );
+
+        if (array_key_exists('visible_in_home_strip', $data)) {
+            update_term_meta($term_id, self::META_CATEGORY_STRIP_VISIBLE, self::bool_int($data['visible_in_home_strip']));
+        }
+        if (array_key_exists('strip_label_ar', $data)) {
+            update_term_meta($term_id, self::META_CATEGORY_STRIP_LABEL, sanitize_text_field((string) $data['strip_label_ar']));
+        }
+        if (array_key_exists('strip_icon_url', $data)) {
+            update_term_meta($term_id, self::META_CATEGORY_STRIP_ICON, esc_url_raw((string) $data['strip_icon_url']));
+        }
+        foreach ($color_fields as $field => $meta_key) {
+            if (!array_key_exists($field, $data)) {
+                continue;
+            }
+            $color = self::normalize_optional_argb_color($data[$field]);
+            if (is_wp_error($color)) {
+                return $color;
+            }
+            if ('' === $color) {
+                delete_term_meta($term_id, $meta_key);
+            } else {
+                update_term_meta($term_id, $meta_key, $color);
+            }
+        }
+        if (array_key_exists('sort_order', $data)) {
+            self::set_category_sort_order($term_id, max(0, (int) $data['sort_order']), false);
+        }
+
+        self::clean_category_strip_term_cache($term_id);
+        self::invalidate_categories_visual_cache($term_id);
+
+        $updated = get_term($term_id, 'product_cat');
+        return $updated instanceof WP_Term ? self::format_category_strip_item($updated, 0, false, 0) : new WP_Error('category_reload_failed', 'تعذر إعادة تحميل التصنيف بعد الحفظ.');
+    }
+
+    public static function reorder_categories_strip(array $ids)
+    {
+        $ids = array_values(array_unique(array_filter(array_map('absint', $ids))));
+        if (empty($ids)) {
+            return new WP_Error('ids_required', 'Category IDs are required.');
+        }
+
+        foreach ($ids as $index => $term_id) {
+            $term = get_term($term_id, 'product_cat');
+            if (!$term || is_wp_error($term)) {
+                return new WP_Error('category_not_found', 'Category not found: ' . $term_id);
+            }
+            self::set_category_sort_order((int) $term_id, ($index + 1) * 10, false);
+        }
+
+        self::invalidate_categories_visual_cache();
+        return self::get_admin_categories_strip_items();
+    }
+
+    public static function reset_category_strip_colors(int $term_id)
+    {
+        $term = get_term($term_id, 'product_cat');
+        if (!$term || is_wp_error($term)) {
+            return new WP_Error('category_not_found', 'Category not found.');
+        }
+
+        foreach (array(
+            self::META_CATEGORY_STRIP_BACKGROUND,
+            self::META_CATEGORY_STRIP_CARD_BACKGROUND,
+            self::META_CATEGORY_STRIP_BORDER,
+            self::META_CATEGORY_STRIP_CIRCLE_BACKGROUND,
+            self::META_CATEGORY_STRIP_ACCENT,
+            self::META_CATEGORY_STRIP_TEXT,
+        ) as $meta_key) {
+            delete_term_meta($term_id, $meta_key);
+        }
+
+        self::clean_category_strip_term_cache($term_id);
+        self::invalidate_categories_visual_cache($term_id);
+        $updated = get_term($term_id, 'product_cat');
+        return $updated instanceof WP_Term ? self::format_category_strip_item($updated, 0, false, 0) : new WP_Error('category_reload_failed', 'تعذر إعادة تحميل التصنيف بعد إعادة التعيين.');
+    }
+
+    public static function normalize_optional_argb_color($value)
+    {
+        $raw = trim((string) $value);
+        if ('' === $raw) {
+            return '';
+        }
+
+        $normalized = self::normalize_argb_hex($raw, '');
+        if ('' === $normalized) {
+            return new WP_Error('invalid_color', 'لون غير صالح. استخدم صيغة مثل #FFC107 أو FFFFC107.');
+        }
+
+        return $normalized;
+    }
+
+    public static function invalidate_categories_strip_cache(): void
+    {
+        delete_transient(self::TRANSIENT_CATEGORIES_STRIP);
+        delete_transient(self::categories_strip_cache_key());
+        self::invalidate_category_ordering_cache();
+        self::delete_transients_with_prefixes(array(
+            '_transient_lexi_categories_strip_payload',
+            '_transient_timeout_lexi_categories_strip_payload',
+            '_transient_lexi_categories_list_v2_',
+            '_transient_timeout_lexi_categories_list_v2_',
+        ));
+    }
+
+    private static function clean_category_strip_term_cache(int $term_id): void
+    {
+        clean_term_cache(array($term_id), 'product_cat');
+        wp_cache_delete($term_id, 'term_meta');
+        wp_cache_delete($term_id, 'terms');
+        if (function_exists('clean_term_cache')) {
+            clean_term_cache(array($term_id), 'product_cat');
+        }
+    }
+
+    private static function categories_strip_cache_key(): string
+    {
+        return self::TRANSIENT_CATEGORIES_STRIP . '_' . (string) get_option('lexi_categories_strip_version', 1);
+    }
+
+    public static function invalidate_home_cache(): void
+    {
+        self::delete_transients_with_prefixes(array(
+            '_transient_lexi_home_sections_v2_',
+            '_transient_timeout_lexi_home_sections_v2_',
+            '_transient_lexi_home',
+            '_transient_timeout_lexi_home',
+        ));
+    }
+
+    private static function sanitize_categories_strip_settings(array $settings, bool $strict)
+    {
+        $defaults = self::default_categories_strip_settings();
+        $merged = array_merge($defaults, $settings);
+        $layout_styles = array('circle_icons', 'rounded_cards', 'compact_chips', 'premium_tiles');
+        $open_behaviors = array('category_page', 'products_listing', 'deep_link');
+        $color_fields = array(
+            'background_color',
+            'title_color',
+            'text_color',
+            'accent_color',
+            'card_background_color',
+            'card_border_color',
+            'circle_background_color'
+        );
+
+        $layout = sanitize_key((string) ($merged['layout_style'] ?? $defaults['layout_style']));
+        if (!in_array($layout, $layout_styles, true)) {
+            if ($strict) {
+                return new WP_Error('invalid_layout_style', 'شكل شريط التصنيفات غير صالح.');
+            }
+            $layout = $defaults['layout_style'];
+        }
+
+        $open_behavior = sanitize_key((string) ($merged['open_behavior'] ?? $defaults['open_behavior']));
+        if (!in_array($open_behavior, $open_behaviors, true)) {
+            if ($strict) {
+                return new WP_Error('invalid_open_behavior', 'سلوك فتح التصنيف غير صالح.');
+            }
+            $open_behavior = $defaults['open_behavior'];
+        }
+
+        $normalized = array(
+            'enabled' => self::bool_int($merged['enabled'] ?? true) === 1,
+            'title_ar' => sanitize_text_field((string) ($merged['title_ar'] ?? $defaults['title_ar'])),
+            'subtitle_ar' => sanitize_text_field((string) ($merged['subtitle_ar'] ?? '')),
+            'layout_style' => $layout,
+            'auto_scroll_enabled' => self::bool_int($merged['auto_scroll_enabled'] ?? $defaults['auto_scroll_enabled']) === 1,
+            'auto_scroll_speed' => min(15000, max(500, (int) ($merged['auto_scroll_speed'] ?? $defaults['auto_scroll_speed']))),
+            'max_visible_items' => min(500, max(1, (int) ($merged['max_visible_items'] ?? $defaults['max_visible_items']))),
+            'show_images' => self::bool_int($merged['show_images'] ?? true) === 1,
+            'show_names' => self::bool_int($merged['show_names'] ?? true) === 1,
+            'show_product_count' => self::bool_int($merged['show_product_count'] ?? false) === 1,
+            'open_behavior' => $open_behavior,
+        );
+
+        foreach ($color_fields as $field) {
+            $raw_val = $merged[$field] ?? '';
+            if ('' !== trim((string) $raw_val)) {
+                $color = self::normalize_argb_hex($raw_val, '');
+                if ('' === $color) {
+                    if ($strict) {
+                        return new WP_Error(
+                            'invalid_color',
+                            'لون غير صالح. استخدم صيغة مثل #FFC107 أو FFFFC107.'
+                        );
+                    }
+                    $color = (string) $defaults[$field];
+                }
+            } else {
+                $color = (string) $defaults[$field];
+            }
+            $normalized[$field] = $color;
+        }
+
+        return $normalized;
+    }
+
+    private static function format_category_strip_item(WP_Term $term, int $depth = 0, bool $public_only = false, int $fallback_order = 0): array
+    {
+        $term_id = (int) $term->term_id;
+        $thumb_id = (int) get_term_meta($term_id, 'thumbnail_id', true);
+        $image_url = '';
+        if ($thumb_id > 0) {
+            $raw = wp_get_attachment_image_url($thumb_id, 'woocommerce_thumbnail');
+            if ($raw) {
+                $image_url = self::normalize_image_url((string) $raw);
+            }
+        }
+
+        $icon_url = (string) get_term_meta($term_id, self::META_CATEGORY_STRIP_ICON, true);
+        $label = (string) get_term_meta($term_id, self::META_CATEGORY_STRIP_LABEL, true);
+        $sort_order = get_term_meta($term_id, self::META_CATEGORY_STRIP_SORT, true);
+        if ('' === (string) $sort_order) {
+            $sort_order = self::get_category_sort_order($term_id);
+        }
+        if ((int) $sort_order <= 0) {
+            $sort_order = ($fallback_order + 1) * 10;
+        }
+        $visible_meta = get_term_meta($term_id, self::META_CATEGORY_STRIP_VISIBLE, true);
+        $visible_in_home_strip = '' === (string) $visible_meta ? true : self::bool_int($visible_meta) === 1;
+
+        $item = array(
+            'id' => $term_id,
+            'name' => (string) $term->name,
+            'display_name' => '' !== $label ? $label : (string) $term->name,
+            'slug' => (string) $term->slug,
+            'parent_id' => isset($term->parent) ? (int) $term->parent : 0,
+            'parent' => isset($term->parent) ? (int) $term->parent : 0,
+            'depth' => max(0, $depth),
+            'count' => isset($term->count) ? (int) $term->count : 0,
+            'image_url' => $image_url,
+            'image' => $image_url,
+            'visible_in_home_strip' => $visible_in_home_strip,
+            'sort_order' => (int) $sort_order,
+            'strip_sort_order' => (int) $sort_order,
+            'strip_label_ar' => $label,
+            'strip_icon_url' => '' !== $icon_url ? self::normalize_image_url($icon_url) : '',
+            'strip_background_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_BACKGROUND, true), self::normalize_argb_hex(get_term_meta($term_id, 'lexi_background_color', true), 'FFFFFFFF')),
+            'strip_card_background_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_CARD_BACKGROUND, true), ''),
+            'strip_border_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_BORDER, true), ''),
+            'strip_circle_background_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_CIRCLE_BACKGROUND, true), self::normalize_argb_hex(get_term_meta($term_id, 'lexi_circle_background_color', true), 'FFF8FAFC')),
+            'strip_accent_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_ACCENT, true), self::normalize_argb_hex(get_term_meta($term_id, 'lexi_accent_color', true), 'FFFFC107')),
+            'strip_text_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_TEXT, true), 'FF111827'),
+            'card_background_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_CARD_BACKGROUND, true), self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_BACKGROUND, true), '')),
+            'border_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_BORDER, true), ''),
+            'circle_background_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_CIRCLE_BACKGROUND, true), ''),
+            'accent_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_ACCENT, true), ''),
+            'text_color' => self::normalize_argb_hex(get_term_meta($term_id, self::META_CATEGORY_STRIP_TEXT, true), ''),
+        );
+
+        if ($public_only) {
+            unset($item['depth']);
+        }
+
+        return $item;
     }
 
     /**
@@ -1514,6 +1944,10 @@ class Lexi_Merch
                 ? $product->get_date_created()->format('c')
                 : null,
             'wishlist_count' => self::get_wishlist_count_safe((int) $product->get_id()),
+            'has_options' => $product->is_type('variable'),
+            'has_variations' => $product->is_type('variable'),
+            'variations_count' => $product->is_type('variable') ? count($product->get_children()) : 0,
+            'attributes_count' => count($product->get_attributes()),
         );
 
         if (null !== $context_term_id && $context_term_id > 0) {
@@ -1691,6 +2125,10 @@ class Lexi_Merch
             'created_at' => $product->get_date_created() ? $product->get_date_created()->format('c') : null,
             'wishlist_count' => self::get_wishlist_count_safe((int) $product->get_id()),
             'total_sales' => (int) $product->get_total_sales(),
+            'has_options' => $product->is_type('variable'),
+            'has_variations' => $product->is_type('variable'),
+            'variations_count' => $product->is_type('variable') ? count($product->get_children()) : 0,
+            'attributes_count' => count($product->get_attributes()),
         );
 
         if (null !== $context_term_id && $context_term_id > 0) {
@@ -1826,7 +2264,7 @@ class Lexi_Merch
         $where = $only_active ? 'WHERE is_active = 1' : '';
 
         $rows = $wpdb->get_results(
-            "SELECT id, title_ar, type, term_id, sort_order, is_active, created_at, updated_at
+            "SELECT id, title_ar, subtitle_ar, type, layout, show_view_all, view_all_url, icon, background_color, accent_color, term_id, sort_order, is_active, created_at, updated_at
              FROM {$table}
              {$where}
              ORDER BY sort_order ASC, id ASC",
@@ -1846,7 +2284,14 @@ class Lexi_Merch
             $sections[] = array(
                 'id' => (int) ($row['id'] ?? 0),
                 'title_ar' => self::normalize_text($row['title_ar'] ?? ''),
+                'subtitle_ar' => self::normalize_text($row['subtitle_ar'] ?? ''),
                 'type' => self::normalize_section_type((string) ($row['type'] ?? 'manual_products')),
+                'layout' => sanitize_key((string) ($row['layout'] ?? '')),
+                'show_view_all' => ((int) ($row['show_view_all'] ?? 0)) === 1,
+                'view_all_url' => self::normalize_home_ad_banner_link((string) ($row['view_all_url'] ?? '')),
+                'icon' => sanitize_key((string) ($row['icon'] ?? '')),
+                'background_color' => self::normalize_argb_hex((string) ($row['background_color'] ?? ''), ''),
+                'accent_color' => self::normalize_argb_hex((string) ($row['accent_color'] ?? ''), ''),
                 'term_id' => isset($row['term_id']) ? (int) $row['term_id'] : null,
                 'sort_order' => (int) ($row['sort_order'] ?? 0),
                 'is_active' => ((int) ($row['is_active'] ?? 0)) === 1,
@@ -1909,7 +2354,22 @@ class Lexi_Merch
     public static function normalize_section_type(string $type): string
     {
         $type = strtolower(trim($type));
-        $allowed = array('manual_products', 'category', 'on_sale', 'newest', 'top_rated', 'flash_deals', 'hero_banner');
+        $allowed = array(
+            'manual_products',
+            'category',
+            'on_sale',
+            'newest',
+            'top_rated',
+            'flash_deals',
+            'hero_banner',
+            'featured_picks',
+            'new_arrivals',
+            'best_sellers',
+            'trending',
+            'brand_rail',
+            'promo_tiles',
+            'product_discovery_tabs',
+        );
 
         return in_array($type, $allowed, true) ? $type : 'manual_products';
     }
@@ -1966,7 +2426,13 @@ class Lexi_Merch
      * @param array<int, array<string, mixed>> $items
      * @return array<int, array<string, mixed>>
      */
-    public static function save_home_ad_banners(array $items): array
+    /**
+     * Save home ad banners, validating that each banner has an image.
+     *
+     * @param array $items Banners list.
+     * @return array|WP_Error Normalized banners or WP_Error on validation failure.
+     */
+    public static function save_home_ad_banners(array $items)
     {
         $normalized_items = array();
         foreach ($items as $index => $item) {
@@ -1976,7 +2442,10 @@ class Lexi_Merch
 
             $normalized = self::normalize_home_ad_banner_row($item, $index + 1);
             if ('' === (string) ($normalized['image_url'] ?? '')) {
-                continue;
+                return new WP_Error(
+                    'banner_image_required',
+                    'صورة البانر مطلوبة قبل الحفظ.'
+                );
             }
 
             $normalized_items[] = $normalized;
@@ -1991,8 +2460,18 @@ class Lexi_Merch
             return $a_order <=> $b_order;
         });
 
-        update_option(self::OPTION_HOME_AD_BANNERS, array_values($normalized_items), false);
-        return array_values($normalized_items);
+        $normalized_items = array_values($normalized_items);
+        update_option(self::OPTION_HOME_AD_BANNERS, $normalized_items, false);
+
+        $stored = get_option(self::OPTION_HOME_AD_BANNERS, array());
+        if (!is_array($stored) || count($stored) !== count($normalized_items)) {
+            return new WP_Error(
+                'banner_save_verification_failed',
+                'تم تنفيذ الحفظ لكن عدد البانرات المخزن لا يطابق العدد المطلوب.'
+            );
+        }
+
+        return $normalized_items;
     }
 
     /**
@@ -2013,7 +2492,7 @@ class Lexi_Merch
         $link_url = self::normalize_home_ad_banner_link((string) ($item['link_url'] ?? ''));
         $cta_text = self::normalize_text($item['cta_text'] ?? '');
         if ('' === $cta_text) {
-            $cta_text = 'تسوق الآن';
+            $cta_text = "\u{062a}\u{0633}\u{0648}\u{0642} \u{0627}\u{0644}\u{0622}\u{0646}";
         }
 
         $sort_order = isset($item['sort_order']) ? (int) $item['sort_order'] : $fallback_sort_order;
@@ -2035,29 +2514,29 @@ class Lexi_Merch
             'cta_text' => $cta_text,
             'text_color' => self::normalize_argb_hex((string) ($item['text_color'] ?? ($item['text_color_hex'] ?? '')), 'FFFFFFFF'),
             'badge_color' => self::normalize_argb_hex((string) ($item['badge_color'] ?? ($item['badge_color_hex'] ?? '')), 'FFFACB21'),
+            'show_overlay' => self::bool_int($item['show_overlay'] ?? true) === 1,
+            'show_title' => self::bool_int($item['show_title'] ?? true) === 1,
+            'show_subtitle' => self::bool_int($item['show_subtitle'] ?? true) === 1,
+            'show_cta' => self::bool_int($item['show_cta'] ?? true) === 1,
+            'show_badge' => self::bool_int($item['show_badge'] ?? true) === 1,
+            'show_scrim' => self::bool_int($item['show_scrim'] ?? true) === 1,
         );
     }
 
-    private static function normalize_argb_hex(string $value, string $fallback = 'FFFFFFFF'): string
+    public static function normalize_argb_hex($value, string $default = ''): string
     {
-        $fallback = strtoupper(trim(str_replace('#', '', $fallback)));
-        if (6 === strlen($fallback) && preg_match('/^[0-9A-F]{6}$/', $fallback)) {
-            $fallback = 'FF' . $fallback;
-        }
-        if (!preg_match('/^[0-9A-F]{8}$/', $fallback)) {
-            $fallback = 'FFFFFFFF';
+        $raw = strtoupper(trim((string) $value));
+        $raw = ltrim($raw, '#');
+
+        if (preg_match('/^[0-9A-F]{6}$/', $raw)) {
+            return 'FF' . $raw;
         }
 
-        $value = strtoupper(trim(str_replace('#', '', $value)));
-        if (6 === strlen($value) && preg_match('/^[0-9A-F]{6}$/', $value)) {
-            $value = 'FF' . $value;
+        if (preg_match('/^[0-9A-F]{8}$/', $raw)) {
+            return $raw;
         }
 
-        if (!preg_match('/^[0-9A-F]{8}$/', $value)) {
-            return $fallback;
-        }
-
-        return $value;
+        return $default;
     }
 
     private static function normalize_home_ad_banner_link(string $url): string
@@ -2194,9 +2673,19 @@ class Lexi_Merch
             );
         }
 
-        if ('newest' === $type) {
+        if ('newest' === $type || 'new_arrivals' === $type) {
             $query_args['orderby'] = 'date';
             $query_args['order'] = 'DESC';
+        } elseif ('best_sellers' === $type) {
+            $query_args['meta_key'] = 'total_sales';
+            $query_args['orderby'] = 'meta_value_num';
+            $query_args['order'] = 'DESC';
+        } elseif ('trending' === $type) {
+            $query_args['meta_key'] = 'total_sales';
+            $query_args['orderby'] = array(
+                'meta_value_num' => 'DESC',
+                'date' => 'DESC',
+            );
         } elseif ('top_rated' === $type) {
             $query_args['meta_key'] = '_wc_average_rating';
             $query_args['orderby'] = 'meta_value_num';
@@ -2283,6 +2772,10 @@ class Lexi_Merch
      */
     public static function get_active_flash_deal_ids(bool $include_upcoming = false): array
     {
+        if (class_exists('Lexi_Quick_Offers') && is_callable(array('Lexi_Quick_Offers', 'expire_offers'))) {
+            Lexi_Quick_Offers::expire_offers();
+        }
+
         $meta_query_args = array(
             'post_type' => 'product',
             'post_status' => 'publish',
@@ -2403,7 +2896,7 @@ class Lexi_Merch
 
             $from_ts = max(0, (int) get_post_meta($product_id, '_lexi_flash_deal_from_ts', true));
             $to_ts = max(0, (int) get_post_meta($product_id, '_lexi_flash_deal_to_ts', true));
-            if ($to_ts > 0 && $to_ts < $now_ts) {
+            if ($to_ts > 0 && $to_ts <= $now_ts) {
                 continue;
             }
 
@@ -2435,13 +2928,37 @@ class Lexi_Merch
             '_transient_timeout_lexi_home_sections_v2_',
             '_transient_lexi_categories_list_v2_',
             '_transient_timeout_lexi_categories_list_v2_',
+            '_transient_lexi_home_sections_',
+            '_transient_timeout_lexi_home_sections_',
+            '_transient_lexi_product_discovery_tabs_',
+            '_transient_timeout_lexi_product_discovery_tabs_',
+            '_transient_lexi_home_payload_',
+            '_transient_timeout_lexi_home_payload_',
         );
 
         self::delete_transients_with_prefixes($prefixes);
 
+        delete_transient('lexi_home_sections');
+        delete_transient('lexi_product_discovery_tabs');
+        delete_transient('lexi_home_payload');
+
+        self::bump_home_version();
+
         if (function_exists('wp_using_ext_object_cache') && wp_using_ext_object_cache()) {
             wp_cache_flush();
         }
+    }
+
+    /**
+     * Bump home content version and send update notification.
+     */
+    public static function bump_home_version(): void
+    {
+        $old_version = (int) get_option('lexi_home_content_version', 1);
+        update_option('lexi_home_content_version', $old_version + 1);
+        update_option('lexi_home_content_version_time', time());
+
+        self::maybe_send_fcm_home_update();
     }
 
     /**
@@ -2546,7 +3063,7 @@ class Lexi_Merch
             $to_ts = (int) $flash_deal['to_ts'] > 0 ? (int) $flash_deal['to_ts'] : $to_ts;
         }
 
-        if (!$include_expired && $to_ts > 0 && $to_ts < $now_ts) {
+        if (!$include_expired && $to_ts > 0 && $to_ts <= $now_ts) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
                 error_log(sprintf('[Lexi Merch] Flash deal excluded for product %d: expired (to_ts: %d, now: %d)', $product->get_id(), $to_ts, $now_ts));
             }
@@ -2568,5 +3085,397 @@ class Lexi_Merch
         }
 
         return true;
+    }
+
+    public static function ensure_discovery_tabs_section_exists(): void
+    {
+        global $wpdb;
+        $table = self::home_sections_table();
+        
+        if ($wpdb->get_var("SHOW TABLES LIKE '{$table}'") !== $table) {
+            return;
+        }
+
+        $exists = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$table} WHERE type = %s",
+            'product_discovery_tabs'
+        ));
+
+        if (!$exists) {
+            $wpdb->insert(
+                $table,
+                array(
+                    'title_ar' => 'اكتشف أفضل اختياراتنا',
+                    'subtitle_ar' => 'المنتجات الرائجة والأفضل',
+                    'type' => 'product_discovery_tabs',
+                    'layout' => 'circle_navigation_tabs',
+                    'show_view_all' => 0,
+                    'view_all_url' => '',
+                    'icon' => '',
+                    'background_color' => '',
+                    'accent_color' => '',
+                    'term_id' => null,
+                    'sort_order' => 5,
+                    'is_active' => 1,
+                    'created_at' => current_time('mysql', true),
+                    'updated_at' => current_time('mysql', true),
+                )
+            );
+            self::invalidate_products_list_cache();
+        }
+    }
+
+    public static function get_discovery_tabs(): array
+    {
+        $defaults = array(
+            array(
+                'id' => 1,
+                'key' => 'new_arrivals',
+                'title_ar' => 'وصل حديثاً',
+                'source' => 'auto_new_arrivals',
+                'icon_key' => 'new',
+                'icon_url' => '',
+                'background_color' => 'FFEAF7FF',
+                'accent_color' => 'FF3BA7FF',
+                'is_active' => true,
+                'sort_order' => 1,
+                'limit' => 12,
+                'product_ids' => array(),
+            ),
+            array(
+                'id' => 2,
+                'key' => 'best_sellers',
+                'title_ar' => 'أفضل المبيعات',
+                'source' => 'manual_products',
+                'icon_key' => 'best_sellers',
+                'icon_url' => '',
+                'background_color' => 'FFFFF4D8',
+                'accent_color' => 'FFFACB21',
+                'is_active' => true,
+                'sort_order' => 2,
+                'limit' => 12,
+                'product_ids' => array(),
+            ),
+            array(
+                'id' => 3,
+                'key' => 'trending',
+                'title_ar' => 'الرائج الآن',
+                'source' => 'manual_products',
+                'icon_key' => 'trending',
+                'icon_url' => '',
+                'background_color' => 'FFF8E8FF',
+                'accent_color' => 'FFD05BFF',
+                'is_active' => true,
+                'sort_order' => 3,
+                'limit' => 12,
+                'product_ids' => array(),
+            ),
+            array(
+                'id' => 4,
+                'key' => 'exclusive_online',
+                'title_ar' => 'حصري أونلاين',
+                'source' => 'manual_products',
+                'icon_key' => 'exclusive_online',
+                'icon_url' => '',
+                'background_color' => 'FFE8EAFF',
+                'accent_color' => 'FF6F7CFF',
+                'is_active' => true,
+                'sort_order' => 4,
+                'limit' => 12,
+                'product_ids' => array(),
+            ),
+            array(
+                'id' => 5,
+                'key' => 'weekly_offers',
+                'title_ar' => 'العروض الأسبوعية',
+                'source' => 'manual_products',
+                'icon_key' => 'weekly_offers',
+                'icon_url' => '',
+                'background_color' => 'FFFFECE2',
+                'accent_color' => 'FFFF763B',
+                'is_active' => true,
+                'sort_order' => 5,
+                'limit' => 12,
+                'product_ids' => array(),
+            ),
+            array(
+                'id' => 6,
+                'key' => 'clearance',
+                'title_ar' => 'عروض التصفية',
+                'source' => 'manual_products',
+                'icon_key' => 'clearance',
+                'icon_url' => '',
+                'background_color' => 'FFE2E8FF',
+                'accent_color' => 'FF4466FF',
+                'is_active' => true,
+                'sort_order' => 6,
+                'limit' => 12,
+                'product_ids' => array(),
+            ),
+            array(
+                'id' => 7,
+                'key' => 'refurbished',
+                'title_ar' => 'منتجات مجددة',
+                'source' => 'manual_products',
+                'icon_key' => 'refurbished',
+                'icon_url' => '',
+                'background_color' => 'FFE2F9F0',
+                'accent_color' => 'FF10B981',
+                'is_active' => true,
+                'sort_order' => 7,
+                'limit' => 12,
+                'product_ids' => array(),
+            ),
+        );
+
+        $stored = get_option('lexi_product_discovery_tabs');
+        if (!is_array($stored)) {
+            return $defaults;
+        }
+
+        $tabs = array();
+        foreach ($stored as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $tabs[] = array(
+                'id' => (int) ($item['id'] ?? 0),
+                'key' => (string) ($item['key'] ?? ''),
+                'title_ar' => (string) ($item['title_ar'] ?? ''),
+                'source' => (string) ($item['source'] ?? 'manual_products'),
+                'icon_key' => (string) ($item['icon_key'] ?? ''),
+                'icon_url' => (string) ($item['icon_url'] ?? ''),
+                'background_color' => (string) ($item['background_color'] ?? ''),
+                'accent_color' => (string) ($item['accent_color'] ?? ''),
+                'is_active' => !isset($item['is_active']) || !empty($item['is_active']),
+                'sort_order' => (int) ($item['sort_order'] ?? 0),
+                'limit' => (int) ($item['limit'] ?? 12),
+                'product_ids' => is_array($item['product_ids'] ?? null) ? array_map('intval', $item['product_ids']) : array(),
+            );
+        }
+
+        usort($tabs, function($a, $b) {
+            return $a['sort_order'] <=> $b['sort_order'];
+        });
+
+        return empty($tabs) ? $defaults : $tabs;
+    }
+
+    public static function save_discovery_tabs(array $tabs): bool
+    {
+        $tabs = array_values($tabs);
+        update_option('lexi_product_discovery_tabs', $tabs);
+        self::invalidate_products_list_cache();
+
+        $stored = get_option('lexi_product_discovery_tabs', array());
+        return is_array($stored)
+            && wp_json_encode(array_values($stored)) === wp_json_encode($tabs);
+    }
+
+    public static function get_auto_new_arrivals(int $limit, bool $exclude_unpriced = true): array
+    {
+        $query_args = array(
+            'post_type'      => 'product',
+            'post_status'    => 'publish',
+            'posts_per_page' => $limit,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+            'tax_query'      => array(
+                array(
+                    'taxonomy' => 'product_visibility',
+                    'field'    => 'name',
+                    'terms'    => 'outofstock',
+                    'operator' => 'NOT IN',
+                ),
+            ),
+        );
+
+        $query = new WP_Query($query_args);
+        $result = array();
+        if (!empty($query->posts) && is_array($query->posts)) {
+            foreach ($query->posts as $post) {
+                $product = wc_get_product((int) $post->ID);
+                if (!$product instanceof WC_Product) {
+                    continue;
+                }
+                if ($exclude_unpriced && !self::has_display_price($product)) {
+                    continue;
+                }
+                $result[] = self::format_product_for_list_api($product);
+            }
+        }
+        return $result;
+    }
+
+    public static function get_discovery_tabs_with_products(int $limit = 12, bool $exclude_unpriced = true): array
+    {
+        $tabs = self::get_discovery_tabs();
+        $result = array();
+        foreach ($tabs as $tab) {
+            if (empty($tab['is_active'])) {
+                continue;
+            }
+
+            $items = array();
+            $tab_limit = isset($tab['limit']) ? (int) $tab['limit'] : $limit;
+            if ($tab['source'] === 'auto_new_arrivals') {
+                $items = self::get_auto_new_arrivals($tab_limit, $exclude_unpriced);
+            } elseif ($tab['source'] === 'manual_products') {
+                $ids = isset($tab['product_ids']) && is_array($tab['product_ids']) ? $tab['product_ids'] : array();
+                if (!empty($ids)) {
+                    if (count($ids) > $tab_limit) {
+                        $ids = array_slice($ids, 0, $tab_limit);
+                    }
+                    $products = self::get_products_by_ids($ids);
+                    foreach ($ids as $id) {
+                        if (!isset($products[$id])) {
+                            continue;
+                        }
+                        if ($exclude_unpriced && !self::has_display_price($products[$id])) {
+                            continue;
+                        }
+                        $items[] = self::format_product_for_list_api($products[$id]);
+                    }
+                }
+            }
+
+            $result[] = array(
+                'id' => (int) $tab['id'],
+                'key' => sanitize_key($tab['key']),
+                'title_ar' => self::normalize_text($tab['title_ar']),
+                'source' => sanitize_key($tab['source']),
+                'icon_key' => sanitize_key($tab['icon_key'] ?? ''),
+                'icon_url' => esc_url_raw($tab['icon_url'] ?? ''),
+                'background_color' => sanitize_text_field($tab['background_color'] ?? ''),
+                'accent_color' => sanitize_text_field($tab['accent_color'] ?? ''),
+                'is_active' => true,
+                'sort_order' => (int) ($tab['sort_order'] ?? 0),
+                'items' => $items,
+            );
+        }
+        return $result;
+    }
+
+    public static function maybe_send_fcm_home_update(): void
+    {
+        if (class_exists('Lexi_Push')) {
+            Lexi_Push::send_push_for_target(array(
+                'target' => 'everyone',
+                'audience' => 'customer',
+                'type' => 'home_sections_updated',
+                'data_only' => true,
+                'extra_data' => array(
+                    'type' => 'home_sections_updated',
+                    'silent' => '1',
+                    'display' => '0',
+                    'data_only' => '1',
+                    'version' => (string) get_option('lexi_home_content_version', 1),
+                )
+            ));
+        }
+    }
+
+    /**
+     * Invalidate brands cache, bump version, and send notification.
+     */
+    public static function invalidate_brands_cache($term_id = 0): void
+    {
+        delete_transient('lexi_public_brands_cache');
+
+        self::delete_transients_with_prefixes(array(
+            '_transient_lexi_public_brands',
+            '_transient_timeout_lexi_public_brands',
+            '_transient_lexi_home',
+            '_transient_timeout_lexi_home',
+        ));
+
+        $version = time();
+        update_option('lexi_brands_version', $version, false);
+        update_option('lexi_brands_version_time', gmdate('c', $version), false);
+
+        if ($term_id > 0) {
+            update_term_meta((int) $term_id, 'lexi_brand_updated_at', gmdate('c', $version));
+            update_term_meta((int) $term_id, 'lexi_brand_logo_version', $version);
+        }
+
+        self::invalidate_home_cache();
+        self::bump_home_version();
+
+        self::notify_content_updated('brands_updated');
+    }
+
+    public static function invalidate_categories_visual_cache($term_id = 0): void
+    {
+        delete_transient(self::TRANSIENT_CATEGORIES_STRIP);
+        delete_transient(self::categories_strip_cache_key());
+
+        self::delete_transients_with_prefixes(array(
+            '_transient_lexi_categories_strip_payload',
+            '_transient_timeout_lexi_categories_strip_payload',
+            '_transient_lexi_categories_list_v2_',
+            '_transient_timeout_lexi_categories_list_v2_',
+            '_transient_lexi_home',
+            '_transient_timeout_lexi_home',
+        ));
+
+        $version = time();
+        update_option('lexi_categories_strip_version', $version, false);
+        update_option('lexi_categories_strip_version_time', gmdate('c', $version), false);
+
+        if ($term_id > 0) {
+            update_term_meta((int) $term_id, 'lexi_category_visual_updated_at', gmdate('c', $version));
+            update_term_meta((int) $term_id, 'lexi_category_visual_version', $version);
+        }
+
+        if (function_exists('clean_taxonomy_cache')) {
+            clean_taxonomy_cache('product_cat');
+        }
+
+        self::invalidate_home_cache();
+        self::bump_home_version();
+
+        self::notify_content_updated('home_categories_strip_updated');
+    }
+
+    public static function is_brand_taxonomy($taxonomy): bool
+    {
+        return in_array((string) $taxonomy, array(
+            'product_brand',
+            'pwb-brand',
+            'yith_product_brand',
+            'berocket_brand',
+            'brand',
+            'pa_brand',
+        ), true);
+    }
+
+    public static function notify_content_updated(string $type): void
+    {
+        if (!class_exists('Lexi_Push')) {
+            return;
+        }
+
+        $version = 1;
+        if ($type === 'brands_updated') {
+            $version = (int) get_option('lexi_brands_version', 1);
+        } elseif ($type === 'home_categories_strip_updated' || $type === 'home_categories_strip') {
+            $version = (int) get_option('lexi_categories_strip_version', 1);
+        } else {
+            $version = (int) get_option('lexi_home_content_version', 1);
+        }
+
+        Lexi_Push::send_push_for_target(array(
+            'target' => 'everyone',
+            'audience' => 'customer',
+            'type' => $type,
+            'data_only' => true,
+            'extra_data' => array(
+                'type' => $type,
+                'silent' => '1',
+                'display' => '0',
+                'data_only' => '1',
+                'version' => (string) $version,
+            )
+        ));
     }
 }

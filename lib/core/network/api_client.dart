@@ -192,6 +192,3 @@ class _JsonSanitizerInterceptor extends Interceptor {
     return start == 0 ? input : input.substring(start);
   }
 }
-
-
-

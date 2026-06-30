@@ -239,6 +239,3 @@ class _BuildEmptyState extends StatelessWidget {
     );
   }
 }
-
-
-

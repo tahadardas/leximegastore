@@ -11,6 +11,3 @@ class AdminPage extends StatelessWidget {
     );
   }
 }
-
-
-

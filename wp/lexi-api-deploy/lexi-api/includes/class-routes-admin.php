@@ -188,6 +188,19 @@ class Lexi_Routes_Admin
             ),
         ));
 
+        register_rest_route($ns, '/admin/shipping/settings', array(
+            array(
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => array(__CLASS__, 'get_shipping_settings'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+            ),
+            array(
+                'methods' => WP_REST_Server::EDITABLE,
+                'callback' => array(__CLASS__, 'update_shipping_settings'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+            ),
+        ));
+
         register_rest_route($ns, '/admin/me', array(
             'methods' => WP_REST_Server::READABLE,
             'callback' => array(__CLASS__, 'get_current_user'),
@@ -216,6 +229,19 @@ class Lexi_Routes_Admin
             array(
                 'methods' => WP_REST_Server::EDITABLE,
                 'callback' => array(__CLASS__, 'update_notification_settings'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+            ),
+        ));
+
+        register_rest_route($ns, '/admin/app-settings', array(
+            array(
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => array(__CLASS__, 'get_app_settings'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+            ),
+            array(
+                'methods' => WP_REST_Server::EDITABLE,
+                'callback' => array(__CLASS__, 'update_app_settings'),
                 'permission_callback' => array('Lexi_Security', 'admin_access'),
             ),
         ));
@@ -311,7 +337,10 @@ class Lexi_Routes_Admin
             'email' => (string) $user->user_email,
             'display_name' => (string) $user->display_name,
             'roles' => array_values((array) $user->roles),
-            'is_admin' => current_user_can('administrator') || current_user_can('manage_woocommerce'),
+            'is_admin' => current_user_can('manage_options')
+                || current_user_can('manage_woocommerce')
+                || in_array('administrator', (array) $user->roles, true)
+                || in_array('shop_manager', (array) $user->roles, true),
         ));
     }
 
@@ -338,6 +367,34 @@ class Lexi_Routes_Admin
             'message' => 'تم حفظ إعدادات الإشعارات.',
             'management_emails' => $settings['management_emails'],
             'accounting_emails' => $settings['accounting_emails'],
+        ));
+    }
+
+    /**
+     * GET /admin/app-settings
+     */
+    public static function get_app_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        return Lexi_Security::success(array(
+            'settings' => Lexi_Settings::get_app_settings(),
+            'public_config' => Lexi_Settings::get_public_app_config(),
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
+        ));
+    }
+
+    /**
+     * PATCH /admin/app-settings
+     */
+    public static function update_app_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        $body = (array) $request->get_json_params();
+        $settings = Lexi_Settings::save_app_settings($body);
+
+        return Lexi_Security::success(array(
+            'message' => 'تم حفظ إعدادات التطبيق العامة.',
+            'settings' => $settings,
+            'public_config' => Lexi_Settings::get_public_app_config(),
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
         ));
     }
 
@@ -1669,6 +1726,28 @@ class Lexi_Routes_Admin
         }
 
         return Lexi_Security::success(array('message' => 'تم حذف المدينة بنجاح.'));
+    }
+
+    /**
+     * GET /admin/shipping/settings
+     */
+    public static function get_shipping_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        return Lexi_Security::success(Lexi_Shipping_Settings::get());
+    }
+
+    /**
+     * PATCH /admin/shipping/settings
+     */
+    public static function update_shipping_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        $body = (array) $request->get_json_params();
+        $settings = Lexi_Shipping_Settings::save($body);
+        if (is_wp_error($settings)) {
+            return Lexi_Security::error($settings->get_error_code(), $settings->get_error_message(), 422);
+        }
+
+        return Lexi_Security::success($settings);
     }
 
     /**

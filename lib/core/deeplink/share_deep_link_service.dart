@@ -266,6 +266,3 @@ class _ResolvedDeepLink {
     required this.requiresAuth,
   });
 }
-
-
-

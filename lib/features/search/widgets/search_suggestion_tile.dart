@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../design_system/lexi_tokens.dart';
 import '../../../design_system/lexi_typography.dart';
 
@@ -28,11 +27,7 @@ class SearchSuggestionTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.search,
-              size: 13,
-              color: LexiColors.neutral500,
-            ),
+            const Icon(Icons.search, size: 13, color: LexiColors.neutral500),
             const SizedBox(width: LexiSpacing.sm),
             Expanded(
               child: _HighlightedText(text: text, highlight: highlight),
@@ -109,6 +104,3 @@ class _HighlightedText extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -239,6 +239,3 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get paymentGoToCart => 'الذهاب إلى السلة';
 }
-
-
-

@@ -83,12 +83,7 @@ class CacheStore {
     Map<String, dynamic> data,
     DateTime savedAt,
   ) async {
-    await saveJsonWithMeta(
-      key,
-      data,
-      savedAt: savedAt,
-      source: 'server',
-    );
+    await saveJsonWithMeta(key, data, savedAt: savedAt, source: 'server');
   }
 
   /// Read with full metadata extraction.
@@ -179,7 +174,9 @@ class CacheStore {
       return;
     }
     await _box!.deleteAll(keys);
-    _logger.d('[CacheStore] Deleted ${keys.length} keys with prefix=$normalizedPrefix');
+    _logger.d(
+      '[CacheStore] Deleted ${keys.length} keys with prefix=$normalizedPrefix',
+    );
   }
 
   Future<void> clear() async {
@@ -192,6 +189,3 @@ class CacheStore {
     return jsonDecode(jsonEncode(data)) as Map<String, dynamic>;
   }
 }
-
-
-

@@ -144,6 +144,3 @@ class AdminIntelActionsController {
         productId;
   }
 }
-
-
-

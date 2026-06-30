@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
@@ -22,28 +23,34 @@ import '../../../../shared/widgets/loading_body_stack.dart';
 import '../../../../shared/widgets/product_card.dart';
 import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
-import '../../../../ui/widgets/lexi_safe_bottom.dart';
 import '../../../../ui/widgets/offline_banner.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_drawer.dart';
 import '../../../cart/domain/entities/cart_item.dart';
 import '../../../cart/presentation/controllers/cart_controller.dart';
+import '../../../cart/presentation/utils/product_cart_actions.dart';
 import '../../../categories/domain/entities/category_entity.dart';
-import '../../../categories/presentation/controllers/categories_controller.dart';
+import '../../../categories/domain/entities/categories_strip_settings.dart';
+import '../../../categories/presentation/controllers/categories_strip_controller.dart';
 import '../../../product/domain/entities/product_entity.dart';
 import '../../../product/presentation/controllers/paginated_products_controller.dart';
+import '../../../product/presentation/widgets/product_visual_badge.dart';
 import '../../../wishlist/presentation/controllers/wishlist_controller.dart';
 import '../../../../core/ai/ai_tracker.dart';
 import '../../domain/entities/home_ad_banner_entity.dart';
 import '../../domain/entities/home_section_entity.dart';
 import '../controllers/home_ad_banners_controller.dart';
 import '../controllers/home_sections_controller.dart';
-import '../widgets/ai_sections.dart';
 import '../widgets/banner_carousel_widget.dart';
 import '../widgets/featured_products_carousel_widget.dart';
+import '../widgets/home_section_header.dart';
 import '../../../../features/notifications/presentation/widgets/notification_badge.dart';
 import '../widgets/home_skeletons.dart';
 import '../../../../shared/widgets/product_card_skeleton.dart';
 import '../../../quick_offers/presentation/widgets/quick_offers_banner.dart';
+import '../../../quick_offers/presentation/controllers/quick_offers_controller.dart';
+import '../../../brands/presentation/controllers/brands_controller.dart';
+import '../../../brands/presentation/widgets/brand_rail_section.dart';
+import '../widgets/product_discovery_entry_section.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -52,13 +59,19 @@ class HomePage extends ConsumerStatefulWidget {
   ConsumerState<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends ConsumerState<HomePage> {
-  static const double _homeTopBarHeight = 110;
+class _HomePageState extends ConsumerState<HomePage>
+    with WidgetsBindingObserver {
+  static const double _homeTopBarHeight = 100;
   static const double _paginationThreshold = 420;
   static const int _nextPageSkeletonCount = 4;
   static const int _initialSkeletonCount = 8;
   static const PaginatedProductsQuery _homeProductsQuery =
       PaginatedProductsQuery.home();
+
+  static const double _homeHeaderTightGap = 4.0;
+  static const double _homeSectionGap = 8.0;
+  static const double _homeSectionTightGap = 6.0;
+  static const double _homeBottomSpacer = 76.0;
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final TextEditingController _searchController = TextEditingController();
@@ -70,15 +83,19 @@ class _HomePageState extends ConsumerState<HomePage> {
   Timer? _flashDealsRefreshTimer;
   bool _flashDealsRefreshEnabled = false;
   int _adBannerIndex = 0;
+  DateTime _lastResumeRefresh = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
+    _configureFlashDealsRefresh(true);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scrollDebounce?.cancel();
     _flashDealsRefreshTimer?.cancel();
     _scrollController
@@ -89,23 +106,49 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      final now = DateTime.now();
+      if (now.difference(_lastResumeRefresh) >= const Duration(seconds: 30)) {
+        _lastResumeRefresh = now;
+        unawaited(_refreshHomeContent(forceRefresh: true, silent: true));
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final sectionsAsync = ref.watch(homeSectionsControllerProvider);
     final adBannersAsync = ref.watch(homeAdBannersControllerProvider);
-    final categoriesAsync = ref.watch(categoriesControllerProvider);
+    final categoriesStripAsync = ref.watch(categoriesStripControllerProvider);
     final wishlistIds = ref.watch(wishlistIdsProvider);
     final paginatedProductsState = ref.watch(
       paginatedProductsControllerProvider(_homeProductsQuery),
     );
     final cartItems =
         ref.watch(cartControllerProvider).valueOrNull?.items ?? const [];
+    final brandsAsync = ref.watch(brandsControllerProvider);
 
     final sections = sectionsAsync.valueOrNull ?? const <HomeSectionEntity>[];
     final adBanners = _filterRenderableAdBanners(
       adBannersAsync.valueOrNull ?? const <HomeAdBannerEntity>[],
     );
-    final categories = categoriesAsync.valueOrNull ?? const <CategoryEntity>[];
+    final categories =
+        categoriesStripAsync.valueOrNull?.items ?? const <CategoryEntity>[];
     final buckets = _buildMerchandising(sections);
+    final discoverySection = _findDiscoverySection(sections);
+    final savingsProducts = _discountedProductsFrom(<ProductEntity>[
+      ...buckets.selectedProducts,
+      ...buckets.bannerProducts,
+      ...paginatedProductsState.items,
+    ]);
+    final trendingProducts = _trendingProductsFrom(
+      paginatedProductsState.items,
+      excludedIds: <int>{
+        ...buckets.selectedProducts.map((product) => product.id),
+        ...savingsProducts.map((product) => product.id),
+      },
+    );
     final fallbackBannerProducts = buckets.bannerProducts.isNotEmpty
         ? buckets.bannerProducts
         : sections.expand((section) => section.items).toList(growable: false);
@@ -115,13 +158,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final isTopContentLoading =
         sectionsAsync.isLoading ||
         adBannersAsync.isLoading ||
-        categoriesAsync.isLoading;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      _configureFlashDealsRefresh(true);
-    });
+        categoriesStripAsync.isLoading;
 
     if (!isTopContentLoading) {
       final prefetchProducts = buckets.bannerProducts
@@ -155,7 +192,8 @@ class _HomePageState extends ConsumerState<HomePage> {
         backgroundColor: LexiColors.background,
         body: Column(
           children: [
-            LexiSafeBottom(
+            SafeArea(
+              bottom: false,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: LexiSpacing.s12,
@@ -209,10 +247,11 @@ class _HomePageState extends ConsumerState<HomePage> {
         drawer: const LexiDrawer(),
         backgroundColor: LexiColors.background,
         body: SafeArea(
+          bottom: false,
           child: ErrorState(
             message: 'تعذر تحميل الصفحة الرئيسية. حاول مرة أخرى.',
             onRetry: () {
-              unawaited(_refreshHomeContent());
+              unawaited(_refreshHomeContent(forceRefresh: true));
             },
           ),
         ),
@@ -227,7 +266,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         children: [
           OfflineBanner(
             onRetry: () {
-              unawaited(_refreshHomeContent());
+              unawaited(_refreshHomeContent(forceRefresh: true));
             },
           ),
           Expanded(
@@ -238,7 +277,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               overlayColor: Colors.transparent,
               child: RefreshIndicator(
                 color: LexiColors.primaryYellow,
-                onRefresh: _refreshHomeContent,
+                onRefresh: () => _refreshHomeContent(forceRefresh: true),
                 child: CustomScrollView(
                   controller: _scrollController,
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -254,10 +293,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                       title: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const SizedBox(height: LexiSpacing.s8),
+                          const SizedBox(height: LexiSpacing.s4),
                           Image.asset(
                             'assets/images/logo_long.jpg',
-                            height: 32,
+                            height: 40,
                             fit: BoxFit.contain,
                           ),
                           _SearchHeader(
@@ -273,9 +312,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                     SliverPadding(
                       padding: const EdgeInsetsDirectional.fromSTEB(
                         LexiSpacing.s12,
+                        _homeSectionTightGap,
                         LexiSpacing.s12,
-                        LexiSpacing.s12,
-                        96,
+                        0,
                       ),
                       sliver: SliverList(
                         delegate: SliverChildListDelegate([
@@ -289,100 +328,244 @@ class _HomePageState extends ConsumerState<HomePage> {
                                       child: FadeInAnimation(child: widget),
                                     ),
                                 children: [
-                                  if (adBannersAsync.isLoading &&
-                                      displayAdBanners.isEmpty)
-                                    const _SectionBlock(
-                                      child: HomeBannerSkeleton(),
+                                  categoriesStripAsync.when(
+                                    loading: () => const SizedBox(
+                                      height: 104,
+                                      child: HomeCategoryGridSkeleton(),
                                     ),
-                                  if (displayAdBanners.isNotEmpty) ...[
-                                    _SectionBlock(
-                                      child: BannerCarouselWidget(
-                                        banners: displayAdBanners,
-                                        currentIndex: _adBannerIndex,
-                                        onPageChanged: (value) {
-                                          if (_adBannerIndex == value) {
-                                            return;
-                                          }
-                                          setState(
-                                            () => _adBannerIndex = value,
-                                          );
-                                        },
-                                        onTapBanner: (banner) {
-                                          unawaited(_openAdBannerLink(banner));
-                                        },
-                                      ),
-                                    ),
-                                    const SizedBox(height: LexiSpacing.s12),
-                                  ],
-                                  const QuickOffersBanner(),
-                                  const SizedBox(height: LexiSpacing.s4),
-                                  if (buckets.bannerProducts.isNotEmpty) ...[
-                                    _SectionBlock(
-                                      title: 'منتجات مميزة',
-                                      child: FeaturedProductsCarouselWidget(
-                                        products: buckets.bannerProducts,
-                                        wishlistIds: wishlistIds,
-                                        cartItems: cartItems,
-                                        heroTagPrefix: 'home-featured-',
-                                        onProductTap: (product) {
-                                          context.push(
-                                            '/product/${product.id}?hero=home-featured-${product.id}',
-                                          );
-                                        },
-                                        onBrandTap: (product) async {
-                                          if (product.brandName
-                                              .trim()
-                                              .isEmpty) {
-                                            return;
-                                          }
-                                          context.push(
-                                            AppRoutePaths.brandProductsFromCard(
-                                              brandName: product.brandName,
-                                              brandId: product.brandId,
-                                            ),
-                                          );
-                                        },
-                                        onWishlistTap: (p) async {
-                                          await ref
-                                              .read(
-                                                wishlistControllerProvider
-                                                    .notifier,
-                                              )
-                                              .toggle(p.id, product: p);
-                                        },
-                                        onAddToCartTap: _addProductToCart,
-                                        onShareTap: _shareProduct,
-                                        onCommentTap: _openReviewShortcut,
-                                        onCartIncrement: (p) => ref
-                                            .read(
-                                              cartControllerProvider.notifier,
-                                            )
-                                            .increment('${p.id}'),
-                                        onCartDecrement: (p) => ref
-                                            .read(
-                                              cartControllerProvider.notifier,
-                                            )
-                                            .decrement('${p.id}'),
-                                      ),
-                                    ),
-                                    const SizedBox(height: LexiSpacing.s12),
-                                  ],
-                                  const AIForYouSection(),
-                                  const SizedBox(height: LexiSpacing.s12),
-                                  _SectionBlock(
-                                    title: 'التصنيفات',
-                                    child: categoriesAsync.when(
-                                      loading: () =>
-                                          const HomeCategoryGridSkeleton(),
-                                      error: (_, _) => const _SectionText(
-                                        text: 'تعذر تحميل التصنيفات حالياً.',
-                                      ),
-                                      data: (items) => _NoonCategoriesGrid(
-                                        categories: items,
-                                      ),
+                                    error: (_, _) => const SizedBox.shrink(),
+                                    data: (payload) => _NoonCategoriesGrid(
+                                      categories: payload.items,
+                                      settings: payload.settings,
+                                      version: payload.version,
                                     ),
                                   ),
-                                  const SizedBox(height: LexiSpacing.s12),
+                                  const SizedBox(height: _homeSectionGap),
+                                  if (adBannersAsync.isLoading &&
+                                      displayAdBanners.isEmpty)
+                                    const HomeBannerSkeleton(),
+                                  if (displayAdBanners.isNotEmpty) ...[
+                                    BannerCarouselWidget(
+                                      banners: displayAdBanners,
+                                      currentIndex: _adBannerIndex,
+                                      onPageChanged: (value) {
+                                        if (_adBannerIndex == value) {
+                                          return;
+                                        }
+                                        setState(() => _adBannerIndex = value);
+                                      },
+                                      onTapBanner: (banner) {
+                                        unawaited(_openAdBannerLink(banner));
+                                      },
+                                    ),
+                                    const SizedBox(height: _homeSectionGap),
+                                  ],
+                                  brandsAsync.when(
+                                    data: (items) {
+                                      if (items.isEmpty) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: _homeSectionGap,
+                                        ),
+                                        child: BrandRailSection(
+                                          brands: items,
+                                          onBrandTap: (brand) {
+                                            context.push(
+                                              AppRoutePaths.brandProductsFromCard(
+                                                brandName: brand.name,
+                                                brandId: brand.id,
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      );
+                                    },
+                                    loading: () => const Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: _homeSectionGap,
+                                      ),
+                                      child: BrandRailSkeleton(),
+                                    ),
+                                    error: (e, st) => const SizedBox.shrink(),
+                                  ),
+                                  ProductDiscoveryEntrySection(
+                                    section: discoverySection,
+                                    onTabTap: (tab) {
+                                      context.push(
+                                        AppRoutePaths.discoveryTabProducts(
+                                          tabId: tab.id,
+                                          title: tab.titleAr,
+                                          key: tab.key,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(height: _homeSectionGap),
+                                  const QuickOffersBanner(),
+                                  const SizedBox(height: _homeSectionGap),
+                                  if (buckets.bannerProducts.isNotEmpty &&
+                                      buckets.selectedProducts.isEmpty) ...[
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Padding(
+                                          padding:
+                                              EdgeInsetsDirectional.symmetric(
+                                                horizontal: LexiSpacing.s4,
+                                              ),
+                                          child: HomeSectionHeader(
+                                            title: 'منتجات مميزة',
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        FeaturedProductsCarouselWidget(
+                                          products: buckets.bannerProducts,
+                                          wishlistIds: wishlistIds,
+                                          cartItems: cartItems,
+                                          heroTagPrefix: 'home-featured-',
+                                          onProductTap: (product) {
+                                            context.push(
+                                              '/product/${product.id}?hero=home-featured-${product.id}',
+                                            );
+                                          },
+                                          onBrandTap: (product) async {
+                                            if (product.brandName
+                                                .trim()
+                                                .isEmpty) {
+                                              return;
+                                            }
+                                            context.push(
+                                              AppRoutePaths.brandProductsFromCard(
+                                                brandName: product.brandName,
+                                                brandId: product.brandId,
+                                              ),
+                                            );
+                                          },
+                                          onWishlistTap: (p) async {
+                                            await ref
+                                                .read(
+                                                  wishlistControllerProvider
+                                                      .notifier,
+                                                )
+                                                .toggle(p.id, product: p);
+                                          },
+                                          onAddToCartTap: _addProductToCart,
+                                          onShareTap: _shareProduct,
+                                          onCommentTap: _openReviewShortcut,
+                                          onCartIncrement: (p) => ref
+                                              .read(
+                                                cartControllerProvider.notifier,
+                                              )
+                                              .increment('${p.id}'),
+                                          onCartDecrement: (p) => ref
+                                              .read(
+                                                cartControllerProvider.notifier,
+                                              )
+                                              .decrement('${p.id}'),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: _homeSectionGap),
+                                  ],
+                                  if (buckets.selectedProducts.isNotEmpty) ...[
+                                    _ProductRailSection(
+                                      title: 'منتجات مقترحة',
+                                      products: buckets.selectedProducts,
+                                      wishlistIds: wishlistIds,
+                                      cartItems: cartItems,
+                                      heroTagPrefix: 'home-selected-',
+                                      onProductTap: (product) {
+                                        context.push(
+                                          '/product/${product.id}?hero=home-selected-${product.id}',
+                                        );
+                                      },
+                                      onWishlistTap: (p) async {
+                                        await ref
+                                            .read(
+                                              wishlistControllerProvider
+                                                  .notifier,
+                                            )
+                                            .toggle(p.id, product: p);
+                                      },
+                                      onAddToCartTap: _addProductToCart,
+                                      onShareTap: _shareProduct,
+                                      onCommentTap: _openReviewShortcut,
+                                      onCartIncrement: (p) => ref
+                                          .read(cartControllerProvider.notifier)
+                                          .increment('${p.id}'),
+                                      onCartDecrement: (p) => ref
+                                          .read(cartControllerProvider.notifier)
+                                          .decrement('${p.id}'),
+                                    ),
+                                    const SizedBox(height: _homeSectionGap),
+                                  ],
+                                  if (savingsProducts.isNotEmpty) ...[
+                                    _ProductRailSection(
+                                      title: 'أفضل عروض التوفير',
+                                      products: savingsProducts,
+                                      wishlistIds: wishlistIds,
+                                      cartItems: cartItems,
+                                      heroTagPrefix: 'home-savings-',
+                                      onProductTap: (product) {
+                                        context.push(
+                                          '/product/${product.id}?hero=home-savings-${product.id}',
+                                        );
+                                      },
+                                      onWishlistTap: (p) async {
+                                        await ref
+                                            .read(
+                                              wishlistControllerProvider
+                                                  .notifier,
+                                            )
+                                            .toggle(p.id, product: p);
+                                      },
+                                      onAddToCartTap: _addProductToCart,
+                                      onShareTap: _shareProduct,
+                                      onCommentTap: _openReviewShortcut,
+                                      onCartIncrement: (p) => ref
+                                          .read(cartControllerProvider.notifier)
+                                          .increment('${p.id}'),
+                                      onCartDecrement: (p) => ref
+                                          .read(cartControllerProvider.notifier)
+                                          .decrement('${p.id}'),
+                                    ),
+                                    const SizedBox(height: _homeSectionGap),
+                                  ],
+                                  if (trendingProducts.isNotEmpty) ...[
+                                    _ProductRailSection(
+                                      title: 'الرائج الآن',
+                                      products: trendingProducts,
+                                      wishlistIds: wishlistIds,
+                                      cartItems: cartItems,
+                                      heroTagPrefix: 'home-trending-',
+                                      onProductTap: (product) {
+                                        context.push(
+                                          '/product/${product.id}?hero=home-trending-${product.id}',
+                                        );
+                                      },
+                                      onWishlistTap: (p) async {
+                                        await ref
+                                            .read(
+                                              wishlistControllerProvider
+                                                  .notifier,
+                                            )
+                                            .toggle(p.id, product: p);
+                                      },
+                                      onAddToCartTap: _addProductToCart,
+                                      onShareTap: _shareProduct,
+                                      onCommentTap: _openReviewShortcut,
+                                      onCartIncrement: (p) => ref
+                                          .read(cartControllerProvider.notifier)
+                                          .increment('${p.id}'),
+                                      onCartDecrement: (p) => ref
+                                          .read(cartControllerProvider.notifier)
+                                          .decrement('${p.id}'),
+                                    ),
+                                  ],
+                                  const SizedBox(height: _homeSectionGap),
                                 ],
                               ),
                             ),
@@ -428,13 +611,58 @@ class _HomePageState extends ConsumerState<HomePage> {
     });
   }
 
-  Future<void> _refreshHomeContent() async {
-    await ref.read(homeSectionsControllerProvider.notifier).refresh();
-    await ref.read(homeAdBannersControllerProvider.notifier).refresh();
-    await ref.read(categoriesControllerProvider.notifier).refresh();
-    await ref
-        .read(paginatedProductsControllerProvider(_homeProductsQuery).notifier)
-        .refresh();
+  Future<void> _refreshHomeContent({
+    bool forceRefresh = false,
+    bool silent = false,
+  }) async {
+    if (silent) {
+      await Future.wait([
+        ref
+            .read(activeQuickOffersRefreshControllerProvider)
+            .refresh(forceRefresh: forceRefresh),
+        ref
+            .read(homeSectionsControllerProvider.notifier)
+            .refreshSilently(forceRefresh: forceRefresh),
+        ref
+            .read(homeAdBannersControllerProvider.notifier)
+            .refreshSilently(forceRefresh: forceRefresh),
+        ref
+            .read(categoriesStripControllerProvider.notifier)
+            .refreshSilently(forceRefresh: forceRefresh),
+        ref
+            .read(brandsControllerProvider.notifier)
+            .refreshSilently(forceRefresh: forceRefresh),
+        ref
+            .read(paginatedProductsControllerProvider(_homeProductsQuery).notifier)
+            .refreshSilently(forceRefresh: forceRefresh),
+      ]);
+    } else {
+      await Future.wait([
+        ref
+            .read(activeQuickOffersRefreshControllerProvider)
+            .refresh(forceRefresh: forceRefresh),
+        ref.read(homeSectionsControllerProvider.notifier).refresh(),
+        ref.read(homeAdBannersControllerProvider.notifier).refresh(),
+        ref.read(categoriesStripControllerProvider.notifier).refresh(),
+        ref.read(brandsControllerProvider.notifier).refresh(),
+        ref
+            .read(paginatedProductsControllerProvider(_homeProductsQuery).notifier)
+            .refresh(),
+      ]);
+    }
+  }
+
+  HomeSectionEntity? _findDiscoverySection(List<HomeSectionEntity> sections) {
+    for (final section in sections) {
+      final type = section.type.trim().toLowerCase();
+      final layout = section.layout.trim().toLowerCase();
+      if (section.isActive &&
+          (type == 'product_discovery_tabs' ||
+              layout == 'circle_navigation_tabs')) {
+        return section;
+      }
+    }
+    return null;
   }
 
   void _configureFlashDealsRefresh(bool enabled) {
@@ -468,6 +696,11 @@ class _HomePageState extends ConsumerState<HomePage> {
             )
             .refreshSilently(),
       );
+      unawaited(
+        ref
+            .read(activeQuickOffersRefreshControllerProvider)
+            .refreshIfVersionChanged(),
+      );
     });
   }
 
@@ -497,24 +730,31 @@ class _HomePageState extends ConsumerState<HomePage> {
     ];
 
     if (state.isLoadingInitial && state.items.isEmpty) {
+      final columns = _resolveProductGridColumns(
+        MediaQuery.sizeOf(context).width,
+      );
+      final density = _resolveProductCardDensity(columns);
       slivers.add(
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s12),
           sliver: SliverGrid(
             delegate: SliverChildBuilderDelegate(
-              (context, index) => const ProductCardSkeleton(),
+              (context, index) => ProductCardSkeleton(density: density),
               childCount: _initialSkeletonCount,
             ),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: LexiSpacing.s12,
-              mainAxisSpacing: LexiSpacing.s12,
-              childAspectRatio: 0.54,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              mainAxisExtent: ProductCard.resolveProductCardExtent(
+                viewportWidth: MediaQuery.sizeOf(context).width,
+                columns: columns,
+              ),
             ),
           ),
         ),
       );
-      slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 96)));
+      slivers.add(const SliverToBoxAdapter(child: _BottomScrollSpacer()));
       return slivers;
     }
 
@@ -578,7 +818,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
         ),
       );
-      slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 96)));
+      slivers.add(const SliverToBoxAdapter(child: _BottomScrollSpacer()));
       return slivers;
     }
 
@@ -596,12 +836,18 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
         ),
       );
-      slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 96)));
+      slivers.add(const SliverToBoxAdapter(child: _BottomScrollSpacer()));
       return slivers;
     }
 
     final itemCount =
         state.items.length + (state.isLoadingNext ? _nextPageSkeletonCount : 0);
+    final columns = _resolveProductGridColumns(
+      MediaQuery.sizeOf(context).width,
+    );
+    final density = _resolveProductCardDensity(columns);
+
+    final cartQtyByKey = {for (final item in cartItems) item.cartKey: item.qty};
 
     slivers.add(
       SliverPadding(
@@ -609,75 +855,84 @@ class _HomePageState extends ConsumerState<HomePage> {
         sliver: SliverGrid(
           delegate: SliverChildBuilderDelegate((context, index) {
             if (index >= state.items.length) {
-              return const ProductCardSkeleton();
+              return ProductCardSkeleton(density: density);
             }
 
             final product = state.items[index];
             final tag = 'home-grid-${product.id}';
             final pCartKey = '${product.id}';
-            final pCartQty =
-                cartItems
-                    .where((e) => e.cartKey == pCartKey)
-                    .firstOrNull
-                    ?.qty ??
-                0;
-            return ProductCard(
-              productId: product.id,
-              heroTag: tag,
-              name: product.name,
-              descriptionSnippet: product.shortDescription.isNotEmpty
-                  ? product.shortDescription
-                  : product.description,
-              price: CurrencyFormatter.formatAmountOrUnavailable(
-                product.effectivePrice,
+            final pCartQty = product.requiresOptionSelection
+                ? 0
+                : cartQtyByKey[pCartKey] ?? 0;
+            final visualBadge = resolveProductBadge(product);
+            return RepaintBoundary(
+              child: ProductCard(
+                productId: product.id,
+                density: density,
+                heroTag: tag,
+                name: product.name,
+                descriptionSnippet: product.shortDescription.isNotEmpty
+                    ? product.shortDescription
+                    : product.description,
+                price: CurrencyFormatter.formatAmountOrUnavailable(
+                  product.effectivePrice,
+                ),
+                oldPrice: product.hasDiscount
+                    ? CurrencyFormatter.formatAmount(product.regularPrice)
+                    : null,
+                imageUrls: product.effectiveCardImages,
+                rating: product.rating,
+                reviewsCount: product.reviewsCount,
+                brandName: product.brandName,
+                onBrandTap: product.brandName.trim().isNotEmpty
+                    ? () {
+                        context.push(
+                          AppRoutePaths.brandProductsFromCard(
+                            brandName: product.brandName,
+                            brandId: product.brandId,
+                          ),
+                        );
+                      }
+                    : null,
+                discountPercent: product.discountPercentage,
+                badgeText: visualBadge?.label,
+                isWishlisted: wishlistIds.contains(product.id),
+                canAddToCart: product.inStock && product.effectivePrice > 0,
+                cartQty: pCartQty,
+                onIncrement: product.requiresOptionSelection
+                    ? null
+                    : () => ref
+                          .read(cartControllerProvider.notifier)
+                          .increment(pCartKey),
+                onDecrement: product.requiresOptionSelection
+                    ? null
+                    : () => ref
+                          .read(cartControllerProvider.notifier)
+                          .decrement(pCartKey),
+                showSaleCountdown: false,
+                showAddToCartSuccessAlert: false,
+                onTap: () => context.push('/product/${product.id}?hero=$tag'),
+                onWishlistToggle: () async {
+                  await ref
+                      .read(wishlistControllerProvider.notifier)
+                      .toggle(product.id, product: product);
+                },
+                onAddToCart: () => _addProductToCart(product),
+                onShare: () => _shareProduct(product),
+                onComment: () => _openReviewShortcut(product),
+                saleEndDate: product.saleEndDate,
+                wishlistCount: product.wishlistCount,
               ),
-              oldPrice: product.hasDiscount
-                  ? CurrencyFormatter.formatAmount(product.regularPrice)
-                  : null,
-              imageUrls: product.effectiveCardImages,
-              rating: product.rating,
-              reviewsCount: product.reviewsCount,
-              brandName: product.brandName,
-              onBrandTap: product.brandName.trim().isNotEmpty
-                  ? () {
-                      context.push(
-                        AppRoutePaths.brandProductsFromCard(
-                          brandName: product.brandName,
-                          brandId: product.brandId,
-                        ),
-                      );
-                    }
-                  : null,
-              discountPercent: product.discountPercentage,
-              badgeText: product.hasDiscount ? 'خصم' : null,
-              isWishlisted: wishlistIds.contains(product.id),
-              canAddToCart: product.inStock && product.effectivePrice > 0,
-              cartQty: pCartQty,
-              onIncrement: () =>
-                  ref.read(cartControllerProvider.notifier).increment(pCartKey),
-              onDecrement: () =>
-                  ref.read(cartControllerProvider.notifier).decrement(pCartKey),
-              showSaleCountdown:
-                  product.hasDiscount && product.saleEndDate != null,
-              showAddToCartSuccessAlert: false,
-              onTap: () => context.push('/product/${product.id}?hero=$tag'),
-              onWishlistToggle: () async {
-                await ref
-                    .read(wishlistControllerProvider.notifier)
-                    .toggle(product.id, product: product);
-              },
-              onAddToCart: () => _addProductToCart(product),
-              onShare: () => _shareProduct(product),
-              onComment: () => _openReviewShortcut(product),
-              saleEndDate: product.saleEndDate,
-              wishlistCount: product.wishlistCount,
             );
           }, childCount: itemCount),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: LexiSpacing.s12,
-            mainAxisSpacing: LexiSpacing.s12,
-            childAspectRatio: 0.51,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            mainAxisExtent: ProductCard.resolveProductCardExtent(
+              viewportWidth: MediaQuery.sizeOf(context).width,
+              columns: columns,
+            ),
           ),
         ),
       ),
@@ -736,7 +991,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       );
     }
 
-    slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 96)));
+    slivers.add(const SliverToBoxAdapter(child: _BottomScrollSpacer()));
     return slivers;
   }
 
@@ -746,6 +1001,20 @@ class _HomePageState extends ConsumerState<HomePage> {
       return 'حاول مرة أخرى.';
     }
     return text;
+  }
+
+  int _resolveProductGridColumns(double width) {
+    if (width >= 720) {
+      return 4;
+    }
+    if (width >= 430) {
+      return 3;
+    }
+    return 2;
+  }
+
+  ProductCardDensity _resolveProductCardDensity(int columns) {
+    return columns >= 3 ? ProductCardDensity.mini : ProductCardDensity.compact;
   }
 
   Future<void> _prefetchHomeVisuals({
@@ -798,18 +1067,11 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Future<void> _addProductToCart(ProductEntity product) async {
-    final item = CartItem(
-      productId: product.id,
-      name: product.name,
-      price: product.effectivePrice,
-      regularPrice: product.regularPrice > product.effectivePrice
-          ? product.regularPrice
-          : null,
-      image: product.primaryImageUrl ?? product.primaryImage,
-      qty: 1,
+    await handleProductCardAddToCart(
+      context: context,
+      ref: ref,
+      product: product,
     );
-
-    await ref.read(cartControllerProvider.notifier).addItem(item);
   }
 
   Future<void> _shareProduct(ProductEntity product) async {
@@ -886,7 +1148,24 @@ class _HomePageState extends ConsumerState<HomePage> {
       ).where(_isRenderablePromoBannerProduct).take(8).toList();
     }
 
-    return _MerchandisingBuckets(bannerProducts: bannerProducts);
+    final selectedProducts = _uniqueById(
+      ordered
+          .where((section) {
+            final type = section.type.trim().toLowerCase();
+            return section.isActive &&
+                type != 'hero_banner' &&
+                type != 'product_discovery_tabs' &&
+                section.items.isNotEmpty;
+          })
+          .expand((section) => section.items)
+          .where(_isRenderablePromoBannerProduct)
+          .toList(growable: false),
+    ).take(12).toList(growable: false);
+
+    return _MerchandisingBuckets(
+      bannerProducts: bannerProducts,
+      selectedProducts: selectedProducts,
+    );
   }
 
   List<ProductEntity> _uniqueById(List<ProductEntity> input) {
@@ -898,6 +1177,33 @@ class _HomePageState extends ConsumerState<HomePage> {
       }
     }
     return out;
+  }
+
+  List<ProductEntity> _discountedProductsFrom(List<ProductEntity> products) {
+    return _uniqueById(
+      products.where((product) => product.hasDiscount).toList(growable: false),
+    ).take(12).toList(growable: false);
+  }
+
+  List<ProductEntity> _trendingProductsFrom(
+    List<ProductEntity> products, {
+    required Set<int> excludedIds,
+  }) {
+    final candidates = _uniqueById(
+      products
+          .where((product) => !excludedIds.contains(product.id))
+          .where(_isRenderablePromoBannerProduct)
+          .toList(growable: false),
+    );
+    candidates.sort((a, b) {
+      final scoreA = (a.salesCount * 3) + (a.viewsCount * 2) + a.wishlistCount;
+      final scoreB = (b.salesCount * 3) + (b.viewsCount * 2) + b.wishlistCount;
+      if (scoreA != scoreB) {
+        return scoreB.compareTo(scoreA);
+      }
+      return b.rating.compareTo(a.rating);
+    });
+    return candidates.take(12).toList(growable: false);
   }
 
   List<HomeAdBannerEntity> _filterRenderableAdBanners(
@@ -973,8 +1279,12 @@ class _HomePageState extends ConsumerState<HomePage> {
 
 class _MerchandisingBuckets {
   final List<ProductEntity> bannerProducts;
+  final List<ProductEntity> selectedProducts;
 
-  const _MerchandisingBuckets({required this.bannerProducts});
+  const _MerchandisingBuckets({
+    required this.bannerProducts,
+    required this.selectedProducts,
+  });
 }
 
 class _SearchHeader extends StatelessWidget {
@@ -996,9 +1306,9 @@ class _SearchHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         LexiSpacing.s12,
-        LexiSpacing.s8,
+        _HomePageState._homeHeaderTightGap,
         LexiSpacing.s12,
-        LexiSpacing.s8,
+        _HomePageState._homeHeaderTightGap,
       ),
       child: Row(
         children: [
@@ -1099,64 +1409,316 @@ class _TopIconButton extends StatelessWidget {
   }
 }
 
-class _SectionBlock extends StatelessWidget {
-  final String? title;
-  final Widget child;
+class _ProductRailSection extends StatelessWidget {
+  final String title;
+  final List<ProductEntity> products;
+  final Set<int> wishlistIds;
+  final List<CartItem> cartItems;
+  final String heroTagPrefix;
+  final ValueChanged<ProductEntity> onProductTap;
+  final Future<void> Function(ProductEntity product) onWishlistTap;
+  final Future<void> Function(ProductEntity product) onAddToCartTap;
+  final Future<void> Function(ProductEntity product) onShareTap;
+  final Future<void> Function(ProductEntity product) onCommentTap;
+  final ValueChanged<ProductEntity> onCartIncrement;
+  final ValueChanged<ProductEntity> onCartDecrement;
 
-  const _SectionBlock({this.title, required this.child});
+  const _ProductRailSection({
+    required this.title,
+    required this.products,
+    required this.wishlistIds,
+    required this.cartItems,
+    required this.heroTagPrefix,
+    required this.onProductTap,
+    required this.onWishlistTap,
+    required this.onAddToCartTap,
+    required this.onShareTap,
+    required this.onCommentTap,
+    required this.onCartIncrement,
+    required this.onCartDecrement,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(LexiSpacing.s12),
-      decoration: BoxDecoration(
-        color: LexiColors.white,
-        borderRadius: BorderRadius.circular(LexiRadius.card),
-        boxShadow: LexiShadows.card,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if ((title ?? '').trim().isNotEmpty) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title!,
-                    style: LexiTypography.h3.copyWith(
-                      color: LexiColors.darkBlack,
+    if (products.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final railDensity = MediaQuery.sizeOf(context).width >= 430
+        ? ProductCardDensity.compact
+        : ProductCardDensity.mini;
+
+    final cartQtyByKey = {for (final item in cartItems) item.cartKey: item.qty};
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: LexiSpacing.s4,
+          ),
+          child: HomeSectionHeader(title: title),
+        ),
+        const SizedBox(height: LexiSpacing.s8),
+        SizedBox(
+          height: ProductCard.resolveProductCardExtent(
+            viewportWidth: MediaQuery.sizeOf(context).width,
+            columns: 2,
+          ),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            itemCount: products.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              final product = products[index];
+              final cartKey = '${product.id}';
+              final cartQty = product.requiresOptionSelection
+                  ? 0
+                  : cartQtyByKey[cartKey] ?? 0;
+              final visualBadge = resolveProductBadge(product);
+
+              return SizedBox(
+                width: 170,
+                child: RepaintBoundary(
+                  child: ProductCard(
+                    requiresOptionSelection: product.requiresOptionSelection,
+                    productId: product.id,
+                    density: railDensity,
+                    heroTag: '$heroTagPrefix${product.id}',
+                    name: product.name,
+                    descriptionSnippet: product.shortDescription.isNotEmpty
+                        ? product.shortDescription
+                        : product.description,
+                    price: CurrencyFormatter.formatAmountOrUnavailable(
+                      product.effectivePrice,
                     ),
+                    oldPrice: product.hasDiscount
+                        ? CurrencyFormatter.formatAmount(product.regularPrice)
+                        : null,
+                    imageUrls: product.effectiveCardImages,
+                    rating: product.rating,
+                    reviewsCount: product.reviewsCount,
+                    brandName: product.brandName,
+                    onBrandTap: product.brandName.trim().isNotEmpty
+                        ? () {
+                            context.push(
+                              AppRoutePaths.brandProductsFromCard(
+                                brandName: product.brandName,
+                                brandId: product.brandId,
+                              ),
+                            );
+                          }
+                        : null,
+                    discountPercent: product.discountPercentage,
+                    badgeText: visualBadge?.label,
+                    isWishlisted: wishlistIds.contains(product.id),
+                    canAddToCart: product.inStock && product.effectivePrice > 0,
+                    cartQty: cartQty,
+                    onIncrement: product.requiresOptionSelection
+                        ? null
+                        : () => onCartIncrement(product),
+                    onDecrement: product.requiresOptionSelection
+                        ? null
+                        : () => onCartDecrement(product),
+                    showAddToCartSuccessAlert: false,
+                    onTap: () => onProductTap(product),
+                    onWishlistToggle: () => onWishlistTap(product),
+                    onAddToCart: () => onAddToCartTap(product),
+                    onShare: () => onShareTap(product),
+                    onComment: () => onCommentTap(product),
+                    saleEndDate: product.saleEndDate,
+                    wishlistCount: product.wishlistCount,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: LexiSpacing.s12),
-          ],
-          child,
-        ],
-      ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _NoonCategoriesGrid extends StatefulWidget {
   final List<CategoryEntity> categories;
+  final CategoriesStripSettings? settings;
+  final String version;
 
-  const _NoonCategoriesGrid({required this.categories});
+  const _NoonCategoriesGrid({
+    required this.categories,
+    this.settings,
+    required this.version,
+  });
 
   @override
   State<_NoonCategoriesGrid> createState() => _NoonCategoriesGridState();
 }
 
-class _NoonCategoriesGridState extends State<_NoonCategoriesGrid> {
+class _NoonCategoriesGridState extends State<_NoonCategoriesGrid>
+    with SingleTickerProviderStateMixin {
   int? _expandedParentId;
+
+  // Auto-scroll state (Ticker-based, matching BrandRailSection approach)
+  late final ScrollController _scrollController;
+  late final Ticker _ticker;
+  double _lastElapsedSeconds = 0.0;
+  double _currentOffset = 0.0;
+  bool _isHoveredOrTouched = false;
+  bool _isUserInteracting = false;
+  bool _isInternalScroll = false;
+  Timer? _resumeTimer;
+  bool _autoScrollEnabled = false;
+
+  static const double _itemWidth = 98.0; // 90 width + 8 separator
+  static const double _scrollSpeed =
+      28.0; // Slightly slower than brands for calm feel
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    _ticker = createTicker(_onTick);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _initAutoScroll();
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _NoonCategoriesGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.categories.length != widget.categories.length) {
+      _ticker.stop();
+      _autoScrollEnabled = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _initAutoScroll();
+      });
+    }
+  }
+
+  void _initAutoScroll() {
+    _autoScrollEnabled = false;
+    _ticker.stop();
+  }
+
+  void _onTick(Duration elapsed) {
+    if (!mounted || !_scrollController.hasClients || !_autoScrollEnabled) {
+      return;
+    }
+
+    final double elapsedSeconds =
+        elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    final double delta = elapsedSeconds - _lastElapsedSeconds;
+    _lastElapsedSeconds = elapsedSeconds;
+
+    // Pause if user is interacting, touching, or a category is expanded
+    if (_isHoveredOrTouched ||
+        _isUserInteracting ||
+        _expandedParentId != null) {
+      return;
+    }
+
+    final display = _getDisplayCategories();
+    final double loopWidth = display.length * _itemWidth;
+    if (loopWidth <= 0) return;
+
+    _currentOffset -= delta * _scrollSpeed;
+
+    // Keep within the repeating range for infinite loop illusion
+    final double minOffset = loopWidth * 5;
+    final double maxOffset = loopWidth * 6;
+    if (_currentOffset < minOffset || _currentOffset >= maxOffset) {
+      _currentOffset = minOffset + (_currentOffset % loopWidth);
+    }
+
+    _isInternalScroll = true;
+    try {
+      _scrollController.jumpTo(_currentOffset);
+    } finally {
+      _isInternalScroll = false;
+    }
+  }
+
+  void _onScrollNotification(ScrollNotification notification) {
+    if (_isInternalScroll) return;
+
+    if (notification is ScrollStartNotification) {
+      _resumeTimer?.cancel();
+      _isUserInteracting = true;
+    } else if (notification is ScrollUpdateNotification) {
+      _currentOffset = notification.metrics.pixels;
+    } else if (notification is ScrollEndNotification) {
+      _resumeTimer?.cancel();
+      // Wrap offset back to the center of the repeated range
+      final display = _getDisplayCategories();
+      final double loopWidth = display.length * _itemWidth;
+      if (loopWidth > 0 && _autoScrollEnabled) {
+        final double currentScroll = notification.metrics.pixels;
+        final double baseOffset = loopWidth * 5;
+        final double offsetInLoop = currentScroll % loopWidth;
+        final double wrappedOffset = baseOffset + offsetInLoop;
+
+        _isInternalScroll = true;
+        try {
+          if (_scrollController.hasClients) {
+            _scrollController.jumpTo(wrappedOffset);
+          }
+        } finally {
+          _isInternalScroll = false;
+        }
+        _currentOffset = wrappedOffset;
+      }
+      _resumeTimer = Timer(const Duration(seconds: 2), () {
+        _isUserInteracting = false;
+      });
+    }
+  }
+
+  bool _isUncategorized(CategoryEntity category) {
+    final name = category.name.trim();
+    final slug = (category.slug ?? '').trim().toLowerCase();
+    return slug == 'uncategorized' ||
+        name == 'متفرقة' ||
+        name == 'غير مصنف' ||
+        name == 'Uncategorized' ||
+        name.toLowerCase() == 'uncategorized';
+  }
+
+  List<CategoryEntity> _getDisplayCategories() {
+    final categories = widget.categories
+        .where(
+          (category) =>
+              category.parentId <= 0 &&
+              (category.image ?? '').trim().isNotEmpty &&
+              !_isUncategorized(category),
+        )
+        .toList(growable: false);
+    categories.sort((a, b) {
+      final order = a.sortOrder.compareTo(b.sortOrder);
+      if (order != 0) {
+        return order;
+      }
+      return a.name.compareTo(b.name);
+    });
+    return categories;
+  }
+
+  @override
+  void dispose() {
+    _resumeTimer?.cancel();
+    _ticker.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final display = widget.categories
-        .where((c) => c.parentId == 0 && (c.count > 0 || c.childrenCount > 0))
-        .toList(growable: false);
+    final display = _getDisplayCategories();
     final childrenMap = _buildHomeChildrenMap(widget.categories);
     final expandedChildren = _expandedParentId == null
         ? const <CategoryEntity>[]
@@ -1166,6 +1728,9 @@ class _NoonCategoriesGridState extends State<_NoonCategoriesGrid> {
       return const _SectionText(text: 'لا توجد فئات نشطة حالياً.');
     }
 
+    // Build the display list
+    final List<CategoryEntity> displayList = display;
+
     return AnimatedSize(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
@@ -1173,32 +1738,56 @@ class _NoonCategoriesGridState extends State<_NoonCategoriesGrid> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            height: 130,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
+          MouseRegion(
+            onEnter: (_) => _isHoveredOrTouched = true,
+            onExit: (_) => _isHoveredOrTouched = false,
+            child: Listener(
+              onPointerDown: (_) => _isHoveredOrTouched = true,
+              onPointerUp: (_) => _isHoveredOrTouched = false,
+              onPointerCancel: (_) => _isHoveredOrTouched = false,
+              child: Container(
+                height: 104,
+                color: parseArgbColor(
+                  widget.settings?.backgroundColor,
+                  Colors.transparent,
+                ),
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    _onScrollNotification(notification);
+                    return false;
+                  },
+                  child: ListView.separated(
+                    controller: _scrollController,
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
+                    padding: const EdgeInsetsDirectional.only(start: 2, end: 2),
+                    itemCount: displayList.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(width: LexiSpacing.s8),
+                    itemBuilder: (context, index) {
+                      final actualIndex = index % display.length;
+                      final category = displayList[index];
+                      final children =
+                          childrenMap[category.id] ?? const <CategoryEntity>[];
+                      final hasLoadedChildren = children.isNotEmpty;
+                      final isExpanded = _expandedParentId == category.id;
+                      return RepaintBoundary(
+                        child: _HomeCategoryItem(
+                          category: category,
+                          hasChildren: hasLoadedChildren,
+                          isExpanded: isExpanded,
+                          index: actualIndex,
+                          onTap: () => _handleParentTap(category, children),
+                          settings: widget.settings,
+                          version: widget.version,
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
-              padding: const EdgeInsetsDirectional.only(
-                start: LexiSpacing.s4,
-                end: LexiSpacing.s4,
-              ),
-              itemCount: display.length,
-              separatorBuilder: (_, _) => const SizedBox(width: LexiSpacing.s8),
-              itemBuilder: (context, index) {
-                final category = display[index];
-                final children =
-                    childrenMap[category.id] ?? const <CategoryEntity>[];
-                final hasLoadedChildren = children.isNotEmpty;
-                final isExpanded = _expandedParentId == category.id;
-                return _HomeCategoryItem(
-                  category: category,
-                  hasChildren: hasLoadedChildren,
-                  isExpanded: isExpanded,
-                  onTap: () => _handleParentTap(category, children),
-                );
-              },
             ),
           ),
           if (expandedChildren.isNotEmpty)
@@ -1217,7 +1806,7 @@ class _NoonCategoriesGridState extends State<_NoonCategoriesGrid> {
   ) {
     final map = <int, List<CategoryEntity>>{};
     for (final category in categories) {
-      if (category.parentId <= 0) {
+      if (category.parentId <= 0 || _isUncategorized(category)) {
         continue;
       }
       map
@@ -1261,63 +1850,78 @@ class _HomeCategoryItem extends StatelessWidget {
   final CategoryEntity category;
   final bool hasChildren;
   final bool isExpanded;
+  final int index;
   final VoidCallback onTap;
+  final CategoriesStripSettings? settings;
+  final String version;
 
   const _HomeCategoryItem({
     required this.category,
     required this.hasChildren,
     required this.isExpanded,
+    required this.index,
     required this.onTap,
+    this.settings,
+    required this.version,
   });
 
   @override
   Widget build(BuildContext context) {
+    final palette = _categoryPalette(index);
+    final String imageUrl;
+    final categoryImage = (category.image ?? '').trim();
+    if (categoryImage.isNotEmpty) {
+      final separator = categoryImage.contains('?') ? '&' : '?';
+      imageUrl = '$categoryImage${separator}v=$version';
+    } else {
+      imageUrl = '';
+    }
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(LexiRadius.button),
-      child: SizedBox(
-        width: 84,
+      child: Container(
+        width: 90,
+        padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 6, 5),
+        decoration: BoxDecoration(
+          color: palette.background,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: palette.border),
+        ),
         child: Column(
           children: [
             Stack(
               clipBehavior: Clip.none,
               children: [
                 Container(
-                  width: 60,
-                  height: 60,
+                  width: 56,
+                  height: 56,
                   decoration: BoxDecoration(
-                    color: LexiColors.white,
+                    color: palette.circleBackground,
                     shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 1.5),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
+                        color: palette.accent.withValues(alpha: 0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
-                  padding: const EdgeInsets.all(2),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: LexiColors.gray50,
-                      shape: BoxShape.circle,
-                    ),
-                    child: ClipOval(
-                      child: (category.image ?? '').trim().isEmpty
-                          ? Center(
-                              child: Icon(
-                                Icons.category,
-                                size: 18,
-                                color: LexiColors.primaryYellow.withValues(
-                                  alpha: 0.8,
-                                ),
-                              ),
-                            )
-                          : LexiNetworkImage(
-                              imageUrl: category.image,
-                              fit: BoxFit.cover,
+                  child: Padding(
+                    padding: const EdgeInsets.all(7),
+                    child: imageUrl.isEmpty
+                        ? Center(
+                            child: Icon(
+                              Icons.category_rounded,
+                              size: 24,
+                              color: palette.accent,
                             ),
-                    ),
+                          )
+                        : LexiNetworkImage(
+                            imageUrl: imageUrl,
+                            fit: BoxFit.contain,
+                          ),
                   ),
                 ),
                 if (hasChildren)
@@ -1346,17 +1950,23 @@ class _HomeCategoryItem extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: LexiSpacing.s8),
+            const SizedBox(height: 4),
             SizedBox(
-              height: 44,
+              height: 26,
+              width: double.infinity,
               child: Text(
                 category.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: LexiTypography.caption.copyWith(
-                  color: LexiColors.darkBlack,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  height: 1.1,
+                  color: parseArgbColor(
+                    category.textColor ?? settings?.textColor,
+                    LexiColors.brandBlack,
+                  ),
                 ),
               ),
             ),
@@ -1365,6 +1975,80 @@ class _HomeCategoryItem extends StatelessWidget {
       ),
     );
   }
+
+  _CategoryCardPalette _categoryPalette(int index) {
+    final defaultPalette = _defaultPalette(index);
+
+    final cardBg = parseArgbColor(
+      category.cardBackgroundColor ??
+          category.backgroundColor ??
+          settings?.cardBackgroundColor ??
+          settings?.backgroundColor,
+      defaultPalette.background,
+    );
+
+    final circleBg = parseArgbColor(
+      category.circleBackgroundColor ??
+          category.backgroundColor ??
+          settings?.circleBackgroundColor,
+      defaultPalette.circleBackground,
+    );
+
+    final accent = parseArgbColor(
+      category.accentColor ?? settings?.accentColor,
+      defaultPalette.accent,
+    );
+
+    final border = parseArgbColor(
+      category.borderColor ?? settings?.cardBorderColor,
+      accent.withValues(alpha: 0.28),
+    );
+
+    return _CategoryCardPalette(
+      background: cardBg,
+      border: border,
+      circleBackground: circleBg,
+      accent: accent,
+    );
+  }
+
+  _CategoryCardPalette _defaultPalette(int index) {
+    final palettes = <_CategoryCardPalette>[
+      _CategoryCardPalette(
+        background: const Color(0xFFFFF6D8),
+        border: LexiColors.brandPrimary.withValues(alpha: 0.28),
+        circleBackground: LexiColors.white,
+        accent: const Color(0xFFB7791F),
+      ),
+      const _CategoryCardPalette(
+        background: Color(0xFFFFE8EA),
+        border: Color(0xFFFFC4CC),
+        circleBackground: LexiColors.white,
+        accent: Color(0xFFDB2777),
+      ),
+      const _CategoryCardPalette(
+        background: Color(0xFFEFF2F7),
+        border: Color(0xFFD8DEE8),
+        circleBackground: LexiColors.white,
+        accent: Color(0xFF475569),
+      ),
+    ];
+    return palettes[index % palettes.length];
+  }
+}
+
+class _CategoryCardPalette {
+  final Color background;
+  final Color border;
+  final Color circleBackground;
+  final Color accent;
+
+  const _CategoryCardPalette({
+    required this.background,
+    required this.border,
+    required this.circleBackground,
+    required this.accent,
+  });
 }
 
 class _HomeCategoryChildrenDropdown extends StatelessWidget {
@@ -1445,45 +2129,72 @@ class _HomeCategoryChildrenDropdown extends StatelessWidget {
   }
 }
 
+class _BottomScrollSpacer extends StatelessWidget {
+  const _BottomScrollSpacer();
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return SizedBox(
+      height: bottomInset > 0 ? 80 : _HomePageState._homeBottomSpacer,
+    );
+  }
+}
+
 // ignore: unused_element
 class _GeneralProductsGrid extends StatelessWidget {
   final List<ProductEntity> products;
   final Set<int> wishlistIds;
+  final List<CartItem> cartItems;
   final String heroTagPrefix;
   final ValueChanged<ProductEntity> onProductTap;
   final Future<void> Function(ProductEntity product) onWishlistTap;
   final Future<void> Function(ProductEntity product) onAddToCartTap;
   final Future<void> Function(ProductEntity product) onShareTap;
   final Future<void> Function(ProductEntity product) onCommentTap;
+  final ValueChanged<ProductEntity> onCartIncrement;
+  final ValueChanged<ProductEntity> onCartDecrement;
 
   const _GeneralProductsGrid({
     required this.products,
     required this.wishlistIds,
+    required this.cartItems,
     required this.heroTagPrefix,
     required this.onProductTap,
     required this.onWishlistTap,
     required this.onAddToCartTap,
     required this.onShareTap,
     required this.onCommentTap,
+    required this.onCartIncrement,
+    required this.onCartDecrement,
   });
 
   @override
   Widget build(BuildContext context) {
+    final cartQtyByKey = {for (final item in cartItems) item.cartKey: item.qty};
+
     return GridView.builder(
       itemCount: products.length,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: LexiSpacing.s12,
-        mainAxisSpacing: LexiSpacing.s12,
-        childAspectRatio: 0.51,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        mainAxisExtent: ProductCard.resolveProductCardExtent(
+          viewportWidth: MediaQuery.sizeOf(context).width,
+          columns: 2,
+        ),
       ),
       itemBuilder: (context, index) {
         final product = products[index];
         final tag = '$heroTagPrefix${product.id}';
+        final cartQty = product.requiresOptionSelection
+            ? 0
+            : cartQtyByKey['${product.id}'] ?? 0;
         return ProductCard(
           productId: product.id,
+          density: ProductCardDensity.compact,
           heroTag: tag,
           name: product.name,
           descriptionSnippet: product.shortDescription.isNotEmpty
@@ -1513,6 +2224,13 @@ class _GeneralProductsGrid extends StatelessWidget {
           badgeText: product.hasDiscount ? 'خصم' : null,
           isWishlisted: wishlistIds.contains(product.id),
           canAddToCart: product.inStock && product.effectivePrice > 0,
+          cartQty: cartQty,
+          onIncrement: product.requiresOptionSelection
+              ? null
+              : () => onCartIncrement(product),
+          onDecrement: product.requiresOptionSelection
+              ? null
+              : () => onCartDecrement(product),
           showAddToCartSuccessAlert: false,
           onTap: () => context.push('/product/${product.id}?hero=$tag'),
           onWishlistToggle: () => onWishlistTap(product),
@@ -1556,7 +2274,7 @@ class _HomeAppBar extends StatelessWidget {
         const SizedBox(height: LexiSpacing.s8),
         Image.asset(
           'assets/images/logo_long.jpg',
-          height: 32,
+          height: 40,
           fit: BoxFit.contain,
         ),
         Row(
@@ -1603,5 +2321,16 @@ class _HomeAppBar extends StatelessWidget {
   }
 }
 
+Color parseArgbColor(String? value, Color fallback) {
+  final raw = (value ?? '').trim().replaceAll('#', '').toUpperCase();
 
+  if (RegExp(r'^[0-9A-F]{6}$').hasMatch(raw)) {
+    return Color(int.parse('FF$raw', radix: 16));
+  }
 
+  if (RegExp(r'^[0-9A-F]{8}$').hasMatch(raw)) {
+    return Color(int.parse(raw, radix: 16));
+  }
+
+  return fallback;
+}

@@ -482,6 +482,3 @@ class _SearchResultsSkeleton extends StatelessWidget {
     );
   }
 }
-
-
-

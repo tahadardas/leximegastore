@@ -16,6 +16,3 @@ abstract final class LoggingConfig {
 
   static bool get sentryEnabled => sentryDsn.trim().isNotEmpty;
 }
-
-
-

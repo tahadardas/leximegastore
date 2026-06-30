@@ -60,6 +60,7 @@ class SupportAdminInboxResult {
 
 class SupportApi {
   final DioClient _dio;
+  static const _chatTokenHeader = 'X-Lexi-Chat-Token';
 
   SupportApi(this._dio);
 
@@ -167,8 +168,7 @@ class SupportApi {
     try {
       final response = await _dio.get(
         Endpoints.supportTicket(ticketId),
-        queryParameters: {'token': token},
-        options: Options(extra: const {'requiresAuth': false}),
+        options: _chatTokenOptions(token),
       );
 
       final data = extractMap(response.data);
@@ -203,8 +203,8 @@ class SupportApi {
     try {
       final response = await _dio.post(
         Endpoints.supportTicketMessages(ticketId),
-        data: {'token': token, 'message': message},
-        options: Options(extra: const {'requiresAuth': false}),
+        data: {'message': message},
+        options: _chatTokenOptions(token),
       );
 
       final data = extractMap(response.data);
@@ -225,7 +225,6 @@ class SupportApi {
   }) async {
     try {
       final formData = FormData.fromMap({
-        'token': token,
         if (messageId != null && messageId > 0) 'message_id': messageId,
         'file': MultipartFile.fromBytes(
           bytes,
@@ -237,10 +236,7 @@ class SupportApi {
       final response = await _dio.post(
         Endpoints.supportTicketAttachments(ticketId),
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-          extra: const {'requiresAuth': false},
-        ),
+        options: _chatTokenOptions(token, contentType: 'multipart/form-data'),
       );
 
       final data = extractMap(response.data);
@@ -258,14 +254,19 @@ class SupportApi {
     String? feedback,
   }) async {
     try {
+      final cleanFeedback = (feedback ?? '').trim();
+      final payload = <String, dynamic>{};
+      if (rating != null) {
+        payload['rating'] = rating;
+      }
+      if (cleanFeedback.isNotEmpty) {
+        payload['feedback'] = cleanFeedback;
+      }
+
       final response = await _dio.post(
         Endpoints.supportTicketClose(ticketId),
-        data: {
-          'token': token,
-          'rating': ?rating,
-          if ((feedback ?? '').trim().isNotEmpty) 'feedback': feedback,
-        },
-        options: Options(extra: const {'requiresAuth': false}),
+        data: payload,
+        options: _chatTokenOptions(token),
       );
 
       return extractMap(response.data);
@@ -282,8 +283,8 @@ class SupportApi {
     try {
       final response = await _dio.get(
         Endpoints.supportTicketPoll(ticketId),
-        queryParameters: {'token': token, 'since_id': sinceId},
-        options: Options(extra: const {'requiresAuth': false}),
+        queryParameters: {'since_id': sinceId},
+        options: _chatTokenOptions(token),
       );
 
       final data = extractMap(response.data);
@@ -515,7 +516,12 @@ class SupportApi {
     }
     return AppFailure(fallback);
   }
+
+  Options _chatTokenOptions(String token, {String? contentType}) {
+    return Options(
+      contentType: contentType,
+      headers: {_chatTokenHeader: token.trim()},
+      extra: const {'requiresAuth': false},
+    );
+  }
 }
-
-
-

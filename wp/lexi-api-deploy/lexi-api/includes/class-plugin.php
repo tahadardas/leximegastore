@@ -18,6 +18,9 @@ class Lexi_Plugin
     /** @var self|null */
     private static ?self $instance = null;
 
+    /** @var array<string,bool> */
+    private static array $request_cache_invalidations = array();
+
     /**
      * Singleton accessor.
      */
@@ -28,6 +31,18 @@ class Lexi_Plugin
         }
 
         return self::$instance;
+    }
+
+    private static function should_skip_request_cache_invalidation(string $scope, int $term_id): bool
+    {
+        $key = $scope . ':' . max(0, $term_id);
+
+        if (isset(self::$request_cache_invalidations[$key])) {
+            return true;
+        }
+
+        self::$request_cache_invalidations[$key] = true;
+        return false;
     }
 
     /**
@@ -78,9 +93,31 @@ class Lexi_Plugin
         add_action('created_product_cat', array($this, 'invalidate_category_ordering_cache'), 20);
         add_action('edited_product_cat', array($this, 'invalidate_category_ordering_cache'), 20);
         add_action('delete_product_cat', array($this, 'invalidate_category_ordering_cache'), 20);
+
+        // Product category custom colors
+        add_action('product_cat_add_form_fields', array($this, 'add_category_color_fields'), 10, 1);
+        add_action('product_cat_edit_form_fields', array($this, 'edit_category_color_fields'), 10, 2);
+        add_action('created_product_cat', array($this, 'save_category_colors'), 10, 1);
+        add_action('edited_product_cat', array($this, 'save_category_colors'), 10, 1);
+        add_action('admin_notices', array($this, 'render_category_color_admin_notices'));
+
         add_action('added_term_meta', array($this, 'maybe_invalidate_product_cat_order_cache'), 20, 4);
         add_action('updated_term_meta', array($this, 'maybe_invalidate_product_cat_order_cache'), 20, 4);
         add_action('deleted_term_meta', array($this, 'maybe_invalidate_product_cat_order_cache'), 20, 4);
+
+        // Category Visual Settings monitoring
+        add_action('added_term_meta', array($this, 'maybe_invalidate_product_cat_visual_cache'), 20, 4);
+        add_action('updated_term_meta', array($this, 'maybe_invalidate_product_cat_visual_cache'), 20, 4);
+        add_action('deleted_term_meta', array($this, 'maybe_invalidate_product_cat_visual_cache'), 20, 4);
+
+        // Brands taxonomy & metadata monitoring
+        add_action('created_term', array($this, 'maybe_invalidate_brand_taxonomy_cache'), 20, 3);
+        add_action('edited_term', array($this, 'maybe_invalidate_brand_taxonomy_cache'), 20, 3);
+        add_action('delete_term', array($this, 'maybe_invalidate_brand_taxonomy_cache'), 20, 3);
+        add_action('added_term_meta', array($this, 'maybe_invalidate_brand_meta_cache'), 20, 4);
+        add_action('updated_term_meta', array($this, 'maybe_invalidate_brand_meta_cache'), 20, 4);
+        add_action('deleted_term_meta', array($this, 'maybe_invalidate_brand_meta_cache'), 20, 4);
+
         add_action('woocommerce_after_term_ordering', array($this, 'invalidate_category_ordering_cache'), 20);
     }
 
@@ -130,6 +167,109 @@ class Lexi_Plugin
         }
 
         $this->invalidate_category_ordering_cache();
+    }
+
+    /**
+     * Invalidate category strip visual cache when related meta keys change.
+     */
+    public function maybe_invalidate_product_cat_visual_cache($meta_id, $term_id, $meta_key, $meta_value = null): void
+    {
+        $key = (string) $meta_key;
+        $visual_keys = array(
+            'lexi_background_color',
+            'lexi_circle_background_color',
+            'lexi_accent_color',
+            'lexi_strip_background_color',
+            'lexi_strip_card_background_color',
+            'lexi_strip_border_color',
+            'lexi_strip_circle_background_color',
+            'lexi_strip_accent_color',
+            'lexi_strip_text_color',
+            'lexi_visible_in_home_strip',
+            'lexi_strip_label_ar',
+            'lexi_strip_icon_url',
+            'thumbnail_id',
+            'order',
+            'display_order',
+        );
+
+        if (!in_array($key, $visual_keys, true)) {
+            return;
+        }
+
+        $term = get_term((int) $term_id, 'product_cat');
+        if (!$term instanceof WP_Term || is_wp_error($term)) {
+            return;
+        }
+
+        if (class_exists('Lexi_Merch')) {
+            if (self::should_skip_request_cache_invalidation('category_visual', (int) $term_id)) {
+                return;
+            }
+
+            Lexi_Merch::invalidate_categories_visual_cache((int) $term_id);
+        }
+    }
+
+    /**
+     * Invalidate brands cache when brand terms are created/edited/deleted.
+     */
+    public function maybe_invalidate_brand_taxonomy_cache($term_id, $tt_id, $taxonomy): void
+    {
+        if (class_exists('Lexi_Merch') && Lexi_Merch::is_brand_taxonomy($taxonomy)) {
+            if (self::should_skip_request_cache_invalidation('brand', (int) $term_id)) {
+                return;
+            }
+
+            Lexi_Merch::invalidate_brands_cache((int) $term_id);
+        }
+    }
+
+    /**
+     * Invalidate brands cache when brand metadata keys change.
+     */
+    public function maybe_invalidate_brand_meta_cache($meta_id, $term_id, $meta_key, $meta_value = null): void
+    {
+        $key = (string) $meta_key;
+        $brand_keys = array(
+            'lexi_brand_logo_url',
+            'lexi_brand_image_url',
+            'lexi_brand_logo_id',
+            'thumbnail_id',
+            'pwb_brand_image',
+            'brand_thumbnail_id',
+            'order',
+            'display_order',
+            'lexi_brand_sort_order',
+            'lexi_brand_is_active',
+        );
+
+        if (!in_array($key, $brand_keys, true)) {
+            return;
+        }
+
+        if (class_exists('Lexi_Merch')) {
+            // Find which taxonomy this term belongs to
+            $brand_taxonomies = array(
+                'product_brand',
+                'pwb-brand',
+                'yith_product_brand',
+                'berocket_brand',
+                'brand',
+                'pa_brand',
+            );
+            foreach ($brand_taxonomies as $taxonomy) {
+                $term = get_term((int) $term_id, $taxonomy);
+                if ($term instanceof WP_Term && !is_wp_error($term)) {
+                    if (self::should_skip_request_cache_invalidation('brand', (int) $term_id)) {
+                        return;
+                    }
+
+                    Lexi_Merch::invalidate_brands_cache((int) $term_id);
+                    break;
+                }
+            }
+        }
     }
 
     /**
@@ -517,44 +657,101 @@ class Lexi_Plugin
     public function register_routes(): void
     {
         $route_files = array(
-            'class-routes-public.php',
-            'class-routes-auth.php',
-            'class-routes-checkout.php',
-            'class-routes-orders.php',
-            'class-routes-admin.php',
-            'class-routes-delivery.php',
-            'class-routes-intel.php',
-            'class-routes-merch.php',
-            'class-routes-quick-offers.php',
-            'class-routes-support.php',
-            'class-routes-notifications.php',
-            'class-ai-routes.php',
-            'class-routes-coupons.php',
-            'class-routes-wishlist.php',
+            'class-routes-public.php'       => 'Lexi_Routes_Public',
+            'class-routes-auth.php'         => 'Lexi_Routes_Auth',
+            'class-routes-checkout.php'     => 'Lexi_Routes_Checkout',
+            'class-routes-orders.php'       => 'Lexi_Routes_Orders',
+            'class-routes-admin.php'        => 'Lexi_Routes_Admin',
+            'class-routes-delivery.php'     => 'Lexi_Routes_Delivery',
+            'class-routes-intel.php'        => 'Lexi_Routes_Intel',
+            'class-routes-merch.php'        => 'Lexi_Routes_Merch',
+            'class-routes-quick-offers.php' => 'Lexi_Routes_Quick_Offers',
+            'class-routes-support.php'      => 'Lexi_Routes_Support',
+            'class-routes-notifications.php'=> 'Lexi_Routes_Notifications',
+            'class-ai-routes.php'           => 'Lexi_AI_Routes',
+            'class-routes-coupons.php'      => 'Lexi_Routes_Coupons',
+            'class-routes-wishlist.php'     => 'Lexi_Routes_Wishlist',
         );
 
-        foreach ($route_files as $file) {
-            require_once LEXI_API_PLUGIN_DIR . 'includes/' . $file;
+        $missing_files = array();
+        foreach ($route_files as $file => $class_name) {
+            $path = LEXI_API_PLUGIN_DIR . 'includes/' . $file;
+            if (!is_readable($path)) {
+                $missing_files[] = 'includes/' . $file;
+                error_log('[Lexi API] Missing required route file: ' . $file);
+                continue;
+            }
+            require_once $path;
         }
 
-        Lexi_Routes_Public::register();
-        Lexi_Routes_Auth::register();
-        Lexi_Routes_Checkout::register();
-        Lexi_Routes_Orders::register();
-        Lexi_Routes_Admin::register();
-        Lexi_Routes_Delivery::register();
-        Lexi_Routes_Intel::register();
-        Lexi_Routes_Merch::register();
-        Lexi_Routes_Quick_Offers::register();
-        Lexi_Routes_Support::register();
-        Lexi_Routes_Notifications::register();
-        Lexi_AI_Routes::instance()->register_routes();
-        Lexi_Routes_Coupons::register();
-        Lexi_Routes_Wishlist::register();
+        if (!empty($missing_files)) {
+            add_action('admin_notices', function() use ($missing_files) {
+                if (current_user_can('activate_plugins')) {
+                    echo '<div class="notice notice-error"><p>';
+                    echo '<strong>' . esc_html__('Lexi API: التثبيت غير مكتمل.', 'lexi-api') . '</strong> ';
+                    echo esc_html__('بعض ملفات الـ Routes المطلوبة غير موجودة. يرجى إعادة رفع نسخة كاملة من الإضافة لضمان عمل الـ REST API بشكل سليم.', 'lexi-api');
+                    echo '</p><ul>';
+                    foreach ($missing_files as $file) {
+                        echo '<li><code>' . esc_html($file) . '</code></li>';
+                    }
+                    echo '</ul></div>';
+                }
+            });
+            return;
+        }
+
+        // Register each route if class exists
+        if (class_exists('Lexi_Routes_Public')) {
+            Lexi_Routes_Public::register();
+        }
+        if (class_exists('Lexi_Routes_Auth')) {
+            Lexi_Routes_Auth::register();
+        }
+        if (class_exists('Lexi_Routes_Checkout')) {
+            Lexi_Routes_Checkout::register();
+        }
+        if (class_exists('Lexi_Routes_Orders')) {
+            Lexi_Routes_Orders::register();
+        }
+        if (class_exists('Lexi_Routes_Admin')) {
+            Lexi_Routes_Admin::register();
+        }
+        if (class_exists('Lexi_Routes_Delivery')) {
+            Lexi_Routes_Delivery::register();
+        }
+        if (class_exists('Lexi_Routes_Intel')) {
+            Lexi_Routes_Intel::register();
+        }
+        if (class_exists('Lexi_Routes_Merch')) {
+            Lexi_Routes_Merch::register();
+        }
+        if (class_exists('Lexi_Routes_Quick_Offers')) {
+            Lexi_Routes_Quick_Offers::register();
+        }
+        if (class_exists('Lexi_Routes_Support')) {
+            Lexi_Routes_Support::register();
+        }
+        if (class_exists('Lexi_Routes_Notifications')) {
+            Lexi_Routes_Notifications::register();
+        }
+        if (class_exists('Lexi_AI_Routes')) {
+            Lexi_AI_Routes::instance()->register_routes();
+        }
+        if (class_exists('Lexi_Routes_Coupons')) {
+            Lexi_Routes_Coupons::register();
+        }
+        if (class_exists('Lexi_Routes_Wishlist')) {
+            Lexi_Routes_Wishlist::register();
+        }
 
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            require_once LEXI_API_PLUGIN_DIR . 'includes/class-routes-debug.php';
-            Lexi_Routes_Debug::register();
+            $debug_file = LEXI_API_PLUGIN_DIR . 'includes/class-routes-debug.php';
+            if (is_readable($debug_file)) {
+                require_once $debug_file;
+                if (class_exists('Lexi_Routes_Debug')) {
+                    Lexi_Routes_Debug::register();
+                }
+            }
         }
     }
 
@@ -657,22 +854,33 @@ class Lexi_Plugin
      */
     public function enqueue_admin_dashboard_assets($hook): void
     {
-        if ('toplevel_page_lexi-dashboard' !== $hook) {
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        $is_product_cat_screen = $screen && 'product_cat' === ($screen->taxonomy ?? '');
+        if ($is_product_cat_screen) {
+            wp_enqueue_style('wp-color-picker');
+            wp_enqueue_script('wp-color-picker');
+            wp_add_inline_script(
+                'wp-color-picker',
+                'jQuery(function($){$(".lexi-wp-color-picker").wpColorPicker({change:function(event,ui){$(event.target).val(ui.color.toString());},clear:function(event){$(event.target).val("");}});});'
+            );
+        }
+
+        if ('toplevel_page_lexi-dashboard' !== $hook && false === strpos($hook, 'lexi-dashboard')) {
             return;
         }
 
         wp_enqueue_style(
             'lexi-admin-dashboard',
-            plugins_url('assets/css/admin-dashboard.css', LEXI_API_PLUGIN_DIR . 'lexi-api.php'),
+            LEXI_API_PLUGIN_URL . 'assets/css/admin-dashboard.css',
             array(),
-            '1.0.0'
+            LEXI_API_VERSION
         );
 
         wp_enqueue_script(
             'lexi-admin-dashboard',
-            plugins_url('assets/js/admin-dashboard.js', LEXI_API_PLUGIN_DIR . 'lexi-api.php'),
+            LEXI_API_PLUGIN_URL . 'assets/js/admin-dashboard.js',
             array('jquery'),
-            '1.0.0',
+            LEXI_API_VERSION,
             true
         );
 
@@ -682,4 +890,187 @@ class Lexi_Plugin
             'nonce' => wp_create_nonce('wp_rest'),
         ));
     }
+
+    /**
+     * Render category custom colors fields on the Add Category screen.
+     */
+    public function add_category_color_fields($taxonomy): void
+    {
+        ?>
+        <?php wp_nonce_field('lexi_save_product_cat_colors', 'lexi_product_cat_colors_nonce'); ?>
+        <div class="form-field term-color-wrap">
+            <label for="lexi_background_color">لون الخلفية (Background Color)</label>
+            <input type="text" class="lexi-wp-color-picker" name="lexi_background_color" id="lexi_background_color" value="" placeholder="#RRGGBB أو AARRGGBB" />
+            <p>لون الخلفية المخصص للتصنيف بتنسيق Hex (مثال: #ffffff أو FFFFFFFF).</p>
+        </div>
+        <div class="form-field term-color-wrap">
+            <label for="lexi_circle_background_color">لون خلفية الدائرة (Circle Background Color)</label>
+            <input type="text" class="lexi-wp-color-picker" name="lexi_circle_background_color" id="lexi_circle_background_color" value="" placeholder="#RRGGBB أو AARRGGBB" />
+            <p>لون خلفية الدائرة المخصص للتصنيف بتنسيق Hex (مثال: #eaf7ff أو FFEAF7FF).</p>
+        </div>
+        <div class="form-field term-color-wrap">
+            <label for="lexi_accent_color">اللون المميز (Accent Color)</label>
+            <input type="text" class="lexi-wp-color-picker" name="lexi_accent_color" id="lexi_accent_color" value="" placeholder="#RRGGBB أو AARRGGBB" />
+            <p>اللون المميز المخصص للتصنيف بتنسيق Hex (مثال: #0073aa أو FF0073AA).</p>
+        </div>
+        <?php
+    }
+
+    /**
+     * Render category custom colors fields on the Edit Category screen.
+     */
+    public function edit_category_color_fields($term, $taxonomy): void
+    {
+        $bg_color = get_term_meta($term->term_id, 'lexi_background_color', true);
+        $circle_color = get_term_meta($term->term_id, 'lexi_circle_background_color', true);
+        $accent_color = get_term_meta($term->term_id, 'lexi_accent_color', true);
+        ?>
+        <tr class="form-field term-color-wrap">
+            <th scope="row"><label for="lexi_background_color">لون الخلفية (Background Color)</label></th>
+            <td>
+                <?php wp_nonce_field('lexi_save_product_cat_colors', 'lexi_product_cat_colors_nonce'); ?>
+                <input type="text" class="lexi-wp-color-picker" name="lexi_background_color" id="lexi_background_color" value="<?php echo esc_attr($bg_color); ?>" placeholder="#RRGGBB أو AARRGGBB" />
+                <p class="description">لون الخلفية المخصص للتصنيف بتنسيق Hex (مثال: #ffffff أو FFFFFFFF).</p>
+            </td>
+        </tr>
+        <tr class="form-field term-color-wrap">
+            <th scope="row"><label for="lexi_circle_background_color">لون خلفية الدائرة (Circle Background Color)</label></th>
+            <td>
+                <input type="text" class="lexi-wp-color-picker" name="lexi_circle_background_color" id="lexi_circle_background_color" value="<?php echo esc_attr($circle_color); ?>" placeholder="#RRGGBB أو AARRGGBB" />
+                <p class="description">لون خلفية الدائرة المخصص للتصنيف بتنسيق Hex (مثال: #eaf7ff أو FFEAF7FF).</p>
+            </td>
+        </tr>
+        <tr class="form-field term-color-wrap">
+            <th scope="row"><label for="lexi_accent_color">اللون المميز (Accent Color)</label></th>
+            <td>
+                <input type="text" class="lexi-wp-color-picker" name="lexi_accent_color" id="lexi_accent_color" value="<?php echo esc_attr($accent_color); ?>" placeholder="#RRGGBB أو AARRGGBB" />
+                <p class="description">اللون المميز المخصص للتصنيف بتنسيق Hex (مثال: #0073aa أو FF0073AA).</p>
+            </td>
+        </tr>
+        <?php
+    }
+
+    /**
+     * Validate and save the category color metadata values.
+     */
+    public function save_category_colors(int $term_id): void
+    {
+        if (
+            !current_user_can('manage_product_terms') &&
+            !current_user_can('manage_woocommerce') &&
+            !current_user_can('manage_options')
+        ) {
+            return;
+        }
+
+        if (
+            !isset($_POST['lexi_product_cat_colors_nonce']) ||
+            !wp_verify_nonce(
+                sanitize_text_field(wp_unslash($_POST['lexi_product_cat_colors_nonce'])),
+                'lexi_save_product_cat_colors'
+            )
+        ) {
+            return;
+        }
+
+        $keys = array('lexi_background_color', 'lexi_circle_background_color', 'lexi_accent_color');
+        $errors = array();
+
+        foreach ($keys as $key) {
+            if (!isset($_POST[$key])) {
+                continue;
+            }
+
+            $raw_val = trim((string) wp_unslash($_POST[$key]));
+
+            if ('' === $raw_val) {
+                delete_term_meta($term_id, $key);
+                $check = get_term_meta($term_id, $key, true);
+                if ('' !== $check) {
+                    $errors[] = sprintf('فشل حذف اللون %s من قاعدة البيانات.', $key);
+                }
+                continue;
+            }
+
+            if (!$this->validate_hex_color($raw_val)) {
+                $errors[] = sprintf('تنسيق اللون غير صالح للحقل %s: يجب أن يكون بتنسيق #RRGGBB أو AARRGGBB.', $key);
+                continue;
+            }
+
+            $normalized_val = class_exists('Lexi_Merch')
+                ? Lexi_Merch::normalize_argb_hex($raw_val, '')
+                : strtoupper(ltrim($raw_val, '#'));
+
+            update_term_meta($term_id, $key, $normalized_val);
+
+            $saved_val = get_term_meta($term_id, $key, true);
+            if ($saved_val !== $normalized_val) {
+                $errors[] = sprintf('فشل حفظ القيمة المطلوبة للحقل %s (القيمة المسجلة لا تطابق المدخلة).', $key);
+            }
+        }
+
+        if (!empty($errors)) {
+            set_transient('lexi_cat_colors_errors_' . $term_id, $errors, 60);
+            set_transient('lexi_cat_colors_errors_general', $errors, 60);
+        }
+
+        if (class_exists('Lexi_Merch')) {
+            Lexi_Merch::invalidate_categories_strip_cache();
+            Lexi_Merch::invalidate_home_cache();
+            Lexi_Merch::invalidate_category_ordering_cache();
+            Lexi_Merch::invalidate_products_list_cache();
+            Lexi_Merch::bump_home_version();
+        }
+    }
+
+    /**
+     * Helper to validate hex color inputs.
+     */
+    private function validate_hex_color(string $color): bool
+    {
+        return (bool) preg_match('/^#?([a-fA-F0-9]{6}|[a-fA-F0-9]{8})$/', $color);
+    }
+
+    /**
+     * Render validation and save errors as admin notices.
+     */
+    public function render_category_color_admin_notices(): void
+    {
+        if (!function_exists('get_current_screen')) {
+            return;
+        }
+        $screen = get_current_screen();
+        if (!$screen || 'edit-product_cat' !== $screen->id) {
+            return;
+        }
+
+        $term_id = isset($_GET['tag_ID']) ? (int) $_GET['tag_ID'] : 0;
+        $errors = array();
+
+        if ($term_id > 0) {
+            $transient_key = 'lexi_cat_colors_errors_' . $term_id;
+            $saved_errors = get_transient($transient_key);
+            if (is_array($saved_errors)) {
+                $errors = $saved_errors;
+                delete_transient($transient_key);
+            }
+        }
+
+        $general_errors = get_transient('lexi_cat_colors_errors_general');
+        if (is_array($general_errors)) {
+            $errors = array_merge($errors, $general_errors);
+            delete_transient('lexi_cat_colors_errors_general');
+        }
+
+        if (!empty($errors)) {
+            echo '<div class="notice notice-error is-dismissible"><p>';
+            echo '<strong>خطأ في حفظ ألوان التصنيف:</strong>';
+            echo '</p><ul>';
+            foreach ($errors as $error) {
+                echo '<li>' . esc_html($error) . '</li>';
+            }
+            echo '</ul></div>';
+        }
+    }
 }
+

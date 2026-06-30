@@ -890,6 +890,3 @@ class SearchResultsPage {
     );
   }
 }
-
-
-

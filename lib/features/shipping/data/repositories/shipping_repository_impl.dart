@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/city.dart';
+import '../../domain/entities/shipping_settings.dart';
 import '../../domain/repositories/shipping_repository.dart';
 import '../datasources/shipping_remote_datasource.dart';
 
@@ -22,9 +23,10 @@ class ShippingRepositoryImpl implements ShippingRepository {
   }
 
   @override
-  Future<double> getShippingRate(String cityId) =>
-      _datasource.getShippingRate(cityId);
+  Future<ShippingSettings> getShippingSettings() =>
+      _datasource.getShippingSettings();
+
+  @override
+  Future<double> getShippingRate(String cityId, {double? cartSubtotal}) =>
+      _datasource.getShippingRate(cityId, cartSubtotal: cartSubtotal);
 }
-
-
-

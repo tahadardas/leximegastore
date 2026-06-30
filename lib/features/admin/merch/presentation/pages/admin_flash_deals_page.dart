@@ -26,10 +26,9 @@ class AdminFlashDealsPage extends ConsumerWidget {
       ),
       body: dealsState.when(
         data: (deals) => RefreshIndicator(
-          onRefresh: () =>
-              ref.read(quickOffersControllerProvider.notifier).refresh(
-                    forceRefresh: true,
-                  ),
+          onRefresh: () => ref
+              .read(quickOffersControllerProvider.notifier)
+              .refresh(forceRefresh: true),
           child: deals.isEmpty
               ? _BuildEmptyDeals(
                   onAdd: () => context.push('/admin/merch/deals/new'),
@@ -225,7 +224,9 @@ class _DealCardState extends ConsumerState<_DealCard> {
               _InfoItem(
                 icon: Icons.calendar_today_rounded,
                 label: 'يبدأ',
-                value: intl.DateFormat('yyyy/MM/dd HH:mm').format(deal.startsAt),
+                value: intl.DateFormat(
+                  'yyyy/MM/dd HH:mm',
+                ).format(deal.startsAt),
               ),
               _InfoItem(
                 icon: Icons.timer_outlined,
@@ -340,7 +341,8 @@ class _DealCardState extends ConsumerState<_DealCard> {
       builder: (context) => AlertDialog(
         title: const Text('إلغاء العرض؟'),
         content: Text(
-            'هل أنت متأكد من إلغاء العرض على "${widget.deal.productName}"؟'),
+          'هل أنت متأكد من إلغاء العرض على "${widget.deal.productName}"؟',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -369,7 +371,8 @@ class _DealCardState extends ConsumerState<_DealCard> {
       builder: (context) => AlertDialog(
         title: const Text('تفعيل العرض؟'),
         content: Text(
-            'هل أنت متأكد من إعادة تفعيل العرض على "${widget.deal.productName}"؟'),
+          'هل أنت متأكد من إعادة تفعيل العرض على "${widget.deal.productName}"؟',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),

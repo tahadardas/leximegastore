@@ -352,15 +352,57 @@ class _AdminEditFlashDealPageState
       return;
     }
 
+    DateTime startsAt = _startDate;
+    DateTime endsAt = _endDate;
     final now = DateTime.now();
-    if (_endDate.isBefore(now)) {
+
+    if (startsAt.isBefore(now.subtract(const Duration(seconds: 60)))) {
+      final bool? proceed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('تنبيه'),
+          content: const Text(
+            'وقت بداية العرض أصبح في الماضي. هل تريد بدء العرض الآن؟',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('تعديل الموعد'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('البدء الآن'),
+            ),
+          ],
+        ),
+      );
+
+      if (proceed != true) {
+        return;
+      }
+      startsAt = now;
+    }
+
+    if (endsAt.isBefore(startsAt) || endsAt == startsAt) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء الجديد'),
+        ),
+      );
+      return;
+    }
+
+    if (endsAt.isBefore(now)) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('يجب أن يكون تاريخ الانتهاء في المستقبل')),
       );
       return;
     }
 
-    if (!_startDate.isBefore(_endDate)) {
+    if (!startsAt.isBefore(endsAt)) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء'),
@@ -369,6 +411,7 @@ class _AdminEditFlashDealPageState
       return;
     }
 
+    if (!mounted) return;
     await LexiAlert.loading(context, text: 'جاري إنشاء العرض على السيرفر...');
     try {
       // Use the new QuickOffersController which saves to server first,
@@ -380,8 +423,8 @@ class _AdminEditFlashDealPageState
             productName: _selectedProduct!.name,
             regularPrice: originalPrice,
             salePrice: price,
-            startsAt: _startDate,
-            endsAt: _endDate,
+            startsAt: startsAt,
+            endsAt: endsAt,
             imageUrl: _selectedProduct!.featuredImage ?? '',
           );
 

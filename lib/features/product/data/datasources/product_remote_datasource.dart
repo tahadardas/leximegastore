@@ -16,7 +16,7 @@ import '../models/product_model.dart';
 class ProductRemoteDatasource {
   final DioClient _client;
   final CacheStore _cacheStore;
-  static const String _listMediaCacheVersion = 'media_v2';
+  static const String _listMediaCacheVersion = 'media_v3_options_flags';
   static const String _storeProductsPath = '/wp-json/wc/store/v1/products';
   static const Duration _detailsMemoryCacheTtl = Duration(minutes: 10);
   static final Map<String, int> _slugToIdMemoryCache = <String, int>{};
@@ -62,6 +62,9 @@ class ProductRemoteDatasource {
     }
     if (sort != null && sort.isNotEmpty) {
       queryParams['sort'] = sort;
+    }
+    if (_isTimeSensitiveSort(sort)) {
+      queryParams['_lexi_t'] = DateTime.now().millisecondsSinceEpoch ~/ 5000;
     }
 
     final (cacheKeyType, cacheKey) = _buildListCacheKey(
@@ -820,6 +823,11 @@ class ProductRemoteDatasource {
     return (keyType, CachePolicy.key(keyType, suffix: suffix));
   }
 
+  bool _isTimeSensitiveSort(String? sort) {
+    final normalizedSort = (sort ?? '').trim().toLowerCase();
+    return normalizedSort == 'flash_deals' || normalizedSort == 'on_sale';
+  }
+
   bool _canServeCachedList(CacheKey keyType, CachedJsonEntry cached) {
     return DateTime.now().difference(cached.savedAt) <=
         CachePolicy.ttl(keyType);
@@ -1000,6 +1008,3 @@ class ProductListResponse {
     this.cachedAt,
   });
 }
-
-
-

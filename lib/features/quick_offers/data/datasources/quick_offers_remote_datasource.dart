@@ -15,12 +15,14 @@ class QuickOffersResult {
   final List<QuickOfferModel> offers;
   final String version;
   final DateTime serverTime;
+  final DateTime? nextRefreshAt;
   final int count;
 
   const QuickOffersResult({
     required this.offers,
     required this.version,
     required this.serverTime,
+    this.nextRefreshAt,
     required this.count,
   });
 }
@@ -28,11 +30,13 @@ class QuickOffersResult {
 class QuickOfferVersionResult {
   final String version;
   final DateTime serverTime;
+  final DateTime? nextRefreshAt;
   final int count;
 
   const QuickOfferVersionResult({
     required this.version,
     required this.serverTime,
+    this.nextRefreshAt,
     required this.count,
   });
 }
@@ -43,13 +47,17 @@ class QuickOffersRemoteDatasource {
   QuickOffersRemoteDatasource(this._client);
 
   /// Fetch active offers + full meta as QuickOffersResult.
-  Future<QuickOffersResult> fetchActiveQuickOffersResult() async {
+  Future<QuickOffersResult> fetchActiveQuickOffersResult({
+    bool forceRefresh = false,
+  }) async {
     final response = await _client.get(
       Endpoints.quickOffers(),
-      options: Options(extra: const {'requiresAuth': false}),
+      queryParameters: _cacheBustQuery(forceRefresh),
+      options: _getOptions(requiresAuth: false, forceRefresh: forceRefresh),
     );
-    final apiResponse =
-        QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
+    final apiResponse = QuickOffersApiResponse.fromJson(
+      response.data as Map<String, dynamic>,
+    );
     if (!apiResponse.success) {
       throw QuickOfferApiException(
         apiResponse.error?.code ?? 'UNKNOWN',
@@ -59,20 +67,24 @@ class QuickOffersRemoteDatasource {
     return QuickOffersResult(
       offers: apiResponse.offers ?? [],
       version: apiResponse.meta?.version ?? '',
-      serverTime: DateTime.tryParse(apiResponse.meta?.serverTime ?? '') ??
-          DateTime.now(),
+      serverTime: _parseServerTime(apiResponse.meta?.serverTime),
+      nextRefreshAt: _parseNullableServerTime(apiResponse.meta?.nextRefreshAt),
       count: apiResponse.meta?.count ?? 0,
     );
   }
 
   /// Fetch admin offers + full meta as QuickOffersResult.
-  Future<QuickOffersResult> fetchAdminQuickOffersResult() async {
+  Future<QuickOffersResult> fetchAdminQuickOffersResult({
+    bool forceRefresh = false,
+  }) async {
     final response = await _client.get(
       Endpoints.quickOffersAdmin(),
-      options: Options(extra: const {'requiresAuth': true}),
+      queryParameters: _cacheBustQuery(forceRefresh),
+      options: _getOptions(requiresAuth: true, forceRefresh: forceRefresh),
     );
-    final apiResponse =
-        QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
+    final apiResponse = QuickOffersApiResponse.fromJson(
+      response.data as Map<String, dynamic>,
+    );
     if (!apiResponse.success) {
       throw QuickOfferApiException(
         apiResponse.error?.code ?? 'UNKNOWN',
@@ -82,38 +94,48 @@ class QuickOffersRemoteDatasource {
     return QuickOffersResult(
       offers: apiResponse.offers ?? [],
       version: apiResponse.meta?.version ?? '',
-      serverTime: DateTime.tryParse(apiResponse.meta?.serverTime ?? '') ??
-          DateTime.now(),
+      serverTime: _parseServerTime(apiResponse.meta?.serverTime),
+      nextRefreshAt: _parseNullableServerTime(apiResponse.meta?.nextRefreshAt),
       count: apiResponse.meta?.count ?? 0,
     );
   }
 
   /// Lightweight version endpoint — does NOT load all offers.
-  Future<QuickOfferVersionResult> fetchQuickOffersVersion() async {
+  Future<QuickOfferVersionResult> fetchQuickOffersVersion({
+    bool forceRefresh = false,
+  }) async {
     final response = await _client.get(
       Endpoints.quickOffersVersion(),
-      options: Options(extra: const {'requiresAuth': false}),
+      queryParameters: _cacheBustQuery(forceRefresh),
+      options: _getOptions(requiresAuth: false, forceRefresh: forceRefresh),
     );
     final body = response.data as Map<String, dynamic>;
     final data = body['data'] as Map<String, dynamic>? ?? {};
     return QuickOfferVersionResult(
       version: (data['version'] ?? '').toString(),
-      serverTime:
-          DateTime.tryParse((data['server_time'] ?? '').toString()) ??
-              DateTime.now(),
-      count: (data['count'] as int?) ?? 0,
+      serverTime: _parseServerTime(data['server_time']),
+      nextRefreshAt: _parseNullableServerTime(data['next_refresh_at']),
+      count: _parseInt(data['count']),
     );
   }
 
   /// Legacy: fetch active offers as list only (for backward compat).
-  Future<List<QuickOfferModel>> fetchActiveQuickOffers() async {
-    final result = await fetchActiveQuickOffersResult();
+  Future<List<QuickOfferModel>> fetchActiveQuickOffers({
+    bool forceRefresh = false,
+  }) async {
+    final result = await fetchActiveQuickOffersResult(
+      forceRefresh: forceRefresh,
+    );
     return result.offers;
   }
 
   /// Legacy: fetch admin offers as list only.
-  Future<List<QuickOfferModel>> fetchAdminQuickOffers() async {
-    final result = await fetchAdminQuickOffersResult();
+  Future<List<QuickOfferModel>> fetchAdminQuickOffers({
+    bool forceRefresh = false,
+  }) async {
+    final result = await fetchAdminQuickOffersResult(
+      forceRefresh: forceRefresh,
+    );
     return result.offers;
   }
 
@@ -152,22 +174,39 @@ class QuickOffersRemoteDatasource {
       data['max_quantity_per_user'] = maxQuantityPerUser;
     }
 
-    final response = await _client.post(
-      Endpoints.quickOffers(),
-      data: data,
-      options: Options(extra: const {'requiresAuth': true}),
-    );
-    final apiResponse =
-        QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
-    if (!apiResponse.success) {
-      throw QuickOfferApiException(
-        apiResponse.error?.code ?? 'CREATE_FAILED',
-        apiResponse.error?.message ?? 'Failed to create quick offer',
+    try {
+      final response = await _client.post(
+        Endpoints.quickOffers(),
+        data: data,
+        options: Options(extra: const {'requiresAuth': true}),
       );
+      final apiResponse = QuickOffersApiResponse.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+      if (!apiResponse.success) {
+        throw QuickOfferApiException(
+          apiResponse.error?.code ?? 'CREATE_FAILED',
+          apiResponse.error?.message ?? 'Failed to create quick offer',
+        );
+      }
+      return apiResponse.offer ??
+          (throw QuickOfferApiException(
+            'INVALID_RESPONSE',
+            'Server did not return offer data',
+          ));
+    } on DioException catch (e) {
+      final body = e.response?.data;
+      if (body is Map<String, dynamic>) {
+        final apiResponse = QuickOffersApiResponse.fromJson(body);
+        if (apiResponse.error != null) {
+          throw QuickOfferApiException(
+            apiResponse.error!.code,
+            apiResponse.error!.message,
+          );
+        }
+      }
+      rethrow;
     }
-    return apiResponse.offer ??
-        (throw QuickOfferApiException(
-            'INVALID_RESPONSE', 'Server did not return offer data'));
   }
 
   Future<QuickOfferModel> updateQuickOffer(
@@ -204,8 +243,9 @@ class QuickOffersRemoteDatasource {
       data: data,
       options: Options(extra: const {'requiresAuth': true}),
     );
-    final apiResponse =
-        QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
+    final apiResponse = QuickOffersApiResponse.fromJson(
+      response.data as Map<String, dynamic>,
+    );
     if (!apiResponse.success) {
       throw QuickOfferApiException(
         apiResponse.error?.code ?? 'UPDATE_FAILED',
@@ -214,7 +254,9 @@ class QuickOffersRemoteDatasource {
     }
     return apiResponse.offer ??
         (throw QuickOfferApiException(
-            'INVALID_RESPONSE', 'Server did not return offer data'));
+          'INVALID_RESPONSE',
+          'Server did not return offer data',
+        ));
   }
 
   Future<void> deleteQuickOffer(int id) async {
@@ -222,8 +264,9 @@ class QuickOffersRemoteDatasource {
       Endpoints.quickOffer(id),
       options: Options(extra: const {'requiresAuth': true}),
     );
-    final apiResponse =
-        QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
+    final apiResponse = QuickOffersApiResponse.fromJson(
+      response.data as Map<String, dynamic>,
+    );
     if (!apiResponse.success) {
       throw QuickOfferApiException(
         apiResponse.error?.code ?? 'DELETE_FAILED',
@@ -237,8 +280,9 @@ class QuickOffersRemoteDatasource {
       Endpoints.quickOfferActivate(id),
       options: Options(extra: const {'requiresAuth': true}),
     );
-    final apiResponse =
-        QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
+    final apiResponse = QuickOffersApiResponse.fromJson(
+      response.data as Map<String, dynamic>,
+    );
     if (!apiResponse.success) {
       throw QuickOfferApiException(
         apiResponse.error?.code ?? 'ACTIVATE_FAILED',
@@ -252,14 +296,52 @@ class QuickOffersRemoteDatasource {
       Endpoints.quickOfferCancel(id),
       options: Options(extra: const {'requiresAuth': true}),
     );
-    final apiResponse =
-        QuickOffersApiResponse.fromJson(response.data as Map<String, dynamic>);
+    final apiResponse = QuickOffersApiResponse.fromJson(
+      response.data as Map<String, dynamic>,
+    );
     if (!apiResponse.success) {
       throw QuickOfferApiException(
         apiResponse.error?.code ?? 'CANCEL_FAILED',
         apiResponse.error?.message ?? 'Failed to cancel quick offer',
       );
     }
+  }
+
+  DateTime _parseServerTime(dynamic value) {
+    final parsed = DateTime.tryParse((value ?? '').toString());
+    return (parsed ?? DateTime.now().toUtc()).toUtc();
+  }
+
+  DateTime? _parseNullableServerTime(dynamic value) {
+    final raw = (value ?? '').toString().trim();
+    if (raw.isEmpty) {
+      return null;
+    }
+    return DateTime.tryParse(raw)?.toUtc();
+  }
+
+  int _parseInt(dynamic value) {
+    if (value is int) return value;
+    return int.tryParse((value ?? '').toString()) ?? 0;
+  }
+
+  Map<String, dynamic>? _cacheBustQuery(bool forceRefresh) {
+    if (!forceRefresh) {
+      return null;
+    }
+    return {'_ts': DateTime.now().millisecondsSinceEpoch};
+  }
+
+  Options _getOptions({
+    required bool requiresAuth,
+    required bool forceRefresh,
+  }) {
+    return Options(
+      headers: forceRefresh
+          ? const {'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}
+          : null,
+      extra: {'requiresAuth': requiresAuth},
+    );
   }
 }
 

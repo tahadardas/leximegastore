@@ -17,6 +17,7 @@ import '../../../../ui/lexi_design/lexi_spacing.dart';
 import '../../../../ui/lexi_design/lexi_typography.dart';
 import '../../../../ui/widgets/lexi_safe_bottom.dart';
 import '../../../shipping/presentation/controllers/shipping_controller.dart';
+import '../../../shipping/domain/entities/shipping_settings.dart';
 import '../../domain/entities/cart_item.dart';
 import '../controllers/cart_controller.dart';
 import '../widgets/cart_ai_section.dart';
@@ -367,9 +368,7 @@ class _QtyStepper extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _StepperButton(
-            icon: item.qty > 1
-                ? Icons.remove
-                : Icons.delete,
+            icon: item.qty > 1 ? Icons.remove : Icons.delete,
             iconColor: item.qty > 1
                 ? LexiCommercialColors.darkBlack
                 : LexiCommercialColors.discountRed,
@@ -440,16 +439,23 @@ class _CartCheckoutPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final shippingCostAsync = ref.watch(shippingCostProvider);
+    final shippingSettingsAsync = ref.watch(shippingSettingsProvider);
+    final shippingSettings =
+        shippingSettingsAsync.valueOrNull ?? ShippingSettings.fallback();
     final selectedCity = ref.watch(selectedCityProvider);
     final shippingCost = shippingCostAsync.valueOrNull ?? 0.0;
     final total = cart.total + shippingCost;
     final canCheckout = !shippingCostAsync.isLoading;
 
-    const freeShippingThreshold = 2500.0;
-    final freeShippingProgress = (cart.subtotal / freeShippingThreshold)
-        .clamp(0, 1)
-        .toDouble();
-    final missingForFreeShipping = (freeShippingThreshold - cart.subtotal)
+    final eligibleSubtotal = shippingSettings.eligibleSubtotal(
+      subtotalBeforeDiscount: cart.subtotal,
+      subtotalAfterDiscount: cart.total,
+    );
+    final freeShippingThreshold = shippingSettings.freeShippingThreshold;
+    final freeShippingProgress = freeShippingThreshold <= 0
+        ? 0.0
+        : (eligibleSubtotal / freeShippingThreshold).clamp(0, 1).toDouble();
+    final missingForFreeShipping = (freeShippingThreshold - eligibleSubtotal)
         .clamp(0, double.infinity)
         .toDouble();
 
@@ -473,12 +479,18 @@ class _CartCheckoutPanel extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _FreeShippingBanner(
-              progress: freeShippingProgress,
-              missing: missingForFreeShipping,
-              threshold: freeShippingThreshold,
-            ),
-            const SizedBox(height: LexiCommercialSpacing.s12),
+            if (shippingSettings.freeShippingEnabled &&
+                freeShippingThreshold > 0) ...[
+              _FreeShippingBanner(
+                progress: freeShippingProgress,
+                missing: missingForFreeShipping,
+                threshold: freeShippingThreshold,
+                title: shippingSettings.bannerTitleAr,
+                missingTemplate: shippingSettings.bannerMissingTemplateAr,
+                successMessage: shippingSettings.bannerSuccessMessageAr,
+              ),
+              const SizedBox(height: LexiCommercialSpacing.s12),
+            ],
             _CouponInput(controller: couponController),
             const SizedBox(height: LexiCommercialSpacing.s12),
             Container(
@@ -573,11 +585,17 @@ class _FreeShippingBanner extends StatelessWidget {
   final double progress;
   final double missing;
   final double threshold;
+  final String title;
+  final String missingTemplate;
+  final String successMessage;
 
   const _FreeShippingBanner({
     required this.progress,
     required this.missing,
     required this.threshold,
+    required this.title,
+    required this.missingTemplate,
+    required this.successMessage,
   });
 
   @override
@@ -593,7 +611,7 @@ class _FreeShippingBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'الشحن المجاني عند ${CurrencyFormatter.formatAmount(threshold)}',
+            '$title ${CurrencyFormatter.formatAmount(threshold)}',
             style: LexiCommercialTypography.title.copyWith(fontSize: 13),
           ),
           const SizedBox(height: LexiCommercialSpacing.s8),
@@ -609,8 +627,11 @@ class _FreeShippingBanner extends StatelessWidget {
           const SizedBox(height: LexiCommercialSpacing.s8),
           Text(
             missing <= 0
-                ? 'رائع! طلبك أصبح مؤهلاً للشحن المجاني.'
-                : 'أضف ${CurrencyFormatter.formatAmount(missing)} لتحصل على شحن مجاني.',
+                ? successMessage
+                : missingTemplate.replaceAll(
+                    '{amount}',
+                    CurrencyFormatter.formatAmount(missing),
+                  ),
             style: LexiCommercialTypography.caption,
           ),
         ],
@@ -832,6 +853,3 @@ class _CartLoadingSkeleton extends StatelessWidget {
     );
   }
 }
-
-
-

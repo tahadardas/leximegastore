@@ -37,6 +37,3 @@ String formatRelativeTimeFromString(
 
   return formatRelativeTime(parsed, locale: locale);
 }
-
-
-

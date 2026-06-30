@@ -108,6 +108,3 @@ class PendingOrdersPage extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -530,6 +530,3 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
     return 'customer';
   }
 }
-
-
-

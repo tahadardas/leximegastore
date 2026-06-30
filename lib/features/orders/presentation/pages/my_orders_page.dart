@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -87,7 +88,7 @@ class _MyOrdersPageState extends ConsumerState<MyOrdersPage> {
     return ListView.separated(
       controller: _scrollController,
       // ignore: deprecated_member_use
-      cacheExtent: 600.0,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(600),
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(LexiSpacing.s16),
       itemCount: state.items.length + (state.isStale ? 1 : 0),

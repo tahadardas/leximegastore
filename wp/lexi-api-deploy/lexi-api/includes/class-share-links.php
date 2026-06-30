@@ -284,7 +284,3 @@ class Lexi_Share_Links
         );
     }
 }
-
-if (class_exists('Lexi_Share_Links')) {
-    Lexi_Share_Links::init();
-}

@@ -42,6 +42,3 @@ class CategoryProductsPage extends StatelessWidget {
     );
   }
 }
-
-
-

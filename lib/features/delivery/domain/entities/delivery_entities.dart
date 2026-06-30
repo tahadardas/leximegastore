@@ -298,6 +298,3 @@ class DeliveryDashboardData {
     required this.totalCollectedToday,
   });
 }
-
-
-

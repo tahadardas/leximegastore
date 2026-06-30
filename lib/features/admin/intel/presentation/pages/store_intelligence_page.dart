@@ -821,9 +821,7 @@ class _ConversionCompareCard extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: Icon(
-          trendUp
-              ? Icons.trending_up
-              : Icons.trending_down,
+          trendUp ? Icons.trending_up : Icons.trending_down,
           color: trendUp ? LexiColors.success : LexiColors.error,
           size: 16,
         ),
@@ -1091,6 +1089,3 @@ class _ErrorCard extends StatelessWidget {
     );
   }
 }
-
-
-

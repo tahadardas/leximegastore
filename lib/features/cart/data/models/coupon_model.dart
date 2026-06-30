@@ -111,6 +111,3 @@ class CouponModel {
     return false;
   }
 }
-
-
-

@@ -65,6 +65,3 @@ class ShamCashVerificationResult with _$ShamCashVerificationResult {
   factory ShamCashVerificationResult.fromJson(Map<String, dynamic> json) =>
       _$ShamCashVerificationResultFromJson(json);
 }
-
-
-

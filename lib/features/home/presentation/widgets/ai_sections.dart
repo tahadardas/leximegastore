@@ -15,6 +15,7 @@ import '../../../../design_system/lexi_typography.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_horizontal_strip_skeleton.dart';
 import '../../../cart/domain/entities/cart_item.dart';
 import '../../../cart/presentation/controllers/cart_controller.dart';
+import '../../../cart/presentation/utils/product_cart_actions.dart';
 import '../../../wishlist/presentation/controllers/wishlist_controller.dart';
 
 class AIForYouSection extends ConsumerWidget {
@@ -38,7 +39,10 @@ class AIForYouSection extends ConsumerWidget {
             ),
             const SizedBox(height: LexiSpacing.s12),
             SizedBox(
-              height: 350,
+              height: ProductCard.resolveProductCardExtent(
+                viewportWidth: MediaQuery.sizeOf(context).width,
+                columns: 2,
+              ),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
@@ -55,14 +59,19 @@ class AIForYouSection extends ConsumerWidget {
                       ref.watch(cartControllerProvider).valueOrNull?.items ??
                       const <CartItem>[];
                   final cKey = '${p.id}';
-                  final cQty =
-                      cItems.where((e) => e.cartKey == cKey).firstOrNull?.qty ??
-                      0;
+                  final cQty = p.requiresOptionSelection
+                      ? 0
+                      : cItems
+                                .where((e) => e.cartKey == cKey)
+                                .firstOrNull
+                                ?.qty ??
+                            0;
 
                   return SizedBox(
                     width: 206,
                     child: ProductCard(
                       productId: p.id,
+                      density: ProductCardDensity.compact,
                       heroTag: 'ai-for-you-${p.id}',
                       name: p.name,
                       descriptionSnippet: p.shortDescription.isNotEmpty
@@ -91,12 +100,16 @@ class AIForYouSection extends ConsumerWidget {
                       isWishlisted: isWishlisted,
                       canAddToCart: p.inStock && p.effectivePrice > 0,
                       cartQty: cQty,
-                      onIncrement: () => ref
-                          .read(cartControllerProvider.notifier)
-                          .increment(cKey),
-                      onDecrement: () => ref
-                          .read(cartControllerProvider.notifier)
-                          .decrement(cKey),
+                      onIncrement: p.requiresOptionSelection
+                          ? null
+                          : () => ref
+                                .read(cartControllerProvider.notifier)
+                                .increment(cKey),
+                      onDecrement: p.requiresOptionSelection
+                          ? null
+                          : () => ref
+                                .read(cartControllerProvider.notifier)
+                                .decrement(cKey),
                       showAddToCartSuccessAlert: false,
                       onTap: () => context.push('/product/${p.id}'),
                       onShare: () async {
@@ -126,17 +139,11 @@ class AIForYouSection extends ConsumerWidget {
                             .toggle(p.id, product: p);
                       },
                       onAddToCart: () async {
-                        await ref
-                            .read(cartControllerProvider.notifier)
-                            .addItem(
-                              CartItem(
-                                productId: p.id,
-                                name: p.name,
-                                price: p.effectivePrice,
-                                image: p.primaryImageUrl ?? p.primaryImage,
-                                qty: 1,
-                              ),
-                            );
+                        await handleProductCardAddToCart(
+                          context: context,
+                          ref: ref,
+                          product: p,
+                        );
                       },
                     ),
                   );
@@ -156,7 +163,13 @@ class AIForYouSection extends ConsumerWidget {
             child: Text('مختار لك', style: LexiTypography.h3),
           ),
           const SizedBox(height: LexiSpacing.s12),
-          const LexiHorizontalStripSkeleton(height: 350, itemWidth: 206),
+          LexiHorizontalStripSkeleton(
+            height: ProductCard.resolveProductCardExtent(
+              viewportWidth: MediaQuery.sizeOf(context).width,
+              columns: 2,
+            ),
+            itemWidth: 206,
+          ),
           const SizedBox(height: LexiSpacing.s24),
         ],
       ),
@@ -195,7 +208,10 @@ class AITrendingSection extends ConsumerWidget {
             ),
             const SizedBox(height: LexiSpacing.s12),
             SizedBox(
-              height: 350,
+              height: ProductCard.resolveProductCardExtent(
+                viewportWidth: MediaQuery.sizeOf(context).width,
+                columns: 2,
+              ),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
@@ -212,14 +228,19 @@ class AITrendingSection extends ConsumerWidget {
                       ref.watch(cartControllerProvider).valueOrNull?.items ??
                       const <CartItem>[];
                   final cKey = '${p.id}';
-                  final cQty =
-                      cItems.where((e) => e.cartKey == cKey).firstOrNull?.qty ??
-                      0;
+                  final cQty = p.requiresOptionSelection
+                      ? 0
+                      : cItems
+                                .where((e) => e.cartKey == cKey)
+                                .firstOrNull
+                                ?.qty ??
+                            0;
 
                   return SizedBox(
                     width: 206,
                     child: ProductCard(
                       productId: p.id,
+                      density: ProductCardDensity.compact,
                       heroTag: 'ai-trending-${p.id}',
                       name: p.name,
                       descriptionSnippet: p.shortDescription.isNotEmpty
@@ -248,12 +269,16 @@ class AITrendingSection extends ConsumerWidget {
                       isWishlisted: isWishlisted,
                       canAddToCart: p.inStock && p.effectivePrice > 0,
                       cartQty: cQty,
-                      onIncrement: () => ref
-                          .read(cartControllerProvider.notifier)
-                          .increment(cKey),
-                      onDecrement: () => ref
-                          .read(cartControllerProvider.notifier)
-                          .decrement(cKey),
+                      onIncrement: p.requiresOptionSelection
+                          ? null
+                          : () => ref
+                                .read(cartControllerProvider.notifier)
+                                .increment(cKey),
+                      onDecrement: p.requiresOptionSelection
+                          ? null
+                          : () => ref
+                                .read(cartControllerProvider.notifier)
+                                .decrement(cKey),
                       showAddToCartSuccessAlert: false,
                       onTap: () => context.push('/product/${p.id}'),
                       onShare: () async {
@@ -283,17 +308,11 @@ class AITrendingSection extends ConsumerWidget {
                             .toggle(p.id, product: p);
                       },
                       onAddToCart: () async {
-                        await ref
-                            .read(cartControllerProvider.notifier)
-                            .addItem(
-                              CartItem(
-                                productId: p.id,
-                                name: p.name,
-                                price: p.effectivePrice,
-                                image: p.primaryImageUrl ?? p.primaryImage,
-                                qty: 1,
-                              ),
-                            );
+                        await handleProductCardAddToCart(
+                          context: context,
+                          ref: ref,
+                          product: p,
+                        );
                       },
                     ),
                   );
@@ -323,13 +342,16 @@ class AITrendingSection extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: LexiSpacing.s12),
-          const LexiHorizontalStripSkeleton(height: 350, itemWidth: 206),
+          LexiHorizontalStripSkeleton(
+            height: ProductCard.resolveProductCardExtent(
+              viewportWidth: MediaQuery.sizeOf(context).width,
+              columns: 2,
+            ),
+            itemWidth: 206,
+          ),
           const SizedBox(height: LexiSpacing.s24),
         ],
       ),
     );
   }
 }
-
-
-

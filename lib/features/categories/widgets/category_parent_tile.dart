@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../design_system/lexi_tokens.dart';
 import '../../../design_system/lexi_typography.dart';
 import '../../../shared/widgets/lexi_network_image.dart';
@@ -120,6 +119,3 @@ class CategoryParentTile extends StatelessWidget {
     );
   }
 }
-
-
-

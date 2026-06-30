@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
@@ -19,12 +20,15 @@ import '../../../../shared/widgets/lexi_ui/lexi_grid_skeleton.dart';
 import '../../../../shared/widgets/product_card.dart';
 import '../../../../shared/widgets/product_card_skeleton.dart';
 import '../../../../ui/widgets/offline_banner.dart';
+import '../../../../ui/widgets/lexi_safe_bottom.dart';
 import '../../../cart/domain/entities/cart_item.dart';
 import '../../../cart/presentation/controllers/cart_controller.dart';
+import '../../../cart/presentation/utils/product_cart_actions.dart';
 import '../../domain/entities/product_entity.dart';
 import '../../../wishlist/presentation/controllers/wishlist_controller.dart';
 import '../controllers/paginated_products_controller.dart';
 import '../widgets/offers_masonry_grid.dart';
+import '../../../quick_offers/presentation/controllers/quick_offers_controller.dart';
 
 enum ProductsListingFilterType { home, category, brand, deals }
 
@@ -80,6 +84,8 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
   final TextEditingController _searchController = TextEditingController();
   Timer? _scrollDebounce;
   Timer? _dealsRefreshTimer;
+  DateTime? _nextRefreshAt;
+  DateTime? _lastRefreshTime;
 
   late String _selectedSort;
   late String _appliedSearch;
@@ -138,7 +144,10 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _isDealsPage) {
-      unawaited(_refreshDealsSilently());
+      final next = _nextRefreshAt;
+      if (next != null && DateTime.now().toUtc().isAfter(next)) {
+        unawaited(_refreshDealsSilently());
+      }
     }
   }
 
@@ -240,9 +249,27 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
   }
 
   Future<void> _refreshDealsSilently() async {
+    final now = DateTime.now();
+    if (_lastRefreshTime != null &&
+        now.difference(_lastRefreshTime!) < const Duration(seconds: 30)) {
+      final remaining =
+          const Duration(seconds: 30) - now.difference(_lastRefreshTime!);
+      _dealsRefreshTimer?.cancel();
+      _dealsRefreshTimer = Timer(remaining, _refreshDealsSilently);
+      return;
+    }
+    _lastRefreshTime = now;
+
     await ref
         .read(paginatedProductsControllerProvider(_productsQuery).notifier)
         .refreshSilently();
+
+    try {
+      final activeController = ref.read(
+        activeQuickOffersRefreshControllerProvider,
+      );
+      await activeController.refresh(forceRefresh: true);
+    } catch (_) {}
   }
 
   void _configureDealsAutoRefresh() {
@@ -252,17 +279,33 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
       return;
     }
 
-    _dealsRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (!mounted) {
-        return;
-      }
-      final state = ref.read(
-        paginatedProductsControllerProvider(_productsQuery),
-      );
-      if (state.isLoadingInitial || state.isLoadingNext) {
-        return;
-      }
-      unawaited(_refreshDealsSilently());
+    final now = DateTime.now().toUtc();
+    final refreshAt = _nextRefreshAt;
+    if (refreshAt == null) {
+      return;
+    }
+
+    if (!refreshAt.isAfter(now)) {
+      _scheduleImmediateRefresh();
+      return;
+    }
+
+    final delay = refreshAt.difference(now) + const Duration(seconds: 1);
+    if (delay > const Duration(hours: 12)) {
+      return;
+    }
+
+    _dealsRefreshTimer = Timer(delay, () async {
+      if (!mounted) return;
+      await _refreshDealsSilently();
+    });
+  }
+
+  void _scheduleImmediateRefresh() {
+    _dealsRefreshTimer?.cancel();
+    _dealsRefreshTimer = Timer(const Duration(seconds: 2), () async {
+      if (!mounted) return;
+      await _refreshDealsSilently();
     });
   }
 
@@ -317,6 +360,20 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (_isDealsPage) {
+      ref.watch(activeQuickOffersStateProvider).whenData((state) {
+        final nextRefresh = state.nextRefreshAt;
+        if (nextRefresh != _nextRefreshAt) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            setState(() {
+              _nextRefreshAt = nextRefresh;
+            });
+            _configureDealsAutoRefresh();
+          });
+        }
+      });
+    }
     final productsState = ref.watch(
       paginatedProductsControllerProvider(_productsQuery),
     );
@@ -495,6 +552,20 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
     );
   }
 
+  int _resolveProductGridColumns(double width) {
+    if (width >= 720) {
+      return 4;
+    }
+    if (width >= 430) {
+      return 3;
+    }
+    return 2;
+  }
+
+  ProductCardDensity _resolveProductCardDensity(int columns) {
+    return columns >= 3 ? ProductCardDensity.mini : ProductCardDensity.compact;
+  }
+
   Widget _buildProductsBody({
     required PaginatedProductsState state,
     required Set<int> wishlistIds,
@@ -605,17 +676,11 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
     }
 
     Future<void> onAddProductToCart(ProductEntity product) async {
-      final item = CartItem(
-        productId: product.id,
-        name: product.name,
-        price: product.effectivePrice,
-        regularPrice: product.regularPrice > product.effectivePrice
-            ? product.regularPrice
-            : null,
-        image: product.primaryImageUrl ?? product.primaryImage,
-        qty: 1,
+      await handleProductCardAddToCart(
+        context: context,
+        ref: ref,
+        product: product,
       );
-      await ref.read(cartControllerProvider.notifier).addItem(item);
     }
 
     Future<void> onOpenBrand(ProductEntity product) async {
@@ -659,76 +724,103 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
               : RefreshIndicator(
                   color: LexiColors.brandPrimary,
                   onRefresh: _refreshProducts,
-                  child: GridView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      LexiSpacing.md,
-                      0,
-                      LexiSpacing.md,
-                      20,
-                    ),
-                    itemCount: itemCount,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: LexiSpacing.md,
-                          mainAxisSpacing: LexiSpacing.md,
-                          childAspectRatio: 0.51,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns = _resolveProductGridColumns(
+                        constraints.maxWidth,
+                      );
+                      final density = _resolveProductCardDensity(columns);
+
+                      final cartQtyByKey = {
+                        for (final item in cartItems) item.cartKey: item.qty,
+                      };
+
+                      return GridView.builder(
+                        controller: _scrollController,
+                        scrollCacheExtent: const ScrollCacheExtent.pixels(800),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: LexiLayout.scrollPadding(
+                          context,
+                          start: LexiSpacing.md,
+                          top: 0,
+                          end: LexiSpacing.md,
+                          bottom: 20,
                         ),
-                    itemBuilder: (context, index) {
-                      if (index >= state.items.length) {
-                        return const ProductCardSkeleton();
-                      }
-                      final product = state.items[index];
-                      final cKey = '${product.id}';
-                      final cQty =
-                          cartItems
-                              .where((e) => e.cartKey == cKey)
-                              .firstOrNull
-                              ?.qty ??
-                          0;
-                      return ProductCard(
-                        productId: product.id,
-                        heroTag: 'products-grid-${product.id}',
-                        name: product.name,
-                        descriptionSnippet: product.shortDescription.isNotEmpty
-                            ? product.shortDescription
-                            : product.description,
-                        price: CurrencyFormatter.formatAmountOrUnavailable(
-                          product.effectivePrice,
+                        itemCount: itemCount,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                          mainAxisExtent: ProductCard.resolveProductCardExtent(
+                            viewportWidth: constraints.maxWidth,
+                            columns: columns,
+                          ),
                         ),
-                        oldPrice: product.hasDiscount
-                            ? CurrencyFormatter.formatAmount(
-                                product.regularPrice,
-                              )
-                            : null,
-                        imageUrls: product.effectiveCardImages,
-                        rating: product.rating,
-                        reviewsCount: product.reviewsCount,
-                        brandName: product.brandName,
-                        onBrandTap: product.brandName.trim().isNotEmpty
-                            ? () => onOpenBrand(product)
-                            : null,
-                        badgeText: product.hasDiscount
-                            ? '\u062e\u0635\u0645 ${product.discountPercentage}%'
-                            : null,
-                        isWishlisted: wishlistIds.contains(product.id),
-                        canAddToCart:
-                            product.inStock && product.effectivePrice > 0,
-                        cartQty: cQty,
-                        onIncrement: () => ref
-                            .read(cartControllerProvider.notifier)
-                            .increment(cKey),
-                        onDecrement: () => ref
-                            .read(cartControllerProvider.notifier)
-                            .decrement(cKey),
-                        onTap: () => context.push('/product/${product.id}'),
-                        onShare: () => onShareProduct(product),
-                        onComment: () => onCommentProduct(product),
-                        onWishlistToggle: () => onToggleWishlist(product),
-                        onAddToCart: () => onAddProductToCart(product),
-                        saleEndDate: product.saleEndDate,
-                        wishlistCount: product.wishlistCount,
+                        itemBuilder: (context, index) {
+                          if (index >= state.items.length) {
+                            return ProductCardSkeleton(density: density);
+                          }
+                          final product = state.items[index];
+                          final cKey = '${product.id}';
+                          final cQty = product.requiresOptionSelection
+                              ? 0
+                              : cartQtyByKey[cKey] ?? 0;
+                          return RepaintBoundary(
+                            child: ProductCard(
+                              requiresOptionSelection:
+                                  product.requiresOptionSelection,
+                              productId: product.id,
+                              density: density,
+                              heroTag: 'products-grid-${product.id}',
+                              name: product.name,
+                              descriptionSnippet:
+                                  product.shortDescription.isNotEmpty
+                                  ? product.shortDescription
+                                  : product.description,
+                              price:
+                                  CurrencyFormatter.formatAmountOrUnavailable(
+                                    product.effectivePrice,
+                                  ),
+                              oldPrice: product.hasDiscount
+                                  ? CurrencyFormatter.formatAmount(
+                                      product.regularPrice,
+                                    )
+                                  : null,
+                              imageUrls: product.effectiveCardImages,
+                              rating: product.rating,
+                              reviewsCount: product.reviewsCount,
+                              brandName: product.brandName,
+                              onBrandTap: product.brandName.trim().isNotEmpty
+                                  ? () => onOpenBrand(product)
+                                  : null,
+                              badgeText: product.hasDiscount
+                                  ? '\u062e\u0635\u0645 ${product.discountPercentage}%'
+                                  : null,
+                              isWishlisted: wishlistIds.contains(product.id),
+                              canAddToCart:
+                                  product.inStock && product.effectivePrice > 0,
+                              cartQty: cQty,
+                              onIncrement: product.requiresOptionSelection
+                                  ? null
+                                  : () => ref
+                                        .read(cartControllerProvider.notifier)
+                                        .increment(cKey),
+                              onDecrement: product.requiresOptionSelection
+                                  ? null
+                                  : () => ref
+                                        .read(cartControllerProvider.notifier)
+                                        .decrement(cKey),
+                              onTap: () =>
+                                  context.push('/product/${product.id}'),
+                              onShare: () => onShareProduct(product),
+                              onComment: () => onCommentProduct(product),
+                              onWishlistToggle: () => onToggleWishlist(product),
+                              onAddToCart: () => onAddProductToCart(product),
+                              saleEndDate: product.saleEndDate,
+                              wishlistCount: product.wishlistCount,
+                            ),
+                          );
+                        },
                       );
                     },
                   ),
@@ -764,6 +856,3 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
     );
   }
 }
-
-
-

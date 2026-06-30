@@ -1,4 +1,5 @@
 import '../entities/category_entity.dart';
+import '../entities/categories_strip_payload.dart';
 
 /// Domain-layer contract for category data access.
 ///
@@ -9,7 +10,7 @@ abstract class CategoryRepository {
 
   /// Fetches a single category by [id].
   Future<CategoryEntity> getCategoryById(String id, {bool preferCache = true});
+
+  /// Fetches categories strip payload containing settings and items.
+  Future<CategoriesStripPayload> getCategoriesStrip({bool forceRefresh = false});
 }
-
-
-

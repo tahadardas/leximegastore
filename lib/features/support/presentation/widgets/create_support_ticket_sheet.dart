@@ -114,9 +114,7 @@ Future<void> showCreateSupportTicketSheet({
       await LexiAlert.success(context, text: 'تم إنشاء التذكرة بنجاح');
 
       if (!context.mounted) return;
-      context.push(
-        '/support/tickets/$ticketId/chat?token=${Uri.encodeComponent(token)}',
-      );
+      context.push('/support/tickets/$ticketId/chat', extra: token);
     } catch (e) {
       if (!context.mounted) return;
       final message = e is AppFailure
@@ -327,6 +325,3 @@ Future<void> showCreateSupportTicketSheet({
   messageController.dispose();
   focusChain.dispose();
 }
-
-
-

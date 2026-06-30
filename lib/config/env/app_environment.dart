@@ -64,6 +64,3 @@ abstract final class AppEnvironment {
     return '$scheme://$host$portPart$path';
   }
 }
-
-
-

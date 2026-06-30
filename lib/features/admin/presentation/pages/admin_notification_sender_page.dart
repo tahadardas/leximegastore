@@ -1,9 +1,5 @@
-import 'dart:convert';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../shared/ui/lexi_alert.dart';
 
 import '../controllers/admin_notification_controller.dart';
 
@@ -33,12 +29,12 @@ class _AdminNotificationSenderPageState
   String _target = 'broadcast';
   String _audience = 'customer';
   String _type = 'offer';
-  String _defaultOpenMode = 'in_app';
-  String _campaignOpenMode = 'in_app';
+  String _defaultOpenMode = 'home';
+  String _campaignOpenMode = 'home';
   bool _sendPush = true;
   bool _pushEnabled = false;
   bool _settingsHydrated = false;
-  bool _isFetchingJson = false;
+  bool _cooldownActive = false;
 
   @override
   void dispose() {
@@ -105,7 +101,7 @@ class _AdminNotificationSenderPageState
     _defaultImageController.text = (settings['default_image_url'] ?? '')
         .toString();
     _ttlController.text = (settings['ttl_seconds'] ?? 3600).toString();
-    _defaultOpenMode = (settings['default_open_mode'] ?? 'in_app').toString();
+    _defaultOpenMode = (settings['default_open_mode'] ?? 'home').toString();
     _campaignOpenMode = _defaultOpenMode;
     _fcmProjectIdController.text = (settings['fcm_project_id'] ?? '')
         .toString();
@@ -184,20 +180,9 @@ class _AdminNotificationSenderPageState
             const SizedBox(height: 10),
             TextField(
               controller: _fcmServiceAccountPathController,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'FCM Service Account JSON Path',
                 hintText: 'المسار البرمجي لملف مفاتيح Firebase',
-                suffixIcon: IconButton(
-                  icon: _isFetchingJson
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.auto_fix_high),
-                  tooltip: 'جلب وتعبئة تلقائية من الرابط',
-                  onPressed: _isFetchingJson ? null : _fetchAndAutoFillFCM,
-                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -217,6 +202,14 @@ class _AdminNotificationSenderPageState
                       labelText: 'وضع الفتح الافتراضي',
                     ),
                     items: const [
+                      DropdownMenuItem(
+                        value: 'home',
+                        child: Text('الصفحة الرئيسية'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'notifications',
+                        child: Text('صفحة الإشعارات'),
+                      ),
                       DropdownMenuItem(
                         value: 'in_app',
                         child: Text('داخل التطبيق'),
@@ -415,6 +408,14 @@ class _AdminNotificationSenderPageState
                 decoration: const InputDecoration(labelText: 'طريقة الفتح'),
                 items: const [
                   DropdownMenuItem(
+                    value: 'home',
+                    child: Text('الصفحة الرئيسية'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'notifications',
+                    child: Text('صفحة الإشعارات'),
+                  ),
+                  DropdownMenuItem(
                     value: 'in_app',
                     child: Text('داخل التطبيق'),
                   ),
@@ -470,15 +471,21 @@ class _AdminNotificationSenderPageState
               ),
               const SizedBox(height: 8),
               FilledButton.icon(
-                onPressed: state.isLoading ? null : _submitCampaign,
-                icon: state.isLoading
+                onPressed: (state.isLoading || _cooldownActive)
+                    ? null
+                    : _submitCampaign,
+                icon: (state.isLoading || _cooldownActive)
                     ? const SizedBox(
                         height: 18,
                         width: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.send),
-                label: Text(state.isLoading ? 'جارٍ الإرسال...' : 'إرسال الآن'),
+                label: Text(
+                  _cooldownActive
+                      ? 'الرجاء الانتظار...'
+                      : (state.isLoading ? 'جارٍ الإرسال...' : 'إرسال الآن'),
+                ),
               ),
             ],
           ),
@@ -579,57 +586,6 @@ class _AdminNotificationSenderPageState
     );
   }
 
-  Future<void> _fetchAndAutoFillFCM() async {
-    final url = _fcmServiceAccountPathController.text.trim();
-    if (url.isEmpty || !url.startsWith('http')) {
-      LexiAlert.warning(
-        context,
-        text: 'يرجى إدخال رابط (URL) صالح للملف أولاً.',
-      );
-      return;
-    }
-
-    setState(() => _isFetchingJson = true);
-    try {
-      final response = await Dio().get(url);
-      final data = response.data;
-
-      Map<String, dynamic>? jsonMap;
-      if (data is Map<String, dynamic>) {
-        jsonMap = data;
-      } else if (data is String) {
-        jsonMap = jsonDecode(data) as Map<String, dynamic>;
-      }
-
-      if (jsonMap != null && jsonMap.containsKey('project_id')) {
-        final projectId = jsonMap['project_id'].toString();
-        _fcmProjectIdController.text = projectId;
-        if (mounted) {
-          LexiAlert.success(
-            context,
-            text: 'تم جلب معرف المشروع بنجاح: $projectId',
-          );
-        }
-      } else {
-        if (mounted) {
-          LexiAlert.error(context, text: 'الملف لا يحتوي على project_id صالح.');
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        LexiAlert.error(
-          context,
-          text:
-              'فشل جلب الملف. تأكد من صحة الرابط ومن سياسة الـ CORS إن كنت تستخدم الويب.',
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isFetchingJson = false);
-      }
-    }
-  }
-
   Future<void> _saveFirebaseSettings() async {
     final ttl = int.tryParse(_ttlController.text.trim()) ?? 3600;
 
@@ -651,42 +607,116 @@ class _AdminNotificationSenderPageState
   }
 
   Future<void> _submitCampaign() async {
+    if (_cooldownActive) {
+      return;
+    }
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    if ((_campaignOpenMode == 'product' || _campaignOpenMode == 'category') &&
-        int.tryParse(_deepLinkController.text.trim()) == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('عند اختيار منتج/قسم يجب إدخال رقم ID صحيح'),
-        ),
-      );
-      return;
+    String finalOpenMode = _campaignOpenMode;
+    String finalDeepLink = _deepLinkController.text.trim();
+
+    if (finalOpenMode == 'product' || finalOpenMode == 'category') {
+      final parsedId = int.tryParse(finalDeepLink);
+      if (parsedId == null || parsedId <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'عند اختيار منتج/قسم يجب إدخال رقم ID صحيح أكبر من الصفر',
+            ),
+          ),
+        );
+        return;
+      }
+    } else if (finalOpenMode == 'external') {
+      if (!finalDeepLink.startsWith('http://') &&
+          !finalDeepLink.startsWith('https://')) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'عند اختيار رابط خارجي يجب إدخال رابط يبدأ بـ http:// أو https://',
+            ),
+          ),
+        );
+        return;
+      }
+    } else if (finalOpenMode == 'in_app') {
+      if (finalDeepLink.isEmpty) {
+        finalOpenMode = 'home';
+        finalDeepLink = '/';
+      }
+    } else if (finalOpenMode == 'home') {
+      finalDeepLink = '/';
+    } else if (finalOpenMode == 'notifications') {
+      finalDeepLink = '/notifications';
+    } else if (finalOpenMode == 'deals') {
+      finalDeepLink = '/deals';
     }
 
-    await ref
-        .read(adminNotificationControllerProvider.notifier)
-        .sendNotification(
-          target: _target,
-          audience: _audience,
-          titleAr: _titleController.text,
-          bodyAr: _bodyController.text,
-          type: _type,
-          openMode: _campaignOpenMode,
-          sendPush: _sendPush,
-          deepLink: _deepLinkController.text,
-          imageUrl: _imageUrlController.text,
-          userId: int.tryParse(_userIdController.text.trim()),
-          deviceId: _deviceIdController.text,
-        );
+    // Confirmation dialog before sending broadcast campaigns
+    if (_target == 'broadcast' ||
+        _target == 'everyone' ||
+        _target == 'all_admins') {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('تأكيد الإرسال الجماعي'),
+          content: const Text(
+            'سيتم إرسال هذا الإشعار لعدد كبير من المستخدمين. هل تريد المتابعة؟',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('إلغاء'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('نعم، إرسال'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) {
+        return;
+      }
+    }
 
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم إرسال الإشعار وتسجيل الحملة')),
-    );
+    setState(() => _cooldownActive = true);
+
+    try {
+      await ref
+          .read(adminNotificationControllerProvider.notifier)
+          .sendNotification(
+            target: _target,
+            audience: _audience,
+            titleAr: _titleController.text,
+            bodyAr: _bodyController.text,
+            type: _type,
+            openMode: finalOpenMode,
+            sendPush: _sendPush,
+            deepLink: finalDeepLink,
+            imageUrl: _imageUrlController.text,
+            userId: int.tryParse(_userIdController.text.trim()),
+            deviceId: _deviceIdController.text,
+          );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم إرسال الإشعار وتسجيل الحملة')),
+      );
+
+      // Start a 5-second cooldown
+      Future.delayed(const Duration(seconds: 5), () {
+        if (mounted) {
+          setState(() => _cooldownActive = false);
+        }
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _cooldownActive = false);
+      }
+    }
   }
 }
-
-
-

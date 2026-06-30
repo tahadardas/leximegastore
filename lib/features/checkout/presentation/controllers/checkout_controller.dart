@@ -183,7 +183,9 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
           if (cart.appliedCoupon != null) 'coupon': cart.appliedCoupon!.code,
         };
 
-        debugPrint('[Checkout] create-order request prepared');
+        if (kDebugMode) {
+          debugPrint('[Checkout] create-order request prepared');
+        }
 
         final response = await client.post(
           Endpoints.checkoutCreateOrder(),
@@ -328,6 +330,3 @@ final checkoutControllerProvider =
     StateNotifierProvider<CheckoutNotifier, CheckoutState>((ref) {
       return CheckoutNotifier(ref);
     });
-
-
-

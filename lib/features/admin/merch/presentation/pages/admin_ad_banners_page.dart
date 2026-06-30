@@ -331,6 +331,12 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
       ctaText: item.ctaText,
       textColorHex: item.textColorHex,
       badgeColorHex: item.badgeColorHex,
+      showOverlay: item.showOverlay,
+      showTitle: item.showTitle,
+      showSubtitle: item.showSubtitle,
+      showCta: item.showCta,
+      showBadge: item.showBadge,
+      showScrim: item.showScrim,
     );
   }
 
@@ -460,6 +466,27 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                             color: item.isActive
                                 ? LexiColors.success
                                 : LexiColors.neutral700,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: item.showOverlay
+                              ? LexiColors.primaryYellow.withValues(alpha: 0.18)
+                              : LexiColors.neutral300.withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          item.showOverlay
+                              ? '\u0646\u0635 \u0638\u0627\u0647\u0631'
+                              : '\u0635\u0648\u0631\u0629 \u0641\u0642\u0637',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -634,6 +661,12 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
     );
 
     var isActive = initial?.isActive ?? true;
+    var showOverlay = initial?.showOverlay ?? true;
+    var showTitle = initial?.showTitle ?? true;
+    var showSubtitle = initial?.showSubtitle ?? true;
+    var showCta = initial?.showCta ?? true;
+    var showBadge = initial?.showBadge ?? true;
+    var showScrim = initial?.showScrim ?? true;
     String? validationError;
 
     final result = await showModalBottomSheet<AdminAdBanner>(
@@ -782,6 +815,65 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        value: showOverlay,
+                        onChanged: (v) => setModalState(() => showOverlay = v),
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          '\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0646\u0635\u0648\u0635 \u0641\u0648\u0642 \u0627\u0644\u0628\u0627\u0646\u0631',
+                        ),
+                      ),
+                      SwitchListTile(
+                        value: showTitle,
+                        onChanged: showOverlay
+                            ? (v) => setModalState(() => showTitle = v)
+                            : null,
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          '\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0639\u0646\u0648\u0627\u0646',
+                        ),
+                      ),
+                      SwitchListTile(
+                        value: showSubtitle,
+                        onChanged: showOverlay
+                            ? (v) => setModalState(() => showSubtitle = v)
+                            : null,
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          '\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0648\u0635\u0641',
+                        ),
+                      ),
+                      SwitchListTile(
+                        value: showCta,
+                        onChanged: showOverlay
+                            ? (v) => setModalState(() => showCta = v)
+                            : null,
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          '\u0625\u0638\u0647\u0627\u0631 \u0632\u0631 \u062a\u0633\u0648\u0642 \u0627\u0644\u0622\u0646',
+                        ),
+                      ),
+                      SwitchListTile(
+                        value: showBadge,
+                        onChanged: showOverlay
+                            ? (v) => setModalState(() => showBadge = v)
+                            : null,
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          '\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0634\u0627\u0631\u0629',
+                        ),
+                      ),
+                      SwitchListTile(
+                        value: showScrim,
+                        onChanged: showOverlay
+                            ? (v) => setModalState(() => showScrim = v)
+                            : null,
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          '\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u062a\u0639\u062a\u064a\u0645 \u0641\u0648\u0642 \u0627\u0644\u0635\u0648\u0631\u0629',
+                        ),
+                      ),
                       SwitchListTile(
                         value: isActive,
                         onChanged: (v) => setModalState(() => isActive = v),
@@ -846,6 +938,12 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                                     ),
                                     isActive: isActive,
                                     sortOrder: initial?.sortOrder ?? 0,
+                                    showOverlay: showOverlay,
+                                    showTitle: showTitle,
+                                    showSubtitle: showSubtitle,
+                                    showCta: showCta,
+                                    showBadge: showBadge,
+                                    showScrim: showScrim,
                                   ),
                                 );
                               },
@@ -1077,6 +1175,3 @@ class _StudioTopPanel extends StatelessWidget {
     );
   }
 }
-
-
-

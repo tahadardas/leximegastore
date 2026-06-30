@@ -72,6 +72,20 @@ class Lexi_Routes_Checkout
             return Lexi_Security::error('missing_fields', 'يرجى إكمال بيانات الطلب قبل المتابعة.', 422);
         }
 
+        if (Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH === $method) {
+            $shamcash_enabled = 'yes' === (string) get_option('lexi_shamcash_enabled', 'yes');
+            $shamcash_qr = trim((string) get_option('lexi_shamcash_qr_value', ''));
+            $shamcash_barcode = trim((string) get_option('lexi_shamcash_barcode_value', ''));
+
+            if (!$shamcash_enabled || '' === $shamcash_qr || '' === $shamcash_barcode) {
+                return Lexi_Security::error(
+                    'payment_not_configured',
+                    'طريقة الدفع شام كاش غير متاحة حالياً لأن إعداداتها غير مكتملة.',
+                    503
+                );
+            }
+        }
+
         $city = Lexi_Shipping_Cities::get_by_id($city_id);
         if (!$city || !(bool) ($city['is_active'] ?? false)) {
             return Lexi_Security::error('invalid_city', 'مدينة الشحن غير متاحة حالياً.', 422);
@@ -113,6 +127,7 @@ class Lexi_Routes_Checkout
             foreach ($prepared_items as $line) {
                 $order->add_product($line['product'], (int) $line['qty']);
             }
+            $subtotal_before_discount = self::prepared_items_subtotal($prepared_items);
 
             $customer_id = is_user_logged_in() ? get_current_user_id() : 0;
             if ($customer_id > 0) {
@@ -142,10 +157,7 @@ class Lexi_Routes_Checkout
 
             $shipping_item = new WC_Order_Item_Shipping();
             $shipping_item->set_method_title('شحن إلى ' . (string) $city['name']);
-            $shipping_item->set_method_id('lexi_city_shipping');
-            $shipping_item->set_total((float) $city['price']);
-            $shipping_item->set_total((float) $city['price']);
-            $order->add_item($shipping_item);
+            $shipping_item->set_method_id('lexi_city_shipping_removed_before_coupon');
 
             // Apply Coupon
             $coupon_code = sanitize_text_field((string) ($body['coupon'] ?? ''));
@@ -188,6 +200,19 @@ class Lexi_Routes_Checkout
                 $order->set_payment_method_title('شام كاش');
             }
 
+            $order->calculate_totals(false);
+            $subtotal_after_discount = max(0.0, $subtotal_before_discount - (float) $order->get_discount_total());
+            $shipping_rule = Lexi_Shipping_Settings::evaluate(
+                (float) $city['price'],
+                $subtotal_before_discount,
+                $subtotal_after_discount
+            );
+            $shipping_item = new WC_Order_Item_Shipping();
+            $shipping_item->set_method_title('Shipping to ' . (string) $city['name']);
+            $shipping_item->set_method_id('lexi_city_shipping');
+            $shipping_item->set_total((float) $shipping_rule['rate']);
+            $order->add_item($shipping_item);
+
             $order->update_meta_data('_lexi_phone', $phone);
             if ('' !== $device_token) {
                 $order->update_meta_data('_lexi_device_token', $device_token);
@@ -195,7 +220,11 @@ class Lexi_Routes_Checkout
             $order->update_meta_data('_lexi_payment_method', $method);
             $order->update_meta_data('_lexi_city_id', (int) $city_id);
             $order->update_meta_data('_lexi_city_name', (string) $city['name']);
-            $order->update_meta_data('_lexi_shipping_price', (float) $city['price']);
+            $order->update_meta_data('_lexi_shipping_price', (float) $shipping_rule['rate']);
+            $order->update_meta_data('_lexi_free_shipping_applied', (bool) $shipping_rule['free_shipping_applied'] ? 'yes' : 'no');
+            $order->update_meta_data('_lexi_free_shipping_threshold', (float) $shipping_rule['free_shipping_threshold']);
+            $order->update_meta_data('_lexi_shipping_price_original', (float) $shipping_rule['original_rate']);
+            $order->update_meta_data('_lexi_shipping_price_final', (float) $shipping_rule['rate']);
 
             // Backward compatibility for previous app/admin screens.
             $order->update_meta_data('_lexi_shipping_city_id', (int) $city_id);
@@ -353,9 +382,31 @@ class Lexi_Routes_Checkout
                 return Lexi_Security::error('invalid_items', 'أحد المنتجات غير صالح.', 422);
             }
 
-            $product = $variation_id > 0 ? wc_get_product($variation_id) : wc_get_product($product_id);
-            if (!$product || !($product instanceof WC_Product)) {
+            $parent_product = wc_get_product($product_id);
+            if (!$parent_product || !($parent_product instanceof WC_Product)) {
                 return Lexi_Security::error('invalid_items', 'أحد المنتجات غير متاح حالياً.', 422);
+            }
+
+            if ($parent_product->is_type('variable') && $variation_id <= 0) {
+                return Lexi_Security::error(
+                    'variation_required',
+                    'يرجى اختيار النوع قبل إضافة المنتج إلى السلة.',
+                    422
+                );
+            }
+
+            $product = $parent_product;
+            if ($variation_id > 0) {
+                $variation = wc_get_product($variation_id);
+                if (!$variation || !($variation instanceof WC_Product) || !$variation->is_type('variation')) {
+                    return Lexi_Security::error('invalid_variation', 'الخيار المحدد غير صالح.', 422);
+                }
+
+                if ((int) $variation->get_parent_id() !== $product_id) {
+                    return Lexi_Security::error('invalid_variation', 'الخيار المحدد لا يتبع هذا المنتج.', 422);
+                }
+
+                $product = $variation;
             }
 
             if (!$product->is_in_stock()) {
@@ -384,6 +435,19 @@ class Lexi_Routes_Checkout
         }
 
         return $prepared;
+    }
+
+    private static function prepared_items_subtotal(array $prepared_items): float
+    {
+        $subtotal = 0.0;
+        foreach ($prepared_items as $line) {
+            if (!is_array($line) || empty($line['product']) || !($line['product'] instanceof WC_Product)) {
+                continue;
+            }
+            $subtotal += max(0.0, (float) $line['product']->get_price()) * max(1, (int) ($line['qty'] ?? 1));
+        }
+
+        return $subtotal;
     }
 
     /**

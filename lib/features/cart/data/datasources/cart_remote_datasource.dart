@@ -102,6 +102,3 @@ class CartRemoteDatasource {
     return code.isEmpty ? 'coupon_error' : code;
   }
 }
-
-
-

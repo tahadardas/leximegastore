@@ -86,7 +86,6 @@ abstract final class EndpointAuthPolicy {
     '/lexi/v1/search',
     '/lexi/v1/home/',
     '/lexi/v1/shipping/',
-    '/lexi/v1/payment-settings',
     '/lexi/v1/payments/shamcash/config',
     '/lexi/v1/checkout/guest',
     '/lexi/v1/checkout/create-order',
@@ -95,6 +94,3 @@ abstract final class EndpointAuthPolicy {
     '/lexi/v1/ai/',
   ];
 }
-
-
-

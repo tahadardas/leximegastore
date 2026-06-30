@@ -75,6 +75,3 @@ class CartRepositoryImpl implements CartRepository {
     return _remoteDatasource.validateCoupon(code, total, items);
   }
 }
-
-
-

@@ -99,6 +99,3 @@ class ShippingCitySelector extends ConsumerWidget {
     );
   }
 }
-
-
-

@@ -156,6 +156,3 @@ class _TicketListTile extends StatelessWidget {
     }
   }
 }
-
-
-

@@ -192,7 +192,8 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                                 child: ListTile(
                                   onTap: () {
                                     context.push(
-                                      '/support/tickets/${ticket.ticketId}/chat?token=${Uri.encodeComponent(ticket.chatToken)}',
+                                      '/support/tickets/${ticket.ticketId}/chat',
+                                      extra: ticket.chatToken,
                                     );
                                   },
                                   title: Text(
@@ -245,10 +246,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                                         },
                                         icon: const Icon(Icons.share_outlined),
                                       ),
-                                      const Icon(
-                                        Icons.chevron_left,
-                                        size: 14,
-                                      ),
+                                      const Icon(Icons.chevron_left, size: 14),
                                     ],
                                   ),
                                 ),
@@ -319,11 +317,7 @@ class _EmptySupportTickets extends StatelessWidget {
       children: [
         const SizedBox(height: 120),
         const Center(
-          child: Icon(
-            Icons.inbox,
-            size: 40,
-            color: LexiColors.neutral500,
-          ),
+          child: Icon(Icons.inbox, size: 40, color: LexiColors.neutral500),
         ),
         const SizedBox(height: LexiSpacing.sm),
         Center(child: Text('لا توجد تذاكر بعد', style: LexiTypography.labelLg)),
@@ -348,6 +342,3 @@ class _EmptySupportTickets extends StatelessWidget {
     );
   }
 }
-
-
-

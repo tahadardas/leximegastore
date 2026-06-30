@@ -326,6 +326,19 @@ class Lexi_Push
      */
     public static function send_push_for_target(array $payload): array
     {
+        $type_tmp = sanitize_text_field((string) ($payload['type'] ?? 'manual'));
+        if (in_array($type_tmp, array('quick_offers_updated', 'home_sections_updated', 'brands_updated', 'home_categories_strip_updated'), true)) {
+            $payload['data_only'] = true;
+            $payload['title_ar'] = '';
+            $payload['body_ar'] = '';
+            if (!isset($payload['extra_data']) || !is_array($payload['extra_data'])) {
+                $payload['extra_data'] = array();
+            }
+            $payload['extra_data']['type'] = $type_tmp;
+            $payload['extra_data']['silent'] = '1';
+            $payload['extra_data']['display'] = '0';
+        }
+
         $title_ar = self::normalize_text((string) ($payload['title_ar'] ?? ''));
         $body_ar = self::normalize_text((string) ($payload['body_ar'] ?? ''));
         $target = sanitize_text_field((string) ($payload['target'] ?? 'broadcast'));
@@ -610,6 +623,20 @@ class Lexi_Push
             'total_pages' => max(1, (int) ceil($total / $per_page)),
         );
     }
+
+    /**
+     * Delete a campaign by ID.
+     *
+     * @param int $id
+     * @return bool
+     */
+    public static function delete_campaign(int $id): bool
+    {
+        global $wpdb;
+        $table = self::campaigns_table();
+        return (bool) $wpdb->delete($table, array('id' => $id), array('%d'));
+    }
+
 
     /**
      * @return array<int,string>
