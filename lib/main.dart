@@ -84,7 +84,13 @@ Future<void> main() async {
   // A plain Dio is intentional here: AuthService only handles pre-auth
   // endpoints (login, register, token refresh) that don't need JWT injection
   // or retry logic. All post-auth API calls go through DioClient (Riverpod).
-  final dio = Dio();
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 12),
+      sendTimeout: const Duration(seconds: 12),
+      receiveTimeout: const Duration(seconds: 25),
+    ),
+  );
   dio.interceptors.add(NetworkLoggingInterceptor());
   const storage = FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
@@ -109,8 +115,6 @@ Future<void> main() async {
     appSession: appSession,
     authSessionController: authSessionController,
   );
-  await appBootService.boot();
-
   runApp(
     ProviderScope(
       overrides: [
@@ -125,4 +129,8 @@ Future<void> main() async {
       child: const LexiMegaStoreApp(),
     ),
   );
+
+  // Session validation may perform network requests. Start it only after the
+  // widget tree is attached so a slow backend cannot delay the first frame.
+  unawaited(appBootService.boot());
 }

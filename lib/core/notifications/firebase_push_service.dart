@@ -36,6 +36,8 @@ import '../../core/cache/cache_policy.dart';
 import '../../core/cache/cache_store.dart';
 import 'device_token_store.dart';
 import 'notification_contract.dart';
+import 'apple_push_token_gate.dart';
+import 'local_notification_configuration.dart';
 
 const _kCourierSoundResource = 'courier_assignment_ringtone';
 const _kPendingNotificationResponsesPrefsKey =
@@ -201,19 +203,16 @@ Future<void> _ensureLocalNotificationsInitialized() async {
   if (_localNotificationsInitialized) {
     return;
   }
-  _localNotificationsInitialized = true;
-
-  const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-  const initSettings = InitializationSettings(android: androidSettings);
 
   await _localNotificationsPlugin.initialize(
-    initSettings,
+    localNotificationsInitializationSettings,
     onDidReceiveNotificationResponse: (response) {
       _notificationResponseController.add(response);
     },
     onDidReceiveBackgroundNotificationResponse:
         onDidReceiveBackgroundNotificationResponse,
   );
+  _localNotificationsInitialized = true;
 
   final androidImplementation = _localNotificationsPlugin
       .resolvePlatformSpecificImplementation<
@@ -309,6 +308,7 @@ Future<void> _showCustomerLocalNotification({
       visibility: NotificationVisibility.private,
       playSound: true,
     ),
+    iOS: customerDarwinNotificationDetails,
   );
 
   await _localNotificationsPlugin.show(
@@ -355,6 +355,7 @@ Future<void> _showCourierAssignmentLocalNotification({
         ),
       ],
     ),
+    iOS: courierDarwinNotificationDetails,
   );
 
   final safeOrderId = payload.orderId > 0
@@ -474,7 +475,7 @@ class FirebasePushService {
     }
 
     try {
-      final token = await messaging.getToken();
+      final token = await _getFcmTokenWhenPlatformReady(messaging);
       if ((token ?? '').trim().isNotEmpty) {
         final safeToken = token!.trim();
         AppLogger.info('FCM token acquired');
@@ -573,7 +574,9 @@ class FirebasePushService {
     }
 
     try {
-      final token = await FirebaseMessaging.instance.getToken();
+      final token = await _getFcmTokenWhenPlatformReady(
+        FirebaseMessaging.instance,
+      );
       if ((token ?? '').trim().isNotEmpty) {
         await _registerToken(token!.trim());
       }
@@ -834,7 +837,9 @@ class FirebasePushService {
 
   Future<void> _syncTokenOnAuthChange() async {
     try {
-      final token = await FirebaseMessaging.instance.getToken();
+      final token = await _getFcmTokenWhenPlatformReady(
+        FirebaseMessaging.instance,
+      );
       if (token != null) {
         await _registerToken(token);
       }
@@ -941,6 +946,24 @@ class FirebasePushService {
     } catch (error, stackTrace) {
       await AppLogger.error('Registering FCM token failed', error, stackTrace);
     }
+  }
+
+  Future<String?> _getFcmTokenWhenPlatformReady(
+    FirebaseMessaging messaging,
+  ) async {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final apnsReady = await waitForApplePushToken(
+        readToken: messaging.getAPNSToken,
+      );
+      if (!apnsReady) {
+        AppLogger.warn(
+          'APNs token is not available yet; FCM registration will retry on token refresh.',
+        );
+        return null;
+      }
+    }
+
+    return messaging.getToken();
   }
 
   Future<void> _registerTokenAtEndpoint({
