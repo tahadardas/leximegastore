@@ -14,7 +14,7 @@ defined('ABSPATH') || exit;
 class Lexi_iOS_App_Links
 {
     private const OPTION_APP_IDS = 'lexi_ios_universal_links_app_ids';
-    private const DEFAULT_APP_ID = 'TEAMID.com.leximegastore.leximegastore';
+    private const DEFAULT_APP_ID = '8UUSUNUJ5G.com.exa.lexiMegaStore';
 
     public static function init(): void
     {

@@ -12,6 +12,9 @@ class Lexi_Plugin
     private const HOOK_DAILY_SHAMCASH_CLEANUP = 'lexi_daily_cleanup_shamcash';
     private const HOOK_ASSIGNMENT_TTL_CLEANUP = 'lexi_assignment_ttl_cleanup';
     private const HOOK_QUICK_OFFERS_EXPIRE = 'lexi_quick_offers_expire';
+    private const HOOK_PRODUCT_MERCH_REFRESH = 'lexi_process_product_merchandising_change';
+    private const OPTION_PENDING_PRODUCT_CHANGES = 'lexi_pending_product_merch_changes';
+    private const PRODUCT_REFRESH_DEBOUNCE_SECONDS = 5;
     private const OPTION_SHAMCASH_METHOD_MIGRATION = 'lexi_shamcash_method_migrated_v1';
     private const ORDER_EVENTS_META_BOX_ID = 'lexi_order_events_audit';
 
@@ -20,6 +23,11 @@ class Lexi_Plugin
 
     /** @var array<string,bool> */
     private static array $request_cache_invalidations = array();
+
+    private static bool $notification_hooks_initialized = false;
+    private static bool $intel_hooks_initialized = false;
+    private static bool $share_links_initialized = false;
+    private static bool $invoice_verify_initialized = false;
 
     /**
      * Singleton accessor.
@@ -31,6 +39,65 @@ class Lexi_Plugin
         }
 
         return self::$instance;
+    }
+
+    /**
+     * Register order lifecycle hooks that create and dispatch notifications.
+     *
+     * This is intentionally explicit because the main bootstrap calls it on
+     * every non-media request. The guard prevents duplicate callbacks if a
+     * third-party integration initializes the plugin more than once.
+     */
+    public function init_notifications_hooks(): void
+    {
+        if (self::$notification_hooks_initialized) {
+            return;
+        }
+
+        self::$notification_hooks_initialized = true;
+        Lexi_Notification_Hooks::init();
+    }
+
+    /**
+     * Register purchase intelligence hooks that were previously initialized
+     * by the legacy all-in-one bootstrap.
+     */
+    public function init_intel_hooks(): void
+    {
+        if (self::$intel_hooks_initialized) {
+            return;
+        }
+
+        self::$intel_hooks_initialized = true;
+        Lexi_Intel::init();
+    }
+
+    /**
+     * Register public share links and mobile app association endpoints.
+     */
+    public function init_share_links(): void
+    {
+        if (self::$share_links_initialized) {
+            return;
+        }
+
+        self::$share_links_initialized = true;
+        Lexi_Share_Links::init();
+        Lexi_Android_App_Links::init();
+        Lexi_iOS_App_Links::init();
+    }
+
+    /**
+     * Register public invoice verification and its admin settings.
+     */
+    public function init_invoice_verify(): void
+    {
+        if (self::$invoice_verify_initialized) {
+            return;
+        }
+
+        self::$invoice_verify_initialized = true;
+        Lexi_Invoice_Verify::init();
     }
 
     private static function should_skip_request_cache_invalidation(string $scope, int $term_id): bool
@@ -88,8 +155,19 @@ class Lexi_Plugin
         add_action('admin_menu', array($this, 'register_admin_dashboard_menu'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_dashboard_assets'));
 
-        add_action('save_post_product', array($this, 'invalidate_merchandising_cache'), 20);
-        add_action('woocommerce_update_product', array($this, 'invalidate_merchandising_cache'), 20);
+        add_action('save_post_product', array($this, 'invalidate_merchandising_cache'), 20, 3);
+        add_action('woocommerce_new_product', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action('woocommerce_update_product', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action('woocommerce_delete_product', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action('woocommerce_trash_product', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action('woocommerce_untrash_product', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action('woocommerce_update_product_variation', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action('woocommerce_product_set_stock', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action('woocommerce_variation_set_stock', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action('trashed_post', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action('untrashed_post', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action('before_delete_post', array($this, 'invalidate_merchandising_cache'), 20, 1);
+        add_action(self::HOOK_PRODUCT_MERCH_REFRESH, array($this, 'process_deferred_product_merchandising_refresh'));
         add_action('created_product_cat', array($this, 'invalidate_category_ordering_cache'), 20);
         add_action('edited_product_cat', array($this, 'invalidate_category_ordering_cache'), 20);
         add_action('delete_product_cat', array($this, 'invalidate_category_ordering_cache'), 20);
@@ -136,9 +214,175 @@ class Lexi_Plugin
      */
     public function invalidate_merchandising_cache(...$args): void
     {
-        if (class_exists('Lexi_Merch')) {
-            Lexi_Merch::invalidate_products_list_cache();
+        if (!class_exists('Lexi_Merch') || $this->is_ignored_product_save()) {
+            return;
         }
+
+        $product_id = $this->resolve_changed_product_id($args);
+        if ($product_id <= 0) {
+            return;
+        }
+
+        if (self::should_skip_request_cache_invalidation('product', $product_id)) {
+            return;
+        }
+
+        $hook = current_filter() ?: 'unknown';
+        Lexi_Merch::mark_products_list_cache_dirty($product_id, (string) $hook);
+        $this->remember_pending_product_change($product_id, (string) $hook);
+        $this->schedule_product_merchandising_refresh();
+    }
+
+    /**
+     * Process debounced product cache cleanup and FCM outside the WooCommerce save request.
+     */
+    public function process_deferred_product_merchandising_refresh(): void
+    {
+        $started_at = microtime(true);
+        $lock_key = 'lexi_product_merch_refresh_lock';
+        if ((int) get_transient($lock_key) === 1) {
+            $this->schedule_product_merchandising_refresh();
+            return;
+        }
+
+        set_transient($lock_key, 1, 2 * MINUTE_IN_SECONDS);
+
+        try {
+            $pending = get_option(self::OPTION_PENDING_PRODUCT_CHANGES, array());
+            delete_option(self::OPTION_PENDING_PRODUCT_CHANGES);
+
+            if (!class_exists('Lexi_Merch')) {
+                return;
+            }
+
+            $result = Lexi_Merch::process_deferred_products_list_cache_refresh(is_array($pending) ? $pending : array());
+            self::log_performance('product_refresh_processed', array(
+                'duration_ms' => (int) round((microtime(true) - $started_at) * 1000),
+                'products_count' => (int) ($result['products_count'] ?? 0),
+                'deleted_prefixes' => (int) ($result['deleted_prefixes'] ?? 0),
+                'push_status' => (string) ($result['push_status'] ?? ''),
+            ));
+        } catch (Throwable $e) {
+            self::log_performance('product_refresh_failed', array(
+                'error' => $e->getMessage(),
+            ));
+        } finally {
+            delete_transient($lock_key);
+        }
+    }
+
+    private function is_ignored_product_save(): bool
+    {
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<int,mixed> $args
+     */
+    private function resolve_changed_product_id(array $args): int
+    {
+        $candidate = $args[0] ?? 0;
+
+        if ($candidate instanceof WC_Product) {
+            $product_id = (int) $candidate->get_id();
+        } elseif ($candidate instanceof WP_Post) {
+            $product_id = (int) $candidate->ID;
+        } else {
+            $product_id = absint((int) $candidate);
+        }
+
+        if ($product_id <= 0) {
+            return 0;
+        }
+
+        if (function_exists('wp_is_post_autosave') && wp_is_post_autosave($product_id)) {
+            return 0;
+        }
+        if (function_exists('wp_is_post_revision') && wp_is_post_revision($product_id)) {
+            return 0;
+        }
+
+        $post_type = get_post_type($product_id);
+        if ('product_variation' === $post_type) {
+            $parent_id = (int) wp_get_post_parent_id($product_id);
+            return $parent_id > 0 ? $parent_id : $product_id;
+        }
+
+        if ('product' !== $post_type) {
+            return 0;
+        }
+
+        return $product_id;
+    }
+
+    private function remember_pending_product_change(int $product_id, string $hook): void
+    {
+        $now = time();
+        $pending = get_option(self::OPTION_PENDING_PRODUCT_CHANGES, array());
+        if (!is_array($pending)) {
+            $pending = array();
+        }
+
+        $products = isset($pending['products']) && is_array($pending['products']) ? $pending['products'] : array();
+        $product_key = (string) $product_id;
+        $entry = isset($products[$product_key]) && is_array($products[$product_key]) ? $products[$product_key] : array();
+        $hooks = isset($entry['hooks']) && is_array($entry['hooks']) ? $entry['hooks'] : array();
+        $hooks[$hook] = true;
+
+        $products[$product_key] = array(
+            'product_id' => $product_id,
+            'hooks' => array_keys($hooks),
+            'first_seen' => (int) ($entry['first_seen'] ?? $now),
+            'last_seen' => $now,
+        );
+
+        $pending['products'] = $products;
+        $pending['last_seen'] = $now;
+
+        update_option(self::OPTION_PENDING_PRODUCT_CHANGES, $pending, false);
+    }
+
+    private function schedule_product_merchandising_refresh(): void
+    {
+        $run_at = time() + self::PRODUCT_REFRESH_DEBOUNCE_SECONDS;
+
+        if (function_exists('as_next_scheduled_action')) {
+            $next = as_next_scheduled_action(self::HOOK_PRODUCT_MERCH_REFRESH, array(), 'lexi');
+            if ($next) {
+                return;
+            }
+        }
+
+        if (function_exists('as_schedule_single_action')) {
+            as_schedule_single_action($run_at, self::HOOK_PRODUCT_MERCH_REFRESH, array(), 'lexi');
+            return;
+        }
+
+        if (function_exists('as_enqueue_async_action')) {
+            as_enqueue_async_action(self::HOOK_PRODUCT_MERCH_REFRESH, array(), 'lexi');
+            return;
+        }
+
+        if (!wp_next_scheduled(self::HOOK_PRODUCT_MERCH_REFRESH)) {
+            wp_schedule_single_event($run_at, self::HOOK_PRODUCT_MERCH_REFRESH);
+        }
+    }
+
+    /**
+     * @param array<string,mixed> $context
+     */
+    private static function log_performance(string $event, array $context = array()): void
+    {
+        if (!(defined('LEXI_PERFORMANCE_LOG') && LEXI_PERFORMANCE_LOG)) {
+            return;
+        }
+
+        $context['event'] = $event;
+        error_log('[Lexi Performance] ' . wp_json_encode($context, JSON_UNESCAPED_UNICODE));
     }
 
     /**

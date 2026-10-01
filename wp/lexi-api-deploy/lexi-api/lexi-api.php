@@ -3,7 +3,7 @@
  * Plugin Name:       Lexi API
  * Plugin URI:        https://lexistore.sy/
  * Description:       REST API endpoints for the Lexi Mega Store Flutter mobile application. Provides guest checkout, ShamCash payments, shipping cities, invoices, and admin management.
- * Version:           1.3.21
+ * Version:           1.3.23
  * Author:            Lexi Dev Team
  * Author URI:        https://lexistore.sy/
  * License:           GPL-2.0+
@@ -18,7 +18,7 @@
 defined('ABSPATH') || die('TESTING_IF_THIS_IS_LIVE');
 
 /* ── Constants ────────────────────────────────────────────── */
-define('LEXI_API_VERSION', '1.3.21');
+define('LEXI_API_VERSION', '1.3.23');
 define('LEXI_API_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LEXI_API_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LEXI_API_NAMESPACE', 'lexi/v1');
@@ -66,6 +66,7 @@ function lexi_api_get_required_files()
 		'includes/class-push.php',
 		'includes/class-notification-hooks.php',
 		'includes/class-invoices.php',
+		'includes/class-order-pdf-whatsapp.php',
 		'includes/class-invoice-verify.php',
 		'includes/class-delivery-audit.php',
 		'includes/class-order-events.php',
@@ -199,6 +200,7 @@ function lexi_api_deactivate()
 	wp_clear_scheduled_hook('lexi_daily_cleanup_shamcash');
 	wp_clear_scheduled_hook('lexi_assignment_ttl_cleanup');
 	wp_clear_scheduled_hook('lexi_quick_offers_expire');
+	wp_clear_scheduled_hook('lexi_order_pdf_cleanup');
 }
 
 /* ── HPOS Compatibility ───────────────────────────────────── */
@@ -490,6 +492,7 @@ function lexi_api_is_frontend_share_link_request(): bool
 	$parts = lexi_api_current_request_path_parts();
 	return !is_admin() && (
 		(bool) preg_match('#/(?:index\.php/)?s/[^/]+/[^/]+/?$#', $parts['request_uri_path']) ||
+		(bool) preg_match('#/(?:index\.php/)?product/[0-9]+/?$#', $parts['request_uri_path']) ||
 		false !== strpos($parts['request_uri_path'], '/invoice/verify/') ||
 		false !== strpos($parts['request_uri_path'], '/.well-known/') ||
 		(bool) preg_match('#/apple-app-site-association$#', $parts['request_uri_path'])
@@ -646,6 +649,9 @@ function lexi_api_init()
 	if (method_exists($plugin, 'init_notifications_hooks')) {
 		$plugin->init_notifications_hooks();
 	}
+	if (method_exists($plugin, 'init_intel_hooks')) {
+		$plugin->init_intel_hooks();
+	}
 
 	if ($is_lexi_rest) {
 		add_action('rest_api_init', 'lexi_api_cors_headers', 15);
@@ -664,6 +670,7 @@ function lexi_api_init()
 			$plugin->init_invoice_verify();
 		}
 		Lexi_Settings::init();
+		Lexi_Order_PDF_WhatsApp::init();
 	}
 
 	if ($is_product_category) {

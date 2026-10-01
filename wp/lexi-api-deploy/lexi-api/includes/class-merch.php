@@ -2919,7 +2919,62 @@ class Lexi_Merch
      */
     public static function invalidate_products_list_cache(): void
     {
+        self::delete_products_list_transients();
+
+        delete_transient('lexi_home_sections');
+        delete_transient('lexi_product_discovery_tabs');
+        delete_transient('lexi_home_payload');
+
+        self::bump_home_version();
+    }
+
+    /**
+     * Lightweight product-change path used inside WooCommerce save hooks.
+     */
+    public static function mark_products_list_cache_dirty(int $product_id = 0, string $source_hook = ''): void
+    {
+        self::bump_home_version(false);
+
+        if (defined('LEXI_PERFORMANCE_LOG') && LEXI_PERFORMANCE_LOG) {
+            error_log(sprintf(
+                '[Lexi Performance] event=product_cache_marked_dirty product_id=%d hook=%s',
+                max(0, $product_id),
+                sanitize_key($source_hook)
+            ));
+        }
+    }
+
+    /**
+     * Run expensive product-list cleanup and silent FCM after the save request.
+     *
+     * @param array<string,mixed> $pending
+     * @return array<string,mixed>
+     */
+    public static function process_deferred_products_list_cache_refresh(array $pending = array()): array
+    {
+        $started_at = microtime(true);
+        $deleted_prefixes = self::delete_products_list_transients();
+
+        delete_transient('lexi_home_sections');
+        delete_transient('lexi_product_discovery_tabs');
+        delete_transient('lexi_home_payload');
+
+        $push = self::maybe_send_fcm_home_update();
+        $products = isset($pending['products']) && is_array($pending['products']) ? $pending['products'] : array();
+
+        return array(
+            'products_count' => count($products),
+            'deleted_prefixes' => $deleted_prefixes,
+            'push_status' => (string) ($push['provider_status'] ?? 'skipped'),
+            'duration_ms' => (int) round((microtime(true) - $started_at) * 1000),
+        );
+    }
+
+    private static function delete_products_list_transients(): int
+    {
         $prefixes = array(
+            '_transient_lexi_products_list_v5_',
+            '_transient_timeout_lexi_products_list_v5_',
             '_transient_lexi_products_list_v4_',
             '_transient_timeout_lexi_products_list_v4_',
             '_transient_lexi_products_list_v3_',
@@ -2936,29 +2991,21 @@ class Lexi_Merch
             '_transient_timeout_lexi_home_payload_',
         );
 
-        self::delete_transients_with_prefixes($prefixes);
-
-        delete_transient('lexi_home_sections');
-        delete_transient('lexi_product_discovery_tabs');
-        delete_transient('lexi_home_payload');
-
-        self::bump_home_version();
-
-        if (function_exists('wp_using_ext_object_cache') && wp_using_ext_object_cache()) {
-            wp_cache_flush();
-        }
+        return self::delete_transients_with_prefixes($prefixes);
     }
 
     /**
      * Bump home content version and send update notification.
      */
-    public static function bump_home_version(): void
+    public static function bump_home_version(bool $send_notification = true): void
     {
         $old_version = (int) get_option('lexi_home_content_version', 1);
-        update_option('lexi_home_content_version', $old_version + 1);
-        update_option('lexi_home_content_version_time', time());
+        update_option('lexi_home_content_version', $old_version + 1, false);
+        update_option('lexi_home_content_version_time', time(), false);
 
-        self::maybe_send_fcm_home_update();
+        if ($send_notification) {
+            self::maybe_send_fcm_home_update();
+        }
     }
 
     /**
@@ -2990,9 +3037,10 @@ class Lexi_Merch
     /**
      * @param array<int, string> $prefixes
      */
-    private static function delete_transients_with_prefixes(array $prefixes): void
+    private static function delete_transients_with_prefixes(array $prefixes): int
     {
         global $wpdb;
+        $deleted = 0;
 
         foreach ($prefixes as $prefix) {
             $safe_prefix = trim((string) $prefix);
@@ -3001,13 +3049,18 @@ class Lexi_Merch
             }
 
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-            $wpdb->query(
+            $affected = $wpdb->query(
                 $wpdb->prepare(
                     "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
                     $wpdb->esc_like($safe_prefix) . '%'
                 )
             );
+            if (is_int($affected) && $affected > 0) {
+                $deleted += $affected;
+            }
         }
+
+        return $deleted;
     }
 
     /**
@@ -3356,10 +3409,10 @@ class Lexi_Merch
         return $result;
     }
 
-    public static function maybe_send_fcm_home_update(): void
+    public static function maybe_send_fcm_home_update(): array
     {
         if (class_exists('Lexi_Push')) {
-            Lexi_Push::send_push_for_target(array(
+            return Lexi_Push::send_push_for_target(array(
                 'target' => 'everyone',
                 'audience' => 'customer',
                 'type' => 'home_sections_updated',
@@ -3373,6 +3426,12 @@ class Lexi_Merch
                 )
             ));
         }
+
+        return array(
+            'provider_status' => 'push_unavailable',
+            'push_success' => 0,
+            'push_failed' => 0,
+        );
     }
 
     /**

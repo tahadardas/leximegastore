@@ -14,7 +14,7 @@ class Lexi_Android_App_Links
     private const OPTION_PACKAGE = 'lexi_android_package_name';
     private const OPTION_FINGERPRINTS = 'lexi_android_app_links_fingerprints';
 
-    private const DEFAULT_PACKAGE = 'com.leximegastore.app';
+    private const DEFAULT_PACKAGE = 'com.taha.leximega';
     private const DEFAULT_DEBUG_FINGERPRINT = '39:DC:F1:0B:E4:F4:22:CC:CD:52:E5:DD:0A:9B:38:F3:C9:F5:86:B1:45:CE:54:BD:7F:1D:B3:37:9E:93:66:41';
     private const DEFAULT_RELEASE_FINGERPRINT = '8C:6C:A3:BD:3F:25:14:68:E0:AC:BA:F8:56:B8:66:70:5E:67:E4:84:4D:3C:27:3B:CD:25:68:C6:AB:0D:BB:A8';
 
