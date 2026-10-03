@@ -1502,7 +1502,7 @@ class Lexi_Routes_Admin
     }
 
     /**
-     * Notify customer and send customer_default push for state changes.
+     * Notify customer and send a high-importance push for state changes.
      */
     private static function notify_customer_assignment_update(
         WC_Order $order,
@@ -1553,8 +1553,8 @@ class Lexi_Routes_Admin
             'body_ar' => $message,
             'open_mode' => 'in_app',
             'deep_link' => '/orders/status?order_number=' . rawurlencode((string) $order->get_order_number()),
-            'android_channel_id' => 'customer_default',
-            'priority' => 'normal',
+            'android_channel_id' => 'customer_alerts_v2',
+            'priority' => 'high',
             'extra_data' => array(
                 'type' => $type,
                 'order_id' => (int) $order->get_id(),

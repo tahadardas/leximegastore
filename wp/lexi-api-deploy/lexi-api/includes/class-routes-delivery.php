@@ -1222,8 +1222,8 @@ class Lexi_Routes_Delivery
             'body_ar' => $body_ar,
             'open_mode' => 'in_app',
             'deep_link' => '/orders/status?order_number=' . rawurlencode((string) $order->get_order_number()),
-            'android_channel_id' => 'customer_default',
-            'priority' => 'normal',
+            'android_channel_id' => 'customer_alerts_v2',
+            'priority' => 'high',
         ));
     }
     public static function is_cod_order_public(WC_Order $order): bool

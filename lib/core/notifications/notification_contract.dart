@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 class NotificationChannels {
-  static const customerDefaultId = 'customer_default';
+  /// New channel ID is required because Android channel importance is
+  /// immutable after the channel has been created on a device.
+  static const customerAlertsId = 'customer_alerts_v2';
   static const courierAssignmentId = 'courier_assignment';
 }
 

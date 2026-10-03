@@ -14,6 +14,7 @@ class Lexi_Push
     private const TABLE_CAMPAIGNS = 'lexi_notification_campaigns';
     private const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
     private const FCM_TOKEN_TRANSIENT = 'lexi_fcm_http_v1_access_token_v1';
+    private const DEFAULT_ANDROID_ALERT_CHANNEL_ID = 'customer_alerts_v2';
 
     /**
      * Create DB tables used by push notifications.
@@ -360,6 +361,17 @@ class Lexi_Push
         $android_visibility = sanitize_text_field((string) ($payload['android_visibility'] ?? ''));
         $android_category = sanitize_text_field((string) ($payload['android_category'] ?? ''));
         $android_full_screen_intent = self::to_bool_int($payload['android_full_screen_intent'] ?? false) === 1;
+        if (!$data_only) {
+            if ($android_channel_id === '') {
+                $android_channel_id = self::DEFAULT_ANDROID_ALERT_CHANNEL_ID;
+            }
+            if ($android_sound === '') {
+                $android_sound = 'default';
+            }
+            if ($android_visibility === '') {
+                $android_visibility = 'public';
+            }
+        }
         $extra_data = isset($payload['extra_data']) && is_array($payload['extra_data']) ? $payload['extra_data'] : array();
         $order_id = absint((int) ($payload['order_id'] ?? 0));
         if ($order_id <= 0 && isset($extra_data['order_id'])) {
@@ -1029,7 +1041,16 @@ class Lexi_Push
                 'data' => $data,
             );
             if (!$data_only && (!empty($notification['title']) || !empty($notification['body']) || !empty($notification['image']))) {
-                $payload['notification'] = $notification;
+                $legacy_notification = $notification;
+                $channel_id = trim((string) ($options['android_channel_id'] ?? ''));
+                $sound = trim((string) ($options['android_sound'] ?? ''));
+                if ($channel_id !== '') {
+                    $legacy_notification['android_channel_id'] = $channel_id;
+                }
+                if ($sound !== '') {
+                    $legacy_notification['sound'] = $sound;
+                }
+                $payload['notification'] = $legacy_notification;
             }
 
             $response = wp_remote_post(
@@ -1171,16 +1192,31 @@ class Lexi_Push
         }
         $message['android'] = $android;
 
-        $message['apns'] = array(
-            'headers' => array(
-                'apns-priority' => strtolower($priority) === 'normal' ? '5' : '10',
-            ),
-            'payload' => array(
-                'aps' => array(
-                    'sound' => 'default',
+        if ($data_only) {
+            $message['apns'] = array(
+                'headers' => array(
+                    'apns-priority' => '5',
+                    'apns-push-type' => 'background',
                 ),
-            ),
-        );
+                'payload' => array(
+                    'aps' => array(
+                        'content-available' => 1,
+                    ),
+                ),
+            );
+        } else {
+            $message['apns'] = array(
+                'headers' => array(
+                    'apns-priority' => '10',
+                    'apns-push-type' => 'alert',
+                ),
+                'payload' => array(
+                    'aps' => array(
+                        'sound' => 'default',
+                    ),
+                ),
+            );
+        }
 
         return $message;
     }

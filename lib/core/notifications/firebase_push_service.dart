@@ -223,14 +223,6 @@ Future<void> _ensureLocalNotificationsInitialized() async {
     return;
   }
 
-  const customerChannel = AndroidNotificationChannel(
-    NotificationChannels.customerDefaultId,
-    'Customer Updates',
-    description: 'General customer order updates.',
-    importance: Importance.defaultImportance,
-    playSound: true,
-  );
-
   final courierChannel = AndroidNotificationChannel(
     NotificationChannels.courierAssignmentId,
     'Courier Assignment Alerts',
@@ -242,7 +234,9 @@ Future<void> _ensureLocalNotificationsInitialized() async {
     vibrationPattern: Int64List.fromList(<int>[0, 700, 400, 900, 300, 1200]),
   );
 
-  await androidImplementation.createNotificationChannel(customerChannel);
+  await androidImplementation.createNotificationChannel(
+    customerAndroidNotificationChannel,
+  );
   await androidImplementation.createNotificationChannel(courierChannel);
 }
 
@@ -298,16 +292,7 @@ Future<void> _showCustomerLocalNotification({
 
   final id = DateTime.now().millisecondsSinceEpoch ~/ 1000;
   final details = NotificationDetails(
-    android: AndroidNotificationDetails(
-      NotificationChannels.customerDefaultId,
-      'Customer Updates',
-      channelDescription: 'General customer order updates.',
-      importance: Importance.defaultImportance,
-      priority: Priority.defaultPriority,
-      category: AndroidNotificationCategory.message,
-      visibility: NotificationVisibility.private,
-      playSound: true,
-    ),
+    android: customerAndroidNotificationDetails,
     iOS: customerDarwinNotificationDetails,
   );
 
@@ -752,12 +737,20 @@ class FirebasePushService {
       _ref.invalidate(brandsControllerProvider);
       // 3. Silently refresh home sections, categories strip, and brands
       unawaited(
-        _ref.read(homeSectionsControllerProvider.notifier).refreshSilently(forceRefresh: true),
+        _ref
+            .read(homeSectionsControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
       );
       unawaited(
-        _ref.read(categoriesStripControllerProvider.notifier).refreshSilently(forceRefresh: true),
+        _ref
+            .read(categoriesStripControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
       );
-      unawaited(_ref.read(brandsControllerProvider.notifier).refreshSilently(forceRefresh: true));
+      unawaited(
+        _ref
+            .read(brandsControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
+      );
       AppLogger.info(
         '[FirebasePushService] Home sections, banners, categories strip, and brands cache cleared and refreshed.',
       );
@@ -782,7 +775,9 @@ class FirebasePushService {
       _ref.invalidate(categoriesStripControllerProvider);
       _ref.invalidate(categoriesControllerProvider);
       unawaited(
-        _ref.read(categoriesStripControllerProvider.notifier).refreshSilently(forceRefresh: true),
+        _ref
+            .read(categoriesStripControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
       );
       AppLogger.info(
         '[FirebasePushService] Categories strip cache cleared and refreshed.',
@@ -800,7 +795,11 @@ class FirebasePushService {
     try {
       unawaited(_ref.read(brandsRemoteDataSourceProvider).clearCache());
       _ref.invalidate(brandsControllerProvider);
-      unawaited(_ref.read(brandsControllerProvider.notifier).refreshSilently(forceRefresh: true));
+      unawaited(
+        _ref
+            .read(brandsControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
+      );
       AppLogger.info(
         '[FirebasePushService] Brands cache cleared and refreshed.',
       );

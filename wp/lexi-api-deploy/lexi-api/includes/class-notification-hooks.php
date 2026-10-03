@@ -182,7 +182,7 @@ class Lexi_Notification_Hooks
                     'body_ar' => (string) $customer_notification['body_ar'],
                     'open_mode' => 'in_app',
                     'deep_link' => '/orders/status?order_number=' . rawurlencode((string) $order->get_order_number()),
-                    'android_channel_id' => 'customer_default',
+                    'android_channel_id' => 'customer_alerts_v2',
                     'priority' => 'high',
                     'order_id' => $order_id,
                     'extra_data' => $data_json,
