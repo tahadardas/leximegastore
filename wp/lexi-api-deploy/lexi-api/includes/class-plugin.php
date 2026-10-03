@@ -168,6 +168,12 @@ class Lexi_Plugin
         add_action('untrashed_post', array($this, 'invalidate_merchandising_cache'), 20, 1);
         add_action('before_delete_post', array($this, 'invalidate_merchandising_cache'), 20, 1);
         add_action(self::HOOK_PRODUCT_MERCH_REFRESH, array($this, 'process_deferred_product_merchandising_refresh'));
+        add_action(
+            Lexi_Push::ACTION_PROCESS_ASYNC_PUSH,
+            array('Lexi_Push', 'process_async_push'),
+            10,
+            1
+        );
         add_action('created_product_cat', array($this, 'invalidate_category_ordering_cache'), 20);
         add_action('edited_product_cat', array($this, 'invalidate_category_ordering_cache'), 20);
         add_action('delete_product_cat', array($this, 'invalidate_category_ordering_cache'), 20);

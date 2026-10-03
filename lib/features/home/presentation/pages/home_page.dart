@@ -149,6 +149,9 @@ class _HomePageState extends ConsumerState<HomePage>
         ...savingsProducts.map((product) => product.id),
       },
     );
+    final latestProducts = paginatedProductsState.items
+        .take(12)
+        .toList(growable: false);
     final fallbackBannerProducts = buckets.bannerProducts.isNotEmpty
         ? buckets.bannerProducts
         : sections.expand((section) => section.items).toList(growable: false);
@@ -534,6 +537,46 @@ class _HomePageState extends ConsumerState<HomePage>
                                     ),
                                     const SizedBox(height: _homeSectionGap),
                                   ],
+                                  if (latestProducts.isNotEmpty) ...[
+                                    _ProductRailSection(
+                                      title:
+                                          '\u0648\u0635\u0644 \u062d\u062f\u064a\u062b\u0627\u064b',
+                                      products: latestProducts,
+                                      wishlistIds: wishlistIds,
+                                      cartItems: cartItems,
+                                      heroTagPrefix: 'home-latest-',
+                                      onViewAll: () => context.push(
+                                        AppRoutePaths.productsWith(
+                                          title:
+                                              '\u0648\u0635\u0644 \u062d\u062f\u064a\u062b\u0627\u064b',
+                                          sort: 'newest',
+                                        ),
+                                      ),
+                                      onProductTap: (product) {
+                                        context.push(
+                                          '/product/${product.id}?hero=home-latest-${product.id}',
+                                        );
+                                      },
+                                      onWishlistTap: (p) async {
+                                        await ref
+                                            .read(
+                                              wishlistControllerProvider
+                                                  .notifier,
+                                            )
+                                            .toggle(p.id, product: p);
+                                      },
+                                      onAddToCartTap: _addProductToCart,
+                                      onShareTap: _shareProduct,
+                                      onCommentTap: _openReviewShortcut,
+                                      onCartIncrement: (p) => ref
+                                          .read(cartControllerProvider.notifier)
+                                          .increment('${p.id}'),
+                                      onCartDecrement: (p) => ref
+                                          .read(cartControllerProvider.notifier)
+                                          .decrement('${p.id}'),
+                                    ),
+                                    const SizedBox(height: _homeSectionGap),
+                                  ],
                                   if (trendingProducts.isNotEmpty) ...[
                                     _ProductRailSection(
                                       title: 'الرائج الآن',
@@ -541,6 +584,13 @@ class _HomePageState extends ConsumerState<HomePage>
                                       wishlistIds: wishlistIds,
                                       cartItems: cartItems,
                                       heroTagPrefix: 'home-trending-',
+                                      onViewAll: () => context.push(
+                                        AppRoutePaths.productsWith(
+                                          title:
+                                              '\u0627\u0644\u0631\u0627\u0626\u062c \u0627\u0644\u0622\u0646',
+                                          sort: 'best_selling',
+                                        ),
+                                      ),
                                       onProductTap: (product) {
                                         context.push(
                                           '/product/${product.id}?hero=home-trending-${product.id}',
@@ -633,7 +683,9 @@ class _HomePageState extends ConsumerState<HomePage>
             .read(brandsControllerProvider.notifier)
             .refreshSilently(forceRefresh: forceRefresh),
         ref
-            .read(paginatedProductsControllerProvider(_homeProductsQuery).notifier)
+            .read(
+              paginatedProductsControllerProvider(_homeProductsQuery).notifier,
+            )
             .refreshSilently(forceRefresh: forceRefresh),
       ]);
     } else {
@@ -646,7 +698,9 @@ class _HomePageState extends ConsumerState<HomePage>
         ref.read(categoriesStripControllerProvider.notifier).refresh(),
         ref.read(brandsControllerProvider.notifier).refresh(),
         ref
-            .read(paginatedProductsControllerProvider(_homeProductsQuery).notifier)
+            .read(
+              paginatedProductsControllerProvider(_homeProductsQuery).notifier,
+            )
             .refresh(),
       ]);
     }
@@ -1422,6 +1476,7 @@ class _ProductRailSection extends StatelessWidget {
   final Future<void> Function(ProductEntity product) onCommentTap;
   final ValueChanged<ProductEntity> onCartIncrement;
   final ValueChanged<ProductEntity> onCartDecrement;
+  final VoidCallback? onViewAll;
 
   const _ProductRailSection({
     required this.title,
@@ -1436,6 +1491,7 @@ class _ProductRailSection extends StatelessWidget {
     required this.onCommentTap,
     required this.onCartIncrement,
     required this.onCartDecrement,
+    this.onViewAll,
   });
 
   @override
@@ -1457,7 +1513,11 @@ class _ProductRailSection extends StatelessWidget {
           padding: const EdgeInsetsDirectional.symmetric(
             horizontal: LexiSpacing.s4,
           ),
-          child: HomeSectionHeader(title: title),
+          child: HomeSectionHeader(
+            title: title,
+            showViewAll: onViewAll != null,
+            onViewAll: onViewAll,
+          ),
         ),
         const SizedBox(height: LexiSpacing.s8),
         SizedBox(

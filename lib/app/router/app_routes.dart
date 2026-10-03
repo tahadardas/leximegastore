@@ -35,6 +35,16 @@ class AppRoutePaths {
 
   static const home = '/';
   static const products = '/products';
+  static String productsWith({required String title, required String sort}) {
+    return Uri(
+      path: products,
+      queryParameters: {
+        if (title.trim().isNotEmpty) 'title': title.trim(),
+        if (sort.trim().isNotEmpty) 'sort': sort.trim(),
+      },
+    ).toString();
+  }
+
   static const cart = '/cart';
   static const deals = '/deals';
   static const profile = '/profile';

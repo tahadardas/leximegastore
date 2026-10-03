@@ -57,25 +57,15 @@ abstract final class ShareLinks {
     required String baseUrl,
     required String productRef,
   }) {
-    final rawBase = baseUrl.trim();
-    if (rawBase.isEmpty) {
-      throw ArgumentError('baseUrl is required');
-    }
-
-    final normalizedBase = rawBase.contains('://')
-        ? rawBase
-        : 'https://$rawBase';
-    final baseUri = Uri.parse(normalizedBase);
-
     final normalizedRef = productRef.trim();
     if (normalizedRef.isEmpty) {
       throw ArgumentError('productRef is required');
     }
 
-    return baseUri.replace(
-      pathSegments: <String>[productSegment, normalizedRef],
-      queryParameters: null,
-      fragment: null,
+    return buildCanonical(
+      baseUrl: baseUrl,
+      type: ShareLinkTypes.product,
+      id: normalizedRef,
     );
   }
 

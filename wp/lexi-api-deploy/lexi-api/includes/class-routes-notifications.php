@@ -861,23 +861,12 @@ class Lexi_Routes_Notifications
             'provider_error' => '',
         );
 
+        $targeted_count = count(
+            Lexi_Push::collect_tokens_for_target($target, $audience, $user_id, $device_id)
+        );
+        $push_result['targeted_count'] = $targeted_count;
         if ($send_push) {
-            $push_result = Lexi_Push::send_push_for_target(array(
-                'target' => $target,
-                'audience' => $audience,
-                'title_ar' => $title_ar,
-                'body_ar' => $body_ar,
-                'type' => $type,
-                'image_url' => $image_url,
-                'deep_link' => $deep_link,
-                'open_mode' => $open_mode,
-                'user_id' => $user_id,
-                'device_id' => $device_id,
-            ));
-        } else {
-            $push_result['targeted_count'] = count(
-                Lexi_Push::collect_tokens_for_target($target, $audience, $user_id, $device_id)
-            );
+            $push_result['provider_status'] = $targeted_count > 0 ? 'queued' : 'no_tokens';
         }
 
         $campaign_id = Lexi_Push::save_campaign(array(
@@ -901,8 +890,26 @@ class Lexi_Routes_Notifications
             ),
         ));
 
+        if ($send_push) {
+            $push_result = Lexi_Push::queue_push_for_target(array(
+                'campaign_id' => $campaign_id,
+                'target' => $target,
+                'audience' => $audience,
+                'title_ar' => $title_ar,
+                'body_ar' => $body_ar,
+                'type' => $type,
+                'image_url' => $image_url,
+                'deep_link' => $deep_link,
+                'open_mode' => $open_mode,
+                'user_id' => $user_id,
+                'device_id' => $device_id,
+            ));
+        }
+
         return Lexi_Security::success(array(
-            'message' => 'تم إرسال الإشعار بنجاح.',
+            'message' => $send_push
+                ? 'تمت جدولة الإشعار للإرسال في الخلفية.'
+                : 'تم حفظ الإشعار داخل التطبيق.',
             'campaign' => array(
                 'id' => $campaign_id,
                 'target' => $target,

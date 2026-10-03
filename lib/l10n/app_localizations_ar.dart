@@ -21,8 +21,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeEmptyStateTitle => 'لا توجد أقسام نشطة حالياً';
 
   @override
-  String get homeHeaderTitle =>
-      'اكتشف ترتيب المنتجات المختارة بعناية في كل قسم';
+  String get homeHeaderTitle => 'اكتشف ترتيب المنتجات المختارة بعناية في كل قسم';
 
   @override
   String get actionViewAll => 'عرض الكل';
@@ -69,7 +68,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginWithPasswordOption => 'أو سجل الدخول بكلمة المرور';
 
   @override
-  String get loginEmailOrUsername => 'البريد الإلكتروني أو اسم المستخدم';
+  String get loginEmailOrUsername => 'البريد أو اسم المستخدم أو رقم الهاتف';
 
   @override
   String get loginPassword => 'كلمة المرور';
@@ -102,8 +101,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginBiometricFailed => 'تعذر التحقق بالبصمة. حاول مرة أخرى.';
 
   @override
-  String get loginSessionExpired =>
-      'انتهت صلاحية الجلسة. يرجى تسجيل الدخول بكلمة المرور.';
+  String get loginSessionExpired => 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول بكلمة المرور.';
 
   @override
   String get loginFailedGeneric => 'تعذر تسجيل الدخول. حاول مرة أخرى.';
@@ -159,8 +157,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutLeaveTitle => 'مغادرة صفحة إتمام الطلب؟';
 
   @override
-  String get checkoutLeaveBody =>
-      'لديك بيانات غير محفوظة. هل تريد العودة إلى السلة؟';
+  String get checkoutLeaveBody => 'لديك بيانات غير محفوظة. هل تريد العودة إلى السلة؟';
 
   @override
   String get commonCancel => 'إلغاء';
@@ -175,8 +172,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ordersEmptyTitle => 'لا توجد طلبات بعد';
 
   @override
-  String get ordersEmptyDesc =>
-      'عند إتمام أول طلب سيظهر هنا مع الحالة والتفاصيل.';
+  String get ordersEmptyDesc => 'عند إتمام أول طلب سيظهر هنا مع الحالة والتفاصيل.';
 
   @override
   String get ordersStartShopping => 'ابدأ التسوق';
@@ -212,6 +208,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSettingsTitle => 'الإعدادات';
 
   @override
+  String get languageTitle => 'اللغة';
+
+  @override
+  String get languageChoose => 'اختر لغة التطبيق';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
   String get profileSupportTooltip => 'الدعم';
 
   @override
@@ -233,8 +241,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paymentInfoIntro => 'اختيار وسيلة الدفع يتم أثناء إتمام الطلب.';
 
   @override
-  String get paymentInfoSteps =>
-      'عد إلى السلة ثم اضغط \"إتمام الطلب\" للمتابعة.';
+  String get paymentInfoSteps => 'عد إلى السلة ثم اضغط \"إتمام الطلب\" للمتابعة.';
 
   @override
   String get paymentGoToCart => 'الذهاب إلى السلة';

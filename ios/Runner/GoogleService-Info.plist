@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.leximegastore.leximegastore</string>
+	<string>com.exa.lexiMegaStore</string>
 	<key>PROJECT_ID</key>
 	<string>leximeganew</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true/>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:753453474251:ios:80bfaeac5c3600b1f4d64e</string>
+	<string>1:753453474251:ios:6694443caefb38b0f4d64e</string>
 </dict>
 </plist>

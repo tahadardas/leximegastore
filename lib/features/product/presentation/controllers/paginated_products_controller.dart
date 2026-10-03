@@ -201,6 +201,23 @@ class PaginatedProductsController
       final uniqueItems = _dedupeProducts(result.products);
       _pages[1] = uniqueItems;
 
+      // Paint the first network page immediately. Home-feed diversity
+      // enrichment may require extra requests, but it must never block the
+      // first useful frame or make a healthy API feel slow.
+      state = state.copyWith(
+        items: _applyHomeRankingIfNeeded(uniqueItems),
+        currentPage: uniqueItems.isEmpty ? 0 : 1,
+        totalPages: result.totalPages > 0 ? result.totalPages : 1,
+        totalItems: result.total > 0 ? result.total : uniqueItems.length,
+        hasMore: _resolveHasMore(
+          result: result,
+          page: 1,
+          pageItemsCount: uniqueItems.length,
+          loadedItemsCount: uniqueItems.length,
+        ),
+        errorInitial: () => null,
+      );
+
       var mergedItems = uniqueItems;
       var lastResult = result;
       var lastPage = uniqueItems.isEmpty ? 0 : 1;

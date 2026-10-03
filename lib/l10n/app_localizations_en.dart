@@ -21,8 +21,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptyStateTitle => 'No active sections available currently';
 
   @override
-  String get homeHeaderTitle =>
-      'Discover carefully selected products in every category';
+  String get homeHeaderTitle => 'Discover carefully selected products in every category';
 
   @override
   String get actionViewAll => 'View All';
@@ -96,16 +95,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginPasswordFirst => 'Please sign in with password first.';
 
   @override
-  String get loginBiometricUnavailable =>
-      'Biometric authentication is unavailable on this device.';
+  String get loginBiometricUnavailable => 'Biometric authentication is unavailable on this device.';
 
   @override
-  String get loginBiometricFailed =>
-      'Biometric authentication failed. Please try again.';
+  String get loginBiometricFailed => 'Biometric authentication failed. Please try again.';
 
   @override
-  String get loginSessionExpired =>
-      'Session expired. Please sign in with password.';
+  String get loginSessionExpired => 'Session expired. Please sign in with password.';
 
   @override
   String get loginFailedGeneric => 'Unable to sign in. Please try again.';
@@ -131,16 +127,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerUseCurrentLocation => 'Use current location';
 
   @override
-  String get registerAddressAutoFilled =>
-      'Address filled from your current location.';
+  String get registerAddressAutoFilled => 'Address filled from your current location.';
 
   @override
-  String get registerAddressFetchFailed =>
-      'Failed to fetch address from location.';
+  String get registerAddressFetchFailed => 'Failed to fetch address from location.';
 
   @override
-  String get registerFailedGeneric =>
-      'Unable to create account. Please try again.';
+  String get registerFailedGeneric => 'Unable to create account. Please try again.';
 
   @override
   String get checkoutPrev => 'Previous';
@@ -173,15 +166,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutLeaveAction => 'Leave';
 
   @override
-  String get ordersLoadFailed =>
-      'Unable to load orders right now. Please try again.';
+  String get ordersLoadFailed => 'Unable to load orders right now. Please try again.';
 
   @override
   String get ordersEmptyTitle => 'No orders yet';
 
   @override
-  String get ordersEmptyDesc =>
-      'Your orders will appear here once you complete checkout.';
+  String get ordersEmptyDesc => 'Your orders will appear here once you complete checkout.';
 
   @override
   String get ordersStartShopping => 'Start shopping';
@@ -217,6 +208,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSettingsTitle => 'Settings';
 
   @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get languageChoose => 'Choose app language';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
   String get profileSupportTooltip => 'Support';
 
   @override
@@ -238,8 +241,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentInfoIntro => 'Payment method is selected during checkout.';
 
   @override
-  String get paymentInfoSteps =>
-      'Go back to cart then tap \"Checkout\" to continue.';
+  String get paymentInfoSteps => 'Go back to cart then tap \"Checkout\" to continue.';
 
   @override
   String get paymentGoToCart => 'Go to cart';

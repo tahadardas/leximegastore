@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/deeplink/share_links.dart';
 import '../../../product/presentation/pages/products_listing_page.dart';
 
 class CategoryProductsPage extends StatelessWidget {
@@ -39,6 +40,10 @@ class CategoryProductsPage extends StatelessWidget {
       filterName: isBrandMode ? normalizedBrand : null,
       initialSort: initialSort,
       initialSearch: initialSearch,
+      shareType: isBrandMode ? ShareLinkTypes.brand : ShareLinkTypes.category,
+      shareId: isBrandMode
+          ? ((brandId ?? 0) > 0 ? brandId.toString() : null)
+          : categoryId.toString(),
     );
   }
 }

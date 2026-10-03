@@ -529,15 +529,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         name: AppRouteNames.products,
         path: AppRoutePaths.products,
-        pageBuilder: (context, state) => _fadeSlidePage(
-          state,
-          const ProductsListingPage(
-            title: 'جميع المنتجات',
-            filterType: ProductsListingFilterType.home,
-            initialSort: 'newest',
-          ),
-          fallbackRouteName: AppRouteNames.home,
-        ),
+        pageBuilder: (context, state) {
+          final title = (state.uri.queryParameters['title'] ?? '').trim();
+          final sort = (state.uri.queryParameters['sort'] ?? '').trim();
+          return _fadeSlidePage(
+            state,
+            ProductsListingPage(
+              title: title.isEmpty ? 'جميع المنتجات' : title,
+              filterType: ProductsListingFilterType.home,
+              initialSort: sort.isEmpty ? 'newest' : sort,
+            ),
+            fallbackRouteName: AppRouteNames.home,
+          );
+        },
       ),
       GoRoute(
         name: AppRouteNames.product,

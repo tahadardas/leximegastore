@@ -9,12 +9,15 @@ defined('ABSPATH') || exit;
 
 class Lexi_Push
 {
+    public const ACTION_PROCESS_ASYNC_PUSH = 'lexi_process_async_push';
+
     private const SETTINGS_OPTION = 'lexi_push_settings_v1';
     private const TABLE_TOKENS = 'lexi_push_tokens';
     private const TABLE_CAMPAIGNS = 'lexi_notification_campaigns';
     private const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
     private const FCM_TOKEN_TRANSIENT = 'lexi_fcm_http_v1_access_token_v1';
     private const DEFAULT_ANDROID_ALERT_CHANNEL_ID = 'customer_alerts_v2';
+    private const ASYNC_BATCH_SIZE = 5;
 
     /**
      * Create DB tables used by push notifications.
@@ -320,6 +323,99 @@ class Lexi_Push
     }
 
     /**
+     * Queue FCM delivery outside the REST/admin request.
+     *
+     * Action Scheduler is preferred because WooCommerce runs and retries those
+     * jobs independently. WP-Cron remains a safe fallback for installations
+     * where Action Scheduler has not loaded yet.
+     *
+     * @param array<string,mixed> $payload
+     * @return array<string,mixed>
+     */
+    public static function queue_push_for_target(array $payload): array
+    {
+        $target = sanitize_text_field((string) ($payload['target'] ?? 'broadcast'));
+        $audience = sanitize_text_field((string) ($payload['audience'] ?? 'customer'));
+        $user_id = absint((int) ($payload['user_id'] ?? 0));
+        $device_id = sanitize_text_field((string) ($payload['device_id'] ?? ''));
+        $campaign_id = absint((int) ($payload['campaign_id'] ?? 0));
+        $tokens = self::collect_tokens_for_target($target, $audience, $user_id, $device_id);
+        $targeted_count = count($tokens);
+
+        $result = array(
+            'targeted_count' => $targeted_count,
+            'push_success' => 0,
+            'push_failed' => 0,
+            'provider_status' => 'queued',
+            'provider_error' => '',
+        );
+
+        if ($targeted_count <= 0) {
+            $result['provider_status'] = 'no_tokens';
+            self::set_campaign_delivery_state($campaign_id, $result);
+            return $result;
+        }
+
+        $payload['dispatch_id'] = sanitize_key((string) ($payload['dispatch_id'] ?? ''));
+        if ($payload['dispatch_id'] === '') {
+            $payload['dispatch_id'] = $campaign_id > 0
+                ? 'campaign-' . $campaign_id
+                : 'dispatch-' . wp_generate_uuid4();
+        }
+
+        $scheduled_count = 0;
+        foreach (array_chunk($tokens, self::ASYNC_BATCH_SIZE) as $batch_index => $token_batch) {
+            $job_payload = $payload;
+            $job_payload['_queued_tokens'] = array_values($token_batch);
+            $job_payload['_batch_index'] = $batch_index;
+
+            $scheduled = false;
+            if (function_exists('as_enqueue_async_action')) {
+                $action_id = as_enqueue_async_action(
+                    self::ACTION_PROCESS_ASYNC_PUSH,
+                    array($job_payload),
+                    'lexi-push',
+                    false
+                );
+                $scheduled = is_numeric($action_id) && (int) $action_id > 0;
+            } else {
+                $cron_result = wp_schedule_single_event(
+                    time() + 1 + $batch_index,
+                    self::ACTION_PROCESS_ASYNC_PUSH,
+                    array($job_payload),
+                    true
+                );
+                $scheduled = !is_wp_error($cron_result) && $cron_result !== false;
+            }
+
+            if ($scheduled) {
+                $scheduled_count += count($token_batch);
+            }
+        }
+
+        if ($scheduled_count < $targeted_count) {
+            $result['push_failed'] = $targeted_count - $scheduled_count;
+            $result['provider_status'] = $scheduled_count > 0 ? 'queue_partial' : 'queue_failed';
+            $result['provider_error'] = 'تعذر جدولة بعض دفعات الإشعارات في الخلفية.';
+        }
+
+        self::set_campaign_delivery_state($campaign_id, $result);
+        return $result;
+    }
+
+    /**
+     * Action Scheduler / WP-Cron callback for one bounded delivery batch.
+     *
+     * @param array<string,mixed> $payload
+     */
+    public static function process_async_push(array $payload): void
+    {
+        $campaign_id = absint((int) ($payload['campaign_id'] ?? 0));
+        $result = self::send_push_for_target($payload);
+        self::record_campaign_delivery_batch($campaign_id, $result);
+    }
+
+    /**
      * Send push notification via Firebase Cloud Messaging HTTP v1.
      *
      * @param array<string,mixed> $payload
@@ -391,7 +487,12 @@ class Lexi_Push
         if (!in_array($provider, array('fcm_http_v1', 'legacy_server_key'), true)) {
             $provider = 'fcm_http_v1';
         }
-        $tokens = self::collect_tokens_for_target($target, $audience, $user_id, $device_id);
+        $queued_tokens = isset($payload['_queued_tokens']) && is_array($payload['_queued_tokens'])
+            ? self::clean_tokens($payload['_queued_tokens'])
+            : array();
+        $tokens = !empty($queued_tokens)
+            ? $queued_tokens
+            : self::collect_tokens_for_target($target, $audience, $user_id, $device_id);
         $targeted_count = count($tokens);
 
         $result = array(
@@ -454,6 +555,7 @@ class Lexi_Push
             'android_visibility' => $android_visibility,
             'android_category' => $android_category,
             'android_full_screen_intent' => $android_full_screen_intent ? '1' : '0',
+            'notification_id' => sanitize_key((string) ($payload['dispatch_id'] ?? '')),
         ));
         if ($campaign_id > 0) {
             $data['campaign_id'] = (string) $campaign_id;
@@ -480,6 +582,7 @@ class Lexi_Push
             'audience' => $audience,
             'user_id' => $user_id,
             'order_id' => $order_id,
+            'dispatch_id' => sanitize_key((string) ($payload['dispatch_id'] ?? '')),
         );
 
         if ($provider === 'legacy_server_key') {
@@ -566,6 +669,96 @@ class Lexi_Push
 
         $wpdb->insert($table, $insert);
         return (int) $wpdb->insert_id;
+    }
+
+    /**
+     * Replace a campaign's current queue/delivery state.
+     *
+     * @param array<string,mixed> $result
+     */
+    private static function set_campaign_delivery_state(int $campaign_id, array $result): void
+    {
+        if ($campaign_id <= 0) {
+            return;
+        }
+
+        global $wpdb;
+        $wpdb->update(
+            self::campaigns_table(),
+            array(
+                'targeted_count' => max(0, (int) ($result['targeted_count'] ?? 0)),
+                'push_success' => max(0, (int) ($result['push_success'] ?? 0)),
+                'push_failed' => max(0, (int) ($result['push_failed'] ?? 0)),
+                'provider_status' => sanitize_text_field((string) ($result['provider_status'] ?? 'queued')),
+                'provider_error' => sanitize_textarea_field((string) ($result['provider_error'] ?? '')),
+            ),
+            array('id' => $campaign_id),
+            array('%d', '%d', '%d', '%s', '%s'),
+            array('%d')
+        );
+    }
+
+    /**
+     * Atomically aggregate one background batch into campaign diagnostics.
+     *
+     * @param array<string,mixed> $result
+     */
+    private static function record_campaign_delivery_batch(int $campaign_id, array $result): void
+    {
+        if ($campaign_id <= 0) {
+            return;
+        }
+
+        global $wpdb;
+        $table = self::campaigns_table();
+        $success = max(0, (int) ($result['push_success'] ?? 0));
+        $failed = max(0, (int) ($result['push_failed'] ?? 0));
+        $error = sanitize_textarea_field((string) ($result['provider_error'] ?? ''));
+
+        $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE {$table}
+                 SET push_success = push_success + %d,
+                     push_failed = push_failed + %d,
+                     provider_status = %s,
+                     provider_error = %s
+                 WHERE id = %d",
+                $success,
+                $failed,
+                'processing',
+                $error,
+                $campaign_id
+            )
+        );
+
+        $row = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT targeted_count, push_success, push_failed FROM {$table} WHERE id = %d",
+                $campaign_id
+            ),
+            ARRAY_A
+        );
+        if (!is_array($row)) {
+            return;
+        }
+
+        $targeted = max(0, (int) ($row['targeted_count'] ?? 0));
+        $delivered = max(0, (int) ($row['push_success'] ?? 0));
+        $delivery_failed = max(0, (int) ($row['push_failed'] ?? 0));
+        if ($delivered + $delivery_failed < $targeted) {
+            return;
+        }
+
+        $final_status = $delivery_failed === 0
+            ? 'sent'
+            : ($delivered > 0 ? 'partial' : 'failed');
+        $wpdb->update(
+            $table,
+            array('provider_status' => $final_status),
+            array('id' => $campaign_id),
+            array('%s'),
+            array('%d')
+        );
     }
 
     /**
@@ -1040,6 +1233,10 @@ class Lexi_Push
                 'priority' => $priority,
                 'data' => $data,
             );
+            $dispatch_id = sanitize_key((string) ($options['dispatch_id'] ?? ''));
+            if ($dispatch_id !== '') {
+                $payload['collapse_key'] = substr($dispatch_id, 0, 64);
+            }
             if (!$data_only && (!empty($notification['title']) || !empty($notification['body']) || !empty($notification['image']))) {
                 $legacy_notification = $notification;
                 $channel_id = trim((string) ($options['android_channel_id'] ?? ''));
@@ -1168,6 +1365,10 @@ class Lexi_Push
             'priority' => $android_priority,
             'ttl' => sprintf('%ds', max(60, $ttl_seconds)),
         );
+        $dispatch_id = sanitize_key((string) ($options['dispatch_id'] ?? ''));
+        if ($dispatch_id !== '') {
+            $android['collapse_key'] = substr($dispatch_id, 0, 64);
+        }
 
         $android_notification = array();
         $channel_id = trim((string) ($options['android_channel_id'] ?? ''));
@@ -1216,6 +1417,10 @@ class Lexi_Push
                     ),
                 ),
             );
+        }
+
+        if ($dispatch_id !== '') {
+            $message['apns']['headers']['apns-collapse-id'] = substr($dispatch_id, 0, 64);
         }
 
         return $message;

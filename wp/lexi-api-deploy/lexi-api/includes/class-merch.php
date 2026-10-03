@@ -3412,7 +3412,7 @@ class Lexi_Merch
     public static function maybe_send_fcm_home_update(): array
     {
         if (class_exists('Lexi_Push')) {
-            return Lexi_Push::send_push_for_target(array(
+            return Lexi_Push::queue_push_for_target(array(
                 'target' => 'everyone',
                 'audience' => 'customer',
                 'type' => 'home_sections_updated',
@@ -3458,7 +3458,9 @@ class Lexi_Merch
         }
 
         self::invalidate_home_cache();
-        self::bump_home_version();
+        // The type-specific invalidation below already refreshes the app.
+        // Avoid enqueueing a second redundant broadcast for the same edit.
+        self::bump_home_version(false);
 
         self::notify_content_updated('brands_updated');
     }
@@ -3491,7 +3493,9 @@ class Lexi_Merch
         }
 
         self::invalidate_home_cache();
-        self::bump_home_version();
+        // The type-specific invalidation below already refreshes the app.
+        // Avoid enqueueing a second redundant broadcast for the same edit.
+        self::bump_home_version(false);
 
         self::notify_content_updated('home_categories_strip_updated');
     }
@@ -3523,7 +3527,7 @@ class Lexi_Merch
             $version = (int) get_option('lexi_home_content_version', 1);
         }
 
-        Lexi_Push::send_push_for_target(array(
+        Lexi_Push::queue_push_for_target(array(
             'target' => 'everyone',
             'audience' => 'customer',
             'type' => $type,

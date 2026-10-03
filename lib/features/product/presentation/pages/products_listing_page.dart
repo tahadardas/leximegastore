@@ -40,6 +40,8 @@ class ProductsListingPage extends ConsumerStatefulWidget {
   final String initialSort;
   final String initialSearch;
   final String? shortDescription;
+  final String? shareType;
+  final String? shareId;
 
   const ProductsListingPage({
     super.key,
@@ -50,6 +52,8 @@ class ProductsListingPage extends ConsumerStatefulWidget {
     this.initialSort = '',
     this.initialSearch = '',
     this.shortDescription,
+    this.shareType,
+    this.shareId,
   });
 
   @override
@@ -72,6 +76,8 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
         '\u0627\u0644\u0633\u0639\u0631: \u0627\u0644\u0623\u0639\u0644\u0649',
     'top_rated':
         '\u0627\u0644\u0623\u0639\u0644\u0649 \u062a\u0642\u064a\u064a\u0645\u0627\u064b',
+    'best_selling':
+        '\u0627\u0644\u0631\u0627\u0626\u062c \u0627\u0644\u0622\u0646',
     'flash_deals':
         '\u0627\u0644\u0639\u0631\u0648\u0636 \u0627\u0644\u0633\u0631\u064a\u0639\u0629',
     'on_sale': '\u0643\u0644 \u0627\u0644\u0639\u0631\u0648\u0636',
@@ -382,10 +388,31 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
         ref.watch(cartControllerProvider).valueOrNull?.items ??
         const <CartItem>[];
     final appBarTitle = widget.title;
+    final shareType = (widget.shareType ?? '').trim();
+    final shareId = (widget.shareId ?? '').trim();
+    final canShareListing = shareType.isNotEmpty && shareId.isNotEmpty;
 
     return Scaffold(
       backgroundColor: LexiColors.neutral100,
-      appBar: LexiAppBar(title: appBarTitle),
+      appBar: LexiAppBar(
+        title: appBarTitle,
+        actions: canShareListing
+            ? <Widget>[
+                IconButton(
+                  tooltip: '\u0645\u0634\u0627\u0631\u0643\u0629',
+                  onPressed: () => ShareService.instance.shareEntity(
+                    ShareEntity(
+                      type: shareType,
+                      id: shareId,
+                      title: appBarTitle,
+                    ),
+                    subject: appBarTitle,
+                  ),
+                  icon: const Icon(Icons.share_rounded),
+                ),
+              ]
+            : null,
+      ),
       floatingActionButton: _showScrollTop
           ? FloatingActionButton.small(
               onPressed: _scrollToTop,

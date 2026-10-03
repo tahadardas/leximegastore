@@ -14,6 +14,7 @@ import '../core/auth/auth_session_controller.dart';
 import '../core/services/courier_location_tracker.dart';
 import '../features/notifications/data/notifications_realtime_service.dart';
 import '../core/security/app_lifecycle_observer.dart';
+import '../core/localization/app_locale_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../features/legal/data/legal_consent_service.dart';
 
@@ -24,6 +25,7 @@ class LexiMegaStoreApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final legalConsent = ref.watch(legalConsentServiceProvider);
+    final locale = ref.watch(appLocaleProvider);
     ref.watch(pollingManagerBootstrapProvider);
     ref.watch(appLifecycleObserverProvider); // registers lifecycle observer
     ref.watch(shareDeepLinkBootstrapProvider);
@@ -56,7 +58,7 @@ class LexiMegaStoreApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: LexiTheme.light,
       scaffoldMessengerKey: rootScaffoldMessengerKey,
-      locale: const Locale('ar'),
+      locale: locale,
       builder: (context, child) {
         if (child == null) {
           return const SizedBox.shrink();
@@ -74,10 +76,7 @@ class LexiMegaStoreApp extends ConsumerWidget {
           ),
           child: ColoredBox(
             color: LexiTheme.light.scaffoldBackgroundColor,
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: NetworkStatusSnackbarListener(child: child),
-            ),
+            child: NetworkStatusSnackbarListener(child: child),
           ),
         );
       },

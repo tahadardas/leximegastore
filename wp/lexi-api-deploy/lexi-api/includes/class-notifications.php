@@ -153,37 +153,36 @@ class Lexi_Notifications
         global $wpdb;
         $table = self::table_name();
 
-        // Find all unique users and device IDs from the notifications table to identify "active" targets
-        // This is a naive way to find "customers" without iterating over the entire WP Users table.
-        $targets = $wpdb->get_results(
-            "SELECT DISTINCT user_id, device_id 
-             FROM {$table} 
-             WHERE audience = 'customer' 
-             AND (user_id IS NOT NULL OR device_id IS NOT NULL)",
-            ARRAY_A
+        $safe_type = sanitize_text_field($type);
+        $safe_title = sanitize_text_field(self::normalize_text($title_ar));
+        $safe_body = sanitize_textarea_field(self::normalize_text($body_ar));
+        $encoded_data = $data_json !== null
+            ? wp_json_encode($data_json, JSON_UNESCAPED_UNICODE)
+            : null;
+        $created_at = current_time('mysql', true);
+
+        // One INSERT ... SELECT avoids a PHP loop and hundreds of individual
+        // round trips when an administrator sends a broadcast.
+        $inserted = $wpdb->query(
+            $wpdb->prepare(
+                "INSERT INTO {$table}
+                    (audience, user_id, device_id, order_id, type, title_ar, body_ar, data_json, is_read, created_at)
+                 SELECT 'customer', targets.user_id, targets.device_id, NULL, %s, %s, %s, %s, 0, %s
+                 FROM (
+                    SELECT DISTINCT user_id, device_id
+                    FROM {$table}
+                    WHERE audience = 'customer'
+                      AND (user_id IS NOT NULL OR device_id IS NOT NULL)
+                 ) AS targets",
+                $safe_type,
+                $safe_title,
+                $safe_body,
+                $encoded_data,
+                $created_at
+            )
         );
 
-        if (empty($targets)) {
-            return 0;
-        }
-
-        $count = 0;
-        foreach ($targets as $target) {
-            $inserted = self::insert([
-                'audience' => 'customer',
-                'user_id' => $target['user_id'] ? (int) $target['user_id'] : null,
-                'device_id' => $target['device_id'] ?: null,
-                'type' => $type,
-                'title_ar' => $title_ar,
-                'body_ar' => $body_ar,
-                'data_json' => $data_json,
-            ]);
-            if ($inserted) {
-                $count++;
-            }
-        }
-
-        return $count;
+        return $inserted === false ? 0 : max(0, (int) $inserted);
     }
 
     /**

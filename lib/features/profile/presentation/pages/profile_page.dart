@@ -10,6 +10,7 @@ import '../../../../core/security/app_lock_service.dart';
 import '../../../../core/services/auth_service.dart';
 import '../../../../core/session/app_session.dart';
 import '../../../../core/images/image_url_optimizer.dart';
+import '../../../../core/localization/app_locale_controller.dart';
 import '../../../../design_system/lexi_icons.dart';
 import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
@@ -154,22 +155,41 @@ class ProfilePage extends ConsumerWidget {
             Text(l10n.profileSettingsTitle, style: LexiTypography.h3),
             const SizedBox(height: LexiSpacing.s8),
             _SettingsCard(
-              onLanguageTap: () {
-                showDialog<void>(
+              onLanguageTap: () async {
+                final selectedLanguage = await showDialog<String>(
                   context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('اللغة العربية'),
-                    content: const Text(
-                      'واجهة التطبيق تعمل بالعربية بالكامل حالياً، ولا يوجد تبديل لغة داخل التطبيق.',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('حسناً'),
-                      ),
-                    ],
-                  ),
+                  builder: (dialogContext) {
+                    final currentLanguage = ref
+                        .read(appLocaleProvider)
+                        .languageCode;
+                    return SimpleDialog(
+                      title: Text(dialogContext.l10n.languageChoose),
+                      children: [
+                        SimpleDialogOption(
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop('ar'),
+                          child: _LanguageChoice(
+                            label: dialogContext.l10n.languageArabic,
+                            selected: currentLanguage == 'ar',
+                          ),
+                        ),
+                        SimpleDialogOption(
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop('en'),
+                          child: _LanguageChoice(
+                            label: dialogContext.l10n.languageEnglish,
+                            selected: currentLanguage == 'en',
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 );
+                if (selectedLanguage != null) {
+                  await ref
+                      .read(appLocaleProvider.notifier)
+                      .setLanguageCode(selectedLanguage);
+                }
               },
             ),
           ],
@@ -336,6 +356,24 @@ class _ActionData {
     required this.subtitle,
     required this.onTap,
   });
+}
+
+class _LanguageChoice extends StatelessWidget {
+  final String label;
+  final bool selected;
+
+  const _LanguageChoice({required this.label, required this.selected});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: LexiTypography.bodyMd)),
+        if (selected)
+          const Icon(Icons.check_rounded, color: LexiColors.brandPrimary),
+      ],
+    );
+  }
 }
 
 class _QuickActionData {
@@ -578,6 +616,7 @@ class _SettingsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(appSessionProvider);
+    final locale = ref.watch(appLocaleProvider);
     final isLoggedIn = session.isLoggedIn;
 
     return LexiCard(
@@ -593,9 +632,14 @@ class _SettingsCard extends ConsumerWidget {
           ListTile(
             onTap: onLanguageTap,
             leading: const Icon(Icons.language, color: LexiColors.neutral600),
-            title: Text('اللغة العربية', style: LexiTypography.bodyMd),
+            title: Text(
+              context.l10n.languageTitle,
+              style: LexiTypography.bodyMd,
+            ),
             subtitle: Text(
-              'الواجهة مضبوطة على العربية فقط',
+              locale.languageCode == 'en'
+                  ? context.l10n.languageEnglish
+                  : context.l10n.languageArabic,
               style: LexiTypography.bodySm,
             ),
             trailing: const Icon(
