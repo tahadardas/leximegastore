@@ -24,16 +24,22 @@ void main() {
     expect(customerDarwinNotificationDetails.presentSound, isTrue);
   });
 
-  test('customer Android notifications use a new high-importance channel', () {
-    expect(NotificationChannels.customerAlertsId, 'customer_alerts_v2');
-    expect(customerAndroidNotificationChannel.id, 'customer_alerts_v2');
-    expect(customerAndroidNotificationChannel.importance, Importance.high);
-    expect(customerAndroidNotificationChannel.playSound, isTrue);
-    expect(customerAndroidNotificationChannel.enableVibration, isTrue);
+  test(
+    'customer Android notifications use a new maximum-importance channel',
+    () {
+      expect(NotificationChannels.customerAlertsId, 'customer_alerts_v3');
+      expect(customerAndroidNotificationChannel.id, 'customer_alerts_v3');
+      expect(customerAndroidNotificationChannel.importance, Importance.max);
+      expect(customerAndroidNotificationChannel.playSound, isTrue);
+      expect(customerAndroidNotificationChannel.enableVibration, isTrue);
 
-    expect(customerAndroidNotificationDetails.channelId, 'customer_alerts_v2');
-    expect(customerAndroidNotificationDetails.importance, Importance.high);
-    expect(customerAndroidNotificationDetails.priority, Priority.high);
-    expect(customerAndroidNotificationDetails.playSound, isTrue);
-  });
+      expect(
+        customerAndroidNotificationDetails.channelId,
+        'customer_alerts_v3',
+      );
+      expect(customerAndroidNotificationDetails.importance, Importance.max);
+      expect(customerAndroidNotificationDetails.priority, Priority.max);
+      expect(customerAndroidNotificationDetails.playSound, isTrue);
+    },
+  );
 }

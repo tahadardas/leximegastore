@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/notifications/firebase_push_service.dart';
 import '../../../../core/session/app_session.dart';
 import '../../../../design_system/lexi_tokens.dart';
+import '../../../../l10n/l10n.dart';
 import '../../data/notification_repository.dart';
 import '../../data/notifications_realtime_service.dart';
 import '../../domain/entities/notification_entity.dart';
@@ -70,7 +71,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
       foregroundColor: LexiColors.brandBlack,
       elevation: 0,
       title: Text(
-        'الإشعارات',
+        context.l10n.notificationsTitle,
         style: Theme.of(
           context,
         ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
@@ -79,7 +80,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
         TextButton(
           onPressed: _isMarkingAllRead ? null : _markAllAsRead,
           child: Text(
-            _isMarkingAllRead ? 'جاري التحديث...' : 'تعليم الكل كمقروء',
+            _isMarkingAllRead
+                ? context.l10n.notificationsUpdating
+                : context.l10n.notificationsMarkAllRead,
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: LexiColors.brandPrimary),
@@ -89,9 +92,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
       bottom: _isAdmin && _tabController != null
           ? TabBar(
               controller: _tabController,
-              tabs: const [
-                Tab(text: 'إشعاراتي'),
-                Tab(text: 'إشعارات الإدارة'),
+              tabs: [
+                Tab(text: context.l10n.notificationsMineTab),
+                Tab(text: context.l10n.notificationsAdminTab),
               ],
               labelColor: LexiColors.brandBlack,
               unselectedLabelColor: LexiColors.neutral400,
@@ -131,18 +134,16 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('تفعيل الإشعارات'),
-          content: const Text(
-            'نستخدم الإشعارات لإرسال تحديثات الطلبات وحالة التوصيل بشكل فوري.',
-          ),
+          title: Text(dialogContext.l10n.notificationsPermissionTitle),
+          content: Text(dialogContext.l10n.notificationsPermissionBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('لاحقاً'),
+              child: Text(dialogContext.l10n.notificationsLater),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('متابعة'),
+              child: Text(dialogContext.l10n.notificationsContinue),
             ),
           ],
         );
@@ -221,7 +222,7 @@ class _CustomerNotificationsTab extends ConsumerWidget {
           return const Center(child: CircularProgressIndicator());
         },
         error: (error, _) => _ErrorBody(
-          message: 'تعذر تحميل الإشعارات.',
+          message: context.l10n.notificationsLoadFailed,
           onRetry: () => ref
               .read(notificationsRealtimeServiceProvider)
               .refreshNow(soft: false),
@@ -301,7 +302,7 @@ class _AdminNotificationsTab extends ConsumerWidget {
           return const Center(child: CircularProgressIndicator());
         },
         error: (error, _) => _ErrorBody(
-          message: 'تعذر تحميل الإشعارات.',
+          message: context.l10n.notificationsLoadFailed,
           onRetry: () => ref
               .read(notificationsRealtimeServiceProvider)
               .refreshNow(soft: false),
@@ -345,8 +346,8 @@ class _AdminNotificationsTab extends ConsumerWidget {
                   SnackBar(
                     content: Text(
                       decision == 'approve'
-                          ? 'تمت الموافقة على الطلب بنجاح.'
-                          : 'تم رفض الطلب.',
+                          ? context.l10n.notificationsApproved
+                          : context.l10n.notificationsRejected,
                     ),
                     backgroundColor: LexiColors.success,
                   ),
@@ -355,7 +356,8 @@ class _AdminNotificationsTab extends ConsumerWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      result['message']?.toString() ?? 'خطأ غير متوقع.',
+                      result['message']?.toString() ??
+                          context.l10n.notificationsUnexpectedError,
                     ),
                     backgroundColor: LexiColors.error,
                   ),
@@ -383,7 +385,7 @@ class _NotificationsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const _EmptyBody(message: 'لا توجد إشعارات حتى الآن.');
+      return _EmptyBody(message: context.l10n.notificationsEmpty);
     }
 
     return ListView.builder(
@@ -422,7 +424,7 @@ class _AdminNotificationsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const _EmptyBody(message: 'لا توجد إشعارات إدارية حتى الآن.');
+      return _EmptyBody(message: context.l10n.notificationsAdminEmpty);
     }
 
     return ListView.builder(
@@ -461,7 +463,7 @@ class _StaleBanner extends StatelessWidget {
         border: Border.all(color: Colors.amber.shade700),
       ),
       child: Text(
-        'تُعرض الإشعارات المخزنة. اسحب للأسفل للتحديث.',
+        context.l10n.notificationsCachedHint,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
           color: Colors.amber.shade900,
           fontWeight: FontWeight.w700,
@@ -491,7 +493,7 @@ class _ErrorBody extends StatelessWidget {
             onPressed: () {
               unawaited(onRetry());
             },
-            child: const Text('إعادة المحاولة'),
+            child: Text(context.l10n.commonRetry),
           ),
         ],
       ),

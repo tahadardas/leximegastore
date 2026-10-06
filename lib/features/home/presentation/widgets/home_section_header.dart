@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
+import '../../../../l10n/l10n.dart';
 
 class HomeSectionHeader extends StatelessWidget {
   final String title;
@@ -78,7 +79,7 @@ class HomeSectionHeader extends StatelessWidget {
               onPressed: onViewAll,
               icon: const Icon(Icons.chevron_left, size: 16),
               iconAlignment: IconAlignment.end,
-              label: const Text('عرض الكل'),
+              label: Text(context.l10n.actionViewAll),
               style: TextButton.styleFrom(
                 foregroundColor: LexiColors.info,
                 textStyle: LexiTypography.caption.copyWith(

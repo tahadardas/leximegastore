@@ -3,9 +3,9 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $distDirectory = Join-Path $projectRoot 'dist'
 $apkSource = Join-Path $projectRoot 'build\app\outputs\flutter-apk\app-release.apk'
-$apkDestination = Join-Path $distDirectory 'leximegastore-2.0.0+3-release.apk'
+$apkDestination = Join-Path $distDirectory 'leximegastore-2.0.0+4-release.apk'
 $pluginSource = Join-Path $projectRoot 'wp\lexi-api-deploy\lexi-api'
-$pluginDestination = Join-Path $distDirectory 'lexi-api-1.3.25-server.zip'
+$pluginDestination = Join-Path $distDirectory 'lexi-api-1.3.26-server.zip'
 
 New-Item -ItemType Directory -Path $distDirectory -Force | Out-Null
 

@@ -1222,7 +1222,7 @@ class Lexi_Routes_Delivery
             'body_ar' => $body_ar,
             'open_mode' => 'in_app',
             'deep_link' => '/orders/status?order_number=' . rawurlencode((string) $order->get_order_number()),
-            'android_channel_id' => 'customer_alerts_v2',
+            'android_channel_id' => 'customer_alerts_v3',
             'priority' => 'high',
         ));
     }

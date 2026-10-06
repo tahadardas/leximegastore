@@ -9,6 +9,7 @@ import '../../core/errors/global_error_handler.dart';
 import '../../design_system/lexi_icons.dart';
 import '../../design_system/lexi_tokens.dart';
 import '../../features/cart/presentation/controllers/cart_controller.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/ui/lexi_alert.dart';
 import '../../ui/widgets/lexi_safe_bottom.dart';
 import '../router/app_routes.dart';
@@ -137,10 +138,10 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
 
         LexiAlert.confirm(
           context,
-          title: 'تأكيد الخروج',
-          text: 'هل تريد الخروج من التطبيق؟',
-          confirmText: 'نعم',
-          cancelText: 'لا',
+          title: context.l10n.exitConfirmTitle,
+          text: context.l10n.exitConfirmBody,
+          confirmText: context.l10n.commonYes,
+          cancelText: context.l10n.commonNo,
           onConfirm: () {
             SystemNavigator.pop();
           },
@@ -170,12 +171,18 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
               height: navHeight,
               top: -6,
               style: TabStyle.react,
-              items: const [
-                TabItem(icon: Icons.home, title: 'الرئيسية'),
-                TabItem(icon: LexiIcons.categories, title: 'الأقسام'),
-                TabItem(icon: LexiIcons.deals, title: 'العروض'),
-                TabItem(icon: LexiIcons.cart, title: 'السلة'),
-                TabItem(icon: LexiIcons.profile, title: 'حسابي'),
+              items: [
+                TabItem(icon: Icons.home, title: context.l10n.homeTitle),
+                TabItem(
+                  icon: LexiIcons.categories,
+                  title: context.l10n.homeCategoriesTooltip,
+                ),
+                TabItem(icon: LexiIcons.deals, title: context.l10n.navDeals),
+                TabItem(icon: LexiIcons.cart, title: context.l10n.navCart),
+                TabItem(
+                  icon: LexiIcons.profile,
+                  title: context.l10n.appProfileTitle,
+                ),
               ],
             ),
           ),

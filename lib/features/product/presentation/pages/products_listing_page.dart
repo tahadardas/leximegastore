@@ -13,6 +13,7 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../../../../shared/services/share_service.dart';
 import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/ui/lexi_alert.dart';
 import '../../../../shared/widgets/error_state.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_app_bar.dart';
@@ -67,24 +68,27 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
   static const double _paginationThreshold = 200;
   static const int _nextPageSkeletonCount = 4;
 
-  static const Map<String, String> _sortOptions = <String, String>{
-    'manual': '\u0627\u0644\u0623\u0641\u0636\u0644',
-    'newest': '\u0627\u0644\u0623\u062d\u062f\u062b',
-    'price_asc':
-        '\u0627\u0644\u0633\u0639\u0631: \u0627\u0644\u0623\u0642\u0644',
-    'price_desc':
-        '\u0627\u0644\u0633\u0639\u0631: \u0627\u0644\u0623\u0639\u0644\u0649',
-    'top_rated':
-        '\u0627\u0644\u0623\u0639\u0644\u0649 \u062a\u0642\u064a\u064a\u0645\u0627\u064b',
-    'best_selling':
-        '\u0627\u0644\u0631\u0627\u0626\u062c \u0627\u0644\u0622\u0646',
-    'flash_deals':
-        '\u0627\u0644\u0639\u0631\u0648\u0636 \u0627\u0644\u0633\u0631\u064a\u0639\u0629',
-    'on_sale': '\u0643\u0644 \u0627\u0644\u0639\u0631\u0648\u0636',
+  static const Set<String> _supportedSorts = <String>{
+    'manual',
+    'newest',
+    'price_asc',
+    'price_desc',
+    'top_rated',
+    'best_selling',
+    'flash_deals',
+    'on_sale',
   };
 
-  static final NumberFormat _productsCountFormatter =
-      NumberFormat.decimalPattern('ar');
+  Map<String, String> get _sortOptions => <String, String>{
+    'manual': context.l10n.productsSortBest,
+    'newest': context.l10n.productsSortNewest,
+    'price_asc': context.l10n.productsSortPriceLow,
+    'price_desc': context.l10n.productsSortPriceHigh,
+    'top_rated': context.l10n.productsSortTopRated,
+    'best_selling': context.l10n.productsSortTrending,
+    'flash_deals': context.l10n.productsSortFlashDeals,
+    'on_sale': context.l10n.productsSortAllDeals,
+  };
 
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
@@ -196,7 +200,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
 
   String _resolveInitialSort() {
     final incoming = widget.initialSort.trim();
-    if (incoming.isNotEmpty && _sortOptions.containsKey(incoming)) {
+    if (incoming.isNotEmpty && _supportedSorts.contains(incoming)) {
       return incoming;
     }
     switch (widget.filterType) {
@@ -339,17 +343,20 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
   }
 
   String _totalProductsLabel(PaginatedProductsState state) {
+    final formatter = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).languageCode,
+    );
     final total = state.totalItems;
     if (total > 0) {
-      return '${_productsCountFormatter.format(total)} \u0645\u0646\u062a\u062c';
+      return context.l10n.productsCount(formatter.format(total));
     }
     if (state.isLoadingInitial) {
-      return '\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a...';
+      return context.l10n.productsLoading;
     }
     if (state.items.isNotEmpty) {
-      return '${_productsCountFormatter.format(state.items.length)} \u0645\u0646\u062a\u062c';
+      return context.l10n.productsCount(formatter.format(state.items.length));
     }
-    return '0 \u0645\u0646\u062a\u062c';
+    return context.l10n.productsCount('0');
   }
 
   Future<void> _scrollToTop() async {
@@ -399,7 +406,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
         actions: canShareListing
             ? <Widget>[
                 IconButton(
-                  tooltip: '\u0645\u0634\u0627\u0631\u0643\u0629',
+                  tooltip: context.l10n.actionShare,
                   onPressed: () => ShareService.instance.shareEntity(
                     ShareEntity(
                       type: shareType,
@@ -438,8 +445,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _applySearch(),
               decoration: InputDecoration(
-                hintText:
-                    '\u0627\u0628\u062d\u062b \u062f\u0627\u062e\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a',
+                hintText: context.l10n.productsSearchWithin,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
                   onPressed: _applySearch,
@@ -604,8 +610,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
 
     if (state.errorInitial != null && state.items.isEmpty) {
       return ErrorState(
-        message:
-            '\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u062d\u0627\u0644\u064a\u0627\u064b.',
+        message: context.l10n.productsLoadFailed,
         error: state.errorInitial!,
         technicalDetails: 'source: products/listing',
         onRetry: _refreshProducts,
@@ -634,14 +639,14 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
               ),
               const SizedBox(height: LexiSpacing.lg),
               Text(
-                'لا توجد منتجات مطابقة',
+                context.l10n.productsNoMatches,
                 style: LexiTypography.h3.copyWith(color: LexiColors.darkBlack),
               ),
               const SizedBox(height: LexiSpacing.xs),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.xl),
                 child: Text(
-                  'حاول تغيير المسميات أو البحث عن شيء آخر لنتائج أفضل.',
+                  context.l10n.productsTryDifferentSearch,
                   textAlign: TextAlign.center,
                   style: LexiTypography.bodyMd.copyWith(
                     color: LexiColors.neutral600,
@@ -658,7 +663,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
                     borderRadius: BorderRadius.circular(LexiRadius.md),
                   ),
                 ),
-                child: const Text('إعادة المحاولة'),
+                child: Text(context.l10n.commonRetry),
               ),
             ],
           ),
@@ -685,8 +690,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
       if (!isLoggedIn) {
         await LexiAlert.info(
           context,
-          text:
-              '\u0633\u062c\u0651\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0623\u0648\u0644\u0627\u064b \u0644\u0625\u0636\u0627\u0641\u0629 \u062a\u0639\u0644\u064a\u0642',
+          text: context.l10n.productsLoginToComment,
         );
         return;
       }
@@ -821,7 +825,9 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
                                   ? () => onOpenBrand(product)
                                   : null,
                               badgeText: product.hasDiscount
-                                  ? '\u062e\u0635\u0645 ${product.discountPercentage}%'
+                                  ? context.l10n.productsDiscountPercent(
+                                      product.discountPercentage,
+                                    )
                                   : null,
                               isWishlisted: wishlistIds.contains(product.id),
                               canAddToCart:
@@ -874,9 +880,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
                 );
               },
               icon: const Icon(Icons.refresh),
-              label: const Text(
-                '\u0641\u0634\u0644 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0645\u0632\u064a\u062f. \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u064b\u0627',
-              ),
+              label: Text(context.l10n.productsLoadMoreFailed),
             ),
           ),
       ],

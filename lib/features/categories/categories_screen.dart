@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../design_system/lexi_tokens.dart';
 import '../../design_system/lexi_typography.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/error_state.dart';
 import '../../shared/widgets/lexi_ui/lexi_app_bar.dart';
 import '../../shared/widgets/lexi_ui/lexi_drawer.dart';
@@ -58,7 +59,7 @@ class CategoriesScreen extends ConsumerWidget {
 
     return Scaffold(
       drawer: const LexiDrawer(),
-      appBar: const LexiAppBar(title: 'الأقسام'),
+      appBar: LexiAppBar(title: context.l10n.homeCategoriesTooltip),
       body: Column(
         children: [
           OfflineBanner(
@@ -69,7 +70,7 @@ class CategoriesScreen extends ConsumerWidget {
             child: categoriesAsync.when(
               loading: () => const _CategoriesSkeleton(),
               error: (_, _) => ErrorState(
-                message: 'تعذر تحميل الأقسام حالياً. حاول مرة أخرى.',
+                message: context.l10n.homeCategoriesLoadFailed,
                 onRetry: () {
                   ref.read(categoriesControllerProvider.notifier).refresh();
                 },
@@ -224,7 +225,7 @@ class _CategoriesHeaderBlock extends StatelessWidget {
                   const SizedBox(width: LexiSpacing.md),
                   Expanded(
                     child: Text(
-                      'تصفّح الأقسام الرئيسية ثم افتح الأقسام الفرعية من السهم.',
+                      context.l10n.categoriesIntro,
                       style: LexiTypography.bodySm.copyWith(
                         color: LexiColors.brandWhite,
                       ),
@@ -254,8 +255,8 @@ class _CategoriesHeaderBlock extends StatelessWidget {
                         horizontal: 12,
                       ),
                     ),
-                    child: const Text(
-                      'الرئيسية',
+                    child: Text(
+                      context.l10n.homeTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -267,7 +268,7 @@ class _CategoriesHeaderBlock extends StatelessWidget {
         ),
         const SizedBox(height: LexiSpacing.lg),
         Text(
-          'الأقسام الرئيسية',
+          context.l10n.categoriesMain,
           style: LexiTypography.h3,
           textAlign: TextAlign.start,
         ),
@@ -311,7 +312,7 @@ class _AnimatedChildrenSection extends StatelessWidget {
                 border: Border.all(color: LexiColors.neutral200),
               ),
               child: Text(
-                'لا توجد أقسام فرعية متاحة حالياً.',
+                context.l10n.categoriesNoChildren,
                 style: LexiTypography.bodySm.copyWith(
                   color: LexiColors.neutral600,
                 ),
@@ -347,7 +348,7 @@ class _EmptyCategories extends StatelessWidget {
           children: [
             const Icon(Icons.category, size: 42, color: LexiColors.neutral400),
             const SizedBox(height: LexiSpacing.sm),
-            Text('لا توجد أقسام متاحة حالياً', style: LexiTypography.bodyLg),
+            Text(context.l10n.categoriesEmpty, style: LexiTypography.bodyLg),
           ],
         ),
       ),

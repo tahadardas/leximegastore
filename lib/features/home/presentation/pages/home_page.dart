@@ -23,6 +23,7 @@ import '../../../../shared/widgets/loading_body_stack.dart';
 import '../../../../shared/widgets/product_card.dart';
 import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../ui/widgets/offline_banner.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_drawer.dart';
 import '../../../cart/domain/entities/cart_item.dart';
@@ -252,7 +253,7 @@ class _HomePageState extends ConsumerState<HomePage>
         body: SafeArea(
           bottom: false,
           child: ErrorState(
-            message: 'تعذر تحميل الصفحة الرئيسية. حاول مرة أخرى.',
+            message: context.l10n.homeErrorTitle,
             onRetry: () {
               unawaited(_refreshHomeContent(forceRefresh: true));
             },
@@ -414,13 +415,15 @@ class _HomePageState extends ConsumerState<HomePage>
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        const Padding(
+                                        Padding(
                                           padding:
-                                              EdgeInsetsDirectional.symmetric(
+                                              const EdgeInsetsDirectional.symmetric(
                                                 horizontal: LexiSpacing.s4,
                                               ),
                                           child: HomeSectionHeader(
-                                            title: 'منتجات مميزة',
+                                            title: context
+                                                .l10n
+                                                .homeFeaturedProducts,
                                           ),
                                         ),
                                         const SizedBox(height: 6),
@@ -475,7 +478,7 @@ class _HomePageState extends ConsumerState<HomePage>
                                   ],
                                   if (buckets.selectedProducts.isNotEmpty) ...[
                                     _ProductRailSection(
-                                      title: 'منتجات مقترحة',
+                                      title: context.l10n.homeSuggestedProducts,
                                       products: buckets.selectedProducts,
                                       wishlistIds: wishlistIds,
                                       cartItems: cartItems,
@@ -507,7 +510,7 @@ class _HomePageState extends ConsumerState<HomePage>
                                   ],
                                   if (savingsProducts.isNotEmpty) ...[
                                     _ProductRailSection(
-                                      title: 'أفضل عروض التوفير',
+                                      title: context.l10n.homeSavingsDeals,
                                       products: savingsProducts,
                                       wishlistIds: wishlistIds,
                                       cartItems: cartItems,
@@ -539,16 +542,14 @@ class _HomePageState extends ConsumerState<HomePage>
                                   ],
                                   if (latestProducts.isNotEmpty) ...[
                                     _ProductRailSection(
-                                      title:
-                                          '\u0648\u0635\u0644 \u062d\u062f\u064a\u062b\u0627\u064b',
+                                      title: context.l10n.homeNewArrivals,
                                       products: latestProducts,
                                       wishlistIds: wishlistIds,
                                       cartItems: cartItems,
                                       heroTagPrefix: 'home-latest-',
                                       onViewAll: () => context.push(
                                         AppRoutePaths.productsWith(
-                                          title:
-                                              '\u0648\u0635\u0644 \u062d\u062f\u064a\u062b\u0627\u064b',
+                                          title: context.l10n.homeNewArrivals,
                                           sort: 'newest',
                                         ),
                                       ),
@@ -579,15 +580,14 @@ class _HomePageState extends ConsumerState<HomePage>
                                   ],
                                   if (trendingProducts.isNotEmpty) ...[
                                     _ProductRailSection(
-                                      title: 'الرائج الآن',
+                                      title: context.l10n.homeTrendingNow,
                                       products: trendingProducts,
                                       wishlistIds: wishlistIds,
                                       cartItems: cartItems,
                                       heroTagPrefix: 'home-trending-',
                                       onViewAll: () => context.push(
                                         AppRoutePaths.productsWith(
-                                          title:
-                                              '\u0627\u0644\u0631\u0627\u0626\u062c \u0627\u0644\u0622\u0646',
+                                          title: context.l10n.homeTrendingNow,
                                           sort: 'best_selling',
                                         ),
                                       ),
@@ -773,7 +773,7 @@ class _HomePageState extends ConsumerState<HomePage>
             LexiSpacing.s12,
           ),
           child: Text(
-            'جميع المنتجات',
+            context.l10n.homeAllProducts,
             style: LexiTypography.h3.copyWith(
               fontSize: 18,
               fontWeight: FontWeight.w900,
@@ -833,7 +833,7 @@ class _HomePageState extends ConsumerState<HomePage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'تعذر تحميل المنتجات.',
+                    context.l10n.homeProductsLoadFailed,
                     style: LexiTypography.body.copyWith(
                       color: LexiColors.darkBlack,
                     ),
@@ -863,7 +863,7 @@ class _HomePageState extends ConsumerState<HomePage>
                         );
                       },
                       icon: const Icon(Icons.refresh),
-                      label: const Text('إعادة المحاولة'),
+                      label: Text(context.l10n.commonRetry),
                     ),
                   ),
                 ],
@@ -886,7 +886,7 @@ class _HomePageState extends ConsumerState<HomePage>
               LexiSpacing.s12,
               LexiSpacing.s12,
             ),
-            child: const _SectionText(text: 'لا توجد منتجات متاحة حالياً.'),
+            child: _SectionText(text: context.l10n.homeNoProductsNow),
           ),
         ),
       );
@@ -1016,7 +1016,7 @@ class _HomePageState extends ConsumerState<HomePage>
                   );
                 },
                 icon: const Icon(Icons.refresh),
-                label: const Text('تعذر تحميل المزيد. أعد المحاولة'),
+                label: Text(context.l10n.homeLoadMoreFailed),
               ),
             ),
           ),
@@ -1034,7 +1034,7 @@ class _HomePageState extends ConsumerState<HomePage>
             ),
             child: Center(
               child: Text(
-                'لا توجد منتجات إضافية',
+                context.l10n.homeNoMoreProducts,
                 style: LexiTypography.caption.copyWith(
                   color: LexiColors.gray500,
                 ),
@@ -1052,7 +1052,7 @@ class _HomePageState extends ConsumerState<HomePage>
   String _errorMessageOf(Object? error) {
     final text = (error ?? '').toString().trim();
     if (text.isEmpty) {
-      return 'حاول مرة أخرى.';
+      return context.l10n.homeTryAgain;
     }
     return text;
   }
@@ -1141,7 +1141,7 @@ class _HomePageState extends ConsumerState<HomePage>
   Future<void> _openReviewShortcut(ProductEntity product) async {
     final isLoggedIn = ref.read(appSessionProvider).isLoggedIn;
     if (!isLoggedIn) {
-      await LexiAlert.info(context, text: 'يرجى تسجيل الدخول لإضافة تعليق');
+      await LexiAlert.info(context, text: context.l10n.homeLoginToComment);
       return;
     }
     if (!mounted) {
@@ -1284,11 +1284,15 @@ class _HomePageState extends ConsumerState<HomePage>
         continue;
       }
 
-      final title = product.name.trim().isEmpty ? 'عروض مميزة' : product.name;
+      final title = product.name.trim().isEmpty
+          ? context.l10n.homeFeaturedOffers
+          : product.name;
       final subtitle = product.brandName.trim().isEmpty
-          ? 'تسوق الآن من المنتجات المميزة'
-          : 'من ${product.brandName.trim()}';
-      final badge = product.hasDiscount ? 'عرض' : 'مميز';
+          ? context.l10n.homeShopFeatured
+          : context.l10n.homeFromBrand(product.brandName.trim());
+      final badge = product.hasDiscount
+          ? context.l10n.homeOfferBadge
+          : context.l10n.homeFeaturedBadge;
 
       banners.add(
         HomeAdBannerEntity(
@@ -1369,7 +1373,7 @@ class _SearchHeader extends StatelessWidget {
           _TopIconButton(
             icon: Icons.menu,
             onTap: onMenuTap,
-            tooltip: 'القائمة',
+            tooltip: context.l10n.homeMenuTooltip,
           ),
           const SizedBox(width: LexiSpacing.s12),
           Expanded(
@@ -1397,7 +1401,7 @@ class _SearchHeader extends StatelessWidget {
                 onTap: onSearchTap,
                 onSubmitted: onSubmitted,
                 decoration: InputDecoration(
-                  hintText: 'ابحث عن منتج...',
+                  hintText: context.l10n.homeSearchHint,
                   hintStyle: LexiTypography.body.copyWith(
                     color: LexiColors.gray500,
                   ),
@@ -1785,7 +1789,7 @@ class _NoonCategoriesGridState extends State<_NoonCategoriesGrid>
         : childrenMap[_expandedParentId!] ?? const <CategoryEntity>[];
 
     if (display.isEmpty) {
-      return const _SectionText(text: 'لا توجد فئات نشطة حالياً.');
+      return _SectionText(text: context.l10n.homeNoActiveCategories);
     }
 
     // Build the display list
@@ -2281,7 +2285,9 @@ class _GeneralProductsGrid extends StatelessWidget {
                 }
               : null,
           discountPercent: product.discountPercentage,
-          badgeText: product.hasDiscount ? 'خصم' : null,
+          badgeText: product.hasDiscount
+              ? context.l10n.homeDiscountBadge
+              : null,
           isWishlisted: wishlistIds.contains(product.id),
           canAddToCart: product.inStock && product.effectivePrice > 0,
           cartQty: cartQty,
@@ -2356,7 +2362,7 @@ class _HomeAppBar extends StatelessWidget {
                   textInputAction: TextInputAction.search,
                   onSubmitted: onSubmitted,
                   decoration: InputDecoration(
-                    hintText: 'ابحث عن المنتجات...',
+                    hintText: context.l10n.homeSearchHint,
                     hintStyle: LexiTypography.bodySm,
                     prefixIcon: const Icon(
                       Icons.search,

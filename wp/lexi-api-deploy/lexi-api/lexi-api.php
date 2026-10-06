@@ -3,7 +3,7 @@
  * Plugin Name:       Lexi API
  * Plugin URI:        https://lexistore.sy/
  * Description:       REST API endpoints for the Lexi Mega Store Flutter mobile application. Provides guest checkout, ShamCash payments, shipping cities, invoices, and admin management.
- * Version:           1.3.25
+ * Version:           1.3.26
  * Author:            Lexi Dev Team
  * Author URI:        https://lexistore.sy/
  * License:           GPL-2.0+
@@ -18,7 +18,7 @@
 defined('ABSPATH') || die('TESTING_IF_THIS_IS_LIVE');
 
 /* ── Constants ────────────────────────────────────────────── */
-define('LEXI_API_VERSION', '1.3.25');
+define('LEXI_API_VERSION', '1.3.26');
 define('LEXI_API_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LEXI_API_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LEXI_API_NAMESPACE', 'lexi/v1');

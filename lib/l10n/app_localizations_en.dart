@@ -245,4 +245,231 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentGoToCart => 'Go to cart';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get commonYes => 'Yes';
+
+  @override
+  String get commonNo => 'No';
+
+  @override
+  String get exitConfirmTitle => 'Exit app';
+
+  @override
+  String get exitConfirmBody => 'Do you want to exit the app?';
+
+  @override
+  String get navDeals => 'Deals';
+
+  @override
+  String get navCart => 'Cart';
+
+  @override
+  String get drawerIncompletePayments => 'Incomplete Sham Cash payments';
+
+  @override
+  String get drawerTrackOrder => 'Track order';
+
+  @override
+  String get drawerLogin => 'Sign in';
+
+  @override
+  String get drawerLegal => 'Terms of use and privacy policy';
+
+  @override
+  String get drawerAdminDashboard => 'Admin dashboard';
+
+  @override
+  String get drawerAdminAccess => 'Administrator access';
+
+  @override
+  String get drawerCourierDashboard => 'Courier dashboard';
+
+  @override
+  String get drawerCourierSubtitle => 'Delivery orders and availability';
+
+  @override
+  String get drawerLogout => 'Sign out';
+
+  @override
+  String get drawerGuestWelcome => 'Welcome, valued guest';
+
+  @override
+  String drawerUserWelcome(Object name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get categoriesIntro => 'Browse the main categories, then use the arrow to open subcategories.';
+
+  @override
+  String get categoriesMain => 'Main categories';
+
+  @override
+  String get categoriesNoChildren => 'No subcategories are available right now.';
+
+  @override
+  String get categoriesEmpty => 'No categories are available right now';
+
+  @override
+  String get homeFeaturedProducts => 'Featured products';
+
+  @override
+  String get homeSuggestedProducts => 'Suggested products';
+
+  @override
+  String get homeSavingsDeals => 'Best savings deals';
+
+  @override
+  String get homeTrendingNow => 'Trending now';
+
+  @override
+  String get homeNewArrivals => 'New arrivals';
+
+  @override
+  String get homeAllProducts => 'All products';
+
+  @override
+  String get homeProductsLoadFailed => 'Unable to load products.';
+
+  @override
+  String get homeLoadMoreFailed => 'Unable to load more. Try again';
+
+  @override
+  String get homeNoMoreProducts => 'No more products';
+
+  @override
+  String get homeTryAgain => 'Please try again.';
+
+  @override
+  String get homeLoginToComment => 'Please sign in to add a comment';
+
+  @override
+  String get homeFeaturedOffers => 'Featured offers';
+
+  @override
+  String get homeShopFeatured => 'Shop our featured products';
+
+  @override
+  String homeFromBrand(Object brand) {
+    return 'From $brand';
+  }
+
+  @override
+  String get homeOfferBadge => 'Offer';
+
+  @override
+  String get homeFeaturedBadge => 'Featured';
+
+  @override
+  String get homeDiscountBadge => 'Discount';
+
+  @override
+  String get homeMenuTooltip => 'Menu';
+
+  @override
+  String get productsNoMatches => 'No matching products';
+
+  @override
+  String get productsTryDifferentSearch => 'Try different terms or search for something else.';
+
+  @override
+  String get productsSortBest => 'Best';
+
+  @override
+  String get productsSortNewest => 'Newest';
+
+  @override
+  String get productsSortPriceLow => 'Price: low to high';
+
+  @override
+  String get productsSortPriceHigh => 'Price: high to low';
+
+  @override
+  String get productsSortTopRated => 'Top rated';
+
+  @override
+  String get productsSortTrending => 'Trending now';
+
+  @override
+  String get productsSortFlashDeals => 'Flash deals';
+
+  @override
+  String get productsSortAllDeals => 'All deals';
+
+  @override
+  String productsCount(Object count) {
+    return '$count products';
+  }
+
+  @override
+  String get productsLoading => 'Loading products...';
+
+  @override
+  String get productsSearchWithin => 'Search products';
+
+  @override
+  String get productsLoadFailed => 'Unable to load products right now.';
+
+  @override
+  String get productsLoginToComment => 'Sign in first to add a comment';
+
+  @override
+  String productsDiscountPercent(Object percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String get productsLoadMoreFailed => 'Unable to load more. Try again';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsUpdating => 'Updating...';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notificationsMineTab => 'My notifications';
+
+  @override
+  String get notificationsAdminTab => 'Admin notifications';
+
+  @override
+  String get notificationsPermissionTitle => 'Enable notifications';
+
+  @override
+  String get notificationsPermissionBody => 'Notifications keep you updated about orders and delivery status in real time.';
+
+  @override
+  String get notificationsLater => 'Later';
+
+  @override
+  String get notificationsContinue => 'Continue';
+
+  @override
+  String get notificationsLoadFailed => 'Unable to load notifications.';
+
+  @override
+  String get notificationsApproved => 'Order approved successfully.';
+
+  @override
+  String get notificationsRejected => 'Order rejected.';
+
+  @override
+  String get notificationsUnexpectedError => 'Unexpected error.';
+
+  @override
+  String get notificationsEmpty => 'No notifications yet.';
+
+  @override
+  String get notificationsAdminEmpty => 'No admin notifications yet.';
+
+  @override
+  String get notificationsCachedHint => 'Showing cached notifications. Pull down to refresh.';
 }

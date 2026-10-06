@@ -550,6 +550,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to cart'**
   String get paymentGoToCart;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get commonRetry;
+
+  /// No description provided for @commonYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get commonYes;
+
+  /// No description provided for @commonNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get commonNo;
+
+  /// No description provided for @exitConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit app'**
+  String get exitConfirmTitle;
+
+  /// No description provided for @exitConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to exit the app?'**
+  String get exitConfirmBody;
+
+  /// No description provided for @navDeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Deals'**
+  String get navDeals;
+
+  /// No description provided for @navCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get navCart;
+
+  /// No description provided for @drawerIncompletePayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete Sham Cash payments'**
+  String get drawerIncompletePayments;
+
+  /// No description provided for @drawerTrackOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Track order'**
+  String get drawerTrackOrder;
+
+  /// No description provided for @drawerLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get drawerLogin;
+
+  /// No description provided for @drawerLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use and privacy policy'**
+  String get drawerLegal;
+
+  /// No description provided for @drawerAdminDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin dashboard'**
+  String get drawerAdminDashboard;
+
+  /// No description provided for @drawerAdminAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator access'**
+  String get drawerAdminAccess;
+
+  /// No description provided for @drawerCourierDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier dashboard'**
+  String get drawerCourierDashboard;
+
+  /// No description provided for @drawerCourierSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery orders and availability'**
+  String get drawerCourierSubtitle;
+
+  /// No description provided for @drawerLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get drawerLogout;
+
+  /// No description provided for @drawerGuestWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, valued guest'**
+  String get drawerGuestWelcome;
+
+  /// No description provided for @drawerUserWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String drawerUserWelcome(Object name);
+
+  /// No description provided for @categoriesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the main categories, then use the arrow to open subcategories.'**
+  String get categoriesIntro;
+
+  /// No description provided for @categoriesMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main categories'**
+  String get categoriesMain;
+
+  /// No description provided for @categoriesNoChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'No subcategories are available right now.'**
+  String get categoriesNoChildren;
+
+  /// No description provided for @categoriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories are available right now'**
+  String get categoriesEmpty;
+
+  /// No description provided for @homeFeaturedProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured products'**
+  String get homeFeaturedProducts;
+
+  /// No description provided for @homeSuggestedProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested products'**
+  String get homeSuggestedProducts;
+
+  /// No description provided for @homeSavingsDeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Best savings deals'**
+  String get homeSavingsDeals;
+
+  /// No description provided for @homeTrendingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending now'**
+  String get homeTrendingNow;
+
+  /// No description provided for @homeNewArrivals.
+  ///
+  /// In en, this message translates to:
+  /// **'New arrivals'**
+  String get homeNewArrivals;
+
+  /// No description provided for @homeAllProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get homeAllProducts;
+
+  /// No description provided for @homeProductsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load products.'**
+  String get homeProductsLoadFailed;
+
+  /// No description provided for @homeLoadMoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load more. Try again'**
+  String get homeLoadMoreFailed;
+
+  /// No description provided for @homeNoMoreProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No more products'**
+  String get homeNoMoreProducts;
+
+  /// No description provided for @homeTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again.'**
+  String get homeTryAgain;
+
+  /// No description provided for @homeLoginToComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to add a comment'**
+  String get homeLoginToComment;
+
+  /// No description provided for @homeFeaturedOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured offers'**
+  String get homeFeaturedOffers;
+
+  /// No description provided for @homeShopFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop our featured products'**
+  String get homeShopFeatured;
+
+  /// No description provided for @homeFromBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'From {brand}'**
+  String homeFromBrand(Object brand);
+
+  /// No description provided for @homeOfferBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer'**
+  String get homeOfferBadge;
+
+  /// No description provided for @homeFeaturedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get homeFeaturedBadge;
+
+  /// No description provided for @homeDiscountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get homeDiscountBadge;
+
+  /// No description provided for @homeMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get homeMenuTooltip;
+
+  /// No description provided for @productsNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching products'**
+  String get productsNoMatches;
+
+  /// No description provided for @productsTryDifferentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Try different terms or search for something else.'**
+  String get productsTryDifferentSearch;
+
+  /// No description provided for @productsSortBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get productsSortBest;
+
+  /// No description provided for @productsSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get productsSortNewest;
+
+  /// No description provided for @productsSortPriceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get productsSortPriceLow;
+
+  /// No description provided for @productsSortPriceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get productsSortPriceHigh;
+
+  /// No description provided for @productsSortTopRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated'**
+  String get productsSortTopRated;
+
+  /// No description provided for @productsSortTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending now'**
+  String get productsSortTrending;
+
+  /// No description provided for @productsSortFlashDeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash deals'**
+  String get productsSortFlashDeals;
+
+  /// No description provided for @productsSortAllDeals.
+  ///
+  /// In en, this message translates to:
+  /// **'All deals'**
+  String get productsSortAllDeals;
+
+  /// No description provided for @productsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String productsCount(Object count);
+
+  /// No description provided for @productsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading products...'**
+  String get productsLoading;
+
+  /// No description provided for @productsSearchWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products'**
+  String get productsSearchWithin;
+
+  /// No description provided for @productsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load products right now.'**
+  String get productsLoadFailed;
+
+  /// No description provided for @productsLoginToComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in first to add a comment'**
+  String get productsLoginToComment;
+
+  /// No description provided for @productsDiscountPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String productsDiscountPercent(Object percent);
+
+  /// No description provided for @productsLoadMoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load more. Try again'**
+  String get productsLoadMoreFailed;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating...'**
+  String get notificationsUpdating;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsMineTab.
+  ///
+  /// In en, this message translates to:
+  /// **'My notifications'**
+  String get notificationsMineTab;
+
+  /// No description provided for @notificationsAdminTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin notifications'**
+  String get notificationsAdminTab;
+
+  /// No description provided for @notificationsPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get notificationsPermissionTitle;
+
+  /// No description provided for @notificationsPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications keep you updated about orders and delivery status in real time.'**
+  String get notificationsPermissionBody;
+
+  /// No description provided for @notificationsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get notificationsLater;
+
+  /// No description provided for @notificationsContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get notificationsContinue;
+
+  /// No description provided for @notificationsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load notifications.'**
+  String get notificationsLoadFailed;
+
+  /// No description provided for @notificationsApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Order approved successfully.'**
+  String get notificationsApproved;
+
+  /// No description provided for @notificationsRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Order rejected.'**
+  String get notificationsRejected;
+
+  /// No description provided for @notificationsUnexpectedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected error.'**
+  String get notificationsUnexpectedError;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsAdminEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No admin notifications yet.'**
+  String get notificationsAdminEmpty;
+
+  /// No description provided for @notificationsCachedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing cached notifications. Pull down to refresh.'**
+  String get notificationsCachedHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

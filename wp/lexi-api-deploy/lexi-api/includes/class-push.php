@@ -16,7 +16,7 @@ class Lexi_Push
     private const TABLE_CAMPAIGNS = 'lexi_notification_campaigns';
     private const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
     private const FCM_TOKEN_TRANSIENT = 'lexi_fcm_http_v1_access_token_v1';
-    private const DEFAULT_ANDROID_ALERT_CHANNEL_ID = 'customer_alerts_v2';
+    private const DEFAULT_ANDROID_ALERT_CHANNEL_ID = 'customer_alerts_v3';
     private const ASYNC_BATCH_SIZE = 5;
 
     /**
@@ -399,8 +399,45 @@ class Lexi_Push
             $result['provider_error'] = 'تعذر جدولة بعض دفعات الإشعارات في الخلفية.';
         }
 
+        if ($scheduled_count > 0) {
+            self::kick_async_queue_runner();
+        }
+
         self::set_campaign_delivery_state($campaign_id, $result);
         return $result;
+    }
+
+    /**
+     * Prompt the available background runners immediately after enqueueing.
+     *
+     * Action Scheduler normally dispatches on shutdown, but that dispatch can
+     * be skipped by aggressive page caching or short-circuited REST requests.
+     * Explicitly nudging its async runner keeps the REST response non-blocking
+     * while avoiding campaigns that remain queued until unrelated site traffic.
+     * WP-Cron is also spawned as a best-effort fallback for hosts where Action
+     * Scheduler is unavailable or its loopback request is delayed.
+     */
+    private static function kick_async_queue_runner(): void
+    {
+        if (
+            class_exists('ActionScheduler_AsyncRequest_QueueRunner')
+            && method_exists('ActionScheduler_AsyncRequest_QueueRunner', 'maybe_dispatch')
+        ) {
+            try {
+                ActionScheduler_AsyncRequest_QueueRunner::instance()->maybe_dispatch();
+            } catch (Throwable $error) {
+                error_log(
+                    sprintf(
+                        '[Lexi Push] Unable to dispatch Action Scheduler runner: %s',
+                        $error->getMessage()
+                    )
+                );
+            }
+        }
+
+        if (function_exists('spawn_cron')) {
+            spawn_cron(time());
+        }
     }
 
     /**
@@ -556,6 +593,10 @@ class Lexi_Push
             'android_category' => $android_category,
             'android_full_screen_intent' => $android_full_screen_intent ? '1' : '0',
             'notification_id' => sanitize_key((string) ($payload['dispatch_id'] ?? '')),
+            'title' => $data_only ? '' : $title_ar,
+            'body' => $data_only ? '' : $body_ar,
+            'title_ar' => $data_only ? '' : $title_ar,
+            'body_ar' => $data_only ? '' : $body_ar,
         ));
         if ($campaign_id > 0) {
             $data['campaign_id'] = (string) $campaign_id;
