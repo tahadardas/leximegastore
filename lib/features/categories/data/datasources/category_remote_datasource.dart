@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../config/constants/endpoints.dart';
 import '../../../../core/cache/cache_policy.dart';
@@ -29,72 +27,12 @@ class CategoryRemoteDatasource {
   }) : _client = client,
        _cacheStore = cacheStore;
 
-  Future<bool> _hasConnection() async {
-    try {
-      final connectivity = Connectivity();
-      final results = await connectivity.checkConnectivity();
-      if (results.isEmpty) {
-        return false;
-      }
-      return results.any((item) => item != ConnectivityResult.none);
-    } catch (_) {
-      return true;
-    }
-  }
-
-  Future<bool> _syncHomeVersionAndInvalidateCache() async {
-    try {
-      final response = await _client.get(
-        Endpoints.homeVersion(),
-        options: Options(extra: const {'requiresAuth': false}),
-      );
-      if (response.data != null && response.data is Map) {
-        final data = response.data as Map;
-        if (data['success'] == true &&
-            data['data'] != null &&
-            data['data'] is Map) {
-          final verData = Map<String, dynamic>.from(data['data']);
-          final serverVersion = verData['version'] is int
-              ? verData['version'] as int
-              : int.tryParse(verData['version']?.toString() ?? '') ?? 0;
-          if (serverVersion <= 0) {
-            return false;
-          }
-
-          final prefs = await SharedPreferences.getInstance();
-          final localVersion = prefs.getInt('lexi_home_content_version') ?? 0;
-          if (serverVersion == localVersion) {
-            return false;
-          }
-
-          await _cacheStore.delete(CachePolicy.key(CacheKey.categoriesStrip));
-          await _cacheStore.delete(
-            CachePolicy.key(CacheKey.categoriesList, suffix: 'strip_payload'),
-          );
-          await prefs.setInt('lexi_home_content_version', serverVersion);
-          return true;
-        }
-      }
-    } catch (_) {
-      // Ignore network errors for version check.
-    }
-    return false;
-  }
-
   /// Fetches categories strip payload.
   Future<CategoriesStripPayload> getCategoriesStrip({
     bool forceRefresh = false,
   }) async {
     final cacheKey = CachePolicy.key(CacheKey.categoriesStrip);
-    final hasConnection = await _hasConnection();
-    bool preferCache = !forceRefresh;
-
-    if (hasConnection && preferCache) {
-      final versionChanged = await _syncHomeVersionAndInvalidateCache();
-      if (versionChanged) {
-        preferCache = false;
-      }
-    }
+    final preferCache = !forceRefresh;
 
     final cached = preferCache
         ? await _cacheStore.readJsonWithMeta(cacheKey)
@@ -111,7 +49,10 @@ class CategoryRemoteDatasource {
     }
 
     try {
-      return await _fetchAndCacheCategoriesStrip(cacheKey, forceRefresh: forceRefresh);
+      return await _fetchAndCacheCategoriesStrip(
+        cacheKey,
+        forceRefresh: forceRefresh,
+      );
     } catch (_) {
       final fallbackCache = await _cacheStore.readJsonWithMeta(cacheKey);
       if (fallbackCache != null) {

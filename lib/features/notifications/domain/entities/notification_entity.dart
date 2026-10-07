@@ -6,6 +6,8 @@ import '../../../../core/utils/text_normalizer.dart';
 /// Notification type enum
 enum NotificationType {
   orderCreated('order_created'),
+  newCodOrder('new_cod_order'),
+  shamCashProofUploaded('shamcash_proof_uploaded'),
   orderApproved('order_approved'),
   orderRejected('order_rejected'),
   orderStatusChanged('order_status_changed'),
@@ -20,6 +22,11 @@ enum NotificationType {
       orElse: () => NotificationType.unknown,
     );
   }
+
+  bool get supportsAdminDecision =>
+      this == NotificationType.orderCreated ||
+      this == NotificationType.newCodOrder ||
+      this == NotificationType.shamCashProofUploaded;
 }
 
 /// Notification audience enum

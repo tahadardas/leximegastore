@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/notifications/firebase_push_service.dart';
 import '../../../../core/session/app_session.dart';
 import '../../../../design_system/lexi_tokens.dart';
@@ -272,31 +273,8 @@ class _AdminNotificationsTab extends ConsumerWidget {
                 );
                 _openNotificationAction(context, item, isAdmin: true);
               },
-              onDecision: (item, decision, note) async {
-                if (item.orderId == null) {
-                  return;
-                }
-
-                final result = await ref
-                    .read(notificationRepositoryProvider)
-                    .adminOrderDecision(
-                      orderId: item.orderId!,
-                      decision: decision,
-                      note: note,
-                    );
-
-                if (!context.mounted) {
-                  return;
-                }
-
-                if (result['success'] == true) {
-                  unawaited(
-                    ref
-                        .read(notificationsRealtimeServiceProvider)
-                        .refreshNow(soft: false),
-                  );
-                }
-              },
+              onDecision: (item, decision, note) =>
+                  _makeDecision(context, ref, item, decision, note),
             );
           }
           return const Center(child: CircularProgressIndicator());
@@ -319,55 +297,105 @@ class _AdminNotificationsTab extends ConsumerWidget {
               );
               _openNotificationAction(context, item, isAdmin: true);
             },
-            onDecision: (item, decision, note) async {
-              if (item.orderId == null) {
-                return;
-              }
-
-              final result = await ref
-                  .read(notificationRepositoryProvider)
-                  .adminOrderDecision(
-                    orderId: item.orderId!,
-                    decision: decision,
-                    note: note,
-                  );
-
-              if (!context.mounted) {
-                return;
-              }
-
-              if (result['success'] == true) {
-                unawaited(
-                  ref
-                      .read(notificationsRealtimeServiceProvider)
-                      .refreshNow(soft: false),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      decision == 'approve'
-                          ? context.l10n.notificationsApproved
-                          : context.l10n.notificationsRejected,
-                    ),
-                    backgroundColor: LexiColors.success,
-                  ),
-                );
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      result['message']?.toString() ??
-                          context.l10n.notificationsUnexpectedError,
-                    ),
-                    backgroundColor: LexiColors.error,
-                  ),
-                );
-              }
-            },
+            onDecision: (item, decision, note) =>
+                _makeDecision(context, ref, item, decision, note),
           );
         },
       ),
     );
+  }
+
+  Future<bool> _makeDecision(
+    BuildContext context,
+    WidgetRef ref,
+    NotificationEntity item,
+    String decision,
+    String? note,
+  ) async {
+    final orderId = item.orderId;
+    if (orderId == null || orderId <= 0) {
+      _showDecisionMessage(
+        context,
+        context.l10n.notificationsDecisionInvalidOrder,
+        isError: true,
+      );
+      return false;
+    }
+
+    try {
+      final result = await ref
+          .read(notificationRepositoryProvider)
+          .adminOrderDecision(orderId: orderId, decision: decision, note: note);
+
+      if (!context.mounted) {
+        return result['success'] == true;
+      }
+
+      if (result['success'] != true) {
+        _showDecisionMessage(
+          context,
+          context.l10n.notificationsDecisionFailed,
+          isError: true,
+        );
+        return false;
+      }
+
+      unawaited(
+        ref.read(notificationsRealtimeServiceProvider).refreshNow(soft: false),
+      );
+      _showDecisionMessage(
+        context,
+        decision == 'approve'
+            ? context.l10n.notificationsApproved
+            : context.l10n.notificationsRejected,
+      );
+      return true;
+    } catch (error) {
+      if (context.mounted) {
+        _showDecisionMessage(
+          context,
+          _decisionErrorMessage(context, error),
+          isError: true,
+        );
+      }
+      return false;
+    }
+  }
+
+  String _decisionErrorMessage(BuildContext context, Object error) {
+    if (error is! AppException) {
+      return context.l10n.notificationsDecisionFailed;
+    }
+
+    final code = (error.data ?? '').toString().trim().toLowerCase();
+    if (code == 'no_proof') {
+      return context.l10n.notificationsDecisionNoProof;
+    }
+    if (error.statusCode == 401 || error.statusCode == 403) {
+      return context.l10n.notificationsDecisionUnauthorized;
+    }
+    if (error.statusCode == 422) {
+      return context.l10n.notificationsDecisionValidationFailed;
+    }
+    if ((error.statusCode ?? 0) >= 500) {
+      return context.l10n.notificationsDecisionServerUnavailable;
+    }
+    return context.l10n.notificationsDecisionFailed;
+  }
+
+  void _showDecisionMessage(
+    BuildContext context,
+    String message, {
+    bool isError = false,
+  }) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: isError ? LexiColors.error : LexiColors.success,
+        ),
+      );
   }
 }
 
@@ -407,7 +435,7 @@ class _AdminNotificationsList extends StatelessWidget {
   final List<NotificationEntity> items;
   final bool isStale;
   final ValueChanged<NotificationEntity> onTap;
-  final Future<void> Function(
+  final Future<bool> Function(
     NotificationEntity item,
     String decision,
     String? note,

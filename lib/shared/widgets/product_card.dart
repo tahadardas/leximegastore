@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/images/image_prefetcher.dart';
 import '../../design_system/lexi_motion.dart';
 import '../../design_system/lexi_tokens.dart';
 import '../../design_system/lexi_typography.dart';
@@ -117,7 +115,6 @@ class _ProductCardState extends State<ProductCard>
   final PageController _pageController = PageController();
   int _currentPage = 0;
   bool _pressed = false;
-  String _prefetchedImageSignature = '';
 
   @override
   void initState() {
@@ -167,7 +164,6 @@ class _ProductCardState extends State<ProductCard>
     final safeCurrentPage = images.isEmpty
         ? 0
         : _currentPage.clamp(0, images.length - 1).toInt();
-    _scheduleSecondaryImagePrefetch(images);
     final now = DateTime.now();
     final saleExpired =
         widget.saleEndDate != null && !widget.saleEndDate!.isAfter(now);
@@ -437,33 +433,6 @@ class _ProductCardState extends State<ProductCard>
       return ProductCardDensity.compact;
     }
     return ProductCardDensity.comfortable;
-  }
-
-  void _scheduleSecondaryImagePrefetch(List<String> images) {
-    if (images.length <= 1 || kIsWeb) {
-      return;
-    }
-
-    final signature = images.take(4).join('|');
-    if (signature.isEmpty || signature == _prefetchedImageSignature) {
-      return;
-    }
-    _prefetchedImageSignature = signature;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      unawaited(
-        ImagePrefetcher.prefetchSecondaryImages(
-          context,
-          images,
-          maxSecondary: 1,
-          staggerDelay: const Duration(milliseconds: 220),
-          memCacheWidth: widget.imageMemCacheWidth ?? 480,
-        ),
-      );
-    });
   }
 
   Future<void> _handleWishlistTap() async {

@@ -346,6 +346,8 @@ class _DiscoveryIcon extends StatelessWidget {
         width: 34,
         height: 34,
         fit: BoxFit.contain,
+        memCacheWidth: 102,
+        maxWidthDiskCache: 204,
         errorWidget: (_, _, _) =>
             Icon(_iconFor(tab.iconKey), size: 34, color: accent),
       );

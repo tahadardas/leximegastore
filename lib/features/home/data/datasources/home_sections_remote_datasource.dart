@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../config/constants/endpoints.dart';
 import '../../../../core/cache/cache_policy.dart';
@@ -47,38 +46,19 @@ class HomeSectionsRemoteDatasource {
     );
   }
 
-  Future<Map<String, dynamic>?> getHomeVersion() async {
-    try {
-      final response = await _client.get(
-        Endpoints.homeVersion(),
-        options: Options(extra: const {'requiresAuth': false}),
-      );
-      if (response.data != null && response.data is Map) {
-        final data = response.data as Map;
-        if (data['success'] == true &&
-            data['data'] != null &&
-            data['data'] is Map) {
-          return Map<String, dynamic>.from(data['data']);
-        }
-      }
-    } catch (_) {
-      // Ignore network errors for version check.
-    }
-    return null;
-  }
-
   Future<List<HomeSectionModel>> getSections({bool preferCache = true}) async {
     final cacheKey = CachePolicy.key(CacheKey.homeProducts);
-    final hasConnection = await _hasConnection();
+    final cached = preferCache ? await _cacheStore.readJson(cacheKey) : null;
 
-    if (hasConnection && preferCache) {
-      final versionChanged = await _syncHomeVersionAndInvalidateCache();
-      if (versionChanged) {
-        preferCache = false;
-      }
+    // Rendering cached content must not wait for connectivity or a remote
+    // version probe. The production WordPress bootstrap currently adds about
+    // one second to even the tiny version endpoint.
+    if (preferCache && cached != null && _canServeCachedSections(cached)) {
+      unawaited(_refreshHomeCacheSilently());
+      return _parseSections(cached.data['payload']);
     }
 
-    final cached = preferCache ? await _cacheStore.readJson(cacheKey) : null;
+    final hasConnection = await _hasConnection();
 
     // 1) Fast path for offline mode: serve cache if available.
     if (!hasConnection) {
@@ -88,13 +68,6 @@ class HomeSectionsRemoteDatasource {
       // IMPORTANT: Do not hard-fail to empty here.
       // Some Android devices report transient "none" on connectivity checks
       // while network is actually available. We still try one network fetch.
-    }
-
-    // 2) Online/cache-first path.
-    if (preferCache && cached != null && _canServeCachedSections(cached)) {
-      // Return cached and refresh silently in background.
-      unawaited(_refreshHomeCacheSilently());
-      return _parseSections(cached.data['payload']);
     }
 
     try {
@@ -154,15 +127,6 @@ class HomeSectionsRemoteDatasource {
     bool preferCache = true,
   }) async {
     final cacheKey = CachePolicy.key(CacheKey.homeAdBanners);
-    final hasConnection = await _hasConnection();
-
-    if (hasConnection && preferCache) {
-      final versionChanged = await _syncHomeVersionAndInvalidateCache();
-      if (versionChanged) {
-        preferCache = false;
-      }
-    }
-
     final cached = preferCache ? await _cacheStore.readJson(cacheKey) : null;
 
     if (preferCache && cached != null) {
@@ -252,11 +216,6 @@ class HomeSectionsRemoteDatasource {
       savedAt: now,
       version: version > 0 ? version.toString() : '',
     );
-
-    if (version > 0) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('lexi_home_content_version', version);
-    }
   }
 
   Future<void> _saveAdBannersPayload(dynamic payload) async {
@@ -470,30 +429,6 @@ class HomeSectionsRemoteDatasource {
       }
     }
     return false;
-  }
-
-  Future<bool> _syncHomeVersionAndInvalidateCache() async {
-    final serverVerData = await getHomeVersion();
-    if (serverVerData == null) {
-      return false;
-    }
-
-    final serverVersion = serverVerData['version'] is int
-        ? serverVerData['version'] as int
-        : int.tryParse(serverVerData['version']?.toString() ?? '') ?? 0;
-    if (serverVersion <= 0) {
-      return false;
-    }
-
-    final prefs = await SharedPreferences.getInstance();
-    final localVersion = prefs.getInt('lexi_home_content_version') ?? 0;
-    if (serverVersion == localVersion) {
-      return false;
-    }
-
-    await clearHomeCache();
-    await prefs.setInt('lexi_home_content_version', serverVersion);
-    return true;
   }
 
   int _extractPayloadVersion(dynamic payload) {

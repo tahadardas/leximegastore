@@ -43,21 +43,33 @@ class BrandsRemoteDataSource {
   Future<List<BrandModel>> getBrands({bool forceRefresh = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final localVersion = prefs.getInt(_versionKey) ?? 0;
-    int latestVersion = localVersion;
-
-    final hasConnection = await _hasConnection();
-    if (hasConnection) {
-      latestVersion = await getBrandsVersion();
-      if (latestVersion != localVersion) {
-        forceRefresh = true;
-      }
-    }
 
     if (!forceRefresh) {
       final cached = await _readCachedBrands();
       if (cached != null) {
+        unawaited(_refreshCacheIfChanged(localVersion));
         return cached;
       }
+    }
+
+    return _fetchAndCacheBrands(
+      prefs: prefs,
+      localVersion: localVersion,
+      forceRefresh: forceRefresh,
+    );
+  }
+
+  Future<List<BrandModel>> _fetchAndCacheBrands({
+    required SharedPreferences prefs,
+    required int localVersion,
+    required bool forceRefresh,
+    int? knownLatestVersion,
+  }) async {
+    var latestVersion = knownLatestVersion ?? localVersion;
+    final hasConnection = knownLatestVersion != null || await _hasConnection();
+    if (hasConnection && knownLatestVersion == null) {
+      latestVersion = await getBrandsVersion();
+      forceRefresh = forceRefresh || latestVersion != localVersion;
     }
 
     try {
@@ -96,6 +108,33 @@ class BrandsRemoteDataSource {
         return cached;
       }
       rethrow;
+    }
+  }
+
+  Future<void> _refreshCacheIfChanged(int localVersion) async {
+    try {
+      if (!await _hasConnection()) {
+        return;
+      }
+
+      final latestVersion = await getBrandsVersion();
+      if (latestVersion == localVersion) {
+        return;
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+      await _fetchAndCacheBrands(
+        prefs: prefs,
+        localVersion: localVersion,
+        forceRefresh: true,
+        knownLatestVersion: latestVersion,
+      );
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint(
+          '[BrandsRemoteDataSource] background refresh failed: $error',
+        );
+      }
     }
   }
 

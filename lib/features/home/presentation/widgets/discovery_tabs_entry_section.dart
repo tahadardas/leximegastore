@@ -121,6 +121,8 @@ class _TabCircleItem extends StatelessWidget {
         width: 40,
         height: 40,
         fit: BoxFit.contain,
+        memCacheWidth: 120,
+        maxWidthDiskCache: 240,
         placeholder: (context, url) => const SizedBox(
           width: 24,
           height: 24,

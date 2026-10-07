@@ -9,10 +9,6 @@ final brandsControllerProvider =
     );
 
 class BrandsController extends AutoDisposeAsyncNotifier<List<BrandEntity>> {
-  int _currentVersion = -1;
-
-  int get currentVersion => _currentVersion;
-
   @override
   Future<List<BrandEntity>> build() async {
     return _fetchBrands(forceRefresh: false);
@@ -22,14 +18,7 @@ class BrandsController extends AutoDisposeAsyncNotifier<List<BrandEntity>> {
     final repo = ref.read(brandsRepositoryProvider);
 
     try {
-      final latestVersion = await repo.getBrandsVersion();
-
-      if (!forceRefresh && _currentVersion == latestVersion && state.hasValue) {
-        return state.value!;
-      }
-
       final list = await repo.getBrands(forceRefresh: forceRefresh);
-      _currentVersion = latestVersion;
 
       final filtered = list
           .where((brand) => brand.isActive && brand.name.trim().isNotEmpty)

@@ -18,6 +18,18 @@ class Lexi_Routes_Public
     private const CATEGORIES_PAGE_SLUGS_CACHE_TTL = 600;
     private const CATEGORIES_PAGE_SLUGS_CACHE_KEY = 'lexi_categories_page_slugs_v1';
 
+    private static function with_public_cache(WP_REST_Response $response, int $max_age): WP_REST_Response
+    {
+        $max_age = max(0, $max_age);
+        $response->header(
+            'Cache-Control',
+            sprintf('public, max-age=%d, stale-while-revalidate=%d', $max_age, max(30, $max_age * 4))
+        );
+        $response->header('Pragma', '');
+        $response->header('Expires', '');
+        return $response;
+    }
+
     /**
      * Register all public routes.
      */
@@ -333,7 +345,10 @@ class Lexi_Routes_Public
         }
 
         try {
-            return Lexi_Security::success(self::build_products_payload($request, $trace_id, '/products'));
+            return self::with_public_cache(
+                Lexi_Security::success(self::build_products_payload($request, $trace_id, '/products')),
+                30
+            );
         } catch (Throwable $e) {
             self::log_route_error('/products', $trace_id, $e);
             return Lexi_Security::error(
@@ -1260,8 +1275,6 @@ class Lexi_Routes_Public
         }
 
         try {
-            Lexi_Merch::ensure_discovery_tabs_section_exists();
-
             $items_limit = min(50, max(1, (int) $request->get_param('items_limit')));
             $include_unpriced = Lexi_Merch::bool_int($request->get_param('include_unpriced')) === 1;
             $content_version = (int) get_option('lexi_home_content_version', 1);
@@ -1278,10 +1291,7 @@ class Lexi_Routes_Public
                     'items' => $cached,
                     'version' => $content_version,
                 ));
-                $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-                $response->header('Pragma', 'no-cache');
-                $response->header('Expires', '0');
-                return $response;
+                return self::with_public_cache($response, 30);
             }
 
             $sections = Lexi_Merch::get_home_sections(true);
@@ -1352,10 +1362,7 @@ class Lexi_Routes_Public
                 'items' => $data,
                 'version' => $content_version,
             ));
-            $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-            $response->header('Pragma', 'no-cache');
-            $response->header('Expires', '0');
-            return $response;
+            return self::with_public_cache($response, 30);
         } catch (Throwable $e) {
             self::log_route_error('/home/sections', $trace_id, $e);
             return Lexi_Security::error('home_sections_error', 'تعذر تحميل أقسام الصفحة الرئيسية حالياً.', 500, array('trace_id' => $trace_id));
@@ -1368,10 +1375,7 @@ class Lexi_Routes_Public
     public static function get_home_version(WP_REST_Request $request): WP_REST_Response
     {
         $response = Lexi_Security::success(Lexi_Merch::get_home_version_data());
-        $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-        $response->header('Pragma', 'no-cache');
-        $response->header('Expires', '0');
-        return $response;
+        return self::with_public_cache($response, 10);
     }
 
     /**
@@ -1389,9 +1393,13 @@ class Lexi_Routes_Public
                 'items' => count($payload['items'] ?? array()),
             ));
             $response = Lexi_Security::success($payload);
-            $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-            $response->header('Pragma', 'no-cache');
-            $response->header('Expires', '0');
+            if ($nocache) {
+                $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+                $response->header('Pragma', 'no-cache');
+                $response->header('Expires', '0');
+            } else {
+                self::with_public_cache($response, 15);
+            }
             $response->header('X-Lexi-Home-Version', (string) get_option('lexi_home_content_version', 1));
             return $response;
         } catch (Throwable $e) {
@@ -1413,10 +1421,7 @@ class Lexi_Routes_Public
 
             self::log_route_success('/home/ad-banners', $trace_id, array('items' => count($items)));
             $response = Lexi_Security::success($items);
-            $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-            $response->header('Pragma', 'no-cache');
-            $response->header('Expires', '0');
-            return $response;
+            return self::with_public_cache($response, 60);
         } catch (Throwable $e) {
             self::log_route_error('/home/ad-banners', $trace_id, $e);
             return Lexi_Security::error('home_ad_banners_error', 'Unable to load ad banners right now.', 500, array('trace_id' => $trace_id));

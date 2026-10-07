@@ -168,6 +168,7 @@ class _CardNetworkImage extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: optimized,
       cacheManager: LexiCacheManager.instance,
+      maxWidthDiskCache: memCacheWidth,
       fit: fit,
       fadeInDuration: const Duration(milliseconds: 120),
       fadeOutDuration: const Duration(milliseconds: 80),

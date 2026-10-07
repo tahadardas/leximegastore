@@ -971,6 +971,42 @@ abstract class AppLocalizations {
   /// **'Unexpected error.'**
   String get notificationsUnexpectedError;
 
+  /// No description provided for @notificationsDecisionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The action could not be completed. Please try again.'**
+  String get notificationsDecisionFailed;
+
+  /// No description provided for @notificationsDecisionNoProof.
+  ///
+  /// In en, this message translates to:
+  /// **'A ShamCash order cannot be approved before a payment receipt is uploaded.'**
+  String get notificationsDecisionNoProof;
+
+  /// No description provided for @notificationsDecisionUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Your admin session has expired. Please sign in again.'**
+  String get notificationsDecisionUnauthorized;
+
+  /// No description provided for @notificationsDecisionValidationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The order could not be approved because its data is incomplete or inconsistent.'**
+  String get notificationsDecisionValidationFailed;
+
+  /// No description provided for @notificationsDecisionServerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The order service is currently unavailable. Please try again later.'**
+  String get notificationsDecisionServerUnavailable;
+
+  /// No description provided for @notificationsDecisionInvalidOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'The order number is invalid.'**
+  String get notificationsDecisionInvalidOrder;
+
   /// No description provided for @notificationsEmpty.
   ///
   /// In en, this message translates to:

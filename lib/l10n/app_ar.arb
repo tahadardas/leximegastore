@@ -206,6 +206,12 @@
     "notificationsApproved": "تمت الموافقة على الطلب بنجاح.",
     "notificationsRejected": "تم رفض الطلب.",
     "notificationsUnexpectedError": "خطأ غير متوقع.",
+    "notificationsDecisionFailed": "تعذر تنفيذ العملية. حاول مرة أخرى.",
+    "notificationsDecisionNoProof": "لا يمكن قبول طلب شام كاش قبل رفع إيصال الدفع.",
+    "notificationsDecisionUnauthorized": "انتهت جلسة الإدارة. يرجى تسجيل الدخول من جديد.",
+    "notificationsDecisionValidationFailed": "تعذر قبول الطلب لأن بياناته غير مكتملة أو غير متوافقة.",
+    "notificationsDecisionServerUnavailable": "خدمة الطلبات غير متاحة حاليًا. حاول لاحقًا.",
+    "notificationsDecisionInvalidOrder": "رقم الطلب غير صالح.",
     "notificationsEmpty": "لا توجد إشعارات حتى الآن.",
     "notificationsAdminEmpty": "لا توجد إشعارات إدارية حتى الآن.",
     "notificationsCachedHint": "تُعرض الإشعارات المخزنة. اسحب للأسفل للتحديث."

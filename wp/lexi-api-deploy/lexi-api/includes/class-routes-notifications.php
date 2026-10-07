@@ -633,26 +633,25 @@ class Lexi_Routes_Notifications
             : false;
 
         if ($is_shamcash) {
-            $proof_url = trim((string) $order->get_meta('_lexi_shamcash_proof_url'));
-            if ('' === $proof_url) {
-                $proof_url = trim((string) $order->get_meta('_lexi_payment_proof_url'));
-            }
+            $proof_url = Lexi_Order_Flow::resolve_shamcash_proof_url($order);
 
             if ('approve' === $decision) {
                 if ('' === $proof_url) {
-                    return Lexi_Security::error('no_proof', 'Cannot approve ShamCash order without proof.', 422);
+                    return Lexi_Security::error('no_proof', 'لا يمكن قبول طلب شام كاش بدون إيصال دفع.', 422);
                 }
 
                 $new_status = 'processing';
-                $message = 'Order approved successfully.';
-                $order->set_status($new_status, 'ShamCash proof approved.');
+                $message = 'تم قبول الطلب بنجاح.';
+                $order->set_status($new_status, 'تم قبول إيصال شام كاش.');
+                $order->update_meta_data('_lexi_shamcash_proof_url', $proof_url);
+                $order->update_meta_data('_lexi_payment_proof_url', $proof_url);
                 $order->update_meta_data('_lexi_decision', 'approved');
                 $order->update_meta_data('_lexi_shamcash_verified_at', current_time('mysql'));
                 $order->update_meta_data('_lexi_shamcash_verified_by', (int) get_current_user_id());
             } else {
                 $new_status = 'failed';
-                $message = 'Order rejected.';
-                $order->set_status($new_status, 'ShamCash proof rejected.');
+                $message = 'تم رفض الطلب.';
+                $order->set_status($new_status, 'تم رفض إيصال شام كاش.');
                 $order->update_meta_data('_lexi_decision', 'rejected');
             }
 
@@ -688,8 +687,8 @@ class Lexi_Routes_Notifications
         } else {
             $new_status = $decision === 'approve' ? 'processing' : 'cancelled';
             $message = $decision === 'approve'
-                ? 'Order approved successfully.'
-                : 'Order rejected.';
+                ? 'تم قبول الطلب بنجاح.'
+                : 'تم رفض الطلب.';
 
             $order->update_status($new_status, $note);
             if ($note !== '') {

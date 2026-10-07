@@ -686,10 +686,7 @@ class Lexi_Routes_Admin
             return Lexi_Security::error('invalid_payment_method', 'هذا الطلب ليس شام كاش.', 422);
         }
 
-        $proof_url = trim((string) $order->get_meta('_lexi_shamcash_proof_url'));
-        if ('' === $proof_url) {
-            $proof_url = trim((string) $order->get_meta('_lexi_payment_proof_url'));
-        }
+        $proof_url = Lexi_Order_Flow::resolve_shamcash_proof_url($order);
         if ('' === $proof_url) {
             return Lexi_Security::error('no_proof', 'لا يمكن قبول الطلب بدون إيصال دفع.', 422);
         }
@@ -697,6 +694,8 @@ class Lexi_Routes_Admin
         $order->set_status('processing', 'تم قبول إيصال شام كاش.');
         $order->add_order_note('تم قبول الطلب. ملاحظة الإدارة: ' . $note_ar, 0, true);
         $order->update_meta_data('_lexi_decision', 'approved');
+        $order->update_meta_data('_lexi_shamcash_proof_url', $proof_url);
+        $order->update_meta_data('_lexi_payment_proof_url', $proof_url);
         $order->update_meta_data('_lexi_admin_note_ar', $note_ar);
         $order->update_meta_data('_lexi_decision_at', current_time('mysql'));
         $order->update_meta_data('_lexi_shamcash_verified_at', current_time('mysql'));
@@ -1776,10 +1775,7 @@ class Lexi_Routes_Admin
             if (!self::is_shamcash_order($order)) {
                 continue;
             }
-            $proof_url = trim((string) $order->get_meta('_lexi_shamcash_proof_url'));
-            if ('' === $proof_url) {
-                $proof_url = trim((string) $order->get_meta('_lexi_payment_proof_url'));
-            }
+            $proof_url = Lexi_Order_Flow::resolve_shamcash_proof_url($order);
             $has_proof = '' !== $proof_url;
 
             $proof_uploaded_at = trim((string) $order->get_meta('_lexi_shamcash_proof_uploaded_at'));
@@ -1848,10 +1844,7 @@ class Lexi_Routes_Admin
             ));
         }
 
-        $proof_url = trim((string) $order->get_meta('_lexi_shamcash_proof_url'));
-        if ('' === $proof_url) {
-            $proof_url = trim((string) $order->get_meta('_lexi_payment_proof_url'));
-        }
+        $proof_url = Lexi_Order_Flow::resolve_shamcash_proof_url($order);
         $proof_uploaded_at = trim((string) $order->get_meta('_lexi_shamcash_proof_uploaded_at'));
         if ('' === $proof_uploaded_at) {
             $proof_uploaded_at = trim((string) $order->get_meta('_lexi_payment_proof_date'));

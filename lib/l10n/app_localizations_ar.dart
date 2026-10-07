@@ -465,6 +465,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsUnexpectedError => 'خطأ غير متوقع.';
 
   @override
+  String get notificationsDecisionFailed => 'تعذر تنفيذ العملية. حاول مرة أخرى.';
+
+  @override
+  String get notificationsDecisionNoProof => 'لا يمكن قبول طلب شام كاش قبل رفع إيصال الدفع.';
+
+  @override
+  String get notificationsDecisionUnauthorized => 'انتهت جلسة الإدارة. يرجى تسجيل الدخول من جديد.';
+
+  @override
+  String get notificationsDecisionValidationFailed => 'تعذر قبول الطلب لأن بياناته غير مكتملة أو غير متوافقة.';
+
+  @override
+  String get notificationsDecisionServerUnavailable => 'خدمة الطلبات غير متاحة حاليًا. حاول لاحقًا.';
+
+  @override
+  String get notificationsDecisionInvalidOrder => 'رقم الطلب غير صالح.';
+
+  @override
   String get notificationsEmpty => 'لا توجد إشعارات حتى الآن.';
 
   @override

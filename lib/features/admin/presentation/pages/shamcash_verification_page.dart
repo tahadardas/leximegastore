@@ -22,7 +22,14 @@ class _ShamCashVerificationPageState
     extends ConsumerState<ShamCashVerificationPage> {
   final ScrollController _scrollController = ScrollController();
   String _friendlyError([Object? error]) {
-    final raw = (error ?? '').toString().toLowerCase();
+    final message = (error ?? '').toString().trim();
+    final raw = message.toLowerCase();
+    if (message.isNotEmpty &&
+        message.length <= 240 &&
+        !raw.contains('exception') &&
+        !raw.contains('status code')) {
+      return message;
+    }
     if (raw.contains('401') ||
         raw.contains('forbidden') ||
         raw.contains('unauthorized') ||

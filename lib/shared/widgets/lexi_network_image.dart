@@ -35,11 +35,23 @@ class LexiNetworkImage extends StatelessWidget {
       return fallback;
     }
 
+    final devicePixelRatio = MediaQuery.devicePixelRatioOf(
+      context,
+    ).clamp(1.0, 3.0);
+    final memCacheWidth = width != null && width!.isFinite && width! > 0
+        ? (width! * devicePixelRatio).ceil()
+        : null;
+    final memCacheHeight = height != null && height!.isFinite && height! > 0
+        ? (height! * devicePixelRatio).ceil()
+        : null;
+
     return LexiImage(
       imageUrl: normalized,
       fit: fit,
       width: width,
       height: height,
+      memCacheWidth: memCacheWidth,
+      memCacheHeight: memCacheHeight,
       alignment: alignment,
       placeholder: loading,
       errorWidget: fallback,

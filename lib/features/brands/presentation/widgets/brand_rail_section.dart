@@ -270,6 +270,7 @@ class _BrandCard extends StatelessWidget {
                     imageUrl: imageUrl,
                     fit: BoxFit.contain,
                     memCacheWidth: 200,
+                    maxWidthDiskCache: 400,
                     placeholder: (context, url) => const _BrandLogoSkeleton(),
                     errorWidget: (context, url, error) =>
                         _BrandNameFallback(name: brand.name),

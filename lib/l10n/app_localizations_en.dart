@@ -465,6 +465,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsUnexpectedError => 'Unexpected error.';
 
   @override
+  String get notificationsDecisionFailed => 'The action could not be completed. Please try again.';
+
+  @override
+  String get notificationsDecisionNoProof => 'A ShamCash order cannot be approved before a payment receipt is uploaded.';
+
+  @override
+  String get notificationsDecisionUnauthorized => 'Your admin session has expired. Please sign in again.';
+
+  @override
+  String get notificationsDecisionValidationFailed => 'The order could not be approved because its data is incomplete or inconsistent.';
+
+  @override
+  String get notificationsDecisionServerUnavailable => 'The order service is currently unavailable. Please try again later.';
+
+  @override
+  String get notificationsDecisionInvalidOrder => 'The order number is invalid.';
+
+  @override
   String get notificationsEmpty => 'No notifications yet.';
 
   @override

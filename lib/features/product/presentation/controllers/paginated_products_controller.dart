@@ -190,10 +190,10 @@ class PaginatedProductsController
     );
 
     try {
-      // Always hit network first for page 1 to avoid stale cache values
-      // incorrectly freezing pagination (e.g. totalPages/hasMore drift).
-      // Datasource still falls back to cache automatically on request failure.
-      final result = await _fetchPage(page: 1, preferCache: false);
+      // Paint a valid cached first page immediately, then replace it with a
+      // fresh network page in the background. This avoids making every page
+      // opening wait for the WordPress bootstrap latency.
+      final result = await _fetchPage(page: 1, preferCache: true);
       if (requestId != _activeRequestId) {
         return;
       }
@@ -314,6 +314,9 @@ class PaginatedProductsController
         hasMore: hasMore,
         errorInitial: () => null,
       );
+      if (result.fromCache) {
+        unawaited(refreshSilently(forceRefresh: true));
+      }
     } catch (error) {
       if (requestId != _activeRequestId) {
         return;

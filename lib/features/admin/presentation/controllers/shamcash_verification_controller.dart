@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/network/dio_exception_mapper.dart';
 import '../../data/datasources/admin_orders_datasource.dart';
 import '../../domain/entities/shamcash_order.dart';
 
@@ -166,14 +168,21 @@ class ShamCashVerificationNotifier
 
   String _friendlyError(Object error) {
     if (error is DioException) {
-      final status = error.response?.statusCode ?? 0;
-      if (status == 401 || status == 403) {
+      return _friendlyError(DioExceptionMapper.fromDioException(error));
+    }
+
+    if (error is AppException) {
+      final code = (error.data ?? '').toString().trim().toLowerCase();
+      if (code == 'no_proof') {
+        return 'لا يمكن قبول الطلب قبل رفع إيصال الدفع.';
+      }
+      if (error.statusCode == 401 || error.statusCode == 403) {
         return 'غير مصرح بتنفيذ هذه العملية.';
       }
-      if (status == 422) {
+      if (error.statusCode == 422) {
         return 'تعذر تنفيذ العملية. تحقق من البيانات ثم أعد المحاولة.';
       }
-      if (status >= 500) {
+      if ((error.statusCode ?? 0) >= 500) {
         return 'الخدمة غير متاحة حالياً. حاول لاحقاً.';
       }
     }

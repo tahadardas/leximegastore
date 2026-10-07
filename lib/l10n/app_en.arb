@@ -206,6 +206,12 @@
     "notificationsApproved": "Order approved successfully.",
     "notificationsRejected": "Order rejected.",
     "notificationsUnexpectedError": "Unexpected error.",
+    "notificationsDecisionFailed": "The action could not be completed. Please try again.",
+    "notificationsDecisionNoProof": "A ShamCash order cannot be approved before a payment receipt is uploaded.",
+    "notificationsDecisionUnauthorized": "Your admin session has expired. Please sign in again.",
+    "notificationsDecisionValidationFailed": "The order could not be approved because its data is incomplete or inconsistent.",
+    "notificationsDecisionServerUnavailable": "The order service is currently unavailable. Please try again later.",
+    "notificationsDecisionInvalidOrder": "The order number is invalid.",
     "notificationsEmpty": "No notifications yet.",
     "notificationsAdminEmpty": "No admin notifications yet.",
     "notificationsCachedHint": "Showing cached notifications. Pull down to refresh."

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,8 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../../../../core/images/image_url_optimizer.dart';
-import '../../../../core/logging/app_logger.dart';
 import '../../../../core/session/app_session.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/url_utils.dart';
@@ -77,8 +74,6 @@ class _HomePageState extends ConsumerState<HomePage>
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final Set<String> _prefetchedUrls = <String>{};
-  String _lastPrefetchSignature = '';
 
   Timer? _scrollDebounce;
   Timer? _flashDealsRefreshTimer;
@@ -134,8 +129,6 @@ class _HomePageState extends ConsumerState<HomePage>
     final adBanners = _filterRenderableAdBanners(
       adBannersAsync.valueOrNull ?? const <HomeAdBannerEntity>[],
     );
-    final categories =
-        categoriesStripAsync.valueOrNull?.items ?? const <CategoryEntity>[];
     final buckets = _buildMerchandising(sections);
     final discoverySection = _findDiscoverySection(sections);
     final savingsProducts = _discountedProductsFrom(<ProductEntity>[
@@ -163,32 +156,6 @@ class _HomePageState extends ConsumerState<HomePage>
         sectionsAsync.isLoading ||
         adBannersAsync.isLoading ||
         categoriesStripAsync.isLoading;
-
-    if (!isTopContentLoading) {
-      final prefetchProducts = buckets.bannerProducts
-          .take(3)
-          .toList(growable: false);
-      final prefetchCategories = categories.take(4).toList(growable: false);
-      final prefetchBanners = displayAdBanners.take(2).toList(growable: false);
-      final signature =
-          'p:${prefetchProducts.map((e) => e.id).join(",")}|'
-          'c:${prefetchCategories.map((e) => e.id).join(",")}|'
-          'b:${prefetchBanners.map((e) => e.id).join(",")}';
-
-      if (_lastPrefetchSignature != signature) {
-        _lastPrefetchSignature = signature;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) {
-            return;
-          }
-          _prefetchHomeVisuals(
-            products: prefetchProducts,
-            categories: prefetchCategories,
-            adBanners: prefetchBanners,
-          );
-        });
-      }
-    }
 
     if (sectionsAsync.isLoading && sections.isEmpty) {
       return Scaffold(
@@ -1069,55 +1036,6 @@ class _HomePageState extends ConsumerState<HomePage>
 
   ProductCardDensity _resolveProductCardDensity(int columns) {
     return columns >= 3 ? ProductCardDensity.mini : ProductCardDensity.compact;
-  }
-
-  Future<void> _prefetchHomeVisuals({
-    required List<ProductEntity> products,
-    required List<CategoryEntity> categories,
-    required List<HomeAdBannerEntity> adBanners,
-  }) async {
-    final urls = <String>{
-      ...products
-          .map(
-            (p) =>
-                normalizeNullableHttpUrl(p.primaryImageUrl ?? p.primaryImage),
-          )
-          .whereType<String>(),
-      ...categories
-          .map((c) => normalizeNullableHttpUrl(c.image))
-          .whereType<String>()
-          .take(8),
-      ...adBanners
-          .map((b) => normalizeNullableHttpUrl(b.imageUrl))
-          .whereType<String>(),
-    };
-
-    for (final raw in urls) {
-      if (!mounted) {
-        return;
-      }
-      final url = ImageUrlOptimizer.optimize(raw, preferWebp: true);
-      if (!_prefetchedUrls.add(url)) {
-        continue;
-      }
-      try {
-        if (!mounted) {
-          return;
-        }
-        await precacheImage(
-          CachedNetworkImageProvider(url),
-          context,
-          onError: (e, st) {
-            // Silently handled below to avoid noisy framework error logging.
-          },
-        );
-      } catch (error) {
-        AppLogger.warn(
-          'فشل prefetch صورة من الشريط الإعلاني',
-          extra: {'path': Uri.tryParse(url)?.path ?? url},
-        );
-      }
-    }
   }
 
   Future<void> _addProductToCart(ProductEntity product) async {
