@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'app_routes.dart';
 import 'app_lock_guard.dart';
+import 'route_access_policy.dart';
 import '../../design_system/lexi_motion.dart';
 import '../../core/auth/auth_session_controller.dart';
 import '../../core/deeplink/share_links.dart';
@@ -965,13 +966,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isSplash = state.uri.path == AppRoutePaths.splash;
       final isHome = state.uri.path == AppRoutePaths.home;
       final isProfileRoot = state.uri.path == AppRoutePaths.profile;
-      final isAdminRoute = state.uri.path.startsWith('/admin');
+      final isAdminRoute = RouteAccessPolicy.requiresAdmin(state.uri.path);
       final isDeliveryRoute = state.uri.path.startsWith('/delivery');
       final isSecurityRoute = state.uri.path.startsWith('/security');
       final isShareEntry = state.uri.path.startsWith('/${ShareLinks.segment}/');
 
       if (authState.status == AuthSessionStatus.unknown) {
-        return isHome ||
+        return RouteAccessPolicy.canOpenWhileAuthInitializing(currentPath) ||
+                isHome ||
                 isProfileRoot ||
                 isLoggingIn ||
                 isRegistering ||

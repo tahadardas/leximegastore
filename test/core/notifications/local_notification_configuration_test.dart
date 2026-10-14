@@ -7,6 +7,10 @@ void main() {
   test('local notifications are configured for Android and iOS', () {
     expect(localNotificationsInitializationSettings.android, isNotNull);
     expect(localNotificationsInitializationSettings.iOS, isNotNull);
+    expect(
+      localNotificationsInitializationSettings.android!.defaultIcon,
+      '@drawable/ic_stat_lexi',
+    );
   });
 
   test('Firebase owns the explicit iOS permission request', () {
@@ -40,6 +44,7 @@ void main() {
       expect(customerAndroidNotificationDetails.importance, Importance.max);
       expect(customerAndroidNotificationDetails.priority, Priority.max);
       expect(customerAndroidNotificationDetails.playSound, isTrue);
+      expect(customerAndroidNotificationDetails.icon, 'ic_stat_lexi');
     },
   );
 }

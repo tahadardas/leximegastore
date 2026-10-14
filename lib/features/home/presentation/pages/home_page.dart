@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/navigation/scroll_position_store.dart';
 import '../../../../core/session/app_session.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/url_utils.dart';
@@ -70,13 +71,17 @@ class _HomePageState extends ConsumerState<HomePage>
   static const double _homeSectionGap = 8.0;
   static const double _homeSectionTightGap = 6.0;
   static const double _homeBottomSpacer = 76.0;
+  static const String _scrollPositionKey = 'catalog:home';
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final TextEditingController _searchController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
+  late final ScrollController _scrollController;
+  late final ScrollPositionStore _scrollPositionStore;
 
   Timer? _scrollDebounce;
   Timer? _flashDealsRefreshTimer;
+  double? _pendingScrollOffset;
+  bool _scrollRestoreScheduled = false;
   bool _flashDealsRefreshEnabled = false;
   int _adBannerIndex = 0;
   DateTime _lastResumeRefresh = DateTime.fromMillisecondsSinceEpoch(0);
@@ -84,6 +89,9 @@ class _HomePageState extends ConsumerState<HomePage>
   @override
   void initState() {
     super.initState();
+    _scrollPositionStore = ref.read(scrollPositionStoreProvider);
+    _pendingScrollOffset = _scrollPositionStore.read(_scrollPositionKey);
+    _scrollController = ScrollController();
     WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
     _configureFlashDealsRefresh(true);
@@ -94,6 +102,7 @@ class _HomePageState extends ConsumerState<HomePage>
     WidgetsBinding.instance.removeObserver(this);
     _scrollDebounce?.cancel();
     _flashDealsRefreshTimer?.cancel();
+    _rememberScrollPosition();
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
@@ -114,6 +123,7 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   Widget build(BuildContext context) {
+    _scheduleScrollPositionRestore();
     final sectionsAsync = ref.watch(homeSectionsControllerProvider);
     final adBannersAsync = ref.watch(homeAdBannersControllerProvider);
     final categoriesStripAsync = ref.watch(categoriesStripControllerProvider);
@@ -250,6 +260,7 @@ class _HomePageState extends ConsumerState<HomePage>
                 color: LexiColors.primaryYellow,
                 onRefresh: () => _refreshHomeContent(forceRefresh: true),
                 child: CustomScrollView(
+                  key: const PageStorageKey<String>(_scrollPositionKey),
                   controller: _scrollController,
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
@@ -609,6 +620,9 @@ class _HomePageState extends ConsumerState<HomePage>
     if (!_scrollController.hasClients) {
       return;
     }
+    if (_pendingScrollOffset == null) {
+      _rememberScrollPosition();
+    }
     if (_scrollController.position.extentAfter > _paginationThreshold) {
       return;
     }
@@ -625,6 +639,46 @@ class _HomePageState extends ConsumerState<HomePage>
             )
             .loadNextPage(),
       );
+    });
+  }
+
+  void _rememberScrollPosition() {
+    if (!_scrollController.hasClients || _pendingScrollOffset != null) {
+      return;
+    }
+    _scrollPositionStore.save(_scrollPositionKey, _scrollController.offset);
+  }
+
+  void _scheduleScrollPositionRestore() {
+    if (_pendingScrollOffset == null || _scrollRestoreScheduled) {
+      return;
+    }
+
+    _scrollRestoreScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollRestoreScheduled = false;
+      if (!mounted || !_scrollController.hasClients) {
+        return;
+      }
+
+      final savedOffset = _pendingScrollOffset;
+      if (savedOffset == null) {
+        return;
+      }
+
+      final position = _scrollController.position;
+      final target = savedOffset.clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      _scrollController.jumpTo(target.toDouble());
+
+      // If the products are still arriving, keep the requested offset and
+      // retry on the next rebuild. Otherwise restoration is complete.
+      if (position.maxScrollExtent + 1 >= savedOffset) {
+        _pendingScrollOffset = null;
+        _rememberScrollPosition();
+      }
     });
   }
 

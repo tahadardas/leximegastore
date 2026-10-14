@@ -3,7 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'notification_contract.dart';
 
 const localNotificationsInitializationSettings = InitializationSettings(
-  android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+  android: AndroidInitializationSettings('@drawable/ic_stat_lexi'),
   iOS: DarwinInitializationSettings(
     requestAlertPermission: false,
     requestBadgePermission: false,
@@ -23,6 +23,7 @@ const customerAndroidNotificationChannel = AndroidNotificationChannel(
 const customerAndroidNotificationDetails = AndroidNotificationDetails(
   NotificationChannels.customerAlertsId,
   'Customer Alerts',
+  icon: 'ic_stat_lexi',
   channelDescription: 'Order updates and important store notifications.',
   importance: Importance.max,
   priority: Priority.max,

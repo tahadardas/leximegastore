@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -122,7 +121,7 @@ class ProductRemoteDatasource {
         );
 
         await _cacheStore.saveJson(cacheKey, {
-          'payload': _jsonSafe(response.data),
+          'payload': response.data,
         }, DateTime.now());
 
         return _parseProductList(
@@ -147,7 +146,7 @@ class ProductRemoteDatasource {
             );
 
             await _cacheStore.saveJson(cacheKey, {
-              'payload': _jsonSafe(fallbackPayload),
+              'payload': fallbackPayload,
             }, DateTime.now());
 
             return _parseProductList(
@@ -262,7 +261,7 @@ class ProductRemoteDatasource {
         );
 
         await _cacheStore.saveJson(cacheKey, {
-          'payload': _jsonSafe(response.data),
+          'payload': response.data,
         }, DateTime.now());
 
         final item = _extractItem(response.data);
@@ -296,7 +295,7 @@ class ProductRemoteDatasource {
               options: Options(extra: const {'requiresAuth': false}),
             );
             await _cacheStore.saveJson(cacheKey, {
-              'payload': _jsonSafe(response.data),
+              'payload': response.data,
             }, DateTime.now());
             final model = ProductModel.fromJson(
               Map<String, dynamic>.from(response.data),
@@ -506,7 +505,7 @@ class ProductRemoteDatasource {
       );
 
       await _cacheStore.saveJson(cacheKey, {
-        'payload': _jsonSafe(response.data),
+        'payload': response.data,
       }, DateTime.now());
     } catch (_) {
       // Keep stale cache when background refresh fails.
@@ -626,7 +625,7 @@ class ProductRemoteDatasource {
         options: Options(extra: const {'requiresAuth': false}),
       );
       await _cacheStore.saveJson(cacheKey, {
-        'payload': _jsonSafe(response.data),
+        'payload': response.data,
       }, DateTime.now());
       final item = _extractItem(response.data);
       if (item != null) {
@@ -945,10 +944,6 @@ class ProductRemoteDatasource {
         .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
         .replaceAll(RegExp(r'-{2,}'), '-')
         .replaceAll(RegExp(r'^-|-$'), '');
-  }
-
-  dynamic _jsonSafe(dynamic payload) {
-    return jsonDecode(jsonEncode(payload));
   }
 
   void _logParseError({

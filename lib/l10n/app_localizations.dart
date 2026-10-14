@@ -95,6 +95,12 @@ abstract class AppLocalizations {
     Locale('en')
   ];
 
+  /// Application title shown by the operating system
+  ///
+  /// In en, this message translates to:
+  /// **'Lexi Mega Store'**
+  String get appTitle;
+
   /// Title of the Home Page
   ///
   /// In en, this message translates to:

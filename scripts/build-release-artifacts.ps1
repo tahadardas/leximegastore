@@ -1,40 +1,76 @@
+[CmdletBinding()]
+param(
+    [switch]$PluginOnly
+)
+
 $ErrorActionPreference = 'Stop'
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $distDirectory = Join-Path $projectRoot 'dist'
 $apkSource = Join-Path $projectRoot 'build\app\outputs\flutter-apk\app-release.apk'
-$apkDestination = Join-Path $distDirectory 'leximegastore-2.0.0+5-release.apk'
+$apkDestination = Join-Path $distDirectory 'leximegastore-2.0.0+6-release.apk'
 $aabSource = Join-Path $projectRoot 'build\app\outputs\bundle\release\app-release.aab'
-$aabDestination = Join-Path $distDirectory 'leximegastore-2.0.0+5-release.aab'
+$aabDestination = Join-Path $distDirectory 'leximegastore-2.0.0+6-release.aab'
 $pluginSource = Join-Path $projectRoot 'wp\lexi-api-deploy\lexi-api'
-$pluginDestination = Join-Path $distDirectory 'lexi-api-1.3.27-server.zip'
+$pluginDestination = Join-Path $distDirectory 'lexi-api-1.3.29-server.zip'
+$pluginStageParent = Join-Path ([IO.Path]::GetTempPath()) ("lexi-plugin-package-" + [guid]::NewGuid().ToString('N'))
+$pluginStage = Join-Path $pluginStageParent 'lexi-api'
 
 New-Item -ItemType Directory -Path $distDirectory -Force | Out-Null
 
 Push-Location $projectRoot
 try {
-    flutter test --no-pub
-    if ($LASTEXITCODE -ne 0) {
-        throw "Flutter tests failed with exit code $LASTEXITCODE."
+    if (-not $PluginOnly) {
+        flutter test --no-pub
+        if ($LASTEXITCODE -ne 0) {
+            throw "Flutter tests failed with exit code $LASTEXITCODE."
+        }
+
+        flutter build apk --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.0+6
+        if ($LASTEXITCODE -ne 0) {
+            throw "Flutter APK build failed with exit code $LASTEXITCODE."
+        }
+
+        flutter build appbundle --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.0+6
+        if ($LASTEXITCODE -ne 0) {
+            throw "Flutter app bundle build failed with exit code $LASTEXITCODE."
+        }
+
+        Copy-Item -LiteralPath $apkSource -Destination $apkDestination -Force
+        Copy-Item -LiteralPath $aabSource -Destination $aabDestination -Force
     }
 
-    flutter build apk --release --no-pub
-    if ($LASTEXITCODE -ne 0) {
-        throw "Flutter APK build failed with exit code $LASTEXITCODE."
+    New-Item -ItemType Directory -Path $pluginStage -Force | Out-Null
+    & robocopy $pluginSource $pluginStage /E /XD secure /XF '*service-account*.json' '*-firebase-adminsdk-*.json' 'credentials*.json' 'secrets*.json' '*.pem' '*.p8' '*.p12' '*.key' /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) {
+        throw "Plugin staging failed with robocopy exit code $LASTEXITCODE."
     }
 
-    flutter build appbundle --release --no-pub
-    if ($LASTEXITCODE -ne 0) {
-        throw "Flutter app bundle build failed with exit code $LASTEXITCODE."
+    $credentialMarkers = Get-ChildItem -LiteralPath $pluginStage -Recurse -File |
+        Select-String -SimpleMatch -Pattern '"type": "service_account"', '-----BEGIN PRIVATE KEY-----'
+    if ($credentialMarkers) {
+        throw 'Plugin package contains a credential marker. Packaging was stopped.'
     }
 
-    Copy-Item -LiteralPath $apkSource -Destination $apkDestination -Force
-    Copy-Item -LiteralPath $aabSource -Destination $aabDestination -Force
-    Compress-Archive -Path $pluginSource -DestinationPath $pluginDestination -CompressionLevel Optimal -Force
+    Compress-Archive -Path $pluginStage -DestinationPath $pluginDestination -CompressionLevel Optimal -Force
 
-    Get-FileHash -Algorithm SHA256 -LiteralPath $apkDestination, $aabDestination, $pluginDestination |
+    $artifacts = @($pluginDestination)
+    if (-not $PluginOnly) {
+        $artifacts = @($apkDestination, $aabDestination) + $artifacts
+    }
+
+    Get-FileHash -Algorithm SHA256 -LiteralPath $artifacts |
         Select-Object Path, Hash
 }
 finally {
     Pop-Location
+
+    $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
+    $resolvedStageParent = [IO.Path]::GetFullPath($pluginStageParent)
+    if (
+        (Test-Path -LiteralPath $resolvedStageParent) -and
+        $resolvedStageParent.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase)
+    ) {
+        Remove-Item -LiteralPath $resolvedStageParent -Recurse -Force
+    }
 }

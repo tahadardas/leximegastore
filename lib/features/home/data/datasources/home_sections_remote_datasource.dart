@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
@@ -151,7 +150,7 @@ class HomeSectionsRemoteDatasource {
       Endpoints.homeSections(),
       options: Options(extra: const {'requiresAuth': false}),
     );
-    return _jsonSafe(response.data);
+    return response.data;
   }
 
   Future<dynamic> _fetchAdBannersPayload() async {
@@ -159,7 +158,7 @@ class HomeSectionsRemoteDatasource {
       Endpoints.homeAdBanners(),
       options: Options(extra: const {'requiresAuth': false}),
     );
-    return _jsonSafe(response.data);
+    return response.data;
   }
 
   Future<void> _refreshHomeCacheSilently() async {
@@ -192,27 +191,19 @@ class HomeSectionsRemoteDatasource {
 
   Future<void> _saveHomePayload(dynamic payload) async {
     final now = DateTime.now();
-    final jsonPayload = _jsonSafe(payload);
-    final version = _extractPayloadVersion(jsonPayload);
+    final version = _extractPayloadVersion(payload);
 
     await _cacheStore.saveJsonWithMeta(
       CachePolicy.key(CacheKey.homeProducts),
-      {'payload': jsonPayload},
+      {'payload': payload},
       savedAt: now,
       version: version > 0 ? version.toString() : '',
     );
 
-    final products = _extractProductRows(jsonPayload);
+    final products = _extractProductRows(payload);
     await _cacheStore.saveJsonWithMeta(
       CachePolicy.key(CacheKey.homeDeals),
       {'payload': _extractDeals(products)},
-      savedAt: now,
-      version: version > 0 ? version.toString() : '',
-    );
-
-    await _cacheStore.saveJsonWithMeta(
-      CachePolicy.key(CacheKey.homeCategories),
-      {'payload': jsonPayload},
       savedAt: now,
       version: version > 0 ? version.toString() : '',
     );
@@ -220,7 +211,7 @@ class HomeSectionsRemoteDatasource {
 
   Future<void> _saveAdBannersPayload(dynamic payload) async {
     await _cacheStore.saveJson(CachePolicy.key(CacheKey.homeAdBanners), {
-      'payload': _jsonSafe(payload),
+      'payload': payload,
     }, DateTime.now());
   }
 
@@ -462,9 +453,5 @@ class HomeSectionsRemoteDatasource {
       // allow network request attempt instead of hard-offline state.
       return true;
     }
-  }
-
-  dynamic _jsonSafe(dynamic payload) {
-    return jsonDecode(jsonEncode(payload));
   }
 }

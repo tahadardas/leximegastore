@@ -34,10 +34,13 @@ import '../../features/categories/presentation/controllers/categories_strip_cont
 import '../../features/categories/presentation/controllers/categories_controller.dart';
 import '../../core/cache/cache_policy.dart';
 import '../../core/cache/cache_store.dart';
+import '../../core/logging/logging_config.dart';
 import 'device_token_store.dart';
 import 'notification_contract.dart';
 import 'apple_push_token_gate.dart';
 import 'local_notification_configuration.dart';
+import 'notification_deep_link_resolver.dart';
+import 'notification_id_generator.dart';
 
 const _kCourierSoundResource = 'courier_assignment_ringtone';
 const _kPendingNotificationResponsesPrefsKey =
@@ -55,6 +58,8 @@ final firebasePushBootstrapProvider = FutureProvider<void>((ref) async {
 
 final FlutterLocalNotificationsPlugin _localNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
+final NotificationIdGenerator _customerNotificationIds =
+    NotificationIdGenerator();
 
 bool _localNotificationsInitialized = false;
 bool _backgroundHandlersRegistered = false;
@@ -290,7 +295,7 @@ Future<void> _showCustomerLocalNotification({
   final displayTitle = trimmedTitle.isEmpty ? 'Lexi Mega Store' : trimmedTitle;
   final displayBody = trimmedBody;
 
-  final id = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  final id = _customerNotificationIds.next();
   final details = NotificationDetails(
     android: customerAndroidNotificationDetails,
     iOS: customerDarwinNotificationDetails,
@@ -314,6 +319,7 @@ Future<void> _showCourierAssignmentLocalNotification({
     android: AndroidNotificationDetails(
       NotificationChannels.courierAssignmentId,
       'Courier Assignment Alerts',
+      icon: 'ic_stat_lexi',
       channelDescription: 'Urgent courier assignment decisions.',
       importance: Importance.max,
       priority: Priority.max,
@@ -886,6 +892,7 @@ class FirebasePushService {
         'platform': platform,
         'sender_id': DefaultFirebaseOptions.currentPlatform.messagingSenderId,
         'firebase_project_id': DefaultFirebaseOptions.currentPlatform.projectId,
+        'app_version': LoggingConfig.appVersion,
         'role': role,
         ...?userId == null ? null : <String, dynamic>{'user_id': userId},
         ...?userId == null ? <String, dynamic>{'guest_id': deviceId} : null,
@@ -1123,17 +1130,22 @@ class FirebasePushService {
           .go(session.isLoggedIn ? '/notifications' : '/');
     }
 
-    if (openMode == 'external') {
-      if (deepLink.isNotEmpty &&
-          (deepLink.startsWith('http://') || deepLink.startsWith('https://'))) {
-        await _openExternalUrl(deepLink);
-      } else {
-        goFallback();
-      }
+    final target = NotificationDeepLinkResolver.resolve(
+      openMode: openMode,
+      deepLink: deepLink,
+    );
+    if (target == null) {
+      goFallback();
       return;
     }
 
-    final path = _resolveInAppPath(openMode: openMode, deepLink: deepLink);
+    final externalUri = target.externalUri;
+    if (externalUri != null) {
+      await _openExternalUrl(externalUri.toString());
+      return;
+    }
+
+    final path = target.internalPath;
     if (path == null || path.isEmpty) {
       goFallback();
       return;
@@ -1158,52 +1170,6 @@ class FirebasePushService {
       return;
     }
     await launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
-
-  String? _resolveInAppPath({
-    required String openMode,
-    required String deepLink,
-  }) {
-    final mode = openMode.trim();
-    final value = deepLink.trim();
-
-    if (mode == 'home') {
-      return AppRoutePaths.home;
-    }
-
-    if (mode == 'notifications') {
-      return AppRoutePaths.notifications;
-    }
-
-    if (mode == 'deals') {
-      return AppRoutePaths.deals;
-    }
-
-    if (mode == 'product') {
-      final id = int.tryParse(value);
-      if (id != null && id > 0) {
-        return '/product/$id';
-      }
-    }
-
-    if (mode == 'category') {
-      final id = int.tryParse(value);
-      if (id != null && id > 0) {
-        return '/categories/$id/products';
-      }
-    }
-
-    if (value.startsWith('/')) {
-      return value;
-    }
-
-    final uri = Uri.tryParse(value);
-    if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
-      unawaited(_openExternalUrl(value));
-      return null;
-    }
-
-    return null;
   }
 
   void dispose() {

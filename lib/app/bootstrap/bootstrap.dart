@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:logger/logger.dart';
@@ -34,5 +35,7 @@ Future<void> bootstrap() async {
     ),
   );
 
-  logger.i('🚀 Bootstrap complete');
+  if (kDebugMode) {
+    logger.i('🚀 Bootstrap complete');
+  }
 }

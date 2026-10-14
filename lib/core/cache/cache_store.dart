@@ -1,8 +1,8 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:logger/logger.dart';
+
+import 'cache_value_normalizer.dart';
 
 final cacheStoreProvider = Provider<CacheStore>((ref) {
   return CacheStore.instance;
@@ -62,7 +62,7 @@ class CacheStore {
   }) async {
     await init();
     final entry = <String, dynamic>{
-      'data': _jsonSafe(data),
+      'data': CacheValueNormalizer.normalizeMap(data),
       'saved_at': savedAt.toIso8601String(),
       'version': version,
       'source': source,
@@ -183,9 +183,5 @@ class CacheStore {
     await init();
     await _box!.clear();
     _logger.d('[CacheStore] Cleared all cache');
-  }
-
-  Map<String, dynamic> _jsonSafe(Map<String, dynamic> data) {
-    return jsonDecode(jsonEncode(data)) as Map<String, dynamic>;
   }
 }

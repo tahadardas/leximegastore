@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/navigation/scroll_position_store.dart';
 import '../../../../core/session/app_session.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../shared/services/share_service.dart';
@@ -90,12 +91,16 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
     'on_sale': context.l10n.productsSortAllDeals,
   };
 
-  final ScrollController _scrollController = ScrollController();
+  late final ScrollController _scrollController;
+  late final ScrollPositionStore _scrollPositionStore;
   final TextEditingController _searchController = TextEditingController();
   Timer? _scrollDebounce;
   Timer? _dealsRefreshTimer;
   DateTime? _nextRefreshAt;
   DateTime? _lastRefreshTime;
+  late final String _scrollPositionKey;
+  double? _pendingScrollOffset;
+  bool _scrollRestoreScheduled = false;
 
   late String _selectedSort;
   late String _appliedSearch;
@@ -109,6 +114,10 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
     super.initState();
     _selectedSort = _resolveInitialSort();
     _appliedSearch = widget.initialSearch.trim();
+    _scrollPositionKey = _buildScrollPositionKey();
+    _scrollPositionStore = ref.read(scrollPositionStoreProvider);
+    _pendingScrollOffset = _scrollPositionStore.read(_scrollPositionKey);
+    _scrollController = ScrollController();
     _searchController.text = widget.initialSearch;
     WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
@@ -144,6 +153,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
     _scrollDebounce?.cancel();
     _dealsRefreshTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    _rememberScrollPosition();
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
@@ -219,9 +229,19 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
     return value.isEmpty ? null : value;
   }
 
+  String _buildScrollPositionKey() {
+    final filterId = widget.filterId ?? 0;
+    final filterName = (widget.filterName ?? '').trim().toLowerCase();
+    return 'catalog:${widget.filterType.name}:$filterId:$filterName';
+  }
+
   void _onScroll() {
     if (!_scrollController.hasClients) {
       return;
+    }
+
+    if (_pendingScrollOffset == null) {
+      _rememberScrollPosition();
     }
 
     final shouldShow = _scrollController.offset > 700;
@@ -249,6 +269,44 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
             .read(paginatedProductsControllerProvider(_productsQuery).notifier)
             .loadNextPage(),
       );
+    });
+  }
+
+  void _rememberScrollPosition() {
+    if (!_scrollController.hasClients || _pendingScrollOffset != null) {
+      return;
+    }
+    _scrollPositionStore.save(_scrollPositionKey, _scrollController.offset);
+  }
+
+  void _scheduleScrollPositionRestore() {
+    if (_pendingScrollOffset == null || _scrollRestoreScheduled) {
+      return;
+    }
+
+    _scrollRestoreScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollRestoreScheduled = false;
+      if (!mounted || !_scrollController.hasClients) {
+        return;
+      }
+
+      final savedOffset = _pendingScrollOffset;
+      if (savedOffset == null) {
+        return;
+      }
+
+      final position = _scrollController.position;
+      final target = savedOffset.clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      _scrollController.jumpTo(target.toDouble());
+
+      if (position.maxScrollExtent + 1 >= savedOffset) {
+        _pendingScrollOffset = null;
+        _rememberScrollPosition();
+      }
     });
   }
 
@@ -373,6 +431,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    _scheduleScrollPositionRestore();
     if (_isDealsPage) {
       ref.watch(activeQuickOffersStateProvider).whenData((state) {
         final nextRefresh = state.nextRefreshAt;
@@ -767,6 +826,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
                       };
 
                       return GridView.builder(
+                        key: PageStorageKey<String>(_scrollPositionKey),
                         controller: _scrollController,
                         scrollCacheExtent: const ScrollCacheExtent.pixels(800),
                         physics: const AlwaysScrollableScrollPhysics(),

@@ -31,6 +31,10 @@ class Lexi_iOS_App_Links
 
         $payload = self::build_payload();
 
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
         status_header(200);
         header('Content-Type: application/json; charset=utf-8');
         header('X-Robots-Tag: noindex, nofollow', true);

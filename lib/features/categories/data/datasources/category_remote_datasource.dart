@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -94,7 +92,7 @@ class CategoryRemoteDatasource {
       final payload = await _normalizeCategoriesPayload(response.data);
 
       await _cacheStore.saveJson(cacheKey, {
-        'payload': _jsonSafe(payload),
+        'payload': payload,
       }, DateTime.now());
 
       return _parseCategoryList(payload);
@@ -104,7 +102,7 @@ class CategoryRemoteDatasource {
         final payload = await _normalizeCategoriesPayload(fallbackPayload);
 
         await _cacheStore.saveJson(cacheKey, {
-          'payload': _jsonSafe(payload),
+          'payload': payload,
         }, DateTime.now());
 
         return _parseCategoryList(payload);
@@ -141,7 +139,7 @@ class CategoryRemoteDatasource {
       );
 
       await _cacheStore.saveJson(cacheKey, {
-        'payload': _jsonSafe(response.data),
+        'payload': response.data,
       }, DateTime.now());
 
       final item = _extractItem(response.data);
@@ -185,7 +183,7 @@ class CategoryRemoteDatasource {
       );
       final payload = await _normalizeCategoriesPayload(response.data);
       await _cacheStore.saveJson(_categoriesCacheKey, {
-        'payload': _jsonSafe(payload),
+        'payload': payload,
       }, DateTime.now());
     } catch (_) {
       // Keep stale cache when background refresh fails.
@@ -220,7 +218,7 @@ class CategoryRemoteDatasource {
     final version = (payloadMap['version'] ?? '').toString();
     await _cacheStore.saveJsonWithMeta(
       cacheKey,
-      {'payload': _jsonSafe(response.data)},
+      {'payload': response.data},
       savedAt: DateTime.now(),
       version: version,
       ttlSeconds: CachePolicy.ttl(CacheKey.categoriesStrip).inSeconds,
@@ -489,10 +487,6 @@ class CategoryRemoteDatasource {
     }
 
     return null;
-  }
-
-  dynamic _jsonSafe(dynamic payload) {
-    return jsonDecode(jsonEncode(payload));
   }
 
   void _logParseError({

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Leximegastore</string>
+	<string>Lexi Mega Store</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,12 +24,14 @@
 	<string>LEXI</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>يستخدم التطبيق Face ID لفتح الشاشة بدلًا من رمز PIN.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>We use your location to speed up delivery.</string>
+	<string>نستخدم موقعك لتحديد عنوان التوصيل بدقة وتسريع وصول الطلب.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

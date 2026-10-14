@@ -100,7 +100,7 @@ class Lexi_Push
      * Register/update FCM token for current device.
      *
      * @param array<string,mixed> $payload
-     * @return array<string,mixed>
+     * @return array<string,mixed>|WP_Error
      */
     public static function register_token(array $payload): array
     {
@@ -312,6 +312,10 @@ class Lexi_Push
         if (array_key_exists('fcm_service_account_path', $payload)) {
             $raw = trim((string) $payload['fcm_service_account_path']);
             if ($raw !== '' && strpos($raw, '*') === false) {
+                $path_validation = self::load_service_account($raw);
+                if (is_wp_error($path_validation)) {
+                    return $path_validation;
+                }
                 $merged['fcm_service_account_path'] = $raw;
             }
         }
@@ -2236,53 +2240,45 @@ class Lexi_Push
             return new WP_Error('service_account_path_missing', 'Service account path is missing.');
         }
 
-        if (stripos($path, 'lexi_internal:') === 0) {
-            $alias = trim((string) substr($path, strlen('lexi_internal:')));
-            if ($alias === '') {
-                return new WP_Error('service_account_internal_alias_missing', 'Internal service account alias is missing.');
-            }
-
-            if (!defined('LEXI_API_PLUGIN_DIR')) {
-                return new WP_Error('service_account_internal_path_unavailable', 'Plugin directory constant is unavailable.');
-            }
-
-            $safe_alias = preg_replace('/[^a-z0-9_\-]/i', '', strtolower($alias));
-            $internal_path = trailingslashit((string) constant('LEXI_API_PLUGIN_DIR'))
-                . 'includes/secure/fcm-service-account-'
-                . $safe_alias
-                . '.php';
-
-            if (!file_exists($internal_path)) {
-                return new WP_Error('service_account_internal_missing', 'Internal service account file does not exist: ' . $internal_path);
-            }
-
-            $data = require $internal_path;
-            if (!is_array($data)) {
-                return new WP_Error('service_account_internal_invalid', 'Internal service account file must return an array.');
-            }
-
-            return $data;
+        if (preg_match('#^https?://#i', $path) || stripos($path, 'lexi_internal:') === 0) {
+            return new WP_Error(
+                'service_account_location_unsafe',
+                'FCM service-account credentials must use an absolute local JSON path outside the public website directory.'
+            );
         }
 
-        if (strpos($path, 'http') === 0) {
-            $response = wp_safe_remote_get($path, array('timeout' => 15));
-            if (is_wp_error($response)) {
-                return new WP_Error('service_account_url_failed', 'Failed to fetch service account from URL: ' . $response->get_error_message());
-            }
-            $status = (int) wp_remote_retrieve_response_code($response);
-            if ($status < 200 || $status >= 300) {
-                return new WP_Error('service_account_url_http_error', 'FCM service account URL returned HTTP ' . $status);
-            }
-            $raw = (string) wp_remote_retrieve_body($response);
-        } else {
-            if (!file_exists($path)) {
-                return new WP_Error('service_account_path_not_found', 'Service account file does not exist: ' . $path);
-            }
-            if (!is_readable($path)) {
-                return new WP_Error('service_account_path_unreadable', 'Service account file is not readable.');
-            }
-            $raw = file_get_contents($path);
+        if (!self::is_absolute_path($path)) {
+            return new WP_Error(
+                'service_account_path_not_absolute',
+                'FCM service-account path must be absolute.'
+            );
         }
+
+        if (!file_exists($path)) {
+            return new WP_Error('service_account_path_not_found', 'Service account file does not exist: ' . $path);
+        }
+        if (!is_readable($path)) {
+            return new WP_Error('service_account_path_unreadable', 'Service account file is not readable.');
+        }
+
+        $resolved_path = realpath($path);
+        if (!is_string($resolved_path) || $resolved_path === '') {
+            return new WP_Error('service_account_path_unresolvable', 'Service account path could not be resolved.');
+        }
+
+        $document_root = defined('ABSPATH') ? realpath((string) ABSPATH) : false;
+        if (
+            is_string($document_root)
+            && $document_root !== ''
+            && self::path_is_within($resolved_path, $document_root)
+        ) {
+            return new WP_Error(
+                'service_account_path_public',
+                'FCM service-account file must be stored outside the public website directory.'
+            );
+        }
+
+        $raw = file_get_contents($resolved_path);
 
         if (!is_string($raw) || trim($raw) === '') {
             return new WP_Error('service_account_read_failed', 'Service account file is empty or unreadable.');
@@ -2294,6 +2290,25 @@ class Lexi_Push
         }
 
         return $json;
+    }
+
+    private static function is_absolute_path(string $path): bool
+    {
+        return (bool) preg_match('#^(?:[A-Za-z]:[\\\\/]|/)#', $path);
+    }
+
+    private static function path_is_within(string $path, string $directory): bool
+    {
+        $normalized_path = str_replace('\\', '/', rtrim($path, "\\/"));
+        $normalized_directory = str_replace('\\', '/', rtrim($directory, "\\/"));
+
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $normalized_path = strtolower($normalized_path);
+            $normalized_directory = strtolower($normalized_directory);
+        }
+
+        return $normalized_path === $normalized_directory
+            || strpos($normalized_path . '/', $normalized_directory . '/') === 0;
     }
 
     /**

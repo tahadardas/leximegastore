@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_session_controller.dart';
+import '../logging/app_logger.dart';
 import '../../features/notifications/data/notifications_realtime_service.dart';
 import '../../features/orders/data/realtime/orders_realtime_service.dart';
 import 'network_guard.dart';
@@ -174,6 +175,8 @@ class PollingManager with WidgetsBindingObserver {
     _notificationsRunning = true;
     try {
       await refreshNotifications();
+    } catch (error, stackTrace) {
+      await _reportPollFailure('notifications', error, stackTrace);
     } finally {
       _notificationsRunning = false;
     }
@@ -186,6 +189,8 @@ class PollingManager with WidgetsBindingObserver {
     _ordersRunning = true;
     try {
       await refreshOrders();
+    } catch (error, stackTrace) {
+      await _reportPollFailure('orders', error, stackTrace);
     } finally {
       _ordersRunning = false;
     }
@@ -202,6 +207,8 @@ class PollingManager with WidgetsBindingObserver {
     _courierRunning = true;
     try {
       await task();
+    } catch (error, stackTrace) {
+      await _reportPollFailure('courier', error, stackTrace);
     } finally {
       _courierRunning = false;
     }
@@ -231,22 +238,47 @@ class PollingManager with WidgetsBindingObserver {
       }
 
       poller.timer ??= Timer.periodic(poller.interval, (_) {
-        _runScreenPoller(poller);
+        unawaited(_runScreenPoller(poller));
       });
       if (triggerImmediate) {
-        _runScreenPoller(poller);
+        unawaited(_runScreenPoller(poller));
       }
     }
   }
 
-  void _runScreenPoller(_ScreenPoller poller) {
+  Future<void> _runScreenPoller(_ScreenPoller poller) async {
     if (poller.running) {
       return;
     }
     poller.running = true;
-    Future<void>.sync(poller.task).whenComplete(() {
+    try {
+      await poller.task();
+    } catch (error, stackTrace) {
+      await _reportPollFailure('screen:${poller.key}', error, stackTrace);
+    } finally {
       poller.running = false;
-    });
+    }
+  }
+
+  Future<void> _reportPollFailure(
+    String source,
+    Object error,
+    StackTrace stackTrace,
+  ) async {
+    try {
+      await AppLogger.error(
+        'Background polling task failed',
+        error,
+        stackTrace,
+        extra: {'source': source},
+      );
+    } catch (loggingError) {
+      if (kDebugMode) {
+        debugPrint(
+          '[PollingManager] Failed to report $source error: $loggingError',
+        );
+      }
+    }
   }
 
   void dispose() {

@@ -27,7 +27,7 @@ class RetryPolicy {
       return false;
     }
 
-    if (_isPaymentPost(request)) {
+    if (!_isSafeRetryMethod(request)) {
       return false;
     }
 
@@ -65,14 +65,9 @@ class RetryPolicy {
     return route.contains('/auth/refresh');
   }
 
-  bool _isPaymentPost(RequestOptions request) {
-    if (request.method.toUpperCase() != 'POST') {
-      return false;
-    }
-    final route = _canonicalRoute(request).toLowerCase();
-    return route.contains('/payments/') ||
-        route.contains('/checkout/create-order') ||
-        route.contains('/checkout/guest');
+  bool _isSafeRetryMethod(RequestOptions request) {
+    final method = request.method.trim().toUpperCase();
+    return method == 'GET' || method == 'HEAD' || method == 'OPTIONS';
   }
 
   String _canonicalRoute(RequestOptions request) {

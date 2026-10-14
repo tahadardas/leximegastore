@@ -1,5 +1,9 @@
 {
     "@@locale": "en",
+    "appTitle": "Lexi Mega Store",
+    "@appTitle": {
+        "description": "Application title shown by the operating system"
+    },
     "homeTitle": "Home",
     "@homeTitle": {
         "description": "Title of the Home Page"

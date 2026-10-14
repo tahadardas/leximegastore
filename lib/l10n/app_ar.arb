@@ -1,5 +1,9 @@
 {
     "@@locale": "ar",
+    "appTitle": "ليكسي ميغا ستور",
+    "@appTitle": {
+        "description": "Application title shown by the operating system"
+    },
     "homeTitle": "الرئيسية",
     "@homeTitle": {
         "description": "Title of the Home Page"

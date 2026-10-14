@@ -9,6 +9,9 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get appTitle => 'ليكسي ميغا ستور';
+
+  @override
   String get homeTitle => 'الرئيسية';
 
   @override

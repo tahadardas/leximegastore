@@ -6,12 +6,12 @@ abstract final class LoggingConfig {
 
   static const String environment = String.fromEnvironment(
     'APP_ENV',
-    defaultValue: 'development',
+    defaultValue: 'production',
   );
 
   static const String appVersion = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '1.0.0+1',
+    defaultValue: '2.0.0+6',
   );
 
   static bool get sentryEnabled => sentryDsn.trim().isNotEmpty;

@@ -54,7 +54,7 @@ class LexiMegaStoreApp extends ConsumerWidget {
     );
 
     return MaterialApp.router(
-      title: 'ليكسي ميغا ستور',
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
       theme: LexiTheme.light,
       scaffoldMessengerKey: rootScaffoldMessengerKey,

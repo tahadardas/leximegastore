@@ -233,6 +233,34 @@ class Lexi_Merch
         return in_array($normalized, array('1', 'true', 'yes', 'on'), true) ? 1 : 0;
     }
 
+    /**
+     * Exclude WooCommerce's default "Uncategorized" term and its descendants
+     * from customer-facing category lists and search suggestions.
+     */
+    public static function is_uncategorized_or_descendant(WP_Term $term): bool
+    {
+        if ('product_cat' !== (string) $term->taxonomy) {
+            return false;
+        }
+
+        $default_category_id = absint((int) get_option('default_product_cat', 0));
+        if ($default_category_id <= 0) {
+            return false;
+        }
+
+        $term_id = absint((int) $term->term_id);
+        if ($term_id === $default_category_id) {
+            return true;
+        }
+
+        $ancestors = get_ancestors($term_id, 'product_cat', 'taxonomy');
+        if (!is_array($ancestors)) {
+            return false;
+        }
+
+        return in_array($default_category_id, array_map('absint', $ancestors), true);
+    }
+
     public static function get_category_sort_order(int $term_id): int
     {
         $woo_order = get_term_meta($term_id, 'order', true);

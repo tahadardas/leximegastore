@@ -488,6 +488,14 @@ class Lexi_Routes_Notifications
         $body = (array) $request->get_json_params();
         $settings = Lexi_Push::save_settings($body);
 
+        if (is_wp_error($settings)) {
+            return Lexi_Security::error(
+                $settings->get_error_code(),
+                $settings->get_error_message(),
+                422
+            );
+        }
+
         return Lexi_Security::success(array_merge(
             array('message' => 'تم حفظ إعدادات Firebase بنجاح.'),
             $settings
