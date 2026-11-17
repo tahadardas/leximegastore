@@ -486,6 +486,13 @@ class Lexi_Push
         $image_url = esc_url_raw((string) ($payload['image_url'] ?? ''));
         $deep_link = trim((string) ($payload['deep_link'] ?? ''));
         $open_mode = sanitize_text_field((string) ($payload['open_mode'] ?? 'in_app'));
+        if ('category' === $open_mode && !ctype_digit($deep_link)) {
+            // Accept a pasted category link and store the numeric id the app opens.
+            $resolved_category = self::resolve_category_id_from_link($deep_link);
+            if ($resolved_category > 0) {
+                $deep_link = (string) $resolved_category;
+            }
+        }
         $user_id = absint((int) ($payload['user_id'] ?? 0));
         $device_id = sanitize_text_field((string) ($payload['device_id'] ?? ''));
         $campaign_id = absint((int) ($payload['campaign_id'] ?? 0));
@@ -2377,6 +2384,38 @@ class Lexi_Push
         }
 
         return substr($base, 0, 2) . str_repeat('*', max(2, strlen($base) - 4)) . substr($base, -2);
+    }
+
+    /**
+     * Resolve a category id from an id, a share link (/s/c/ID), an app path
+     * (/categories/ID/products) or a store category URL (/product-category/slug/).
+     */
+    private static function resolve_category_id_from_link(string $link): int
+    {
+        $link = trim($link);
+        if ('' === $link) {
+            return 0;
+        }
+        if (ctype_digit($link)) {
+            return absint($link);
+        }
+
+        $path = (string) wp_parse_url($link, PHP_URL_PATH);
+        if (preg_match('#/(?:s/c|categories)/(\d+)#i', $path, $m)) {
+            return absint($m[1]);
+        }
+        if (preg_match('#/product-category/([^?\#]+)#i', $path, $m)) {
+            $parts = array_values(array_filter(explode('/', trim($m[1], '/'))));
+            $slug = $parts ? sanitize_title(rawurldecode((string) end($parts))) : '';
+            if ('' !== $slug) {
+                $term = get_term_by('slug', $slug, 'product_cat');
+                if ($term instanceof WP_Term) {
+                    return (int) $term->term_id;
+                }
+            }
+        }
+
+        return 0;
     }
 
     private static function normalize_text($value): string

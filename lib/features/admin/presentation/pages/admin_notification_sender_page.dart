@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/notifications/category_link_resolver.dart';
+import '../../../categories/domain/entities/category_entity.dart';
+import '../../../categories/presentation/controllers/categories_controller.dart';
 import '../controllers/admin_notification_controller.dart';
 
 class AdminNotificationSenderPage extends ConsumerStatefulWidget {
@@ -35,6 +38,7 @@ class _AdminNotificationSenderPageState
   bool _pushEnabled = false;
   bool _settingsHydrated = false;
   bool _cooldownActive = false;
+  int? _selectedCategoryId;
 
   @override
   void dispose() {
@@ -429,7 +433,7 @@ class _AdminNotificationSenderPageState
                   ),
                   DropdownMenuItem(
                     value: 'category',
-                    child: Text('قسم (ضع ID)'),
+                    child: Text('قسم (اختر أو الصق رابطه)'),
                   ),
                   DropdownMenuItem(value: 'deals', child: Text('العروض')),
                 ],
@@ -440,18 +444,25 @@ class _AdminNotificationSenderPageState
                 },
               ),
               const SizedBox(height: 10),
+              if (_campaignOpenMode == 'category') ...[
+                _buildCategoryPicker(),
+                const SizedBox(height: 10),
+              ],
               TextFormField(
                 controller: _deepLinkController,
+                onChanged: _campaignOpenMode == 'category'
+                    ? _onCategoryLinkChanged
+                    : null,
                 decoration: InputDecoration(
-                  labelText:
-                      _campaignOpenMode == 'product' ||
-                          _campaignOpenMode == 'category'
+                  labelText: _campaignOpenMode == 'product'
                       ? 'المعرّف (ID)'
+                      : _campaignOpenMode == 'category'
+                      ? 'أو الصق رابط القسم / رقمه'
                       : 'الرابط الداخلي/الخارجي',
                   hintText: _campaignOpenMode == 'product'
                       ? 'مثال: 123'
                       : _campaignOpenMode == 'category'
-                      ? 'مثال: 33'
+                      ? 'مثال: https://leximega.store/s/c/33'
                       : 'مثال: /deals أو https://...',
                 ),
               ),
@@ -606,6 +617,73 @@ class _AdminNotificationSenderPageState
     );
   }
 
+  Widget _buildCategoryPicker() {
+    final categoriesAsync = ref.watch(categoriesControllerProvider);
+    return categoriesAsync.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: LinearProgressIndicator(),
+      ),
+      error: (_, _) =>
+          const Text('تعذر تحميل الأقسام. يمكنك لصق رابط القسم أو رقمه.'),
+      data: (categories) {
+        final ordered = _orderedCategories(categories);
+        final selected =
+            ordered.any((c) => c.category.id == _selectedCategoryId)
+            ? _selectedCategoryId
+            : null;
+        return DropdownButtonFormField<int>(
+          key: ValueKey('category-$selected-${ordered.length}'),
+          initialValue: selected,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'اختر القسم'),
+          items: [
+            for (final entry in ordered)
+              DropdownMenuItem<int>(
+                value: entry.category.id,
+                child: Text(
+                  '${entry.isChild ? '↳ ' : ''}${entry.category.name}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          onChanged: (value) {
+            setState(() {
+              _selectedCategoryId = value;
+              _deepLinkController.text = value?.toString() ?? '';
+            });
+          },
+        );
+      },
+    );
+  }
+
+  /// Parents first, each followed by its children.
+  List<({CategoryEntity category, bool isChild})> _orderedCategories(
+    List<CategoryEntity> categories,
+  ) {
+    final ids = categories.map((c) => c.id).toSet();
+    final roots = categories
+        .where((c) => c.parentId <= 0 || !ids.contains(c.parentId))
+        .toList();
+    final result = <({CategoryEntity category, bool isChild})>[];
+    for (final root in roots) {
+      result.add((category: root, isChild: false));
+      for (final child in categories.where((c) => c.parentId == root.id)) {
+        result.add((category: child, isChild: true));
+      }
+    }
+    return result;
+  }
+
+  void _onCategoryLinkChanged(String value) {
+    final categories =
+        ref.read(categoriesControllerProvider).valueOrNull ??
+        const <CategoryEntity>[];
+    final id = CategoryLinkResolver.resolve(value, categories);
+    setState(() => _selectedCategoryId = id);
+  }
+
   Future<void> _submitCampaign() async {
     if (_cooldownActive) {
       return;
@@ -618,13 +696,29 @@ class _AdminNotificationSenderPageState
     String finalOpenMode = _campaignOpenMode;
     String finalDeepLink = _deepLinkController.text.trim();
 
-    if (finalOpenMode == 'product' || finalOpenMode == 'category') {
+    if (finalOpenMode == 'category') {
+      final categories =
+          ref.read(categoriesControllerProvider).valueOrNull ??
+          const <CategoryEntity>[];
+      final categoryId =
+          _selectedCategoryId ??
+          CategoryLinkResolver.resolve(finalDeepLink, categories);
+      if (categoryId == null || categoryId <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('اختر قسماً من القائمة أو الصق رابطاً صحيحاً للقسم'),
+          ),
+        );
+        return;
+      }
+      finalDeepLink = categoryId.toString();
+    } else if (finalOpenMode == 'product') {
       final parsedId = int.tryParse(finalDeepLink);
       if (parsedId == null || parsedId <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'عند اختيار منتج/قسم يجب إدخال رقم ID صحيح أكبر من الصفر',
+              'عند اختيار منتج يجب إدخال رقم ID صحيح أكبر من الصفر',
             ),
           ),
         );

@@ -76,7 +76,10 @@ abstract final class ShareLinks {
       return AppRoutePaths.home;
     }
 
-    return Uri(pathSegments: [segment, normalizedType, normalizedId]).path;
+    // Must be an absolute path ("/s/p/123"). Uri(pathSegments: ...).path has no
+    // leading slash, which made go_router throw a RangeError and left the app
+    // on the home screen when opened from a shared link.
+    return '/${[segment, normalizedType, normalizedId].map(Uri.encodeComponent).join('/')}';
   }
 
   static ShareLinkTarget? parseUri(Uri uri) {

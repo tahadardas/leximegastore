@@ -1,61 +1,74 @@
-# Uploads the four changed Lexi API plugin files to the VPS and installs them.
+# Uploads changed Lexi API plugin files to the VPS and installs them.
 # Run it yourself from PowerShell; SSH will ask for the server password,
 # which is never stored in this script.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\deploy-lexi-api-plugin.ps1
 #
-# Safe by design: it backs up the existing files first, checks PHP syntax and
-# restores the backup automatically if the check fails.
+# Safe by design: it backs up every file it replaces, checks PHP syntax of the
+# PHP files and restores the backup automatically if the check fails.
+# Paths are relative to the plugin folder (wp\lexi-api-deploy\lexi-api).
 
 param(
-    [string]$Server = 'root@179.198.194.108'
+    [string]$Server = 'root@179.198.194.108',
+    [string[]]$Files = @(
+        'lexi-api.php',
+        'includes/class-push.php',
+        'assets/js/admin-dashboard.js'
+    )
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$src = Join-Path $root 'wp\lexi-api-deploy\lexi-api\includes'
-$files = @('class-security.php', 'class-routes-orders.php', 'class-android-app-links.php', 'class-share-links.php')
+$pluginRoot = Join-Path $root 'wp\lexi-api-deploy\lexi-api'
 
-foreach ($f in $files) {
-    if (-not (Test-Path (Join-Path $src $f))) { throw "Missing $f in $src" }
+foreach ($f in $Files) {
+    if (-not (Test-Path (Join-Path $pluginRoot $f))) { throw "Missing $f in $pluginRoot" }
 }
 
 Write-Host '1/3 Uploading files to /tmp (enter the server password when asked)...'
-foreach ($f in $files) {
-    scp (Join-Path $src $f) "${Server}:/tmp/lexi-$f"
+foreach ($f in $Files) {
+    $flat = $f -replace '[\\/]', '__'
+    scp (Join-Path $pluginRoot $f) "${Server}:/tmp/lexi-$flat"
     if ($LASTEXITCODE -ne 0) { throw "Upload of $f failed" }
 }
 
+$list = ($Files | ForEach-Object { "'" + ($_ -replace '\\', '/') + "'" }) -join ' '
+
 $remote = @'
 set -e
-dirs=$(find /home /var/www -type d -path '*/wp-content/plugins/lexi-api/includes' 2>/dev/null)
-if [ -z "$dirs" ]; then echo "Plugin folder not found"; exit 1; fi
-echo "Found:"; echo "$dirs"
-for d in $dirs; do
+FILES=(__LIST__)
+roots=$(find /home /var/www -type f -path '*/wp-content/plugins/lexi-api/lexi-api.php' 2>/dev/null | xargs -r -n1 dirname)
+if [ -z "$roots" ]; then echo "Plugin folder not found"; exit 1; fi
+echo "Found:"; echo "$roots"
+for r in $roots; do
   stamp=$(date +%Y%m%d-%H%M%S)
-  owner=$(stat -c '%U:%G' "$d")
-  mkdir -p "$d/../.backup-$stamp"
-  for f in class-security.php class-routes-orders.php class-android-app-links.php class-share-links.php; do
-    cp -a "$d/$f" "$d/../.backup-$stamp/$f"
-    cp "/tmp/lexi-$f" "$d/$f"
-    chown "$owner" "$d/$f"
+  owner=$(stat -c '%U:%G' "$r/lexi-api.php")
+  bk="$r/.backup-$stamp"
+  mkdir -p "$bk"
+  for f in "${FILES[@]}"; do
+    flat=$(echo "$f" | sed 's#/#__#g')
+    mkdir -p "$bk/$(dirname "$f")"
+    if [ -f "$r/$f" ]; then cp -a "$r/$f" "$bk/$f"; fi
+    cp "/tmp/lexi-$flat" "$r/$f"
+    chown "$owner" "$r/$f"
   done
   ok=1
-  for f in class-security.php class-routes-orders.php class-android-app-links.php class-share-links.php; do
-    php -l "$d/$f" >/dev/null 2>&1 || ok=0
+  for f in "${FILES[@]}"; do
+    case "$f" in *.php) php -l "$r/$f" >/dev/null 2>&1 || ok=0 ;; esac
   done
   if [ "$ok" = 1 ]; then
-    echo "Installed in $d (backup: $d/../.backup-$stamp)"
+    echo "Installed in $r (backup: $bk)"
   else
     echo "PHP syntax check FAILED, restoring backup"
-    for f in class-security.php class-routes-orders.php class-android-app-links.php class-share-links.php; do
-      cp -a "$d/../.backup-$stamp/$f" "$d/$f"
+    for f in "${FILES[@]}"; do
+      if [ -f "$bk/$f" ]; then cp -a "$bk/$f" "$r/$f"; fi
     done
     exit 1
   fi
 done
-rm -f /tmp/lexi-class-security.php /tmp/lexi-class-routes-orders.php /tmp/lexi-class-android-app-links.php /tmp/lexi-class-share-links.php
+for f in "${FILES[@]}"; do rm -f "/tmp/lexi-$(echo "$f" | sed 's#/#__#g')"; done
 '@
+$remote = $remote.Replace('__LIST__', $list)
 
 Write-Host '2/3 Installing on the server (enter the password again)...'
 $tmp = Join-Path $env:TEMP 'lexi-install.sh'
@@ -65,4 +78,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Upload of install script failed' }
 ssh $Server 'bash /tmp/lexi-install.sh; rc=$?; rm -f /tmp/lexi-install.sh; exit $rc'
 if ($LASTEXITCODE -ne 0) { throw 'Remote install failed; backup restored if syntax check failed.' }
 
-Write-Host '3/3 Done. Open My Orders in the app to test.'
+Write-Host '3/3 Done. Reload the Lexi Dashboard (Ctrl+F5) and open the Notifications tab.'

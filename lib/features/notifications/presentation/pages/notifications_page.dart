@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../../core/notifications/notification_deep_link_resolver.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -596,6 +597,18 @@ Future<void> _openNotificationAction(
       context.push('/categories/$id/products');
       return;
     }
+  }
+
+  // Links that point to this store (share links, product or category URLs)
+  // open inside the app instead of the browser.
+  final resolved = NotificationDeepLinkResolver.resolve(
+    openMode: openMode,
+    deepLink: deepLink,
+  );
+  final internalPath = resolved?.internalPath;
+  if (deepLink.isNotEmpty && internalPath != null && internalPath.isNotEmpty) {
+    context.push(internalPath);
+    return;
   }
 
   if (openMode == 'external' && deepLink.isNotEmpty) {

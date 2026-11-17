@@ -8,11 +8,11 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $distDirectory = Join-Path $projectRoot 'dist'
 $apkSource = Join-Path $projectRoot 'build\app\outputs\flutter-apk\app-release.apk'
-$apkDestination = Join-Path $distDirectory 'leximegastore-2.0.1+7-release.apk'
+$apkDestination = Join-Path $distDirectory 'leximegastore-2.0.1+9-release.apk'
 $aabSource = Join-Path $projectRoot 'build\app\outputs\bundle\release\app-release.aab'
-$aabDestination = Join-Path $distDirectory 'leximegastore-2.0.1+7-release.aab'
+$aabDestination = Join-Path $distDirectory 'leximegastore-2.0.1+9-release.aab'
 $pluginSource = Join-Path $projectRoot 'wp\lexi-api-deploy\lexi-api'
-$pluginDestination = Join-Path $distDirectory 'lexi-api-1.3.31-wordpress.zip'
+$pluginDestination = Join-Path $distDirectory 'lexi-api-1.3.32-wordpress.zip'
 $pluginStageParent = Join-Path ([IO.Path]::GetTempPath()) ("lexi-plugin-package-" + [guid]::NewGuid().ToString('N'))
 $pluginStage = Join-Path $pluginStageParent 'lexi-api'
 
@@ -26,12 +26,12 @@ try {
             throw "Flutter tests failed with exit code $LASTEXITCODE."
         }
 
-        flutter build apk --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.1+7
+        flutter build apk --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.1+9
         if ($LASTEXITCODE -ne 0) {
             throw "Flutter APK build failed with exit code $LASTEXITCODE."
         }
 
-        flutter build appbundle --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.1+7
+        flutter build appbundle --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.1+9
         if ($LASTEXITCODE -ne 0) {
             throw "Flutter app bundle build failed with exit code $LASTEXITCODE."
         }

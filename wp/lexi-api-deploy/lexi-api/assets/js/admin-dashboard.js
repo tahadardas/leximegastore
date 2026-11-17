@@ -708,7 +708,7 @@
             } else if (state.activeTab === 'quick_offers') {
                 await loadQuickOffers();
             } else if (state.activeTab === 'notifications') {
-                await Promise.all([loadFirebaseSettings(), loadCampaigns(1), loadNotificationDeviceStats().catch(() => {})]);
+                await Promise.all([loadFirebaseSettings(), loadCampaigns(1), loadNotificationDeviceStats().catch(() => {}), loadCategoriesStrip().catch(() => {})]);
             } else if (state.activeTab === 'support') {
                 await loadTickets(1);
             } else if (state.activeTab === 'intel') {
@@ -2225,6 +2225,66 @@
         }
     }
 
+    /**
+     * Turn what the admin typed (id, share link, /categories/ID/products or a
+     * store category URL) into a category id using the loaded categories.
+     */
+    function resolveNotificationCategoryId(input) {
+        const value = String(input || '').trim();
+        if (!value) {
+            return 0;
+        }
+        if (/^\d+$/.test(value)) {
+            return Number(value);
+        }
+        let path = value;
+        try {
+            path = new URL(value, window.location.origin).pathname;
+        } catch (e) {
+            path = value;
+        }
+        let match = path.match(/\/s\/c\/(\d+)/i) || path.match(/\/categories\/(\d+)/i);
+        if (match) {
+            return Number(match[1]);
+        }
+        match = path.match(/\/product-category\/([^?#]+)/i);
+        if (match) {
+            const parts = match[1].split('/').filter(Boolean);
+            const last = parts.length ? parts[parts.length - 1] : '';
+            let slug = last;
+            try {
+                slug = decodeURIComponent(last);
+            } catch (e) {
+                slug = last;
+            }
+            slug = slug.toLowerCase();
+            const found = (state.categoriesStripItems || []).find((item) => {
+                let itemSlug = String(item.slug || '');
+                try {
+                    itemSlug = decodeURIComponent(itemSlug);
+                } catch (e) {
+                    // keep raw slug
+                }
+                return itemSlug.toLowerCase() === slug;
+            });
+            return found ? Number(found.id) : 0;
+        }
+        return 0;
+    }
+
+    function renderNotificationCategoryPicker() {
+        const items = asArray(state.categoriesStripItems);
+        const selected = resolveNotificationCategoryId(state.notificationDeepLink);
+        if (!items.length) {
+            return '<div class="lexi-field is-wide"><p class="description">تعذر تحميل التصنيفات. يمكنك لصق رابط التصنيف أو رقمه في الحقل التالي.</p></div>';
+        }
+        const options = [['', '— اختر التصنيف —']].concat(items.map((item) => {
+            const indent = item.depth > 0 ? '  '.repeat(item.depth) + '↳ ' : '';
+            return [String(item.id), indent + (item.display_name || item.name || ('#' + item.id))];
+        }));
+        return selectFieldWrapped('category_pick', 'اختر التصنيف', selected ? String(selected) : '', options);
+    }
+
     function renderNotificationsPanel() {
         const settings = state.firebaseSettings || {};
         const campaigns = state.campaigns || [];
@@ -2290,7 +2350,8 @@
                                 ['external', 'فتح رابط خارجي (External)'],
                                 ['in_app', 'فتح داخل التطبيق (رابط مخصص)']
                             ]),
-                            textField('deep_link', 'رابط الفتح العميق (Deep Link)', state.notificationDeepLink || ''),
+                            state.notificationOpenMode === 'category' ? renderNotificationCategoryPicker() : '',
+                            textField('deep_link', state.notificationOpenMode === 'category' ? 'أو الصق رابط التصنيف / رقمه' : 'رابط الفتح العميق (Deep Link)', state.notificationDeepLink || ''),
                             
                             mediaField('image_url', 'رابط صورة الإشعار (Image)', state.notificationImageUrl || '', 'اختر صورة'),
                             
@@ -2653,9 +2714,16 @@
         let openMode = state.notificationOpenMode || 'home';
         let deepLink = String(state.notificationDeepLink || '').trim();
 
-        if (openMode === 'product' || openMode === 'category') {
+        if (openMode === 'category') {
+            const categoryId = resolveNotificationCategoryId(deepLink);
+            if (!categoryId) {
+                toast('اختر تصنيفاً من القائمة أو الصق رابطاً صحيحاً للتصنيف.', true);
+                return;
+            }
+            deepLink = String(categoryId);
+        } else if (openMode === 'product') {
             if (!deepLink || !/^\d+$/.test(deepLink)) {
-                toast('يجب أن يكون الرابط العميق رقم تعريف موجب للمنتج أو التصنيف.', true);
+                toast('يجب أن يكون الرابط العميق رقم تعريف موجب للمنتج.', true);
                 return;
             }
         } else if (openMode === 'external') {
@@ -4647,6 +4715,10 @@
                 state.notificationType = val;
             } else if (field === 'open_mode') {
                 state.notificationOpenMode = val;
+                render();
+            } else if (field === 'category_pick') {
+                state.notificationDeepLink = val;
+                render();
             } else if (field === 'send_push') {
                 state.notificationSendPush = val;
             }
