@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-
 import '../../../design_system/lexi_motion.dart';
 import '../../../design_system/lexi_tokens.dart';
 
@@ -115,6 +114,3 @@ class _LexiIconCircleButtonState extends State<LexiIconCircleButton> {
     return Tooltip(message: message, child: button);
   }
 }
-
-
-

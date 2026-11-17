@@ -148,6 +148,3 @@ final bundlesProductsProvider = FutureProvider.family<List<ProductEntity>, int>(
     return ref.read(aiRecoRepositoryProvider).getBundles(productId);
   },
 );
-
-
-

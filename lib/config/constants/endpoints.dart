@@ -53,8 +53,18 @@ abstract class Endpoints {
   // Categories
   static String categories() => categoriesPath;
   static String categoryById(String id) => '$lexiV1/categories/$id';
+
+  // Brands
+  static String brands() => '$lexiV1/brands';
+  static String brandsVersion() => '$lexiV1/brands/version';
   static String homeSections() => '$lexiV1/home/sections';
+  static String homeVersion() => '$lexiV1/home/version';
   static String homeAdBanners() => '$lexiV1/home/ad-banners';
+  static String homeCategoriesStrip() => '$lexiV1/home/categories-strip';
+  static String discoveryTabProducts(int tabId) =>
+      '$lexiV1/home/discovery-tabs/$tabId/products';
+  static String discoveryTabProductsByKey(String key) =>
+      '$lexiV1/home/discovery-tabs/by-key/${Uri.encodeComponent(key)}/products';
   static String searchSuggestions() => '$lexiV1/search/suggestions';
   static String searchProducts() => '$lexiV1/search/products';
   static String searchSuggest() => '$lexiV1/search/suggest';
@@ -63,6 +73,7 @@ abstract class Endpoints {
 
   // Shipping
   static String shippingCities() => '$lexiV1/shipping/cities';
+  static String shippingSettings() => '$lexiV1/shipping/settings';
   static String shippingRate() => '$lexiV1/shipping/rate';
 
   // Checkout
@@ -70,7 +81,7 @@ abstract class Endpoints {
   static String checkoutCreateOrder() => '$lexiV1/checkout/create-order';
 
   // Payments
-  static String shamCashConfig() => '$lexiV1/payment-settings';
+  static String shamCashConfig() => '$lexiV1/payments/shamcash/config';
   static String shamCashProofUpload() => '$lexiV1/payments/shamcash/proof';
 
   // Coupons
@@ -104,6 +115,7 @@ abstract class Endpoints {
   static String adminShippingCities() => '$lexiV1/admin/shipping/cities';
   static String adminShippingCity(int id) =>
       '$lexiV1/admin/shipping/cities/$id';
+  static String adminShippingSettings() => '$lexiV1/admin/shipping/settings';
 
   // Admin: Coupons
   static String adminCoupons() => '$lexiV1/admin/coupons';
@@ -133,6 +145,12 @@ abstract class Endpoints {
   static String adminMerchHomeSectionItems(int id) =>
       '$lexiV1/admin/merch/home-sections/$id/items';
   static String adminMerchAdBanners() => '$lexiV1/admin/merch/ad-banners';
+
+  // Admin Brands
+  static String adminMerchBrands() => '$lexiV1/admin/merch/brands';
+  static String adminMerchBrand(int id) => '$lexiV1/admin/merch/brands/$id';
+  static String adminMerchBrandsReorder() =>
+      '$lexiV1/admin/merch/brands/reorder';
 
   static String adminMerchDeals() => '$lexiV1/admin/merch/deals';
   static String adminMerchDeal(int id) => '${adminMerchDeals()}/$id';
@@ -246,6 +264,3 @@ abstract class Endpoints {
   static String adminNotifyCourier() => '$lexiV1/admin/notify/courier';
   static String adminNotifyOrder() => '$lexiV1/admin/notify/order';
 }
-
-
-

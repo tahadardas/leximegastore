@@ -45,32 +45,32 @@ class Lexi_AI_Routes
         register_rest_route('lexi/v1', '/ai/track', [
             'methods' => 'POST',
             'callback' => [$this, 'track_event'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => ['Lexi_Security', 'public_access'],
         ]);
 
         // Recommendation endpoints
         register_rest_route('lexi/v1', '/ai/reco/for-you', [
             'methods' => 'GET',
             'callback' => [$this, 'get_for_you'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => ['Lexi_Security', 'public_access'],
         ]);
 
         register_rest_route('lexi/v1', '/ai/reco/similar', [
             'methods' => 'GET',
             'callback' => [$this, 'get_similar'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => ['Lexi_Security', 'public_access'],
         ]);
 
         register_rest_route('lexi/v1', '/ai/reco/trending', [
             'methods' => 'GET',
             'callback' => [$this, 'get_trending'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => ['Lexi_Security', 'public_access'],
         ]);
 
         register_rest_route('lexi/v1', '/ai/reco/bundles', [
             'methods' => 'GET',
             'callback' => [$this, 'get_bundles'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => ['Lexi_Security', 'public_access'],
         ]);
 
         // Admin endpoints
@@ -128,7 +128,7 @@ class Lexi_AI_Routes
      */
     public function check_admin_permission()
     {
-        return current_user_can('manage_woocommerce');
+        return Lexi_Security::admin_access();
     }
 
     /**
@@ -586,6 +586,3 @@ class Lexi_AI_Routes
         return $payload;
     }
 }
-
-// Initialize
-Lexi_AI_Routes::instance();

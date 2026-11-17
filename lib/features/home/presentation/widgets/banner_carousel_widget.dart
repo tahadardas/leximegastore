@@ -50,13 +50,25 @@ class BannerCarouselWidget extends StatelessWidget {
             ),
             itemBuilder: (context, index, realIndex) {
               final banner = banners[index];
-              final title = banner.titleAr.trim().isEmpty
-                  ? 'اكتشف أحدث العروض'
-                  : banner.titleAr.trim();
-              final subtitle = banner.subtitleAr.trim().isEmpty
-                  ? 'تسوق الآن واستفد من التخفيضات'
-                  : banner.subtitleAr.trim();
-              final ctaText = banner.effectiveCtaText;
+              final canShowOverlay = banner.showOverlay;
+              final canShowTitle = canShowOverlay && banner.showTitle;
+              final canShowSubtitle = canShowOverlay && banner.showSubtitle;
+              final canShowCta = canShowOverlay && banner.showCta;
+              final canShowBadge = canShowOverlay && banner.showBadge;
+              final canShowScrim = canShowOverlay && banner.showScrim;
+              final title = canShowTitle
+                  ? (banner.titleAr.trim().isEmpty
+                        ? '\u0627\u0643\u062a\u0634\u0641 \u0623\u062d\u062f\u062b \u0627\u0644\u0639\u0631\u0648\u0636'
+                        : banner.titleAr.trim())
+                  : '';
+              final subtitle = canShowSubtitle
+                  ? (banner.subtitleAr.trim().isEmpty
+                        ? '\u062a\u0633\u0648\u0642 \u0627\u0644\u0622\u0646 \u0648\u0627\u0633\u062a\u0641\u062f \u0645\u0646 \u0627\u0644\u062a\u062e\u0641\u064a\u0636\u0627\u062a'
+                        : banner.subtitleAr.trim())
+                  : '';
+              final ctaText = canShowCta ? banner.effectiveCtaText : '';
+              final showBottomOverlay =
+                  title.isNotEmpty || subtitle.isNotEmpty || ctaText.isNotEmpty;
               final textColor = banner.textColor;
               final badgeColor = banner.badgeColor;
 
@@ -85,19 +97,20 @@ class BannerCarouselWidget extends StatelessWidget {
                             ),
                             child: LexiNetworkImage(imageUrl: banner.imageUrl),
                           ),
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.black.withValues(alpha: 0.18),
-                                  Colors.black.withValues(alpha: 0.6),
-                                ],
+                          if (canShowScrim)
+                            Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.black.withValues(alpha: 0.18),
+                                    Colors.black.withValues(alpha: 0.6),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          if (banner.badge.trim().isNotEmpty)
+                          if (canShowBadge && banner.badge.trim().isNotEmpty)
                             PositionedDirectional(
                               top: LexiSpacing.s12,
                               start: LexiSpacing.s12,
@@ -123,55 +136,63 @@ class BannerCarouselWidget extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          PositionedDirectional(
-                            start: LexiSpacing.s12,
-                            end: LexiSpacing.s12,
-                            bottom: LexiSpacing.s12,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: LexiTypography.h3.copyWith(
-                                    color: textColor,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  subtitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: LexiTypography.bodySm.copyWith(
-                                    color: textColor.withValues(alpha: 0.9),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: LexiColors.primaryYellow,
-                                    borderRadius: BorderRadius.circular(
-                                      LexiRadius.full,
+                          if (showBottomOverlay)
+                            PositionedDirectional(
+                              start: LexiSpacing.s12,
+                              end: LexiSpacing.s12,
+                              bottom: LexiSpacing.s12,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (title.isNotEmpty)
+                                    Text(
+                                      title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: LexiTypography.h3.copyWith(
+                                        color: textColor,
+                                        fontWeight: FontWeight.w800,
+                                      ),
                                     ),
-                                  ),
-                                  child: Text(
-                                    ctaText,
-                                    style: LexiTypography.labelSm.copyWith(
-                                      color: LexiColors.darkBlack,
-                                      fontWeight: FontWeight.w800,
+                                  if (title.isNotEmpty && subtitle.isNotEmpty)
+                                    const SizedBox(height: 2),
+                                  if (subtitle.isNotEmpty)
+                                    Text(
+                                      subtitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: LexiTypography.bodySm.copyWith(
+                                        color: textColor.withValues(alpha: 0.9),
+                                      ),
                                     ),
-                                  ),
-                                ),
-                              ],
+                                  if ((title.isNotEmpty ||
+                                          subtitle.isNotEmpty) &&
+                                      ctaText.isNotEmpty)
+                                    const SizedBox(height: 8),
+                                  if (ctaText.isNotEmpty)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: LexiColors.primaryYellow,
+                                        borderRadius: BorderRadius.circular(
+                                          LexiRadius.full,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        ctaText,
+                                        style: LexiTypography.labelSm.copyWith(
+                                          color: LexiColors.darkBlack,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -182,20 +203,20 @@ class BannerCarouselWidget extends StatelessWidget {
           ),
         ),
         if (banners.length > 1) ...[
-          const SizedBox(height: LexiSpacing.s8),
+          const SizedBox(height: 5),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(banners.length, (index) {
               final isActive = index == safeIndex;
               return AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 180),
                 margin: const EdgeInsets.symmetric(horizontal: 2),
-                height: 6,
-                width: isActive ? 18 : 6,
+                height: 5,
+                width: isActive ? 16 : 5,
                 decoration: BoxDecoration(
                   color: isActive
-                      ? LexiColors.primaryYellow
-                      : LexiColors.gray300,
+                      ? LexiColors.brandPrimary
+                      : LexiColors.neutral300.withValues(alpha: 0.75),
                   borderRadius: BorderRadius.circular(LexiRadius.full),
                 ),
               );
@@ -206,6 +227,3 @@ class BannerCarouselWidget extends StatelessWidget {
     );
   }
 }
-
-
-

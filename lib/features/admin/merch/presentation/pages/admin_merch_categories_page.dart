@@ -145,6 +145,3 @@ class _AdminMerchCategoriesPageState
     }
   }
 }
-
-
-

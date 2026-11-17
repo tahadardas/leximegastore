@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
@@ -15,6 +14,7 @@ import '../../../product/data/models/product_model.dart';
 import '../../../product/domain/entities/product_entity.dart';
 import '../../../product/domain/entities/product_mapper.dart';
 import '../models/home_ad_banner_model.dart';
+import '../models/home_discovery_tab_model.dart';
 import '../models/home_section_model.dart';
 
 final homeSectionsRemoteDatasourceProvider =
@@ -34,10 +34,30 @@ class HomeSectionsRemoteDatasource {
   HomeSectionsRemoteDatasource(this._client, {required CacheStore cacheStore})
     : _cacheStore = cacheStore;
 
+  Future<void> clearHomeCache() async {
+    await _cacheStore.delete(CachePolicy.key(CacheKey.homeProducts));
+    await _cacheStore.delete(CachePolicy.key(CacheKey.homeDeals));
+    await _cacheStore.delete(CachePolicy.key(CacheKey.homeCategories));
+    await _cacheStore.delete(CachePolicy.key(CacheKey.homeAdBanners));
+    await _cacheStore.delete(CachePolicy.key(CacheKey.categoriesStrip));
+    await _cacheStore.delete(
+      CachePolicy.key(CacheKey.categoriesList, suffix: 'strip_payload'),
+    );
+  }
+
   Future<List<HomeSectionModel>> getSections({bool preferCache = true}) async {
     final cacheKey = CachePolicy.key(CacheKey.homeProducts);
-    final hasConnection = await _hasConnection();
     final cached = preferCache ? await _cacheStore.readJson(cacheKey) : null;
+
+    // Rendering cached content must not wait for connectivity or a remote
+    // version probe. The production WordPress bootstrap currently adds about
+    // one second to even the tiny version endpoint.
+    if (preferCache && cached != null && _canServeCachedSections(cached)) {
+      unawaited(_refreshHomeCacheSilently());
+      return _parseSections(cached.data['payload']);
+    }
+
+    final hasConnection = await _hasConnection();
 
     // 1) Fast path for offline mode: serve cache if available.
     if (!hasConnection) {
@@ -47,13 +67,6 @@ class HomeSectionsRemoteDatasource {
       // IMPORTANT: Do not hard-fail to empty here.
       // Some Android devices report transient "none" on connectivity checks
       // while network is actually available. We still try one network fetch.
-    }
-
-    // 2) Online/cache-first path.
-    if (preferCache && cached != null && _canServeCachedSections(cached)) {
-      // Return cached and refresh silently in background.
-      unawaited(_refreshHomeCacheSilently());
-      return _parseSections(cached.data['payload']);
     }
 
     try {
@@ -137,7 +150,7 @@ class HomeSectionsRemoteDatasource {
       Endpoints.homeSections(),
       options: Options(extra: const {'requiresAuth': false}),
     );
-    return _jsonSafe(response.data);
+    return response.data;
   }
 
   Future<dynamic> _fetchAdBannersPayload() async {
@@ -145,7 +158,7 @@ class HomeSectionsRemoteDatasource {
       Endpoints.homeAdBanners(),
       options: Options(extra: const {'requiresAuth': false}),
     );
-    return _jsonSafe(response.data);
+    return response.data;
   }
 
   Future<void> _refreshHomeCacheSilently() async {
@@ -178,25 +191,27 @@ class HomeSectionsRemoteDatasource {
 
   Future<void> _saveHomePayload(dynamic payload) async {
     final now = DateTime.now();
-    final jsonPayload = _jsonSafe(payload);
+    final version = _extractPayloadVersion(payload);
 
-    await _cacheStore.saveJson(CachePolicy.key(CacheKey.homeProducts), {
-      'payload': jsonPayload,
-    }, now);
+    await _cacheStore.saveJsonWithMeta(
+      CachePolicy.key(CacheKey.homeProducts),
+      {'payload': payload},
+      savedAt: now,
+      version: version > 0 ? version.toString() : '',
+    );
 
-    final products = _extractProductRows(jsonPayload);
-    await _cacheStore.saveJson(CachePolicy.key(CacheKey.homeDeals), {
-      'payload': _extractDeals(products),
-    }, now);
-
-    await _cacheStore.saveJson(CachePolicy.key(CacheKey.homeCategories), {
-      'payload': jsonPayload,
-    }, now);
+    final products = _extractProductRows(payload);
+    await _cacheStore.saveJsonWithMeta(
+      CachePolicy.key(CacheKey.homeDeals),
+      {'payload': _extractDeals(products)},
+      savedAt: now,
+      version: version > 0 ? version.toString() : '',
+    );
   }
 
   Future<void> _saveAdBannersPayload(dynamic payload) async {
     await _cacheStore.saveJson(CachePolicy.key(CacheKey.homeAdBanners), {
-      'payload': _jsonSafe(payload),
+      'payload': payload,
     }, DateTime.now());
   }
 
@@ -212,6 +227,26 @@ class HomeSectionsRemoteDatasource {
       final map = Map<String, dynamic>.from(row);
       final products = _extractProductsFromSection(map);
 
+      final tabRows = extractList(map['tabs']);
+      final tabs = <HomeDiscoveryTabModel>[];
+      for (final tabRow in tabRows) {
+        if (tabRow is Map) {
+          final tabMap = Map<String, dynamic>.from(tabRow);
+          final tabProducts = _extractProductsFromSection(tabMap);
+          final tab = HomeDiscoveryTabModel.fromJson(tabMap, tabProducts);
+          if (tab.isActive) {
+            tabs.add(tab);
+          }
+        }
+      }
+      tabs.sort((a, b) {
+        final order = a.sortOrder.compareTo(b.sortOrder);
+        if (order != 0) {
+          return order;
+        }
+        return a.id.compareTo(b.id);
+      });
+
       sections.add(
         HomeSectionModel(
           id: parseInt(map['id']),
@@ -220,7 +255,15 @@ class HomeSectionsRemoteDatasource {
           sortOrder: parseInt(map['sort_order']),
           termId: map['term_id'] == null ? null : parseInt(map['term_id']),
           isActive: map['is_active'] != false,
+          subtitleAr: TextNormalizer.normalize(map['subtitle_ar']),
+          layout: (map['layout'] ?? '').toString(),
+          showViewAll: parseBool(map['show_view_all']),
+          viewAllUrl: (map['view_all_url'] ?? '').toString(),
+          icon: (map['icon'] ?? '').toString(),
+          backgroundColor: (map['background_color'] ?? '').toString(),
+          accentColor: (map['accent_color'] ?? '').toString(),
           items: products,
+          tabs: tabs,
         ),
       );
     }
@@ -359,24 +402,66 @@ class HomeSectionsRemoteDatasource {
 
   bool _canServeCachedSections(CachedJsonEntry cached) {
     final payload = cached.data['payload'];
-    final ttl = _containsFlashDealsSection(payload)
+    final ttl = _containsTimeSensitiveContent(payload)
         ? _timeSensitiveHomeCacheTtl
         : CachePolicy.ttl(CacheKey.homeProducts);
     return DateTime.now().difference(cached.savedAt) <= ttl;
   }
 
-  bool _containsFlashDealsSection(dynamic payload) {
+  bool _containsTimeSensitiveContent(dynamic payload) {
     final rows = extractList(payload);
     for (final row in rows) {
       if (row is! Map) {
         continue;
       }
       final type = (row['type'] ?? '').toString().trim().toLowerCase();
-      if (type == 'flash_deals') {
+      if (type == 'flash_deals' || type == 'on_sale') {
         return true;
+      }
+
+      for (final item in extractList(row['items'])) {
+        if (item is Map &&
+            parseDouble(item['sale_price']) > 0 &&
+            parseDouble(item['regular_price']) >
+                parseDouble(item['sale_price'])) {
+          return true;
+        }
+      }
+
+      for (final tab in extractList(row['tabs'])) {
+        if (tab is! Map) {
+          continue;
+        }
+        for (final item in extractList(tab['items'])) {
+          if (item is Map &&
+              parseDouble(item['sale_price']) > 0 &&
+              parseDouble(item['regular_price']) >
+                  parseDouble(item['sale_price'])) {
+            return true;
+          }
+        }
       }
     }
     return false;
+  }
+
+  int _extractPayloadVersion(dynamic payload) {
+    if (payload is! Map) {
+      return 0;
+    }
+
+    final root = Map<String, dynamic>.from(payload);
+    final rootVersion = int.tryParse(root['version']?.toString() ?? '') ?? 0;
+    if (rootVersion > 0) {
+      return rootVersion;
+    }
+
+    final data = root['data'];
+    if (data is Map) {
+      return int.tryParse(data['version']?.toString() ?? '') ?? 0;
+    }
+
+    return 0;
   }
 
   Future<bool> _hasConnection() async {
@@ -392,11 +477,4 @@ class HomeSectionsRemoteDatasource {
       return true;
     }
   }
-
-  dynamic _jsonSafe(dynamic payload) {
-    return jsonDecode(jsonEncode(payload));
-  }
 }
-
-
-

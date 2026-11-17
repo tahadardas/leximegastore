@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../l10n/l10n.dart';
+import '../utils/order_status_labels.dart';
 import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
 import '../../../../shared/widgets/error_state.dart';
@@ -87,7 +89,7 @@ class _MyOrdersPageState extends ConsumerState<MyOrdersPage> {
     return ListView.separated(
       controller: _scrollController,
       // ignore: deprecated_member_use
-      cacheExtent: 600.0,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(600),
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(LexiSpacing.s16),
       itemCount: state.items.length + (state.isStale ? 1 : 0),
@@ -102,7 +104,7 @@ class _MyOrdersPageState extends ConsumerState<MyOrdersPage> {
               border: Border.all(color: Colors.amber.shade700),
             ),
             child: Text(
-              'تعذر تحديث الطلبات الآن. يتم عرض آخر نسخة متاحة.',
+              context.l10n.myOrdersRefreshFailed,
               style: LexiTypography.bodySm.copyWith(
                 color: Colors.amber.shade900,
                 fontWeight: FontWeight.w700,
@@ -199,8 +201,8 @@ class _OrderListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = order.status.toLowerCase().trim();
-    final dateText = formatRelativeTime(order.date);
+    final status = normalizeOrderStatus(order.status);
+    final dateText = order.hasKnownDate ? formatRelativeTime(order.date) : '';
     final statusColor = _getStatusColor(status);
 
     return LexiCard(
@@ -222,13 +224,15 @@ class _OrderListTile extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: LexiSpacing.s4),
-                    Text(
-                      dateText,
-                      style: LexiTypography.bodySm.copyWith(
-                        color: LexiColors.textMuted,
+                    if (dateText.isNotEmpty)
+                      const SizedBox(height: LexiSpacing.s4),
+                    if (dateText.isNotEmpty)
+                      Text(
+                        dateText,
+                        style: LexiTypography.bodySm.copyWith(
+                          color: LexiColors.textMuted,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -242,7 +246,7 @@ class _OrderListTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(LexiRadius.button),
                 ),
                 child: Text(
-                  _statusLabel(status),
+                  _statusLabel(context, status),
                   style: LexiTypography.caption.copyWith(
                     color: statusColor,
                     fontWeight: FontWeight.w800,
@@ -298,33 +302,8 @@ class _OrderListTile extends StatelessWidget {
     );
   }
 
-  static String _statusLabel(String status) {
-    if (status == 'pending-verification' || status == 'on-hold') {
-      return 'بانتظار التحقق من الدفع';
-    }
-
-    switch (status) {
-      case 'pending-verification':
-      case 'on-hold':
-        return 'بانتظار التحقق';
-      case 'processing':
-        return 'قيد المعالجة';
-      case 'shipped':
-        return 'تم الشحن';
-      case 'delivered':
-        return 'تم التوصيل';
-      case 'completed':
-        return 'مكتمل';
-      case 'cancelled':
-        return 'ملغي';
-      case 'failed':
-        return 'فشل';
-      case 'refunded':
-        return 'مسترجع';
-      default:
-        return status;
-    }
-  }
+  static String _statusLabel(BuildContext context, String status) =>
+      orderStatusLabel(context, status);
 
   static Color _getStatusColor(String status) {
     switch (status) {
@@ -333,7 +312,10 @@ class _OrderListTile extends StatelessWidget {
         return LexiColors.success;
       case 'processing':
       case 'shipped':
+      case 'out-for-delivery':
         return LexiColors.brandPrimary;
+      case 'delivered-unpaid':
+        return LexiColors.warning;
       case 'cancelled':
       case 'failed':
       case 'refunded':

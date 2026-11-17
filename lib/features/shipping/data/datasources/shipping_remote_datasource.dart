@@ -5,6 +5,7 @@ import '../../../../config/constants/endpoints.dart';
 import '../../../../core/cache/cache_store.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/safe_parsers.dart';
+import '../../domain/entities/shipping_settings.dart';
 import '../models/city_model.dart';
 
 final shippingRemoteDatasourceProvider = Provider<ShippingRemoteDatasource>((
@@ -19,7 +20,8 @@ final shippingRemoteDatasourceProvider = Provider<ShippingRemoteDatasource>((
 
 abstract class ShippingRemoteDatasource {
   Future<List<CityModel>> getCities();
-  Future<double> getShippingRate(String cityId);
+  Future<ShippingSettings> getShippingSettings();
+  Future<double> getShippingRate(String cityId, {double? cartSubtotal});
 }
 
 class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
@@ -71,14 +73,30 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
   }
 
   @override
-  Future<double> getShippingRate(String cityId) async {
+  Future<ShippingSettings> getShippingSettings() async {
+    try {
+      final response = await _dioClient.get(
+        Endpoints.shippingSettings(),
+        options: Options(extra: const {'requiresAuth': false}),
+      );
+      return ShippingSettings.fromJson(extractMap(response.data));
+    } catch (_) {
+      return ShippingSettings.fallback();
+    }
+  }
+
+  @override
+  Future<double> getShippingRate(String cityId, {double? cartSubtotal}) async {
     final normalizedCityId = cityId.trim();
     if (normalizedCityId.isEmpty) {
       return 0.0;
     }
 
     final now = DateTime.now();
-    final cached = _rateCache[normalizedCityId];
+    final cacheKey = cartSubtotal == null
+        ? normalizedCityId
+        : '$normalizedCityId:${cartSubtotal.toStringAsFixed(2)}';
+    final cached = _rateCache[cacheKey];
     if (cached != null && now.difference(cached.savedAt) <= _shippingRateTtl) {
       return cached.rate;
     }
@@ -86,7 +104,10 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
     try {
       final response = await _dioClient.get(
         Endpoints.shippingRate(),
-        queryParameters: {'city_id': normalizedCityId},
+        queryParameters: {
+          'city_id': normalizedCityId,
+          'cart_subtotal': ?cartSubtotal,
+        },
         options: Options(extra: const {'requiresAuth': false}),
       );
 
@@ -94,18 +115,26 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
       final rate = parseDouble(
         map['rate'] ?? map['price'] ?? map['shipping_rate'],
       );
+      final freeShippingApplied =
+          map['free_shipping_applied'] == true ||
+          map['free_shipping_applied']?.toString() == '1' ||
+          map['free_shipping_applied']?.toString().toLowerCase() == 'true';
       if (rate > 0) {
-        _rateCache[normalizedCityId] = _ShippingRateCacheEntry(
+        _rateCache[cacheKey] = _ShippingRateCacheEntry(
           rate: rate,
           savedAt: now,
         );
         return rate;
       }
 
+      _rateCache[cacheKey] = _ShippingRateCacheEntry(rate: rate, savedAt: now);
+      if (freeShippingApplied) {
+        return 0.0;
+      }
       final local = _resolveLocalCityPrice(normalizedCityId);
       return local > 0 ? local : rate;
     } catch (_) {
-      final stale = _rateCache[normalizedCityId];
+      final stale = _rateCache[cacheKey];
       if (stale != null && stale.rate > 0) {
         return stale.rate;
       }
@@ -244,6 +273,3 @@ class _ShippingRateCacheEntry {
 
   const _ShippingRateCacheEntry({required this.rate, required this.savedAt});
 }
-
-
-

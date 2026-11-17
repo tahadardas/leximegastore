@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../../core/notifications/notification_deep_link_resolver.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/notifications/firebase_push_service.dart';
 import '../../../../core/session/app_session.dart';
 import '../../../../design_system/lexi_tokens.dart';
+import '../../../../l10n/l10n.dart';
 import '../../data/notification_repository.dart';
 import '../../data/notifications_realtime_service.dart';
 import '../../domain/entities/notification_entity.dart';
@@ -70,7 +73,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
       foregroundColor: LexiColors.brandBlack,
       elevation: 0,
       title: Text(
-        'الإشعارات',
+        context.l10n.notificationsTitle,
         style: Theme.of(
           context,
         ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
@@ -79,7 +82,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
         TextButton(
           onPressed: _isMarkingAllRead ? null : _markAllAsRead,
           child: Text(
-            _isMarkingAllRead ? 'جاري التحديث...' : 'تعليم الكل كمقروء',
+            _isMarkingAllRead
+                ? context.l10n.notificationsUpdating
+                : context.l10n.notificationsMarkAllRead,
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: LexiColors.brandPrimary),
@@ -89,9 +94,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
       bottom: _isAdmin && _tabController != null
           ? TabBar(
               controller: _tabController,
-              tabs: const [
-                Tab(text: 'إشعاراتي'),
-                Tab(text: 'إشعارات الإدارة'),
+              tabs: [
+                Tab(text: context.l10n.notificationsMineTab),
+                Tab(text: context.l10n.notificationsAdminTab),
               ],
               labelColor: LexiColors.brandBlack,
               unselectedLabelColor: LexiColors.neutral400,
@@ -131,18 +136,16 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('تفعيل الإشعارات'),
-          content: const Text(
-            'نستخدم الإشعارات لإرسال تحديثات الطلبات وحالة التوصيل بشكل فوري.',
-          ),
+          title: Text(dialogContext.l10n.notificationsPermissionTitle),
+          content: Text(dialogContext.l10n.notificationsPermissionBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('لاحقاً'),
+              child: Text(dialogContext.l10n.notificationsLater),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('متابعة'),
+              child: Text(dialogContext.l10n.notificationsContinue),
             ),
           ],
         );
@@ -221,7 +224,7 @@ class _CustomerNotificationsTab extends ConsumerWidget {
           return const Center(child: CircularProgressIndicator());
         },
         error: (error, _) => _ErrorBody(
-          message: 'تعذر تحميل الإشعارات.',
+          message: context.l10n.notificationsLoadFailed,
           onRetry: () => ref
               .read(notificationsRealtimeServiceProvider)
               .refreshNow(soft: false),
@@ -271,37 +274,14 @@ class _AdminNotificationsTab extends ConsumerWidget {
                 );
                 _openNotificationAction(context, item, isAdmin: true);
               },
-              onDecision: (item, decision, note) async {
-                if (item.orderId == null) {
-                  return;
-                }
-
-                final result = await ref
-                    .read(notificationRepositoryProvider)
-                    .adminOrderDecision(
-                      orderId: item.orderId!,
-                      decision: decision,
-                      note: note,
-                    );
-
-                if (!context.mounted) {
-                  return;
-                }
-
-                if (result['success'] == true) {
-                  unawaited(
-                    ref
-                        .read(notificationsRealtimeServiceProvider)
-                        .refreshNow(soft: false),
-                  );
-                }
-              },
+              onDecision: (item, decision, note) =>
+                  _makeDecision(context, ref, item, decision, note),
             );
           }
           return const Center(child: CircularProgressIndicator());
         },
         error: (error, _) => _ErrorBody(
-          message: 'تعذر تحميل الإشعارات.',
+          message: context.l10n.notificationsLoadFailed,
           onRetry: () => ref
               .read(notificationsRealtimeServiceProvider)
               .refreshNow(soft: false),
@@ -318,54 +298,105 @@ class _AdminNotificationsTab extends ConsumerWidget {
               );
               _openNotificationAction(context, item, isAdmin: true);
             },
-            onDecision: (item, decision, note) async {
-              if (item.orderId == null) {
-                return;
-              }
-
-              final result = await ref
-                  .read(notificationRepositoryProvider)
-                  .adminOrderDecision(
-                    orderId: item.orderId!,
-                    decision: decision,
-                    note: note,
-                  );
-
-              if (!context.mounted) {
-                return;
-              }
-
-              if (result['success'] == true) {
-                unawaited(
-                  ref
-                      .read(notificationsRealtimeServiceProvider)
-                      .refreshNow(soft: false),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      decision == 'approve'
-                          ? 'تمت الموافقة على الطلب بنجاح.'
-                          : 'تم رفض الطلب.',
-                    ),
-                    backgroundColor: LexiColors.success,
-                  ),
-                );
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      result['message']?.toString() ?? 'خطأ غير متوقع.',
-                    ),
-                    backgroundColor: LexiColors.error,
-                  ),
-                );
-              }
-            },
+            onDecision: (item, decision, note) =>
+                _makeDecision(context, ref, item, decision, note),
           );
         },
       ),
     );
+  }
+
+  Future<bool> _makeDecision(
+    BuildContext context,
+    WidgetRef ref,
+    NotificationEntity item,
+    String decision,
+    String? note,
+  ) async {
+    final orderId = item.orderId;
+    if (orderId == null || orderId <= 0) {
+      _showDecisionMessage(
+        context,
+        context.l10n.notificationsDecisionInvalidOrder,
+        isError: true,
+      );
+      return false;
+    }
+
+    try {
+      final result = await ref
+          .read(notificationRepositoryProvider)
+          .adminOrderDecision(orderId: orderId, decision: decision, note: note);
+
+      if (!context.mounted) {
+        return result['success'] == true;
+      }
+
+      if (result['success'] != true) {
+        _showDecisionMessage(
+          context,
+          context.l10n.notificationsDecisionFailed,
+          isError: true,
+        );
+        return false;
+      }
+
+      unawaited(
+        ref.read(notificationsRealtimeServiceProvider).refreshNow(soft: false),
+      );
+      _showDecisionMessage(
+        context,
+        decision == 'approve'
+            ? context.l10n.notificationsApproved
+            : context.l10n.notificationsRejected,
+      );
+      return true;
+    } catch (error) {
+      if (context.mounted) {
+        _showDecisionMessage(
+          context,
+          _decisionErrorMessage(context, error),
+          isError: true,
+        );
+      }
+      return false;
+    }
+  }
+
+  String _decisionErrorMessage(BuildContext context, Object error) {
+    if (error is! AppException) {
+      return context.l10n.notificationsDecisionFailed;
+    }
+
+    final code = (error.data ?? '').toString().trim().toLowerCase();
+    if (code == 'no_proof') {
+      return context.l10n.notificationsDecisionNoProof;
+    }
+    if (error.statusCode == 401 || error.statusCode == 403) {
+      return context.l10n.notificationsDecisionUnauthorized;
+    }
+    if (error.statusCode == 422) {
+      return context.l10n.notificationsDecisionValidationFailed;
+    }
+    if ((error.statusCode ?? 0) >= 500) {
+      return context.l10n.notificationsDecisionServerUnavailable;
+    }
+    return context.l10n.notificationsDecisionFailed;
+  }
+
+  void _showDecisionMessage(
+    BuildContext context,
+    String message, {
+    bool isError = false,
+  }) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: isError ? LexiColors.error : LexiColors.success,
+        ),
+      );
   }
 }
 
@@ -383,7 +414,7 @@ class _NotificationsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const _EmptyBody(message: 'لا توجد إشعارات حتى الآن.');
+      return _EmptyBody(message: context.l10n.notificationsEmpty);
     }
 
     return ListView.builder(
@@ -405,7 +436,7 @@ class _AdminNotificationsList extends StatelessWidget {
   final List<NotificationEntity> items;
   final bool isStale;
   final ValueChanged<NotificationEntity> onTap;
-  final Future<void> Function(
+  final Future<bool> Function(
     NotificationEntity item,
     String decision,
     String? note,
@@ -422,7 +453,7 @@ class _AdminNotificationsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const _EmptyBody(message: 'لا توجد إشعارات إدارية حتى الآن.');
+      return _EmptyBody(message: context.l10n.notificationsAdminEmpty);
     }
 
     return ListView.builder(
@@ -461,7 +492,7 @@ class _StaleBanner extends StatelessWidget {
         border: Border.all(color: Colors.amber.shade700),
       ),
       child: Text(
-        'تُعرض الإشعارات المخزنة. اسحب للأسفل للتحديث.',
+        context.l10n.notificationsCachedHint,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
           color: Colors.amber.shade900,
           fontWeight: FontWeight.w700,
@@ -491,7 +522,7 @@ class _ErrorBody extends StatelessWidget {
             onPressed: () {
               unawaited(onRetry());
             },
-            child: const Text('إعادة المحاولة'),
+            child: Text(context.l10n.commonRetry),
           ),
         ],
       ),
@@ -537,6 +568,16 @@ Future<void> _openNotificationAction(
   final openMode = (data['open_mode'] ?? 'in_app').toString().trim();
   final deepLink = (data['deep_link'] ?? '').toString().trim();
 
+  if (openMode == 'home') {
+    context.push('/');
+    return;
+  }
+
+  if (openMode == 'notifications') {
+    context.push('/notifications');
+    return;
+  }
+
   if (openMode == 'deals') {
     context.push('/deals');
     return;
@@ -556,6 +597,18 @@ Future<void> _openNotificationAction(
       context.push('/categories/$id/products');
       return;
     }
+  }
+
+  // Links that point to this store (share links, product or category URLs)
+  // open inside the app instead of the browser.
+  final resolved = NotificationDeepLinkResolver.resolve(
+    openMode: openMode,
+    deepLink: deepLink,
+  );
+  final internalPath = resolved?.internalPath;
+  if (deepLink.isNotEmpty && internalPath != null && internalPath.isNotEmpty) {
+    context.push(internalPath);
+    return;
   }
 
   if (openMode == 'external' && deepLink.isNotEmpty) {
@@ -587,6 +640,3 @@ Future<void> _openNotificationAction(
     context.push('/orders');
   }
 }
-
-
-

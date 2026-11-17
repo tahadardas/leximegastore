@@ -611,6 +611,3 @@ class _DashboardError extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -107,6 +107,8 @@ class _LexiImageState extends State<LexiImage> {
     return CachedNetworkImage(
       imageUrl: _withRetryParam(url),
       cacheManager: LexiCacheManager.instance,
+      maxWidthDiskCache: widget.memCacheWidth,
+      maxHeightDiskCache: widget.memCacheHeight,
       fit: widget.fit,
       width: widget.width,
       height: widget.height,
@@ -263,6 +265,3 @@ class _LexiImageState extends State<LexiImage> {
     });
   }
 }
-
-
-

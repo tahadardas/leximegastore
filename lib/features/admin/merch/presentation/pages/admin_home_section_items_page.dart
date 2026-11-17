@@ -279,6 +279,3 @@ class _AdminHomeSectionItemsPageState
     }
   }
 }
-
-
-

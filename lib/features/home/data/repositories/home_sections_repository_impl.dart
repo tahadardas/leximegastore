@@ -29,18 +29,25 @@ class HomeSectionsRepositoryImpl implements HomeSectionsRepository {
             sortOrder: section.sortOrder,
             termId: section.termId,
             isActive: section.isActive,
+            subtitleAr: section.subtitleAr,
+            layout: section.layout,
+            showViewAll: section.showViewAll,
+            viewAllUrl: section.viewAllUrl,
+            icon: section.icon,
+            backgroundColor: section.backgroundColor,
+            accentColor: section.accentColor,
             items: section.items,
+            tabs: section.tabs,
           ),
         )
         .toList();
   }
 
   @override
-  Future<List<HomeAdBannerEntity>> getAdBanners() async {
-    final items = await _datasource.getAdBanners();
+  Future<List<HomeAdBannerEntity>> getAdBanners({
+    bool preferCache = true,
+  }) async {
+    final items = await _datasource.getAdBanners(preferCache: preferCache);
     return items.map((item) => item.toEntity()).toList();
   }
 }
-
-
-

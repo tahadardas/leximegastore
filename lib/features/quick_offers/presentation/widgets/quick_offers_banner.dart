@@ -3,10 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/router/app_routes.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../design_system/lexi_tokens.dart';
+import '../../../../shared/widgets/lexi_network_image.dart';
 import '../../../quick_offers/presentation/controllers/quick_offers_controller.dart';
 import '../../data/models/quick_offer_model.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/l10n_global.dart';
 
 class QuickOffersBanner extends ConsumerStatefulWidget {
   const QuickOffersBanner({super.key});
@@ -17,6 +21,7 @@ class QuickOffersBanner extends ConsumerStatefulWidget {
 
 class _QuickOffersBannerState extends ConsumerState<QuickOffersBanner> {
   Timer? _countdownTimer;
+  Timer? _versionRefreshTimer;
 
   @override
   void initState() {
@@ -26,187 +31,266 @@ class _QuickOffersBannerState extends ConsumerState<QuickOffersBanner> {
         setState(() {});
       }
     });
+    _versionRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) {
+        return;
+      }
+      unawaited(
+        ref
+            .read(activeQuickOffersRefreshControllerProvider)
+            .refreshIfVersionChanged(),
+      );
+    });
   }
 
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _versionRefreshTimer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final offersAsync = ref.watch(activeQuickOffersProvider);
-    final offers = offersAsync.valueOrNull ?? const <QuickOfferModel>[];
-    if (offers.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    final offersAsync = ref.watch(activeQuickOffersStateProvider);
 
-    final sorted = List<QuickOfferModel>.of(offers);
-    sorted.sort((a, b) => a.startsAt.compareTo(b.startsAt));
+    return offersAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (offersState) {
+        if (offersState.isStale &&
+            DateTime.now().difference(offersState.fetchedAt) >
+                const Duration(seconds: 60)) {
+          return const SizedBox.shrink();
+        }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: LexiSpacing.s12,
-            vertical: LexiSpacing.s8,
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.flash_on, color: LexiColors.primaryYellow, size: 20),
-              const SizedBox(width: 6),
-              Text(
-                'عروض سريعة',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.orange.shade800,
-                ),
+        final now = DateTime.now().toUtc();
+        final active = offersState.data
+            .where(
+              (offer) =>
+                  offer.isActive &&
+                  offer.status == 'active' &&
+                  offer.endsAt.isAfter(now) &&
+                  offer.isCurrentlyActive,
+            )
+            .toList(growable: false);
+
+        if (active.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        active.sort((a, b) {
+          final priority = b.priority.compareTo(a.priority);
+          if (priority != 0) {
+            return priority;
+          }
+          return a.endsAt.compareTo(b.endsAt);
+        });
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                LexiSpacing.s12,
+                LexiSpacing.s8,
+                LexiSpacing.s12,
+                6,
               ),
-            ],
-          ),
-        ),
-        SizedBox(
-          height: 180,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s12),
-            itemCount: sorted.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(width: LexiSpacing.s8),
-            itemBuilder: (context, index) {
-              return _QuickOfferCard(offer: sorted[index]);
-            },
-          ),
-        ),
-      ],
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.flash_on_rounded,
+                    color: LexiColors.primaryYellow,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    context.l10n.quickOffersTitle,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: LexiColors.brandBlack,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: 214,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: LexiSpacing.s12,
+                ),
+                itemCount: active.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  return _QuickOfferHomeCard(offer: active[index]);
+                },
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
-class _QuickOfferCard extends StatelessWidget {
+class _QuickOfferHomeCard extends StatelessWidget {
   final QuickOfferModel offer;
 
-  const _QuickOfferCard({required this.offer});
+  const _QuickOfferHomeCard({required this.offer});
 
   @override
   Widget build(BuildContext context) {
     final discountPercent = offer.discountPercent;
     final hasDiscount = discountPercent > 0;
-    final remaining = offer.isCurrentlyActive
-        ? offer.endsAt.difference(DateTime.now())
-        : null;
-    final isEndingSoon = remaining != null && remaining.inMinutes < 60;
+    final remaining = offer.endsAt.difference(DateTime.now().toUtc());
+    final isEndingSoon = remaining.inMinutes < 60;
+    final salePrice = CurrencyFormatter.formatAmount(offer.salePrice);
+    final regularPrice = CurrencyFormatter.formatAmount(offer.regularPrice);
 
     return SizedBox(
-      width: 220,
-      child: Card(
+      width: 172,
+      child: Material(
+        color: LexiColors.white,
+        borderRadius: BorderRadius.circular(LexiRadius.md),
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(LexiSpacing.s8),
-          side: BorderSide(
-            color: isEndingSoon
-                ? Colors.red.withValues(alpha: 0.4)
-                : LexiColors.primaryYellow.withValues(alpha: 0.3),
+        child: InkWell(
+          onTap: () => context.pushNamedIfNotCurrent(
+            AppRouteNames.product,
+            pathParameters: {'id': '${offer.productId}'},
           ),
-        ),
-        child: Stack(
-          children: [
-            Column(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(LexiRadius.md),
+              border: Border.all(
+                color: isEndingSoon
+                    ? LexiColors.discountRed.withValues(alpha: 0.36)
+                    : LexiColors.brandPrimary.withValues(alpha: 0.34),
+              ),
+              boxShadow: LexiShadows.cardLow,
+            ),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          LexiColors.primaryYellow.withValues(alpha: 0.15),
-                          Colors.white,
-                        ],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
+                SizedBox(
+                  height: 102,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: ColoredBox(
+                          color: LexiColors.neutral50,
+                          child: Padding(
+                            padding: const EdgeInsets.all(LexiSpacing.s8),
+                            child: LexiNetworkImage(
+                              imageUrl: offer.imageUrl,
+                              fit: BoxFit.contain,
+                              errorWidget: const _OfferImageFallback(),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    padding: const EdgeInsets.all(LexiSpacing.s8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                offer.productName,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+                      if (hasDiscount)
+                        PositionedDirectional(
+                          top: LexiSpacing.s8,
+                          end: LexiSpacing.s8,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: LexiColors.discountRed,
+                              borderRadius: BorderRadius.circular(
+                                LexiRadius.button,
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              child: Text(
+                                context.l10n.productDiscountPercent(
+                                  discountPercent.toStringAsFixed(0),
+                                ),
                                 style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                                  color: LexiColors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1,
                                 ),
                               ),
-                              const Spacer(),
-                              Row(
-                                children: [
-                              Text(
-                                  CurrencyFormatter.formatAmount(offer.salePrice),
-                                    style: TextStyle(
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 10, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          offer.productName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.start,
+                          textDirection: Directionality.of(context),
+                          style: const TextStyle(
+                            color: LexiColors.brandBlack,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w900,
+                            height: 1.18,
+                          ),
+                        ),
+                        const Spacer(),
+                        Directionality(
+                          textDirection: Directionality.of(context),
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Text(
+                                    salePrice,
+                                    maxLines: 1,
+                                    style: const TextStyle(
                                       fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.red.shade700,
+                                      fontWeight: FontWeight.w900,
+                                      color: LexiColors.discountRed,
                                     ),
                                   ),
-                                  if (hasDiscount) ...[
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      CurrencyFormatter.formatAmount(offer.regularPrice),
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey.shade500,
-                                        decoration:
-                                            TextDecoration.lineThrough,
-                                      ),
-                                    ),
-                                  ],
-                                ],
+                                ),
                               ),
+                              if (hasDiscount) ...[
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    regularPrice,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: LexiColors.neutral500,
+                                      decoration: TextDecoration.lineThrough,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
-                        if (hasDiscount)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.red.shade600,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              '${discountPercent.toStringAsFixed(0)}%',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
+                        const SizedBox(height: 7),
+                        _CountdownTimer(remaining: remaining),
                       ],
                     ),
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: LexiSpacing.s8,
-                    vertical: LexiSpacing.s4,
-                  ),
-                  child: _CountdownTimer(remaining: remaining),
-                ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -220,13 +304,16 @@ class _CountdownTimer extends StatelessWidget {
 
   String _formatDuration(Duration d) {
     if (d.isNegative) {
-      return 'انتهى';
+      return appL10n.quickOffersEnded;
     }
     final hours = d.inHours;
     final mins = d.inMinutes.remainder(60);
     final secs = d.inSeconds.remainder(60);
     if (hours > 0) {
-      return '${hours}h ${mins.toString().padLeft(2, '0')}m ${secs.toString().padLeft(2, '0')}s';
+      final isArabic = appL10n.localeName == 'ar';
+      final hourUnit = isArabic ? 'س' : 'h';
+      final minUnit = isArabic ? 'د' : 'm';
+      return '$hours$hourUnit ${mins.toString().padLeft(2, '0')}$minUnit';
     }
     return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
   }
@@ -237,24 +324,65 @@ class _CountdownTimer extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final isUrgent = remaining!.inMinutes < 30;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.timer_outlined,
-          size: 14,
-          color: isUrgent ? Colors.red : Colors.grey.shade600,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isUrgent
+            ? LexiColors.discountRed.withValues(alpha: 0.08)
+            : LexiColors.neutral100,
+        borderRadius: BorderRadius.circular(LexiRadius.button),
+        border: Border.all(
+          color: isUrgent
+              ? LexiColors.discountRed.withValues(alpha: 0.22)
+              : LexiColors.neutral200,
         ),
-        const SizedBox(width: 4),
-        Text(
-          _formatDuration(remaining!),
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: isUrgent ? Colors.red : Colors.grey.shade700,
-          ),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 8,
+          vertical: 5,
         ),
-      ],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.timer_outlined,
+              size: 13,
+              color: isUrgent ? LexiColors.discountRed : LexiColors.neutral600,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                context.l10n.quickOffersEndsIn(_formatDuration(remaining!)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: Directionality.of(context),
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: isUrgent
+                      ? LexiColors.discountRed
+                      : LexiColors.neutral700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OfferImageFallback extends StatelessWidget {
+  const _OfferImageFallback();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Icon(
+        Icons.local_offer_outlined,
+        color: LexiColors.neutral400,
+        size: 34,
+      ),
     );
   }
 }

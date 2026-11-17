@@ -368,6 +368,3 @@ class _AdminCouponDialogState extends ConsumerState<_AdminCouponDialog> {
     Navigator.pop(context);
   }
 }
-
-
-

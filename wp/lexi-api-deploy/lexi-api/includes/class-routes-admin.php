@@ -188,6 +188,19 @@ class Lexi_Routes_Admin
             ),
         ));
 
+        register_rest_route($ns, '/admin/shipping/settings', array(
+            array(
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => array(__CLASS__, 'get_shipping_settings'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+            ),
+            array(
+                'methods' => WP_REST_Server::EDITABLE,
+                'callback' => array(__CLASS__, 'update_shipping_settings'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+            ),
+        ));
+
         register_rest_route($ns, '/admin/me', array(
             'methods' => WP_REST_Server::READABLE,
             'callback' => array(__CLASS__, 'get_current_user'),
@@ -216,6 +229,19 @@ class Lexi_Routes_Admin
             array(
                 'methods' => WP_REST_Server::EDITABLE,
                 'callback' => array(__CLASS__, 'update_notification_settings'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+            ),
+        ));
+
+        register_rest_route($ns, '/admin/app-settings', array(
+            array(
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => array(__CLASS__, 'get_app_settings'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
+            ),
+            array(
+                'methods' => WP_REST_Server::EDITABLE,
+                'callback' => array(__CLASS__, 'update_app_settings'),
                 'permission_callback' => array('Lexi_Security', 'admin_access'),
             ),
         ));
@@ -311,7 +337,10 @@ class Lexi_Routes_Admin
             'email' => (string) $user->user_email,
             'display_name' => (string) $user->display_name,
             'roles' => array_values((array) $user->roles),
-            'is_admin' => current_user_can('administrator') || current_user_can('manage_woocommerce'),
+            'is_admin' => current_user_can('manage_options')
+                || current_user_can('manage_woocommerce')
+                || in_array('administrator', (array) $user->roles, true)
+                || in_array('shop_manager', (array) $user->roles, true),
         ));
     }
 
@@ -338,6 +367,34 @@ class Lexi_Routes_Admin
             'message' => 'تم حفظ إعدادات الإشعارات.',
             'management_emails' => $settings['management_emails'],
             'accounting_emails' => $settings['accounting_emails'],
+        ));
+    }
+
+    /**
+     * GET /admin/app-settings
+     */
+    public static function get_app_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        return Lexi_Security::success(array(
+            'settings' => Lexi_Settings::get_app_settings(),
+            'public_config' => Lexi_Settings::get_public_app_config(),
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
+        ));
+    }
+
+    /**
+     * PATCH /admin/app-settings
+     */
+    public static function update_app_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        $body = (array) $request->get_json_params();
+        $settings = Lexi_Settings::save_app_settings($body);
+
+        return Lexi_Security::success(array(
+            'message' => 'تم حفظ إعدادات التطبيق العامة.',
+            'settings' => $settings,
+            'public_config' => Lexi_Settings::get_public_app_config(),
+            'home_version' => (string) get_option('lexi_home_content_version', 1),
         ));
     }
 
@@ -629,10 +686,7 @@ class Lexi_Routes_Admin
             return Lexi_Security::error('invalid_payment_method', 'هذا الطلب ليس شام كاش.', 422);
         }
 
-        $proof_url = trim((string) $order->get_meta('_lexi_shamcash_proof_url'));
-        if ('' === $proof_url) {
-            $proof_url = trim((string) $order->get_meta('_lexi_payment_proof_url'));
-        }
+        $proof_url = Lexi_Order_Flow::resolve_shamcash_proof_url($order);
         if ('' === $proof_url) {
             return Lexi_Security::error('no_proof', 'لا يمكن قبول الطلب بدون إيصال دفع.', 422);
         }
@@ -640,6 +694,8 @@ class Lexi_Routes_Admin
         $order->set_status('processing', 'تم قبول إيصال شام كاش.');
         $order->add_order_note('تم قبول الطلب. ملاحظة الإدارة: ' . $note_ar, 0, true);
         $order->update_meta_data('_lexi_decision', 'approved');
+        $order->update_meta_data('_lexi_shamcash_proof_url', $proof_url);
+        $order->update_meta_data('_lexi_payment_proof_url', $proof_url);
         $order->update_meta_data('_lexi_admin_note_ar', $note_ar);
         $order->update_meta_data('_lexi_decision_at', current_time('mysql'));
         $order->update_meta_data('_lexi_shamcash_verified_at', current_time('mysql'));
@@ -1445,7 +1501,7 @@ class Lexi_Routes_Admin
     }
 
     /**
-     * Notify customer and send customer_default push for state changes.
+     * Notify customer and send a high-importance push for state changes.
      */
     private static function notify_customer_assignment_update(
         WC_Order $order,
@@ -1496,8 +1552,8 @@ class Lexi_Routes_Admin
             'body_ar' => $message,
             'open_mode' => 'in_app',
             'deep_link' => '/orders/status?order_number=' . rawurlencode((string) $order->get_order_number()),
-            'android_channel_id' => 'customer_default',
-            'priority' => 'normal',
+            'android_channel_id' => 'customer_alerts_v3',
+            'priority' => 'high',
             'extra_data' => array(
                 'type' => $type,
                 'order_id' => (int) $order->get_id(),
@@ -1672,6 +1728,28 @@ class Lexi_Routes_Admin
     }
 
     /**
+     * GET /admin/shipping/settings
+     */
+    public static function get_shipping_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        return Lexi_Security::success(Lexi_Shipping_Settings::get());
+    }
+
+    /**
+     * PATCH /admin/shipping/settings
+     */
+    public static function update_shipping_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        $body = (array) $request->get_json_params();
+        $settings = Lexi_Shipping_Settings::save($body);
+        if (is_wp_error($settings)) {
+            return Lexi_Security::error($settings->get_error_code(), $settings->get_error_message(), 422);
+        }
+
+        return Lexi_Security::success($settings);
+    }
+
+    /**
      * GET /admin/shamcash/pending
      */
     public static function get_pending_shamcash_orders(WP_REST_Request $request): WP_REST_Response
@@ -1697,10 +1775,7 @@ class Lexi_Routes_Admin
             if (!self::is_shamcash_order($order)) {
                 continue;
             }
-            $proof_url = trim((string) $order->get_meta('_lexi_shamcash_proof_url'));
-            if ('' === $proof_url) {
-                $proof_url = trim((string) $order->get_meta('_lexi_payment_proof_url'));
-            }
+            $proof_url = Lexi_Order_Flow::resolve_shamcash_proof_url($order);
             $has_proof = '' !== $proof_url;
 
             $proof_uploaded_at = trim((string) $order->get_meta('_lexi_shamcash_proof_uploaded_at'));
@@ -1769,10 +1844,7 @@ class Lexi_Routes_Admin
             ));
         }
 
-        $proof_url = trim((string) $order->get_meta('_lexi_shamcash_proof_url'));
-        if ('' === $proof_url) {
-            $proof_url = trim((string) $order->get_meta('_lexi_payment_proof_url'));
-        }
+        $proof_url = Lexi_Order_Flow::resolve_shamcash_proof_url($order);
         $proof_uploaded_at = trim((string) $order->get_meta('_lexi_shamcash_proof_uploaded_at'));
         if ('' === $proof_uploaded_at) {
             $proof_uploaded_at = trim((string) $order->get_meta('_lexi_payment_proof_date'));

@@ -17,6 +17,9 @@ import '../../../../design_system/lexi_typography.dart';
 import '../../data/repositories/order_repository_impl.dart';
 import '../../domain/entities/order.dart';
 import '../utils/invoice_pdf_exporter.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../core/localization/app_locale_controller.dart';
+import '../utils/order_status_labels.dart';
 
 final _orderDetailsProvider = FutureProvider.family.autoDispose<Order, int>((
   ref,
@@ -52,7 +55,9 @@ class OrderDetailsPage extends ConsumerWidget {
           return _OrderDetailsBody(order: order);
         }
         return Scaffold(
-          appBar: LexiAppBar(title: 'تفاصيل الطلب #${order.orderNumber}'),
+          appBar: LexiAppBar(
+            title: context.l10n.orderDetailsTitleNumber(order.orderNumber),
+          ),
           body: const Center(child: CircularProgressIndicator()),
         );
       },
@@ -61,8 +66,10 @@ class OrderDetailsPage extends ConsumerWidget {
           return _OrderDetailsBody(order: order);
         }
         return Scaffold(
-          appBar: LexiAppBar(title: 'تفاصيل الطلب #${order.orderNumber}'),
-          body: Center(child: Text('حدث خطأ: $err')),
+          appBar: LexiAppBar(
+            title: context.l10n.orderDetailsTitleNumber(order.orderNumber),
+          ),
+          body: Center(child: Text(context.l10n.commonErrorWithDetails(err))),
         );
       },
     );
@@ -111,8 +118,8 @@ class OrderDetailsByIdPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (orderId <= 0) {
       return Scaffold(
-        appBar: const LexiAppBar(title: 'تفاصيل الطلب'),
-        body: const Center(child: Text('رقم الطلب غير صالح.')),
+        appBar: LexiAppBar(title: context.l10n.orderDetailsTitle),
+        body: Center(child: Text(context.l10n.orderInvalidNumber)),
       );
     }
 
@@ -120,12 +127,16 @@ class OrderDetailsByIdPage extends ConsumerWidget {
     return asyncOrder.when(
       data: (order) => _OrderDetailsBody(order: order),
       loading: () => Scaffold(
-        appBar: LexiAppBar(title: 'تفاصيل الطلب #$orderId'),
+        appBar: LexiAppBar(
+          title: context.l10n.orderDetailsTitleNumber(orderId),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (err, stack) => Scaffold(
-        appBar: LexiAppBar(title: 'تفاصيل الطلب #$orderId'),
-        body: Center(child: Text('تعذر تحميل تفاصيل الطلب: $err')),
+        appBar: LexiAppBar(
+          title: context.l10n.orderDetailsTitleNumber(orderId),
+        ),
+        body: Center(child: Text(context.l10n.orderDetailsLoadError(err))),
       ),
     );
   }
@@ -145,18 +156,21 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('dd/MM/yyyy HH:mm', 'ar');
-    final status = widget.order.status.toLowerCase().trim();
+    final dateFormat = DateFormat(
+      'dd/MM/yyyy HH:mm',
+      AppLocaleController.current.languageCode,
+    );
+    final status = normalizeOrderStatus(widget.order.status);
     final isCompleted = status == 'completed';
-    final canPerformActions = status == 'shipped' || status == 'processing';
+    final canPerformActions = canCustomerDecideReceipt(status);
 
     return Scaffold(
       backgroundColor: LexiColors.neutral50,
       appBar: LexiAppBar(
-        title: 'تفاصيل الطلب #${widget.order.orderNumber}',
+        title: context.l10n.orderDetailsTitleNumber(widget.order.orderNumber),
         actions: [
           IconButton(
-            tooltip: 'مشاركة تتبع الطلب',
+            tooltip: context.l10n.orderShareTracking,
             onPressed: () async {
               await ShareService.instance.shareOrderDetails(
                 order: widget.order,
@@ -182,7 +196,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
               child: Column(
                 children: [
                   _InfoRow(
-                    label: 'حالة الطلب',
+                    label: context.l10n.orderStatusTitle,
                     value: _statusLabel(status),
                     valueColor: _getStatusColor(status),
                     isStatus: true,
@@ -192,11 +206,16 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                     child: Divider(height: 1, color: LexiColors.neutral200),
                   ),
                   _InfoRow(
-                    label: 'تاريخ الطلب',
-                    value: dateFormat.format(widget.order.date),
+                    label: context.l10n.orderDate,
+                    value: widget.order.hasKnownDate
+                        ? dateFormat.format(widget.order.date)
+                        : '-',
                   ),
                   const SizedBox(height: 8),
-                  _InfoRow(label: 'رقم الفاتورة', value: widget.order.id),
+                  _InfoRow(
+                    label: context.l10n.orderInvoiceNumber,
+                    value: widget.order.id,
+                  ),
                 ],
               ),
             ),
@@ -205,7 +224,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
 
             // Order Items
             Text(
-              'المنتجات (${widget.order.resolvedItemCount})',
+              context.l10n.orderProductsCount(widget.order.resolvedItemCount),
               style: LexiTypography.h4.copyWith(fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: LexiSpacing.s12),
@@ -353,7 +372,11 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                             ),
                             if ((item.discount ?? 0) > 0)
                               Text(
-                                'خصم: ${CurrencyFormatter.formatAmount(item.discount ?? 0)}',
+                                context.l10n.orderItemDiscount(
+                                  CurrencyFormatter.formatAmount(
+                                    item.discount ?? 0,
+                                  ),
+                                ),
                                 style: LexiTypography.caption.copyWith(
                                   color: LexiColors.error,
                                 ),
@@ -380,14 +403,14 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
               child: Column(
                 children: [
                   _SummaryRow(
-                    label: 'المجموع الفرعي',
+                    label: context.l10n.commonSubtotal,
                     value: CurrencyFormatter.formatAmount(
                       widget.order.subtotal,
                     ),
                   ),
                   const SizedBox(height: 8),
                   _SummaryRow(
-                    label: 'تكلفة الشحن',
+                    label: context.l10n.orderShippingCost,
                     value: CurrencyFormatter.formatAmount(
                       widget.order.shippingCost,
                     ),
@@ -397,7 +420,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                     child: Divider(height: 1, color: LexiColors.neutral200),
                   ),
                   _SummaryRow(
-                    label: 'الإجمالي الكلي',
+                    label: context.l10n.orderGrandTotal,
                     value: CurrencyFormatter.formatAmount(widget.order.total),
                     isBold: true,
                     fontSize: 20,
@@ -411,14 +434,14 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
             // Actions
             if (canPerformActions) ...[
               AppButton(
-                label: 'تم استلام الطلب بنجاح',
+                label: context.l10n.orderConfirmReceived,
                 icon: Icons.check_circle_outline,
                 isLoading: _isActionLoading,
                 onPressed: _handleConfirmReceived,
               ),
               const SizedBox(height: LexiSpacing.s12),
               AppButton(
-                label: 'رفض استلام الطلب',
+                label: context.l10n.orderRejectReceipt,
                 icon: Icons.highlight_off_outlined,
                 type: AppButtonType.outline,
                 textColor: LexiColors.error,
@@ -431,7 +454,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
             ],
 
             AppButton(
-              label: 'عرض الفاتورة الإلكترونية',
+              label: context.l10n.orderViewInvoice,
               icon: Icons.receipt_long_outlined,
               type: AppButtonType.outline,
               onPressed: () {
@@ -449,7 +472,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
             const SizedBox(height: LexiSpacing.s12),
             if (isCompleted) ...[
               AppButton(
-                label: 'تصدير بصيغة PDF',
+                label: context.l10n.orderExportPdf,
                 icon: Icons.picture_as_pdf_outlined,
                 type: AppButtonType.outline,
                 onPressed: () => _exportPdf(context),
@@ -459,7 +482,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
             if (ref.watch(authSessionControllerProvider).state.role !=
                 'delivery_agent') ...[
               AppButton(
-                label: 'إعادة طلب هذه المنتجات',
+                label: context.l10n.orderReorder,
                 icon: Icons.replay_outlined,
                 type: AppButtonType.outline,
                 onPressed: () async {
@@ -472,7 +495,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     lexiFloatingSnackBar(
                       context,
-                      content: const Text('تمت إضافة جميع المنتجات إلى السلة'),
+                      content: Text(context.l10n.orderReorderAdded),
                       backgroundColor: LexiColors.success,
                     ),
                   );
@@ -490,16 +513,16 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تأكيد الاستلام'),
-        content: const Text('هل أنت متأكد أنك استلمت الطلب بنجاح؟'),
+        title: Text(context.l10n.orderConfirmReceiptTitle),
+        content: Text(context.l10n.orderConfirmReceiptBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('تأكيد'),
+            child: Text(context.l10n.commonConfirm),
           ),
         ],
       ),
@@ -515,7 +538,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('تم تأكيد استلام الطلب'),
+          content: Text(context.l10n.orderReceiptConfirmed),
           backgroundColor: LexiColors.success,
         ),
       );
@@ -526,7 +549,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: Text('حدث خطأ: $e'),
+          content: Text(context.l10n.commonErrorWithDetails(e)),
           backgroundColor: LexiColors.error,
         ),
       );
@@ -542,24 +565,24 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
     final refused = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('رفض استلام الطلب'),
+        title: Text(context.l10n.orderRejectReceipt),
         content: Form(
           key: formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('يرجى ذكر سبب رفض استلام الطلب (إجباري):'),
+              Text(context.l10n.orderRejectReasonPrompt),
               const SizedBox(height: 16),
               TextFormField(
                 controller: reasonController,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  hintText: 'مثلاً: المنتجات تالفة، الطلب غير مكتمل...',
+                decoration: InputDecoration(
+                  hintText: context.l10n.orderRejectReasonHint,
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'يرجى إدخال سبب الرفض';
+                    return context.l10n.orderRejectReasonRequired;
                   }
                   return null;
                 },
@@ -570,7 +593,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () {
@@ -578,8 +601,8 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                 Navigator.pop(context, true);
               }
             },
-            child: const Text(
-              'تأكيد الرفض',
+            child: Text(
+              context.l10n.orderRejectConfirm,
               style: TextStyle(color: LexiColors.error),
             ),
           ),
@@ -600,7 +623,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('تم تسجيل رفض استلام الطلب'),
+          content: Text(context.l10n.orderRejectRecorded),
           backgroundColor: LexiColors.warning,
         ),
       );
@@ -610,7 +633,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: Text('حدث خطأ: $e'),
+          content: Text(context.l10n.commonErrorWithDetails(e)),
           backgroundColor: LexiColors.error,
         ),
       );
@@ -627,7 +650,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: Text('تعذر تصدير الفاتورة: $e'),
+          content: Text(context.l10n.orderExportFailed(e)),
           backgroundColor: LexiColors.error,
         ),
       );
@@ -639,33 +662,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
     return 'provisional';
   }
 
-  String _statusLabel(String status) {
-    if (status == 'pending-verification' || status == 'on-hold') {
-      return 'بانتظار التحقق من الدفع';
-    }
-
-    switch (status) {
-      case 'pending-verification':
-      case 'on-hold':
-        return 'بانتظار التحقق';
-      case 'processing':
-        return 'قيد المعالجة';
-      case 'shipped':
-        return 'تم الشحن';
-      case 'delivered':
-        return 'تم التوصيل';
-      case 'completed':
-        return 'مكتمل';
-      case 'cancelled':
-        return 'ملغي';
-      case 'failed':
-        return 'فشل';
-      case 'refunded':
-        return 'مسترجع';
-      default:
-        return status;
-    }
-  }
+  String _statusLabel(String status) => orderStatusLabel(context, status);
 
   Color _getStatusColor(String status) {
     switch (status) {
@@ -674,6 +671,8 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
         return LexiColors.success;
       case 'processing':
       case 'shipped':
+      case 'out-for-delivery':
+      case 'delivered-unpaid':
         return LexiColors.warning;
       case 'cancelled':
       case 'failed':
@@ -777,6 +776,3 @@ class _SummaryRow extends StatelessWidget {
     );
   }
 }
-
-
-

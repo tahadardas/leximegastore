@@ -576,6 +576,12 @@ class DioClient {
   }
 
   bool _shouldTryWpFallbackPost(DioException error) {
+    // A transport failure is ambiguous: the server may have completed the
+    // mutation before the response was lost. Replaying POST on another route
+    // could create duplicate orders, messages, notifications, or decisions.
+    if (error.response == null) {
+      return false;
+    }
     return _shouldTryWpFallbackByError(error);
   }
 
@@ -851,6 +857,3 @@ class DioClient {
     };
   }
 }
-
-
-

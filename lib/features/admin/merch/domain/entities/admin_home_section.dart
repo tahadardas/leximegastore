@@ -9,6 +9,13 @@ class AdminHomeSection {
   final int sortOrder;
   final bool isActive;
   final int itemsCount;
+  final String subtitleAr;
+  final String layout;
+  final bool showViewAll;
+  final String viewAllUrl;
+  final String icon;
+  final String backgroundColor;
+  final String accentColor;
 
   const AdminHomeSection({
     required this.id,
@@ -19,6 +26,13 @@ class AdminHomeSection {
     required this.sortOrder,
     required this.isActive,
     required this.itemsCount,
+    this.subtitleAr = '',
+    this.layout = '',
+    this.showViewAll = false,
+    this.viewAllUrl = '',
+    this.icon = '',
+    this.backgroundColor = '',
+    this.accentColor = '',
   });
 
   factory AdminHomeSection.fromJson(Map<String, dynamic> json) {
@@ -33,6 +47,13 @@ class AdminHomeSection {
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
       isActive: json['is_active'] == true,
       itemsCount: (json['items_count'] as num?)?.toInt() ?? 0,
+      subtitleAr: TextNormalizer.normalize(json['subtitle_ar']),
+      layout: (json['layout'] ?? '').toString(),
+      showViewAll: json['show_view_all'] == true,
+      viewAllUrl: (json['view_all_url'] ?? '').toString(),
+      icon: (json['icon'] ?? '').toString(),
+      backgroundColor: (json['background_color'] ?? '').toString(),
+      accentColor: (json['accent_color'] ?? '').toString(),
     );
   }
 
@@ -44,6 +65,13 @@ class AdminHomeSection {
     int? sortOrder,
     bool? isActive,
     int? itemsCount,
+    String? subtitleAr,
+    String? layout,
+    bool? showViewAll,
+    String? viewAllUrl,
+    String? icon,
+    String? backgroundColor,
+    String? accentColor,
   }) {
     return AdminHomeSection(
       id: id,
@@ -54,9 +82,13 @@ class AdminHomeSection {
       sortOrder: sortOrder ?? this.sortOrder,
       isActive: isActive ?? this.isActive,
       itemsCount: itemsCount ?? this.itemsCount,
+      subtitleAr: subtitleAr ?? this.subtitleAr,
+      layout: layout ?? this.layout,
+      showViewAll: showViewAll ?? this.showViewAll,
+      viewAllUrl: viewAllUrl ?? this.viewAllUrl,
+      icon: icon ?? this.icon,
+      backgroundColor: backgroundColor ?? this.backgroundColor,
+      accentColor: accentColor ?? this.accentColor,
     );
   }
 }
-
-
-

@@ -14,6 +14,7 @@ import '../../data/local/support_ticket_store.dart';
 import '../../data/repositories/support_repository_impl.dart';
 import '../../data/support_api.dart';
 import '../widgets/create_support_ticket_sheet.dart';
+import '../../../../l10n/l10n.dart';
 
 class SupportTicketsPage extends ConsumerStatefulWidget {
   const SupportTicketsPage({super.key});
@@ -128,7 +129,9 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
     final session = ref.read(appSessionProvider);
     final customer = ref.read(customerAuthControllerProvider).asData?.value;
     final displayName = (session.displayName ?? '').trim();
-    final fallbackName = displayName.isNotEmpty ? displayName : 'عميل';
+    final fallbackName = displayName.isNotEmpty
+        ? displayName
+        : context.l10n.commonCustomer;
 
     await showCreateSupportTicketSheet(
       context: context,
@@ -150,7 +153,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: LexiColors.neutral100,
-      appBar: const LexiAppBar(title: 'تذاكري'),
+      appBar: LexiAppBar(title: context.l10n.supportMyTickets),
       body: Column(
         children: [
           Padding(
@@ -165,7 +168,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
               child: ElevatedButton.icon(
                 onPressed: _openCreateTicket,
                 icon: const Icon(Icons.add, size: 15),
-                label: const Text('إنشاء تذكرة'),
+                label: Text(context.l10n.supportCreateTicket),
               ),
             ),
           ),
@@ -192,12 +195,15 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                                 child: ListTile(
                                   onTap: () {
                                     context.push(
-                                      '/support/tickets/${ticket.ticketId}/chat?token=${Uri.encodeComponent(ticket.chatToken)}',
+                                      '/support/tickets/${ticket.ticketId}/chat',
+                                      extra: ticket.chatToken,
                                     );
                                   },
                                   title: Text(
                                     ticket.ticketNumber.isEmpty
-                                        ? 'تذكرة #${ticket.ticketId}'
+                                        ? context.l10n.supportTicketNumber(
+                                            ticket.ticketId,
+                                          )
                                         : ticket.ticketNumber,
                                     style: LexiTypography.labelMd,
                                   ),
@@ -237,7 +243,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       IconButton(
-                                        tooltip: 'مشاركة',
+                                        tooltip: context.l10n.commonShare,
                                         onPressed: () {
                                           ShareService.instance.shareTicketById(
                                             ticketId: ticket.ticketId,
@@ -245,10 +251,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                                         },
                                         icon: const Icon(Icons.share_outlined),
                                       ),
-                                      const Icon(
-                                        Icons.chevron_left,
-                                        size: 14,
-                                      ),
+                                      const Icon(Icons.chevron_left, size: 14),
                                     ],
                                   ),
                                 ),
@@ -319,18 +322,19 @@ class _EmptySupportTickets extends StatelessWidget {
       children: [
         const SizedBox(height: 120),
         const Center(
-          child: Icon(
-            Icons.inbox,
-            size: 40,
-            color: LexiColors.neutral500,
-          ),
+          child: Icon(Icons.inbox, size: 40, color: LexiColors.neutral500),
         ),
         const SizedBox(height: LexiSpacing.sm),
-        Center(child: Text('لا توجد تذاكر بعد', style: LexiTypography.labelLg)),
+        Center(
+          child: Text(
+            context.l10n.supportNoTicketsYet,
+            style: LexiTypography.labelLg,
+          ),
+        ),
         const SizedBox(height: 4),
         Center(
           child: Text(
-            'أنشئ تذكرة جديدة وسيتم الرد عليك بأسرع وقت.',
+            context.l10n.supportCreateHint,
             style: LexiTypography.bodyMd,
             textAlign: TextAlign.center,
           ),
@@ -341,13 +345,10 @@ class _EmptySupportTickets extends StatelessWidget {
           child: ElevatedButton.icon(
             onPressed: onCreateTap,
             icon: const Icon(Icons.add, size: 14),
-            label: const Text('إنشاء تذكرة'),
+            label: Text(context.l10n.supportCreateTicket),
           ),
         ),
       ],
     );
   }
 }
-
-
-

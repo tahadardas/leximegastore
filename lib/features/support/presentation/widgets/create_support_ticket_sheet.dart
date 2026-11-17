@@ -10,6 +10,8 @@ import '../../../../ui/forms/focus_chain.dart';
 import '../../../../shared/ui/lexi_alert.dart';
 import '../../data/local/support_ticket_store.dart';
 import '../../data/support_api.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/l10n_global.dart';
 
 Future<void> showCreateSupportTicketSheet({
   required BuildContext context,
@@ -45,19 +47,19 @@ Future<void> showCreateSupportTicketSheet({
     focusChain.enableAutoScroll();
   });
 
-  final categories = const [
-    ('shipping', 'الشحن'),
-    ('payment', 'الدفع'),
-    ('product', 'المنتجات'),
-    ('technical', 'مشكلة تقنية'),
-    ('other', 'أخرى'),
+  final categories = [
+    ('shipping', context.l10n.ticketCatShipping),
+    ('payment', context.l10n.ticketCatPayment),
+    ('product', context.l10n.searchProducts),
+    ('technical', context.l10n.ticketCatTechnical),
+    ('other', context.l10n.ticketCatOther),
   ];
 
-  final priorities = const [
-    ('low', 'منخفضة'),
-    ('medium', 'متوسطة'),
-    ('high', 'عالية'),
-    ('urgent', 'عاجلة'),
+  final priorities = [
+    ('low', context.l10n.ticketPriLow),
+    ('medium', context.l10n.ticketPriMedium),
+    ('high', context.l10n.ticketPriHigh),
+    ('urgent', context.l10n.ticketPriUrgent),
   ];
 
   Future<void> submit(StateSetter setSheetState) async {
@@ -94,7 +96,7 @@ Future<void> showCreateSupportTicketSheet({
       final statusLabelAr = (data['status_label_ar'] ?? 'مفتوحة').toString();
 
       if (ticketId <= 0 || token.trim().isEmpty) {
-        throw AppFailure('تعذر إنشاء التذكرة حالياً.');
+        throw AppFailure(appL10n.ticketCreateFailed);
       }
 
       await store.saveFromCreateResponse(
@@ -111,17 +113,15 @@ Future<void> showCreateSupportTicketSheet({
       Navigator.of(context).pop();
 
       if (!context.mounted) return;
-      await LexiAlert.success(context, text: 'تم إنشاء التذكرة بنجاح');
+      await LexiAlert.success(context, text: context.l10n.ticketCreated);
 
       if (!context.mounted) return;
-      context.push(
-        '/support/tickets/$ticketId/chat?token=${Uri.encodeComponent(token)}',
-      );
+      context.push('/support/tickets/$ticketId/chat', extra: token);
     } catch (e) {
       if (!context.mounted) return;
       final message = e is AppFailure
           ? e.message
-          : 'تعذر إنشاء التذكرة حالياً.';
+          : context.l10n.ticketCreateFailed;
       await LexiAlert.error(context, text: message);
     } finally {
       if (context.mounted) {
@@ -165,7 +165,10 @@ Future<void> showCreateSupportTicketSheet({
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('تواصل مع الدعم', style: LexiTypography.h3),
+                          Text(
+                            context.l10n.ticketContactSupport,
+                            style: LexiTypography.h3,
+                          ),
                           const SizedBox(height: LexiSpacing.md),
                           TextFormField(
                             controller: nameController,
@@ -174,11 +177,11 @@ Future<void> showCreateSupportTicketSheet({
                             onFieldSubmitted: (_) =>
                                 focusChain.focusNext(context, nameFocus),
                             autofillHints: const [AutofillHints.name],
-                            decoration: const InputDecoration(
-                              labelText: 'الاسم',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.profileName,
                             ),
                             validator: (v) => (v ?? '').trim().length < 2
-                                ? 'يرجى إدخال الاسم بشكل صحيح'
+                                ? context.l10n.ticketNameInvalid
                                 : null,
                           ),
                           const SizedBox(height: LexiSpacing.sm),
@@ -191,12 +194,12 @@ Future<void> showCreateSupportTicketSheet({
                             autofillHints: const [
                               AutofillHints.telephoneNumber,
                             ],
-                            decoration: const InputDecoration(
-                              labelText: 'رقم الهاتف',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.checkoutPhone,
                             ),
                             keyboardType: TextInputType.phone,
                             validator: (v) => (v ?? '').trim().length < 9
-                                ? 'يرجى إدخال رقم هاتف صحيح'
+                                ? context.l10n.ticketPhoneInvalid
                                 : null,
                           ),
                           const SizedBox(height: LexiSpacing.sm),
@@ -207,8 +210,8 @@ Future<void> showCreateSupportTicketSheet({
                             onFieldSubmitted: (_) =>
                                 focusChain.focusNext(context, emailFocus),
                             autofillHints: const [AutofillHints.email],
-                            decoration: const InputDecoration(
-                              labelText: 'البريد الإلكتروني (اختياري)',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.ticketEmailOptional,
                             ),
                             keyboardType: TextInputType.emailAddress,
                           ),
@@ -219,11 +222,11 @@ Future<void> showCreateSupportTicketSheet({
                             textInputAction: TextInputAction.next,
                             onFieldSubmitted: (_) =>
                                 focusChain.focusNext(context, subjectFocus),
-                            decoration: const InputDecoration(
-                              labelText: 'عنوان المشكلة',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.ticketSubject,
                             ),
                             validator: (v) => (v ?? '').trim().length < 3
-                                ? 'عنوان المشكلة مطلوب'
+                                ? context.l10n.ticketSubjectRequired
                                 : null,
                           ),
                           const SizedBox(height: LexiSpacing.sm),
@@ -237,20 +240,20 @@ Future<void> showCreateSupportTicketSheet({
                               context,
                               () => submit(setSheetState),
                             ),
-                            decoration: const InputDecoration(
-                              labelText: 'تفاصيل المشكلة',
-                              hintText: 'اكتب تفاصيل واضحة للمشكلة...',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.ticketDetails,
+                              hintText: context.l10n.ticketDetailsHint,
                               alignLabelWithHint: true,
                             ),
                             validator: (v) => (v ?? '').trim().length < 10
-                                ? 'يرجى كتابة تفاصيل المشكلة (10 أحرف على الأقل).'
+                                ? context.l10n.ticketDetailsMin
                                 : null,
                           ),
                           const SizedBox(height: LexiSpacing.sm),
                           DropdownButtonFormField<String>(
                             initialValue: category,
-                            decoration: const InputDecoration(
-                              labelText: 'نوع المشكلة',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.ticketType,
                             ),
                             items: categories
                                 .map(
@@ -270,8 +273,8 @@ Future<void> showCreateSupportTicketSheet({
                           const SizedBox(height: LexiSpacing.sm),
                           DropdownButtonFormField<String>(
                             initialValue: priority,
-                            decoration: const InputDecoration(
-                              labelText: 'الأولوية',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.ticketPriority,
                             ),
                             items: priorities
                                 .map(
@@ -305,7 +308,7 @@ Future<void> showCreateSupportTicketSheet({
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : const Text('إنشاء تذكرة'),
+                                : Text(context.l10n.supportCreateTicket),
                           ),
                         ],
                       ),
@@ -327,6 +330,3 @@ Future<void> showCreateSupportTicketSheet({
   messageController.dispose();
   focusChain.dispose();
 }
-
-
-

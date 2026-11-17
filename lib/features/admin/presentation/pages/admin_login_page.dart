@@ -201,6 +201,3 @@ class _AdminLoginPageState extends ConsumerState<AdminLoginPage> {
         .trim();
   }
 }
-
-
-

@@ -59,18 +59,11 @@ class AppBootService {
     await authSessionController.restoreSession(skipStorageRestore: true);
 
     if (kDebugMode) {
-      debugPrint('[AppBootService] step4 fetch profile if authenticated');
-    }
-    if (authSessionController.state.status == AuthSessionStatus.authenticated) {
-      await appSession.refreshUserData();
-    }
-
-    if (kDebugMode) {
+      debugPrint(
+        '[AppBootService] step4 profile was refreshed during token validation',
+      );
       debugPrint('[AppBootService] step5 polling starts after UI bootstrap');
       debugPrint('[AppBootService] step6 preload starts after UI bootstrap');
     }
   }
 }
-
-
-

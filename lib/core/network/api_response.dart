@@ -62,6 +62,3 @@ class ApiError {
   String toString() =>
       'ApiError(code: $code, message: $message, status: $status)';
 }
-
-
-

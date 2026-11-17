@@ -257,6 +257,3 @@ class CartController extends AsyncNotifier<CartState> {
     state = AsyncData(currentState.copyWith(clearCoupon: true));
   }
 }
-
-
-

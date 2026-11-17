@@ -22,7 +22,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.31.0'
+          flutter-version: '3.44.0'
           channel: 'stable'
           cache: true
 
@@ -65,7 +65,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.31.0'
+          flutter-version: '3.44.0'
           channel: 'stable'
           cache: true
 
@@ -99,6 +99,7 @@ jobs:
         run: >
           flutter build appbundle --release
           --dart-define=APP_ENV=production
+          --dart-define=APP_VERSION=2.0.0+6
           --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }}
 
       - name: Upload AAB artifact

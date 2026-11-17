@@ -11,6 +11,3 @@ class GetProduct {
     return _repository.getProductById(id, preferCache: preferCache);
   }
 }
-
-
-

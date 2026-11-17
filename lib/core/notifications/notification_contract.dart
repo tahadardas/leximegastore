@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 class NotificationChannels {
-  static const customerDefaultId = 'customer_default';
+  /// New channel ID is required because Android channel importance is
+  /// immutable after the channel has been created on a device.
+  static const customerAlertsId = 'customer_alerts_v3';
   static const courierAssignmentId = 'courier_assignment';
 }
 
@@ -13,6 +15,9 @@ class NotificationActions {
 class NotificationTypes {
   static const courierAssignment = 'courier_assignment';
   static const quickOffersUpdated = 'quick_offers_updated';
+  static const homeSectionsUpdated = 'home_sections_updated';
+  static const homeCategoriesStripUpdated = 'home_categories_strip_updated';
+  static const brandsUpdated = 'brands_updated';
 }
 
 class CourierAssignmentPayload {
@@ -85,6 +90,3 @@ class CourierAssignmentPayload {
 
   String toJson() => jsonEncode(toMap());
 }
-
-
-

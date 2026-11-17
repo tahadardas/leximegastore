@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../session/app_session.dart';
+import 'endpoint_auth_policy.dart';
 import 'token_manager.dart';
 
 /// Attaches bearer token and performs a single 401 refresh-retry cycle.
@@ -22,6 +23,16 @@ class AuthInterceptor extends Interceptor {
     final requiresAuth = options.extra['requiresAuth'] as bool? ?? true;
     if (!requiresAuth) {
       options.headers.remove('Authorization');
+      if (EndpointAuthPolicy.attachesTokenWhenAvailable(options.path)) {
+        // Best effort: a missing or unrefreshable token must never block a
+        // public request such as guest checkout.
+        try {
+          final token = await tokenManager.getValidAccessToken();
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+        } catch (_) {}
+      }
       handler.next(options);
       return;
     }
@@ -123,6 +134,3 @@ class AuthInterceptor extends Interceptor {
     return source.copyWith(headers: headers, extra: extra);
   }
 }
-
-
-

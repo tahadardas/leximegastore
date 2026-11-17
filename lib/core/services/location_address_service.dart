@@ -210,6 +210,3 @@ class LocationAddressService {
     return items.join(', ');
   }
 }
-
-
-

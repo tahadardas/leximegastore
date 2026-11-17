@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../design_system/lexi_tokens.dart';
+import 'product_card.dart';
 
 class ProductCardSkeleton extends StatefulWidget {
-  const ProductCardSkeleton({super.key});
+  final ProductCardDensity density;
+
+  const ProductCardSkeleton({
+    super.key,
+    this.density = ProductCardDensity.compact,
+  });
 
   @override
   State<ProductCardSkeleton> createState() => _ProductCardSkeletonState();
@@ -30,6 +36,13 @@ class _ProductCardSkeletonState extends State<ProductCardSkeleton>
 
   @override
   Widget build(BuildContext context) {
+    final isMini =
+        widget.density == ProductCardDensity.mini ||
+        widget.density == ProductCardDensity.ultraCompact;
+    final isComfortable = widget.density == ProductCardDensity.comfortable;
+    final imageFlex = isComfortable ? 5 : 4;
+    final bodyFlex = isComfortable ? 6 : 5;
+
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
@@ -56,49 +69,89 @@ class _ProductCardSkeletonState extends State<ProductCardSkeleton>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  flex: 5,
-                  child: _ShimmerBlock(progress: _controller.value),
+                  flex: imageFlex,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: _ShimmerBlock(progress: _controller.value),
+                      ),
+                      PositionedDirectional(
+                        end: LexiSpacing.s8,
+                        bottom: LexiSpacing.s8,
+                        child: _ShimmerBlock(
+                          progress: _controller.value,
+                          height: 24,
+                          width: 52,
+                          borderRadius: LexiRadius.full,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 Expanded(
-                  flex: 4,
+                  flex: bodyFlex,
                   child: Padding(
-                    padding: const EdgeInsets.all(LexiSpacing.s12),
+                    padding: EdgeInsets.all(
+                      isMini ? LexiSpacing.s8 : LexiSpacing.s12,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _ShimmerBlock(
                           progress: _controller.value,
-                          height: 14,
-                          width: double.infinity,
+                          height: 18,
+                          width: 54,
+                          borderRadius: LexiRadius.full,
                         ),
                         const SizedBox(height: LexiSpacing.s8),
+                        _ShimmerBlock(
+                          progress: _controller.value,
+                          height: isMini ? 12 : 14,
+                          width: double.infinity,
+                        ),
+                        SizedBox(
+                          height: isMini ? LexiSpacing.s4 : LexiSpacing.s8,
+                        ),
                         _ShimmerBlock(
                           progress: _controller.value,
                           height: 12,
                           width: 120,
                         ),
-                        const SizedBox(height: LexiSpacing.s8),
+                        const Spacer(),
                         _ShimmerBlock(
                           progress: _controller.value,
-                          height: 12,
-                          width: 90,
+                          height: isMini ? 38 : 42,
+                          width: double.infinity,
+                          borderRadius: LexiRadius.sm,
                         ),
-                        const Spacer(),
+                        const SizedBox(height: LexiSpacing.s8),
                         Row(
                           children: [
                             Expanded(
                               child: _ShimmerBlock(
                                 progress: _controller.value,
-                                height: 16,
+                                height: isMini ? 38 : 42,
                                 width: double.infinity,
+                                borderRadius: LexiRadius.sm,
                               ),
                             ),
                             const SizedBox(width: LexiSpacing.s8),
-                            _ShimmerBlock(
-                              progress: _controller.value,
-                              height: 36,
-                              width: 36,
-                              borderRadius: LexiRadius.full,
+                            Expanded(
+                              child: _ShimmerBlock(
+                                progress: _controller.value,
+                                height: isMini ? 38 : 42,
+                                width: double.infinity,
+                                borderRadius: LexiRadius.sm,
+                              ),
+                            ),
+                            const SizedBox(width: LexiSpacing.s8),
+                            Expanded(
+                              child: _ShimmerBlock(
+                                progress: _controller.value,
+                                height: isMini ? 38 : 42,
+                                width: double.infinity,
+                                borderRadius: LexiRadius.sm,
+                              ),
                             ),
                           ],
                         ),
@@ -152,6 +205,3 @@ class _ShimmerBlock extends StatelessWidget {
     );
   }
 }
-
-
-

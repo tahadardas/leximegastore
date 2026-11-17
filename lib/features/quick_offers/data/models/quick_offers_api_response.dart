@@ -21,8 +21,9 @@ class QuickOffersApiResponse {
 
   factory QuickOffersApiResponse.fromJson(Map<String, dynamic> json) {
     final data = json['data'];
-    final Map<String, dynamic>? dataMap =
-        data is Map<String, dynamic> ? data : null;
+    final Map<String, dynamic>? dataMap = data is Map<String, dynamic>
+        ? data
+        : null;
 
     List<QuickOfferModel>? parseOffers() {
       final raw = dataMap?['offers'];
@@ -57,30 +58,42 @@ class QuickOffersApiResponse {
       success: json['success'] == true,
       offers: parseOffers(),
       offer: parseOffer(),
-      offerId: dataMap?['offer_id'] as int?,
+      offerId: _parseIntNullable(dataMap?['offer_id']),
       message: dataMap?['message'] as String?,
       meta: parseMeta(),
       error: parseError(),
     );
   }
+
+  static int? _parseIntNullable(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    return int.tryParse(value.toString());
+  }
 }
 
 class QuickOffersMeta {
   final String serverTime;
+  final String serverTimezone;
   final String version;
+  final String nextRefreshAt;
   final int count;
 
   const QuickOffersMeta({
     required this.serverTime,
+    required this.serverTimezone,
     required this.version,
+    required this.nextRefreshAt,
     required this.count,
   });
 
   factory QuickOffersMeta.fromJson(Map<String, dynamic> json) {
     return QuickOffersMeta(
       serverTime: (json['server_time'] ?? '').toString(),
+      serverTimezone: (json['server_timezone'] ?? '').toString(),
       version: (json['version'] ?? '').toString(),
-      count: (json['count'] as int?) ?? 0,
+      nextRefreshAt: (json['next_refresh_at'] ?? '').toString(),
+      count: QuickOffersApiResponse._parseIntNullable(json['count']) ?? 0,
     );
   }
 }

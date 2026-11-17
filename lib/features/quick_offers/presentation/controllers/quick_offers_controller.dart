@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 
@@ -5,19 +7,49 @@ import '../../data/models/quick_offer_model.dart';
 import '../../data/repositories/quick_offers_repository.dart';
 
 final activeQuickOffersProvider =
-    FutureProvider.autoDispose<List<QuickOfferModel>>((ref) {
-      return ref
+    FutureProvider.autoDispose<List<QuickOfferModel>>((ref) async {
+      final state = await ref
           .watch(quickOffersRepositoryProvider)
-          .getActiveQuickOffersLegacy(forceRefresh: false);
+          .getActiveQuickOffers(forceRefresh: false);
+      _scheduleNextRefresh(ref, state.nextRefreshAt);
+      if (state.isStale &&
+          DateTime.now().difference(state.fetchedAt) >
+              const Duration(seconds: 60)) {
+        return const <QuickOfferModel>[];
+      }
+      return state.data;
     });
 
 /// Provides offer list with stale tracking (isStale, source).
 final activeQuickOffersStateProvider =
-    FutureProvider.autoDispose<CachedDataState<List<QuickOfferModel>>>((ref) {
-      return ref
+    FutureProvider.autoDispose<CachedDataState<List<QuickOfferModel>>>((
+      ref,
+    ) async {
+      final state = await ref
           .watch(quickOffersRepositoryProvider)
           .getActiveQuickOffers(forceRefresh: false);
+      _scheduleNextRefresh(ref, state.nextRefreshAt);
+      return state;
     });
+
+void _scheduleNextRefresh(Ref ref, DateTime? nextRefreshAt) {
+  if (nextRefreshAt == null) {
+    return;
+  }
+
+  final now = DateTime.now().toUtc();
+  if (!nextRefreshAt.isAfter(now)) {
+    return;
+  }
+
+  final delay = nextRefreshAt.difference(now) + const Duration(seconds: 1);
+  if (delay > const Duration(hours: 12)) {
+    return;
+  }
+
+  final timer = Timer(delay, ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+}
 
 final adminQuickOffersProvider =
     FutureProvider.autoDispose<List<QuickOfferModel>>((ref) {
@@ -32,6 +64,45 @@ final adminQuickOffersStateProvider =
           .watch(quickOffersRepositoryProvider)
           .getAdminQuickOffers(forceRefresh: false);
     });
+
+final activeQuickOffersRefreshControllerProvider =
+    Provider<ActiveQuickOffersRefreshController>(
+      ActiveQuickOffersRefreshController.new,
+    );
+
+class ActiveQuickOffersRefreshController {
+  final Ref _ref;
+  final Logger _logger = Logger();
+
+  ActiveQuickOffersRefreshController(this._ref);
+
+  Future<void> refresh({bool forceRefresh = true}) async {
+    final repository = _ref.read(quickOffersRepositoryProvider);
+    if (forceRefresh) {
+      await repository.forceFetchActive();
+    } else {
+      await repository.forceInvalidateActive();
+    }
+    _ref.invalidate(activeQuickOffersProvider);
+    _ref.invalidate(activeQuickOffersStateProvider);
+  }
+
+  Future<void> refreshIfVersionChanged() async {
+    try {
+      final repository = _ref.read(quickOffersRepositoryProvider);
+      if (!await repository.hasActiveVersionChanged()) {
+        return;
+      }
+      await refresh(forceRefresh: true);
+    } catch (error, stackTrace) {
+      _logger.w(
+        '[QuickOffers] Version refresh failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+}
 
 final quickOffersControllerProvider =
     AsyncNotifierProvider<QuickOffersController, List<QuickOfferModel>>(
@@ -61,10 +132,14 @@ class QuickOffersController extends AsyncNotifier<List<QuickOfferModel>> {
   /// Refresh active offers with server force fetch (ignores cache).
   Future<void> refreshActive({bool forceRefresh = true}) async {
     await ref
-        .read(quickOffersRepositoryProvider)
-        .invalidateCache();
-    ref.invalidate(activeQuickOffersProvider);
-    ref.invalidate(activeQuickOffersStateProvider);
+        .read(activeQuickOffersRefreshControllerProvider)
+        .refresh(forceRefresh: forceRefresh);
+  }
+
+  Future<void> refreshActiveIfVersionChanged() async {
+    await ref
+        .read(activeQuickOffersRefreshControllerProvider)
+        .refreshIfVersionChanged();
   }
 
   Future<QuickOfferModel> createQuickOffer({
@@ -81,20 +156,22 @@ class QuickOffersController extends AsyncNotifier<List<QuickOfferModel>> {
   }) async {
     state = const AsyncLoading();
     try {
-      final offer = await ref.read(quickOffersRepositoryProvider).createQuickOffer(
-        productId: productId,
-        productName: productName,
-        productSku: productSku,
-        imageUrl: imageUrl,
-        regularPrice: regularPrice,
-        salePrice: salePrice,
-        discountType: 'fixed',
-        discountValue: regularPrice - salePrice,
-        startsAt: startsAt,
-        endsAt: endsAt,
-        priority: priority,
-        stockScope: stockScope,
-      );
+      final offer = await ref
+          .read(quickOffersRepositoryProvider)
+          .createQuickOffer(
+            productId: productId,
+            productName: productName,
+            productSku: productSku,
+            imageUrl: imageUrl,
+            regularPrice: regularPrice,
+            salePrice: salePrice,
+            discountType: 'fixed',
+            discountValue: regularPrice - salePrice,
+            startsAt: startsAt,
+            endsAt: endsAt,
+            priority: priority,
+            stockScope: stockScope,
+          );
 
       await _invalidatePublic();
       state = await AsyncValue.guard(_fetch);
@@ -146,7 +223,9 @@ class QuickOffersController extends AsyncNotifier<List<QuickOfferModel>> {
   }
 
   Future<void> _invalidatePublic() async {
-    await ref.read(quickOffersRepositoryProvider).invalidateCache();
+    final repository = ref.read(quickOffersRepositoryProvider);
+    await repository.invalidateCache();
+    await repository.forceFetchActive();
     ref.invalidate(activeQuickOffersProvider);
     ref.invalidate(activeQuickOffersStateProvider);
     ref.invalidate(adminQuickOffersProvider);

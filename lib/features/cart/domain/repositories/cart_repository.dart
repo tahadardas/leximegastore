@@ -33,6 +33,3 @@ abstract class CartRepository {
   // Wait, Repository is domain layer, should not import data layer model.
   // I should create CouponEntity.
 }
-
-
-

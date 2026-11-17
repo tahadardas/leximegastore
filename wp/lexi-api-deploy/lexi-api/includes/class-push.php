@@ -9,11 +9,15 @@ defined('ABSPATH') || exit;
 
 class Lexi_Push
 {
+    public const ACTION_PROCESS_ASYNC_PUSH = 'lexi_process_async_push';
+
     private const SETTINGS_OPTION = 'lexi_push_settings_v1';
     private const TABLE_TOKENS = 'lexi_push_tokens';
     private const TABLE_CAMPAIGNS = 'lexi_notification_campaigns';
     private const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
     private const FCM_TOKEN_TRANSIENT = 'lexi_fcm_http_v1_access_token_v1';
+    private const DEFAULT_ANDROID_ALERT_CHANNEL_ID = 'customer_alerts_v3';
+    private const ASYNC_BATCH_SIZE = 5;
 
     /**
      * Create DB tables used by push notifications.
@@ -31,13 +35,14 @@ class Lexi_Push
             user_id BIGINT UNSIGNED NULL,
             role VARCHAR(64) NOT NULL DEFAULT 'guest',
             device_id VARCHAR(128) NULL,
-            fcm_token TEXT NOT NULL,
+            fcm_token VARCHAR(512) NOT NULL,
             platform VARCHAR(32) NOT NULL DEFAULT 'android',
             app_version VARCHAR(64) NULL,
             last_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
+            UNIQUE KEY uniq_fcm_token (fcm_token),
             KEY idx_user_id (user_id),
             KEY idx_role (role),
             KEY idx_device_id (device_id),
@@ -96,7 +101,7 @@ class Lexi_Push
      * Register/update FCM token for current device.
      *
      * @param array<string,mixed> $payload
-     * @return array<string,mixed>
+     * @return array<string,mixed>|WP_Error
      */
     public static function register_token(array $payload): array
     {
@@ -308,6 +313,10 @@ class Lexi_Push
         if (array_key_exists('fcm_service_account_path', $payload)) {
             $raw = trim((string) $payload['fcm_service_account_path']);
             if ($raw !== '' && strpos($raw, '*') === false) {
+                $path_validation = self::load_service_account($raw);
+                if (is_wp_error($path_validation)) {
+                    return $path_validation;
+                }
                 $merged['fcm_service_account_path'] = $raw;
             }
         }
@@ -319,6 +328,136 @@ class Lexi_Push
     }
 
     /**
+     * Queue FCM delivery outside the REST/admin request.
+     *
+     * Action Scheduler is preferred because WooCommerce runs and retries those
+     * jobs independently. WP-Cron remains a safe fallback for installations
+     * where Action Scheduler has not loaded yet.
+     *
+     * @param array<string,mixed> $payload
+     * @return array<string,mixed>
+     */
+    public static function queue_push_for_target(array $payload): array
+    {
+        $target = sanitize_text_field((string) ($payload['target'] ?? 'broadcast'));
+        $audience = sanitize_text_field((string) ($payload['audience'] ?? 'customer'));
+        $user_id = absint((int) ($payload['user_id'] ?? 0));
+        $device_id = sanitize_text_field((string) ($payload['device_id'] ?? ''));
+        $campaign_id = absint((int) ($payload['campaign_id'] ?? 0));
+        $tokens = self::collect_tokens_for_target($target, $audience, $user_id, $device_id);
+        $targeted_count = count($tokens);
+
+        $result = array(
+            'targeted_count' => $targeted_count,
+            'push_success' => 0,
+            'push_failed' => 0,
+            'provider_status' => 'queued',
+            'provider_error' => '',
+        );
+
+        if ($targeted_count <= 0) {
+            $result['provider_status'] = 'no_tokens';
+            self::set_campaign_delivery_state($campaign_id, $result);
+            return $result;
+        }
+
+        $payload['dispatch_id'] = sanitize_key((string) ($payload['dispatch_id'] ?? ''));
+        if ($payload['dispatch_id'] === '') {
+            $payload['dispatch_id'] = $campaign_id > 0
+                ? 'campaign-' . $campaign_id
+                : 'dispatch-' . wp_generate_uuid4();
+        }
+
+        $scheduled_count = 0;
+        foreach (array_chunk($tokens, self::ASYNC_BATCH_SIZE) as $batch_index => $token_batch) {
+            $job_payload = $payload;
+            $job_payload['_queued_tokens'] = array_values($token_batch);
+            $job_payload['_batch_index'] = $batch_index;
+
+            $scheduled = false;
+            if (function_exists('as_enqueue_async_action')) {
+                $action_id = as_enqueue_async_action(
+                    self::ACTION_PROCESS_ASYNC_PUSH,
+                    array($job_payload),
+                    'lexi-push',
+                    false
+                );
+                $scheduled = is_numeric($action_id) && (int) $action_id > 0;
+            } else {
+                $cron_result = wp_schedule_single_event(
+                    time() + 1 + $batch_index,
+                    self::ACTION_PROCESS_ASYNC_PUSH,
+                    array($job_payload),
+                    true
+                );
+                $scheduled = !is_wp_error($cron_result) && $cron_result !== false;
+            }
+
+            if ($scheduled) {
+                $scheduled_count += count($token_batch);
+            }
+        }
+
+        if ($scheduled_count < $targeted_count) {
+            $result['push_failed'] = $targeted_count - $scheduled_count;
+            $result['provider_status'] = $scheduled_count > 0 ? 'queue_partial' : 'queue_failed';
+            $result['provider_error'] = 'تعذر جدولة بعض دفعات الإشعارات في الخلفية.';
+        }
+
+        if ($scheduled_count > 0) {
+            self::kick_async_queue_runner();
+        }
+
+        self::set_campaign_delivery_state($campaign_id, $result);
+        return $result;
+    }
+
+    /**
+     * Prompt the available background runners immediately after enqueueing.
+     *
+     * Action Scheduler normally dispatches on shutdown, but that dispatch can
+     * be skipped by aggressive page caching or short-circuited REST requests.
+     * Explicitly nudging its async runner keeps the REST response non-blocking
+     * while avoiding campaigns that remain queued until unrelated site traffic.
+     * WP-Cron is also spawned as a best-effort fallback for hosts where Action
+     * Scheduler is unavailable or its loopback request is delayed.
+     */
+    private static function kick_async_queue_runner(): void
+    {
+        if (
+            class_exists('ActionScheduler_AsyncRequest_QueueRunner')
+            && method_exists('ActionScheduler_AsyncRequest_QueueRunner', 'maybe_dispatch')
+        ) {
+            try {
+                ActionScheduler_AsyncRequest_QueueRunner::instance()->maybe_dispatch();
+            } catch (Throwable $error) {
+                error_log(
+                    sprintf(
+                        '[Lexi Push] Unable to dispatch Action Scheduler runner: %s',
+                        $error->getMessage()
+                    )
+                );
+            }
+        }
+
+        if (function_exists('spawn_cron')) {
+            spawn_cron(time());
+        }
+    }
+
+    /**
+     * Action Scheduler / WP-Cron callback for one bounded delivery batch.
+     *
+     * @param array<string,mixed> $payload
+     */
+    public static function process_async_push(array $payload): void
+    {
+        $campaign_id = absint((int) ($payload['campaign_id'] ?? 0));
+        $result = self::send_push_for_target($payload);
+        self::record_campaign_delivery_batch($campaign_id, $result);
+    }
+
+    /**
      * Send push notification via Firebase Cloud Messaging HTTP v1.
      *
      * @param array<string,mixed> $payload
@@ -326,6 +465,19 @@ class Lexi_Push
      */
     public static function send_push_for_target(array $payload): array
     {
+        $type_tmp = sanitize_text_field((string) ($payload['type'] ?? 'manual'));
+        if (in_array($type_tmp, array('quick_offers_updated', 'home_sections_updated', 'brands_updated', 'home_categories_strip_updated'), true)) {
+            $payload['data_only'] = true;
+            $payload['title_ar'] = '';
+            $payload['body_ar'] = '';
+            if (!isset($payload['extra_data']) || !is_array($payload['extra_data'])) {
+                $payload['extra_data'] = array();
+            }
+            $payload['extra_data']['type'] = $type_tmp;
+            $payload['extra_data']['silent'] = '1';
+            $payload['extra_data']['display'] = '0';
+        }
+
         $title_ar = self::normalize_text((string) ($payload['title_ar'] ?? ''));
         $body_ar = self::normalize_text((string) ($payload['body_ar'] ?? ''));
         $target = sanitize_text_field((string) ($payload['target'] ?? 'broadcast'));
@@ -334,6 +486,13 @@ class Lexi_Push
         $image_url = esc_url_raw((string) ($payload['image_url'] ?? ''));
         $deep_link = trim((string) ($payload['deep_link'] ?? ''));
         $open_mode = sanitize_text_field((string) ($payload['open_mode'] ?? 'in_app'));
+        if ('category' === $open_mode && !ctype_digit($deep_link)) {
+            // Accept a pasted category link and store the numeric id the app opens.
+            $resolved_category = self::resolve_category_id_from_link($deep_link);
+            if ($resolved_category > 0) {
+                $deep_link = (string) $resolved_category;
+            }
+        }
         $user_id = absint((int) ($payload['user_id'] ?? 0));
         $device_id = sanitize_text_field((string) ($payload['device_id'] ?? ''));
         $campaign_id = absint((int) ($payload['campaign_id'] ?? 0));
@@ -347,6 +506,17 @@ class Lexi_Push
         $android_visibility = sanitize_text_field((string) ($payload['android_visibility'] ?? ''));
         $android_category = sanitize_text_field((string) ($payload['android_category'] ?? ''));
         $android_full_screen_intent = self::to_bool_int($payload['android_full_screen_intent'] ?? false) === 1;
+        if (!$data_only) {
+            if ($android_channel_id === '') {
+                $android_channel_id = self::DEFAULT_ANDROID_ALERT_CHANNEL_ID;
+            }
+            if ($android_sound === '') {
+                $android_sound = 'default';
+            }
+            if ($android_visibility === '') {
+                $android_visibility = 'public';
+            }
+        }
         $extra_data = isset($payload['extra_data']) && is_array($payload['extra_data']) ? $payload['extra_data'] : array();
         $order_id = absint((int) ($payload['order_id'] ?? 0));
         if ($order_id <= 0 && isset($extra_data['order_id'])) {
@@ -366,7 +536,12 @@ class Lexi_Push
         if (!in_array($provider, array('fcm_http_v1', 'legacy_server_key'), true)) {
             $provider = 'fcm_http_v1';
         }
-        $tokens = self::collect_tokens_for_target($target, $audience, $user_id, $device_id);
+        $queued_tokens = isset($payload['_queued_tokens']) && is_array($payload['_queued_tokens'])
+            ? self::clean_tokens($payload['_queued_tokens'])
+            : array();
+        $tokens = !empty($queued_tokens)
+            ? $queued_tokens
+            : self::collect_tokens_for_target($target, $audience, $user_id, $device_id);
         $targeted_count = count($tokens);
 
         $result = array(
@@ -429,6 +604,11 @@ class Lexi_Push
             'android_visibility' => $android_visibility,
             'android_category' => $android_category,
             'android_full_screen_intent' => $android_full_screen_intent ? '1' : '0',
+            'notification_id' => sanitize_key((string) ($payload['dispatch_id'] ?? '')),
+            'title' => $data_only ? '' : $title_ar,
+            'body' => $data_only ? '' : $body_ar,
+            'title_ar' => $data_only ? '' : $title_ar,
+            'body_ar' => $data_only ? '' : $body_ar,
         ));
         if ($campaign_id > 0) {
             $data['campaign_id'] = (string) $campaign_id;
@@ -455,6 +635,7 @@ class Lexi_Push
             'audience' => $audience,
             'user_id' => $user_id,
             'order_id' => $order_id,
+            'dispatch_id' => sanitize_key((string) ($payload['dispatch_id'] ?? '')),
         );
 
         if ($provider === 'legacy_server_key') {
@@ -544,6 +725,96 @@ class Lexi_Push
     }
 
     /**
+     * Replace a campaign's current queue/delivery state.
+     *
+     * @param array<string,mixed> $result
+     */
+    private static function set_campaign_delivery_state(int $campaign_id, array $result): void
+    {
+        if ($campaign_id <= 0) {
+            return;
+        }
+
+        global $wpdb;
+        $wpdb->update(
+            self::campaigns_table(),
+            array(
+                'targeted_count' => max(0, (int) ($result['targeted_count'] ?? 0)),
+                'push_success' => max(0, (int) ($result['push_success'] ?? 0)),
+                'push_failed' => max(0, (int) ($result['push_failed'] ?? 0)),
+                'provider_status' => sanitize_text_field((string) ($result['provider_status'] ?? 'queued')),
+                'provider_error' => sanitize_textarea_field((string) ($result['provider_error'] ?? '')),
+            ),
+            array('id' => $campaign_id),
+            array('%d', '%d', '%d', '%s', '%s'),
+            array('%d')
+        );
+    }
+
+    /**
+     * Atomically aggregate one background batch into campaign diagnostics.
+     *
+     * @param array<string,mixed> $result
+     */
+    private static function record_campaign_delivery_batch(int $campaign_id, array $result): void
+    {
+        if ($campaign_id <= 0) {
+            return;
+        }
+
+        global $wpdb;
+        $table = self::campaigns_table();
+        $success = max(0, (int) ($result['push_success'] ?? 0));
+        $failed = max(0, (int) ($result['push_failed'] ?? 0));
+        $error = sanitize_textarea_field((string) ($result['provider_error'] ?? ''));
+
+        $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE {$table}
+                 SET push_success = push_success + %d,
+                     push_failed = push_failed + %d,
+                     provider_status = %s,
+                     provider_error = %s
+                 WHERE id = %d",
+                $success,
+                $failed,
+                'processing',
+                $error,
+                $campaign_id
+            )
+        );
+
+        $row = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT targeted_count, push_success, push_failed FROM {$table} WHERE id = %d",
+                $campaign_id
+            ),
+            ARRAY_A
+        );
+        if (!is_array($row)) {
+            return;
+        }
+
+        $targeted = max(0, (int) ($row['targeted_count'] ?? 0));
+        $delivered = max(0, (int) ($row['push_success'] ?? 0));
+        $delivery_failed = max(0, (int) ($row['push_failed'] ?? 0));
+        if ($delivered + $delivery_failed < $targeted) {
+            return;
+        }
+
+        $final_status = $delivery_failed === 0
+            ? 'sent'
+            : ($delivered > 0 ? 'partial' : 'failed');
+        $wpdb->update(
+            $table,
+            array('provider_status' => $final_status),
+            array('id' => $campaign_id),
+            array('%s'),
+            array('%d')
+        );
+    }
+
+    /**
      * Return paginated campaigns history.
      *
      * @return array<string,mixed>
@@ -610,6 +881,20 @@ class Lexi_Push
             'total_pages' => max(1, (int) ceil($total / $per_page)),
         );
     }
+
+    /**
+     * Delete a campaign by ID.
+     *
+     * @param int $id
+     * @return bool
+     */
+    public static function delete_campaign(int $id): bool
+    {
+        global $wpdb;
+        $table = self::campaigns_table();
+        return (bool) $wpdb->delete($table, array('id' => $id), array('%d'));
+    }
+
 
     /**
      * @return array<int,string>
@@ -1001,8 +1286,21 @@ class Lexi_Push
                 'priority' => $priority,
                 'data' => $data,
             );
+            $dispatch_id = sanitize_key((string) ($options['dispatch_id'] ?? ''));
+            if ($dispatch_id !== '') {
+                $payload['collapse_key'] = substr($dispatch_id, 0, 64);
+            }
             if (!$data_only && (!empty($notification['title']) || !empty($notification['body']) || !empty($notification['image']))) {
-                $payload['notification'] = $notification;
+                $legacy_notification = $notification;
+                $channel_id = trim((string) ($options['android_channel_id'] ?? ''));
+                $sound = trim((string) ($options['android_sound'] ?? ''));
+                if ($channel_id !== '') {
+                    $legacy_notification['android_channel_id'] = $channel_id;
+                }
+                if ($sound !== '') {
+                    $legacy_notification['sound'] = $sound;
+                }
+                $payload['notification'] = $legacy_notification;
             }
 
             $response = wp_remote_post(
@@ -1120,6 +1418,10 @@ class Lexi_Push
             'priority' => $android_priority,
             'ttl' => sprintf('%ds', max(60, $ttl_seconds)),
         );
+        $dispatch_id = sanitize_key((string) ($options['dispatch_id'] ?? ''));
+        if ($dispatch_id !== '') {
+            $android['collapse_key'] = substr($dispatch_id, 0, 64);
+        }
 
         $android_notification = array();
         $channel_id = trim((string) ($options['android_channel_id'] ?? ''));
@@ -1144,16 +1446,35 @@ class Lexi_Push
         }
         $message['android'] = $android;
 
-        $message['apns'] = array(
-            'headers' => array(
-                'apns-priority' => strtolower($priority) === 'normal' ? '5' : '10',
-            ),
-            'payload' => array(
-                'aps' => array(
-                    'sound' => 'default',
+        if ($data_only) {
+            $message['apns'] = array(
+                'headers' => array(
+                    'apns-priority' => '5',
+                    'apns-push-type' => 'background',
                 ),
-            ),
-        );
+                'payload' => array(
+                    'aps' => array(
+                        'content-available' => 1,
+                    ),
+                ),
+            );
+        } else {
+            $message['apns'] = array(
+                'headers' => array(
+                    'apns-priority' => '10',
+                    'apns-push-type' => 'alert',
+                ),
+                'payload' => array(
+                    'aps' => array(
+                        'sound' => 'default',
+                    ),
+                ),
+            );
+        }
+
+        if ($dispatch_id !== '') {
+            $message['apns']['headers']['apns-collapse-id'] = substr($dispatch_id, 0, 64);
+        }
 
         return $message;
     }
@@ -1927,53 +2248,45 @@ class Lexi_Push
             return new WP_Error('service_account_path_missing', 'Service account path is missing.');
         }
 
-        if (stripos($path, 'lexi_internal:') === 0) {
-            $alias = trim((string) substr($path, strlen('lexi_internal:')));
-            if ($alias === '') {
-                return new WP_Error('service_account_internal_alias_missing', 'Internal service account alias is missing.');
-            }
-
-            if (!defined('LEXI_API_PLUGIN_DIR')) {
-                return new WP_Error('service_account_internal_path_unavailable', 'Plugin directory constant is unavailable.');
-            }
-
-            $safe_alias = preg_replace('/[^a-z0-9_\-]/i', '', strtolower($alias));
-            $internal_path = trailingslashit((string) constant('LEXI_API_PLUGIN_DIR'))
-                . 'includes/secure/fcm-service-account-'
-                . $safe_alias
-                . '.php';
-
-            if (!file_exists($internal_path)) {
-                return new WP_Error('service_account_internal_missing', 'Internal service account file does not exist: ' . $internal_path);
-            }
-
-            $data = require $internal_path;
-            if (!is_array($data)) {
-                return new WP_Error('service_account_internal_invalid', 'Internal service account file must return an array.');
-            }
-
-            return $data;
+        if (preg_match('#^https?://#i', $path) || stripos($path, 'lexi_internal:') === 0) {
+            return new WP_Error(
+                'service_account_location_unsafe',
+                'FCM service-account credentials must use an absolute local JSON path outside the public website directory.'
+            );
         }
 
-        if (strpos($path, 'http') === 0) {
-            $response = wp_safe_remote_get($path, array('timeout' => 15));
-            if (is_wp_error($response)) {
-                return new WP_Error('service_account_url_failed', 'Failed to fetch service account from URL: ' . $response->get_error_message());
-            }
-            $status = (int) wp_remote_retrieve_response_code($response);
-            if ($status < 200 || $status >= 300) {
-                return new WP_Error('service_account_url_http_error', 'FCM service account URL returned HTTP ' . $status);
-            }
-            $raw = (string) wp_remote_retrieve_body($response);
-        } else {
-            if (!file_exists($path)) {
-                return new WP_Error('service_account_path_not_found', 'Service account file does not exist: ' . $path);
-            }
-            if (!is_readable($path)) {
-                return new WP_Error('service_account_path_unreadable', 'Service account file is not readable.');
-            }
-            $raw = file_get_contents($path);
+        if (!self::is_absolute_path($path)) {
+            return new WP_Error(
+                'service_account_path_not_absolute',
+                'FCM service-account path must be absolute.'
+            );
         }
+
+        if (!file_exists($path)) {
+            return new WP_Error('service_account_path_not_found', 'Service account file does not exist: ' . $path);
+        }
+        if (!is_readable($path)) {
+            return new WP_Error('service_account_path_unreadable', 'Service account file is not readable.');
+        }
+
+        $resolved_path = realpath($path);
+        if (!is_string($resolved_path) || $resolved_path === '') {
+            return new WP_Error('service_account_path_unresolvable', 'Service account path could not be resolved.');
+        }
+
+        $document_root = defined('ABSPATH') ? realpath((string) ABSPATH) : false;
+        if (
+            is_string($document_root)
+            && $document_root !== ''
+            && self::path_is_within($resolved_path, $document_root)
+        ) {
+            return new WP_Error(
+                'service_account_path_public',
+                'FCM service-account file must be stored outside the public website directory.'
+            );
+        }
+
+        $raw = file_get_contents($resolved_path);
 
         if (!is_string($raw) || trim($raw) === '') {
             return new WP_Error('service_account_read_failed', 'Service account file is empty or unreadable.');
@@ -1985,6 +2298,25 @@ class Lexi_Push
         }
 
         return $json;
+    }
+
+    private static function is_absolute_path(string $path): bool
+    {
+        return (bool) preg_match('#^(?:[A-Za-z]:[\\\\/]|/)#', $path);
+    }
+
+    private static function path_is_within(string $path, string $directory): bool
+    {
+        $normalized_path = str_replace('\\', '/', rtrim($path, "\\/"));
+        $normalized_directory = str_replace('\\', '/', rtrim($directory, "\\/"));
+
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $normalized_path = strtolower($normalized_path);
+            $normalized_directory = strtolower($normalized_directory);
+        }
+
+        return $normalized_path === $normalized_directory
+            || strpos($normalized_path . '/', $normalized_directory . '/') === 0;
     }
 
     /**
@@ -2052,6 +2384,38 @@ class Lexi_Push
         }
 
         return substr($base, 0, 2) . str_repeat('*', max(2, strlen($base) - 4)) . substr($base, -2);
+    }
+
+    /**
+     * Resolve a category id from an id, a share link (/s/c/ID), an app path
+     * (/categories/ID/products) or a store category URL (/product-category/slug/).
+     */
+    private static function resolve_category_id_from_link(string $link): int
+    {
+        $link = trim($link);
+        if ('' === $link) {
+            return 0;
+        }
+        if (ctype_digit($link)) {
+            return absint($link);
+        }
+
+        $path = (string) wp_parse_url($link, PHP_URL_PATH);
+        if (preg_match('#/(?:s/c|categories)/(\d+)#i', $path, $m)) {
+            return absint($m[1]);
+        }
+        if (preg_match('#/product-category/([^?\#]+)#i', $path, $m)) {
+            $parts = array_values(array_filter(explode('/', trim($m[1], '/'))));
+            $slug = $parts ? sanitize_title(rawurldecode((string) end($parts))) : '';
+            if ('' !== $slug) {
+                $term = get_term_by('slug', $slug, 'product_cat');
+                if ($term instanceof WP_Term) {
+                    return (int) $term->term_id;
+                }
+            }
+        }
+
+        return 0;
     }
 
     private static function normalize_text($value): string

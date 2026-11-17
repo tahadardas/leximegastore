@@ -10,6 +10,7 @@ import '../../features/product/domain/entities/product_extras.dart';
 import '../../features/product/presentation/controllers/product_extras_controller.dart';
 import 'app_button.dart';
 import 'lexi_network_image.dart';
+import '../../l10n/l10n.dart';
 
 class VariationPickerDialog extends ConsumerStatefulWidget {
   final ProductEntity product;
@@ -63,7 +64,7 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'اختر اللون / التنوع',
+                      context.l10n.variationPickTitle,
                       style: LexiTypography.h4.copyWith(
                         fontWeight: FontWeight.w900,
                       ),
@@ -94,13 +95,9 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
                   .toList();
 
               if (variations.isEmpty) {
-                return const Padding(
+                return Padding(
                   padding: EdgeInsets.symmetric(vertical: LexiSpacing.s40),
-                  child: Center(
-                    child: Text(
-                      'عذراً، لا يوجد تنوعات متوفرة حالياً لهذه المنتجات.',
-                    ),
-                  ),
+                  child: Center(child: Text(context.l10n.variationNone)),
                 );
               }
 
@@ -121,7 +118,7 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
                   ),
                   const SizedBox(height: LexiSpacing.s32),
                   AppButton(
-                    label: 'إضافة إلى السلة',
+                    label: context.l10n.addToCart,
                     isLoading: false,
                     onPressed: _selectedVariation == null
                         ? null
@@ -152,7 +149,7 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
             ),
             error: (err, _) => Padding(
               padding: const EdgeInsets.symmetric(vertical: LexiSpacing.s40),
-              child: Center(child: Text('خطأ في جلب البيانات: $err')),
+              child: Center(child: Text(context.l10n.variationFetchError(err))),
             ),
           ),
         ],
@@ -351,6 +348,3 @@ String _initialLetter(String text) {
   }
   return value.substring(0, 1).toUpperCase();
 }
-
-
-

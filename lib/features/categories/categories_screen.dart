@@ -5,14 +5,26 @@ import 'package:go_router/go_router.dart';
 
 import '../../design_system/lexi_tokens.dart';
 import '../../design_system/lexi_typography.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/error_state.dart';
 import '../../shared/widgets/lexi_ui/lexi_app_bar.dart';
 import '../../shared/widgets/lexi_ui/lexi_drawer.dart';
 import '../../ui/widgets/offline_banner.dart';
+import '../../ui/widgets/lexi_safe_bottom.dart';
 import 'domain/entities/category_entity.dart';
 import 'presentation/controllers/categories_controller.dart';
 import 'widgets/category_child_tile.dart';
 import 'widgets/category_parent_tile.dart';
+
+bool _isUncategorized(CategoryEntity category) {
+  final name = category.name.trim();
+  final slug = (category.slug ?? '').trim().toLowerCase();
+  return slug == 'uncategorized' ||
+      name == 'متفرقة' ||
+      name == 'غير مصنف' ||
+      name == 'Uncategorized' ||
+      name.toLowerCase() == 'uncategorized';
+}
 
 /// Builds `{ parentId: [children...] }` for categories tree rendering.
 Map<int, List<CategoryEntity>> buildChildrenMap(
@@ -20,7 +32,7 @@ Map<int, List<CategoryEntity>> buildChildrenMap(
 ) {
   final map = <int, List<CategoryEntity>>{};
   for (final category in categories) {
-    if (category.parentId <= 0) {
+    if (category.parentId <= 0 || _isUncategorized(category)) {
       continue;
     }
     map.putIfAbsent(category.parentId, () => <CategoryEntity>[]).add(category);
@@ -47,7 +59,7 @@ class CategoriesScreen extends ConsumerWidget {
 
     return Scaffold(
       drawer: const LexiDrawer(),
-      appBar: const LexiAppBar(title: 'الأقسام'),
+      appBar: LexiAppBar(title: context.l10n.homeCategoriesTooltip),
       body: Column(
         children: [
           OfflineBanner(
@@ -58,7 +70,7 @@ class CategoriesScreen extends ConsumerWidget {
             child: categoriesAsync.when(
               loading: () => const _CategoriesSkeleton(),
               error: (_, _) => ErrorState(
-                message: 'تعذر تحميل الأقسام حالياً. حاول مرة أخرى.',
+                message: context.l10n.homeCategoriesLoadFailed,
                 onRetry: () {
                   ref.read(categoriesControllerProvider.notifier).refresh();
                 },
@@ -104,7 +116,9 @@ class _CategoriesListState extends State<_CategoriesList> {
   @override
   Widget build(BuildContext context) {
     final mainCategories =
-        widget.categories.where((c) => c.parentId == 0).toList()
+        widget.categories
+            .where((c) => c.parentId == 0 && !_isUncategorized(c))
+            .toList()
           ..sort(_sortCategories);
     final childrenMap = buildChildrenMap(widget.categories);
 
@@ -112,7 +126,13 @@ class _CategoriesListState extends State<_CategoriesList> {
       color: LexiColors.brandPrimary,
       onRefresh: widget.onRefresh,
       child: ListView.builder(
-        padding: const EdgeInsets.all(LexiSpacing.md),
+        padding: LexiLayout.scrollPadding(
+          context,
+          start: LexiSpacing.md,
+          top: LexiSpacing.md,
+          end: LexiSpacing.md,
+          bottom: LexiSpacing.md,
+        ),
         itemCount: mainCategories.isEmpty ? 2 : mainCategories.length + 1,
         itemBuilder: (context, index) {
           if (index == 0) {
@@ -205,7 +225,7 @@ class _CategoriesHeaderBlock extends StatelessWidget {
                   const SizedBox(width: LexiSpacing.md),
                   Expanded(
                     child: Text(
-                      'تصفّح الأقسام الرئيسية ثم افتح الأقسام الفرعية من السهم.',
+                      context.l10n.categoriesIntro,
                       style: LexiTypography.bodySm.copyWith(
                         color: LexiColors.brandWhite,
                       ),
@@ -235,8 +255,8 @@ class _CategoriesHeaderBlock extends StatelessWidget {
                         horizontal: 12,
                       ),
                     ),
-                    child: const Text(
-                      'الرئيسية',
+                    child: Text(
+                      context.l10n.homeTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -248,7 +268,7 @@ class _CategoriesHeaderBlock extends StatelessWidget {
         ),
         const SizedBox(height: LexiSpacing.lg),
         Text(
-          'الأقسام الرئيسية',
+          context.l10n.categoriesMain,
           style: LexiTypography.h3,
           textAlign: TextAlign.start,
         ),
@@ -292,7 +312,7 @@ class _AnimatedChildrenSection extends StatelessWidget {
                 border: Border.all(color: LexiColors.neutral200),
               ),
               child: Text(
-                'لا توجد أقسام فرعية متاحة حالياً.',
+                context.l10n.categoriesNoChildren,
                 style: LexiTypography.bodySm.copyWith(
                   color: LexiColors.neutral600,
                 ),
@@ -326,13 +346,9 @@ class _EmptyCategories extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.category,
-              size: 42,
-              color: LexiColors.neutral400,
-            ),
+            const Icon(Icons.category, size: 42, color: LexiColors.neutral400),
             const SizedBox(height: LexiSpacing.sm),
-            Text('لا توجد أقسام متاحة حالياً', style: LexiTypography.bodyLg),
+            Text(context.l10n.categoriesEmpty, style: LexiTypography.bodyLg),
           ],
         ),
       ),
@@ -346,7 +362,13 @@ class _CategoriesSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: const EdgeInsets.all(LexiSpacing.md),
+      padding: LexiLayout.scrollPadding(
+        context,
+        start: LexiSpacing.md,
+        top: LexiSpacing.md,
+        end: LexiSpacing.md,
+        bottom: LexiSpacing.md,
+      ),
       itemCount: 8,
       itemBuilder: (context, index) {
         return Container(
@@ -407,6 +429,3 @@ class _CategoriesSkeleton extends StatelessWidget {
     );
   }
 }
-
-
-

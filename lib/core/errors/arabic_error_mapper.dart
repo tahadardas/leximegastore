@@ -2,9 +2,11 @@ import 'package:dio/dio.dart';
 
 import '../network/dio_client.dart';
 import 'user_friendly_errors.dart';
+import '../../l10n/l10n_global.dart';
 
 abstract class ArabicErrorMapper {
-  static String map(Object error, {String fallback = 'حدث خطأ غير متوقع.'}) {
+  static String map(Object error, {String? fallback}) {
+    fallback ??= appL10n.errorUnexpected;
     if (error is DioException) {
       return _mapDio(error, fallback: fallback);
     }
@@ -24,16 +26,16 @@ abstract class ArabicErrorMapper {
     }
 
     if (code == 401 || code == 403) {
-      return 'يلزم تسجيل الدخول للمتابعة.';
+      return appL10n.errorLoginRequired;
     }
     if (code == 404) {
-      return 'العنصر المطلوب غير موجود.';
+      return appL10n.errorItemNotFound;
     }
     if (code == 422) {
-      return 'البيانات المدخلة غير صالحة.';
+      return appL10n.errorInvalidData;
     }
     if (code >= 500) {
-      return 'الخدمة غير متاحة حالياً. حاول لاحقاً.';
+      return appL10n.errorServiceUnavailable;
     }
     if (error.type == DioExceptionType.connectionError ||
         error.type == DioExceptionType.connectionTimeout ||
@@ -71,6 +73,3 @@ abstract class ArabicErrorMapper {
     return !blocked.any(lower.contains);
   }
 }
-
-
-

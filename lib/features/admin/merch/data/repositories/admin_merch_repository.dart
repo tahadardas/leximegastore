@@ -55,12 +55,26 @@ class AdminMerchRepository {
     required String type,
     int? termId,
     bool isActive = true,
+    String subtitleAr = '',
+    String layout = '',
+    bool showViewAll = false,
+    String viewAllUrl = '',
+    String icon = '',
+    String backgroundColor = '',
+    String accentColor = '',
   }) {
     return _remote.createHomeSection(
       titleAr: titleAr,
       type: type,
       termId: termId,
       isActive: isActive,
+      subtitleAr: subtitleAr,
+      layout: layout,
+      showViewAll: showViewAll,
+      viewAllUrl: viewAllUrl,
+      icon: icon,
+      backgroundColor: backgroundColor,
+      accentColor: accentColor,
     );
   }
 
@@ -71,6 +85,13 @@ class AdminMerchRepository {
     int? termId,
     bool? isActive,
     int? sortOrder,
+    String? subtitleAr,
+    String? layout,
+    bool? showViewAll,
+    String? viewAllUrl,
+    String? icon,
+    String? backgroundColor,
+    String? accentColor,
   }) {
     return _remote.updateHomeSection(
       id,
@@ -79,6 +100,13 @@ class AdminMerchRepository {
       termId: termId,
       isActive: isActive,
       sortOrder: sortOrder,
+      subtitleAr: subtitleAr,
+      layout: layout,
+      showViewAll: showViewAll,
+      viewAllUrl: viewAllUrl,
+      icon: icon,
+      backgroundColor: backgroundColor,
+      accentColor: accentColor,
     );
   }
 
@@ -133,6 +161,3 @@ class AdminMerchRepository {
     return _remote.updateReviewStatus(id: id, status: status);
   }
 }
-
-
-

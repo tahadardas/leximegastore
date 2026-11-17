@@ -11,35 +11,34 @@ final homeAdBannersControllerProvider =
     );
 
 class HomeAdBannersController extends AsyncNotifier<List<HomeAdBannerEntity>> {
-  static const Duration _minimumLoadingDuration = Duration(milliseconds: 450);
-
   @override
   FutureOr<List<HomeAdBannerEntity>> build() async {
-    return _fetchWithMinimumDelay();
+    return _fetch(preferCache: true);
   }
 
-  Future<List<HomeAdBannerEntity>> _fetch() {
-    return ref.read(homeSectionsRepositoryProvider).getAdBanners();
-  }
-
-  Future<List<HomeAdBannerEntity>> _fetchWithMinimumDelay() async {
-    final startedAt = DateTime.now();
-    try {
-      return await _fetch();
-    } finally {
-      final elapsed = DateTime.now().difference(startedAt);
-      final remaining = _minimumLoadingDuration - elapsed;
-      if (remaining > Duration.zero) {
-        await Future<void>.delayed(remaining);
-      }
-    }
+  Future<List<HomeAdBannerEntity>> _fetch({bool preferCache = true}) {
+    return ref
+        .read(homeSectionsRepositoryProvider)
+        .getAdBanners(preferCache: preferCache);
   }
 
   Future<void> refresh() async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(_fetchWithMinimumDelay);
+    state = await AsyncValue.guard(() => _fetch(preferCache: false));
+  }
+
+  Future<void> refreshSilently({bool forceRefresh = false}) async {
+    final previous = state.valueOrNull;
+    final result = await AsyncValue.guard(
+      () => _fetch(preferCache: !forceRefresh),
+    );
+    final value = result.valueOrNull;
+    if (value != null) {
+      state = AsyncData(value);
+      return;
+    }
+    if (previous == null) {
+      state = result;
+    }
   }
 }
-
-
-

@@ -1,8 +1,8 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:logger/logger.dart';
+
+import 'cache_value_normalizer.dart';
 
 final cacheStoreProvider = Provider<CacheStore>((ref) {
   return CacheStore.instance;
@@ -62,7 +62,7 @@ class CacheStore {
   }) async {
     await init();
     final entry = <String, dynamic>{
-      'data': _jsonSafe(data),
+      'data': CacheValueNormalizer.normalizeMap(data),
       'saved_at': savedAt.toIso8601String(),
       'version': version,
       'source': source,
@@ -83,12 +83,7 @@ class CacheStore {
     Map<String, dynamic> data,
     DateTime savedAt,
   ) async {
-    await saveJsonWithMeta(
-      key,
-      data,
-      savedAt: savedAt,
-      source: 'server',
-    );
+    await saveJsonWithMeta(key, data, savedAt: savedAt, source: 'server');
   }
 
   /// Read with full metadata extraction.
@@ -179,7 +174,9 @@ class CacheStore {
       return;
     }
     await _box!.deleteAll(keys);
-    _logger.d('[CacheStore] Deleted ${keys.length} keys with prefix=$normalizedPrefix');
+    _logger.d(
+      '[CacheStore] Deleted ${keys.length} keys with prefix=$normalizedPrefix',
+    );
   }
 
   Future<void> clear() async {
@@ -187,11 +184,4 @@ class CacheStore {
     await _box!.clear();
     _logger.d('[CacheStore] Cleared all cache');
   }
-
-  Map<String, dynamic> _jsonSafe(Map<String, dynamic> data) {
-    return jsonDecode(jsonEncode(data)) as Map<String, dynamic>;
-  }
 }
-
-
-

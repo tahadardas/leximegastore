@@ -204,6 +204,3 @@ class TicketDetails {
     );
   }
 }
-
-
-

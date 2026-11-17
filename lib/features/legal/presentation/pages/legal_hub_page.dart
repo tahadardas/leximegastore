@@ -7,6 +7,7 @@ import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_app_bar.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_card.dart';
+import '../../../../l10n/l10n.dart';
 
 class LegalHubPage extends StatelessWidget {
   const LegalHubPage({super.key});
@@ -15,12 +16,12 @@ class LegalHubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: LexiColors.neutral50,
-      appBar: const LexiAppBar(title: 'الشروط والخصوصية'),
+      appBar: LexiAppBar(title: context.l10n.legalHubTitle),
       body: ListView(
         padding: const EdgeInsets.all(LexiSpacing.s16),
         children: [
           Text(
-            'يمكنك مراجعة شروط استخدام التطبيق وسياسة الخصوصية في أي وقت.',
+            context.l10n.legalHubIntro,
             style: LexiTypography.bodyLg.copyWith(
               color: LexiColors.textSecondary,
             ),
@@ -32,15 +33,15 @@ class LegalHubPage extends StatelessWidget {
               children: [
                 _LegalTile(
                   icon: Icons.security,
-                  title: 'سياسة الخصوصية',
-                  subtitle: 'ما البيانات التي نجمعها ولماذا وكيف نحميها',
+                  title: context.l10n.legalPrivacyPolicy,
+                  subtitle: context.l10n.legalPrivacySubtitle,
                   onTap: () => context.push(AppRoutePaths.privacyPolicy),
                 ),
                 const Divider(height: 1, color: LexiColors.neutral200),
                 _LegalTile(
                   icon: Icons.description,
-                  title: 'شروط الاستخدام',
-                  subtitle: 'قواعد استخدام التطبيق والطلبات والدفع والتوصيل',
+                  title: context.l10n.legalTermsOfUse,
+                  subtitle: context.l10n.legalTermsSubtitle,
                   onTap: () => context.push(AppRoutePaths.termsOfUse),
                 ),
               ],
@@ -80,6 +81,3 @@ class _LegalTile extends StatelessWidget {
     );
   }
 }
-
-
-

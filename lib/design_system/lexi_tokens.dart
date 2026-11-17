@@ -150,9 +150,6 @@ class LexiIconSizes {
 }
 
 class LexiTouchTargets {
-  static const double min = 44.0;
-  static const double comfortable = 48.0;
+  static const double min = 48.0;
+  static const double comfortable = 52.0;
 }
-
-
-

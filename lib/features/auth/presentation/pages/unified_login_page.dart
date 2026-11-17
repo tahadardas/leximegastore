@@ -120,10 +120,7 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                                 backgroundColor: LexiColors.brandBlack,
                                 foregroundColor: LexiColors.brandWhite,
                               ),
-                              icon: const Icon(
-                                Icons.fingerprint,
-                                size: 18,
-                              ),
+                              icon: const Icon(Icons.fingerprint, size: 18),
                               label: Text(l10n.loginBiometric),
                             ),
                           ),
@@ -194,9 +191,13 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                           child: TextButton(
                             onPressed: () => context.go('/forgot-password'),
                             style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize: const Size(0, 0),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              minimumSize: const Size(
+                                LexiTouchTargets.min,
+                                LexiTouchTargets.min,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: LexiSpacing.s8,
+                              ),
                             ),
                             child: Text(
                               l10n.loginForgotPassword,
@@ -372,6 +373,3 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
     }
   }
 }
-
-
-

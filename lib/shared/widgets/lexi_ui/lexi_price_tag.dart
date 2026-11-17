@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/utils/currency_formatter.dart';
-import '../../../../design_system/lexi_typography.dart';
+import 'package:lexi_mega_store/core/utils/currency_formatter.dart';
+import 'package:lexi_mega_store/design_system/lexi_typography.dart';
 
 class LexiPriceTag extends StatelessWidget {
   final double price;
@@ -47,6 +47,3 @@ class LexiPriceTag extends StatelessWidget {
     );
   }
 }
-
-
-

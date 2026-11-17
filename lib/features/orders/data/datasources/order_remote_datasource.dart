@@ -268,22 +268,11 @@ class OrderRemoteDatasourceImpl implements OrderRemoteDatasource {
         return buildDocument(bytes);
       }
 
-      try {
-        final html = TextNormalizer.normalize(
-          utf8.decode(bytes, allowMalformed: true),
-        );
-        if (html.trim().isNotEmpty) {
-          return buildDocument(html);
-        }
-      } catch (_) {
-        try {
-          final html = TextNormalizer.normalize(latin1.decode(bytes));
-          if (html.trim().isNotEmpty) {
-            return buildDocument(html);
-          }
-        } catch (_) {
-          // ignore and fallback
-        }
+      final html = TextNormalizer.normalize(
+        utf8.decode(bytes, allowMalformed: true),
+      );
+      if (html.trim().isNotEmpty) {
+        return buildDocument(html);
       }
 
       return buildDocument(invoiceUrl);
@@ -456,6 +445,3 @@ class OrderRemoteDatasourceImpl implements OrderRemoteDatasource {
     return const [];
   }
 }
-
-
-

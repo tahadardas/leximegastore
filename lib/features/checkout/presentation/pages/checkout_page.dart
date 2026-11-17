@@ -557,7 +557,10 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
     if (_step == 1) {
       if (cityId == null || cityId.trim().isEmpty) {
-        await LexiAlert.error(context, text: 'اختر مدينة الشحن أولاً.');
+        await LexiAlert.error(
+          context,
+          text: context.l10n.checkoutSelectCityFirst,
+        );
         return;
       }
       _setStep(2);
@@ -575,7 +578,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
     final parsedCityId = int.tryParse(cityId ?? '');
     if (parsedCityId == null || parsedCityId <= 0) {
-      await LexiAlert.error(context, text: 'معرّف مدينة الشحن غير صالح.');
+      await LexiAlert.error(context, text: context.l10n.checkoutInvalidCityId);
       return;
     }
 
@@ -722,13 +725,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'تم تحديد موقع التوصيل. يمكنك تعديل حقول العنوان يدويًا.',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.checkoutLocationSet)));
     } on LocationAddressException catch (error) {
       if (!context.mounted) {
         return;
@@ -740,7 +739,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
       }
       final message = error is AppFailure
           ? error.message
-          : 'تعذر تحديد موقعك الحالي. يرجى إدخال العنوان يدويًا.';
+          : context.l10n.checkoutLocationFailed;
       await LexiAlert.error(context, text: message);
     } finally {
       if (mounted) {
@@ -753,29 +752,26 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     BuildContext context,
     LocationAddressException error,
   ) async {
-    String title = 'الموقع غير متاح';
+    String title = context.l10n.checkoutLocationUnavailable;
     String message = error.message;
     String? actionLabel;
     Future<void> Function()? onAction;
 
     if (error.errorCode == LocationAddressErrorCode.permissionDeniedForever) {
-      title = 'صلاحية الموقع محظورة';
-      message =
-          'تم رفض صلاحية الموقع بشكل دائم. يمكنك المتابعة يدويًا أو فتح الإعدادات.';
-      actionLabel = 'فتح الإعدادات';
+      title = context.l10n.checkoutLocationBlockedTitle;
+      message = context.l10n.checkoutLocationBlockedBody;
+      actionLabel = context.l10n.checkoutOpenSettings;
       onAction = LocationAddressService.openAppSettings;
     } else if (error.errorCode ==
         LocationAddressErrorCode.locationServicesDisabled) {
-      title = 'خدمات الموقع متوقفة';
-      message =
-          'يرجى تفعيل خدمات الموقع لاستخدام تحديد العنوان عبر GPS. ويمكنك إدخال العنوان يدويًا.';
-      actionLabel = 'تفعيل GPS';
+      title = context.l10n.checkoutLocationServicesOffTitle;
+      message = context.l10n.checkoutLocationServicesOffBody;
+      actionLabel = context.l10n.checkoutEnableGps;
       onAction = LocationAddressService.openLocationSettings;
     } else if (error.errorCode == LocationAddressErrorCode.permissionDenied) {
-      title = 'تم رفض صلاحية الموقع';
-      message =
-          'نستخدم موقعك لتسريع التوصيل. يمكنك منح الصلاحية أو متابعة إدخال العنوان يدويًا.';
-      actionLabel = 'فتح الإعدادات';
+      title = context.l10n.checkoutLocationDeniedTitle;
+      message = context.l10n.checkoutLocationDeniedBody;
+      actionLabel = context.l10n.checkoutOpenSettings;
       onAction = LocationAddressService.openAppSettings;
     }
 
@@ -791,7 +787,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('إغلاق'),
+              child: Text(context.l10n.commonClose),
             ),
             if (dialogActionLabel != null && dialogAction != null)
               TextButton(
@@ -827,7 +823,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
   String? _requiredValidator(String? value) {
     if ((value ?? '').trim().isEmpty) {
-      return 'هذا الحقل مطلوب';
+      return context.l10n.commonFieldRequired;
     }
     return null;
   }
@@ -942,7 +938,7 @@ class _CartReviewStep extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('1) مراجعة السلة', style: LexiTypography.h3),
+        Text(context.l10n.checkoutStepReviewCart, style: LexiTypography.h3),
         const SizedBox(height: LexiSpacing.md),
         ...cart.items.map(
           (item) => Padding(
@@ -975,7 +971,7 @@ class _CartReviewStep extends ConsumerWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        Text('الكمية: ${item.qty}'),
+                        Text(context.l10n.checkoutQuantity(item.qty)),
                       ],
                     ),
                   ),
@@ -987,7 +983,9 @@ class _CartReviewStep extends ConsumerWidget {
         ),
         const SizedBox(height: LexiSpacing.sm),
         Text(
-          'المجموع الفرعي: ${CurrencyFormatter.formatAmount(cart.subtotal)}',
+          context.l10n.checkoutSubtotalLine(
+            CurrencyFormatter.formatAmount(cart.subtotal),
+          ),
           style: LexiTypography.labelLg,
         ),
       ],
@@ -1014,18 +1012,18 @@ class _CityStep extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('2) اختيار المدينة', style: LexiTypography.h3),
+        Text(context.l10n.checkoutStepCity, style: LexiTypography.h3),
         const SizedBox(height: LexiSpacing.md),
         citiesAsync.when(
           loading: () => const LinearProgressIndicator(),
           error: (_, _) => _ErrorView(
-            message: 'تعذر تحميل المدن.',
-            actionLabel: 'إعادة المحاولة',
+            message: context.l10n.checkoutCitiesError,
+            actionLabel: context.l10n.commonRetry,
             onRetry: () => ref.refresh(citiesProvider),
           ),
           data: (cities) {
             if (cities.isEmpty) {
-              return const Text('لا توجد مدن متاحة حالياً.');
+              return Text(context.l10n.checkoutNoCities);
             }
             final selectedById = selectedCity == null
                 ? null
@@ -1039,8 +1037,8 @@ class _CityStep extends ConsumerWidget {
             }
             return DropdownButtonFormField<City>(
               initialValue: selectedById,
-              decoration: const InputDecoration(
-                labelText: 'مدينة الشحن',
+              decoration: InputDecoration(
+                labelText: context.l10n.checkoutShippingCity,
                 border: OutlineInputBorder(),
               ),
               items: cities
@@ -1060,7 +1058,10 @@ class _CityStep extends ConsumerWidget {
         const SizedBox(height: LexiSpacing.md),
         Row(
           children: [
-            Text('تكلفة الشحن: ', style: LexiTypography.bodyMd),
+            Text(
+              context.l10n.checkoutShippingCostLabel,
+              style: LexiTypography.bodyMd,
+            ),
             if (isLoadingCost)
               const SizedBox(
                 width: 18,
@@ -1102,17 +1103,20 @@ class _CustomerInfoStep extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('3) بيانات المستلم', style: LexiTypography.h3),
+          Text(context.l10n.checkoutStepRecipient, style: LexiTypography.h3),
           const SizedBox(height: LexiSpacing.md),
           LexiCard(
             color: LexiColors.neutral100,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('موقع التوصيل', style: LexiTypography.labelLg),
+                Text(
+                  context.l10n.checkoutDeliveryLocation,
+                  style: LexiTypography.labelLg,
+                ),
                 const SizedBox(height: LexiSpacing.xs),
                 Text(
-                  'نستخدم موقعك لتسريع عملية التوصيل.',
+                  context.l10n.checkoutLocationHint,
                   style: LexiTypography.bodySm.copyWith(
                     color: LexiColors.neutral600,
                   ),
@@ -1148,7 +1152,7 @@ class _CustomerInfoStep extends StatelessWidget {
                         if (hasGpsCoordinates) ...[
                           const SizedBox(height: 4),
                           Text(
-                            'إحداثيات GPS: ${parent._deliveryLat!.toStringAsFixed(6)}, ${parent._deliveryLng!.toStringAsFixed(6)}${parent._deliveryAccuracy == null ? '' : ' • ±${parent._deliveryAccuracy!.toStringAsFixed(0)}m'}',
+                            '${context.l10n.checkoutGpsCoordinates}: ${parent._deliveryLat!.toStringAsFixed(6)}, ${parent._deliveryLng!.toStringAsFixed(6)}${parent._deliveryAccuracy == null ? '' : ' • ±${parent._deliveryAccuracy!.toStringAsFixed(0)}m'}',
                             style: LexiTypography.bodySm.copyWith(
                               color: LexiColors.neutral500,
                             ),
@@ -1164,7 +1168,7 @@ class _CustomerInfoStep extends StatelessWidget {
           const SizedBox(height: LexiSpacing.md),
           _InputField(
             controller: parent._firstName,
-            label: 'الاسم الأول',
+            label: context.l10n.checkoutFirstName,
             focusNode: parent._firstNameFocus,
             textInputAction: TextInputAction.next,
             onFieldSubmitted: (_) =>
@@ -1175,7 +1179,7 @@ class _CustomerInfoStep extends StatelessWidget {
           const SizedBox(height: LexiSpacing.sm),
           _InputField(
             controller: parent._lastName,
-            label: 'الاسم الثاني',
+            label: context.l10n.checkoutLastName,
             focusNode: parent._lastNameFocus,
             textInputAction: TextInputAction.next,
             onFieldSubmitted: (_) =>
@@ -1186,7 +1190,7 @@ class _CustomerInfoStep extends StatelessWidget {
           const SizedBox(height: LexiSpacing.sm),
           _InputField(
             controller: parent._phone,
-            label: 'رقم الهاتف',
+            label: context.l10n.checkoutPhone,
             focusNode: parent._phoneFocus,
             textInputAction: TextInputAction.next,
             onFieldSubmitted: (_) =>
@@ -1196,10 +1200,10 @@ class _CustomerInfoStep extends StatelessWidget {
             validator: (value) {
               final text = (value ?? '').trim();
               if (text.isEmpty) {
-                return 'رقم الهاتف مطلوب';
+                return context.l10n.checkoutPhoneRequired;
               }
               if (text.length < 9) {
-                return 'أدخل رقم هاتف صحيح';
+                return context.l10n.checkoutPhoneInvalid;
               }
               return null;
             },
@@ -1207,7 +1211,7 @@ class _CustomerInfoStep extends StatelessWidget {
           const SizedBox(height: LexiSpacing.sm),
           _InputField(
             controller: parent._street,
-            label: 'الشارع',
+            label: context.l10n.checkoutStreet,
             focusNode: parent._streetFocus,
             textInputAction: TextInputAction.next,
             onFieldSubmitted: (_) =>
@@ -1218,7 +1222,7 @@ class _CustomerInfoStep extends StatelessWidget {
           const SizedBox(height: LexiSpacing.sm),
           _InputField(
             controller: parent._addressDetails,
-            label: 'تفاصيل العنوان (اختياري)',
+            label: context.l10n.checkoutAddressDetails,
             focusNode: parent._addressDetailsFocus,
             textInputAction: TextInputAction.next,
             onFieldSubmitted: (_) => parent._focusChain.focusNext(
@@ -1231,7 +1235,7 @@ class _CustomerInfoStep extends StatelessWidget {
           const SizedBox(height: LexiSpacing.sm),
           _InputField(
             controller: parent._deliveryArea,
-            label: 'الحي / المنطقة (اختياري)',
+            label: context.l10n.checkoutDistrict,
             focusNode: parent._deliveryAreaFocus,
             textInputAction: TextInputAction.next,
             onFieldSubmitted: (_) => parent._focusChain.focusNext(
@@ -1242,7 +1246,7 @@ class _CustomerInfoStep extends StatelessWidget {
           const SizedBox(height: LexiSpacing.sm),
           _InputField(
             controller: parent._deliveryBuilding,
-            label: 'المبنى / علامة مميزة (اختياري)',
+            label: context.l10n.checkoutBuilding,
             focusNode: parent._deliveryBuildingFocus,
             textInputAction: TextInputAction.next,
             onFieldSubmitted: (_) => parent._focusChain.focusNext(
@@ -1253,7 +1257,7 @@ class _CustomerInfoStep extends StatelessWidget {
           const SizedBox(height: LexiSpacing.sm),
           _InputField(
             controller: parent._deliveryPostalCode,
-            label: 'الرمز البريدي (اختياري)',
+            label: context.l10n.checkoutPostalCode,
             focusNode: parent._deliveryPostalCodeFocus,
             textInputAction: TextInputAction.next,
             keyboardType: TextInputType.number,
@@ -1265,7 +1269,7 @@ class _CustomerInfoStep extends StatelessWidget {
           const SizedBox(height: LexiSpacing.sm),
           _InputField(
             controller: parent._note,
-            label: 'ملاحظات التوصيل (اختياري)',
+            label: context.l10n.checkoutDeliveryNotes,
             focusNode: parent._noteFocus,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => parent._focusChain.focusDone(
@@ -1300,17 +1304,17 @@ class _PaymentStep extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('4) طريقة الدفع', style: LexiTypography.h3),
+        Text(context.l10n.checkoutStepPayment, style: LexiTypography.h3),
         const SizedBox(height: LexiSpacing.md),
         _PaymentMethodCard(
-          label: 'الدفع عند الاستلام',
+          label: context.l10n.checkoutCod,
           icon: Icons.money,
           isSelected: state.selectedPaymentMethod == PaymentMethod.cod,
           onTap: () => controller.setPaymentMethod(PaymentMethod.cod),
         ),
         const SizedBox(height: LexiSpacing.sm),
         _PaymentMethodCard(
-          label: 'شام كاش',
+          label: context.l10n.checkoutShamCash,
           icon: Icons.qr_code,
           isSelected: state.selectedPaymentMethod == PaymentMethod.shamCash,
           onTap: () => controller.setPaymentMethod(PaymentMethod.shamCash),
@@ -1319,11 +1323,21 @@ class _PaymentStep extends ConsumerWidget {
         LexiCard(
           child: Column(
             children: [
-              _SummaryRow(label: 'المجموع الفرعي', value: subtotalText),
+              _SummaryRow(
+                label: context.l10n.commonSubtotal,
+                value: subtotalText,
+              ),
               const SizedBox(height: LexiSpacing.sm),
-              _SummaryRow(label: 'الشحن', value: shippingText),
+              _SummaryRow(
+                label: context.l10n.commonShipping,
+                value: shippingText,
+              ),
               const Divider(height: 24),
-              _SummaryRow(label: 'الإجمالي', value: totalText, isBold: true),
+              _SummaryRow(
+                label: context.l10n.commonTotal,
+                value: totalText,
+                isBold: true,
+              ),
             ],
           ),
         ),
@@ -1366,12 +1380,12 @@ class _SummaryRow extends StatelessWidget {
 class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
-  final String actionLabel;
+  final String? actionLabel;
 
   const _ErrorView({
     required this.message,
     required this.onRetry,
-    this.actionLabel = 'إعادة المحاولة',
+    this.actionLabel,
   });
 
   @override
@@ -1384,7 +1398,10 @@ class _ErrorView extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: LexiSpacing.md),
-            OutlinedButton(onPressed: onRetry, child: Text(actionLabel)),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: Text(actionLabel ?? context.l10n.commonRetry),
+            ),
           ],
         ),
       ),
@@ -1526,6 +1543,3 @@ class _PaymentMethodCard extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -13,36 +13,38 @@ import '../../../../design_system/lexi_tokens.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_app_bar.dart';
 import '../../data/repositories/order_repository_impl.dart';
 import '../../domain/entities/order_track.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../l10n/l10n.dart';
 
-const List<_OrderStepDefinition> _kOrderSteps = <_OrderStepDefinition>[
+final List<_OrderStepDefinition> _kOrderSteps = <_OrderStepDefinition>[
   _OrderStepDefinition(
     key: 'received',
-    title: 'تم الاستلام',
+    titleOf: (l10n) => l10n.trackReceived,
     icon: LexiIcons.package,
   ),
   _OrderStepDefinition(
     key: 'confirmed',
-    title: 'تم التأكيد',
+    titleOf: (l10n) => l10n.trackConfirmed,
     icon: LexiIcons.success,
   ),
   _OrderStepDefinition(
     key: 'preparing',
-    title: 'قيد التجهيز',
+    titleOf: (l10n) => l10n.trackPreparing,
     icon: Icons.inventory_2,
   ),
   _OrderStepDefinition(
     key: 'ready_to_ship',
-    title: 'جاهز للشحن',
+    titleOf: (l10n) => l10n.trackReadyToShip,
     icon: Icons.inventory,
   ),
   _OrderStepDefinition(
     key: 'out_for_delivery',
-    title: 'قيد التوصيل',
+    titleOf: (l10n) => l10n.trackOutForDelivery,
     icon: LexiIcons.delivery,
   ),
   _OrderStepDefinition(
     key: 'delivered',
-    title: 'تم التسليم',
+    titleOf: (l10n) => l10n.trackDelivered,
     icon: Icons.favorite_border,
   ),
 ];
@@ -85,7 +87,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
       }
       setState(() {
         _isLoading = false;
-        _error = 'يرجى إدخال رقم الطلب.';
+        _error = context.l10n.trackEnterOrderNumber;
       });
       return;
     }
@@ -156,8 +158,8 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
           behavior: SnackBarBehavior.floating,
           content: Text(
             decision == 'approved'
-                ? 'تم قبول طلبك وسيتم تجهيزه.'
-                : 'تم رفض الطلب. راجع تفاصيل الطلب أو تواصل مع الدعم.',
+                ? context.l10n.trackAccepted
+                : context.l10n.trackRejected,
           ),
         ),
       );
@@ -166,12 +168,12 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
   String _friendlyError(Object error) {
     final text = error.toString();
     if (text.contains('order_not_found')) {
-      return 'الطلب غير موجود.';
+      return context.l10n.trackNotFound;
     }
     if (text.contains('rate_limited') || text.contains('429')) {
-      return 'تم تجاوز عدد المحاولات. حاول لاحقاً.';
+      return context.l10n.trackTooManyAttempts;
     }
-    return 'تعذر تحديث حالة الطلب حالياً.';
+    return context.l10n.trackRefreshFailed;
   }
 
   @override
@@ -197,11 +199,11 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
       return Scaffold(
         backgroundColor: LexiColors.background,
         appBar: const LexiAppBar(title: 'حالة الطلب'),
-        body: const Center(child: Text('لا توجد بيانات للعرض.')),
+        body: Center(child: Text(context.l10n.trackNoData)),
       );
     }
 
-    final flow = _OrderFlowResolver.resolve(info);
+    final flow = _OrderFlowResolver.resolve(info, context.l10n);
 
     return Scaffold(
       backgroundColor: LexiColors.background,
@@ -209,7 +211,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
         title: 'حالة الطلب',
         actions: [
           IconButton(
-            tooltip: 'تحديث',
+            tooltip: context.l10n.commonRefresh,
             onPressed: _isRefreshing ? null : _refresh,
             icon: _isRefreshing
                 ? const SizedBox(
@@ -261,7 +263,10 @@ class _OrderHeaderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('الطلب #${info.orderNumber}', style: LexiTypography.h3),
+          Text(
+            context.l10n.trackOrderNumber(info.orderNumber),
+            style: LexiTypography.h3,
+          ),
           const SizedBox(height: LexiSpacing.s8),
           Wrap(
             spacing: 8,
@@ -278,7 +283,7 @@ class _OrderHeaderCard extends StatelessWidget {
                     : info.lastDecision.toLowerCase() == 'rejected'
                     ? LexiIcons.error
                     : LexiIcons.warning,
-                text: _decisionLabel(info.lastDecision),
+                text: _decisionLabel(context.l10n, info.lastDecision),
                 color: info.lastDecision.toLowerCase() == 'approved'
                     ? LexiColors.success
                     : info.lastDecision.toLowerCase() == 'rejected'
@@ -371,7 +376,7 @@ class _OrderProgressStepper extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('مراحل الطلب', style: LexiTypography.h3),
+          Text(context.l10n.trackStages, style: LexiTypography.h3),
           const SizedBox(height: LexiSpacing.md),
           ...List.generate(_kOrderSteps.length, (index) {
             final step = _kOrderSteps[index];
@@ -387,7 +392,7 @@ class _OrderProgressStepper extends StatelessWidget {
                 : _ProgressVisualState.future;
 
             return _OrderStepTile(
-              title: step.title,
+              title: step.titleOf(context.l10n),
               icon: step.icon,
               state: state,
               showConnector: !isLast || flow.outcome != null,
@@ -510,7 +515,7 @@ class _OrderStepTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(LexiRadius.full),
                     ),
                     child: Text(
-                      'جاري الآن',
+                      context.l10n.trackInProgressNow,
                       style: LexiTypography.caption.copyWith(
                         color: LexiColors.brandWhite,
                         fontWeight: FontWeight.w700,
@@ -614,11 +619,11 @@ class _TimelineSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('تفاصيل التحديثات', style: LexiTypography.h3),
+          Text(context.l10n.trackUpdateDetails, style: LexiTypography.h3),
           const SizedBox(height: LexiSpacing.s8),
           if (events.isEmpty)
             Text(
-              'لا توجد تحديثات بعد.',
+              context.l10n.trackNoUpdates,
               style: LexiTypography.bodyMd.copyWith(
                 color: LexiColors.textSecondary,
               ),
@@ -686,7 +691,7 @@ class _InboxSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('رسائل الطلب', style: LexiTypography.h3),
+          Text(context.l10n.trackMessages, style: LexiTypography.h3),
           const SizedBox(height: LexiSpacing.s8),
           ...items.map(
             (item) => Container(
@@ -741,11 +746,7 @@ class _OrderStatusError extends StatelessWidget {
             children: [
               const Padding(
                 padding: EdgeInsets.only(top: 2),
-                child: Icon(
-                  LexiIcons.error,
-                  size: 16,
-                  color: LexiColors.error,
-                ),
+                child: Icon(LexiIcons.error, size: 16, color: LexiColors.error),
               ),
               const SizedBox(width: LexiSpacing.s8),
               Expanded(
@@ -762,7 +763,7 @@ class _OrderStatusError extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => onRetry(),
                       icon: const Icon(LexiIcons.refresh, size: 14),
-                      label: const Text('إعادة المحاولة'),
+                      label: Text(context.l10n.commonRetry),
                     ),
                   ],
                 ),
@@ -801,12 +802,12 @@ class _OrderStatusSkeleton extends StatelessWidget {
 
 class _OrderStepDefinition {
   final String key;
-  final String title;
+  final String Function(AppLocalizations l10n) titleOf;
   final IconData icon;
 
   const _OrderStepDefinition({
     required this.key,
-    required this.title,
+    required this.titleOf,
     required this.icon,
   });
 }
@@ -842,7 +843,7 @@ class _ExceptionalOutcome {
 }
 
 abstract final class _OrderFlowResolver {
-  static _OrderFlowState resolve(OrderTrackInfo info) {
+  static _OrderFlowState resolve(OrderTrackInfo info, AppLocalizations l10n) {
     final status = _normalize(info.status);
     final timelineIndex = _timelineStepIndex(info.timeline);
     final statusIndex = _statusStepIndex(status);
@@ -852,7 +853,7 @@ abstract final class _OrderFlowResolver {
       math.max(statusIndex, decisionIndex),
     );
 
-    final outcome = _exceptional(info, status);
+    final outcome = _exceptional(info, status, l10n);
     return _OrderFlowState(
       currentIndex: reached.clamp(0, _kOrderSteps.length - 1),
       isExceptional: outcome != null,
@@ -860,10 +861,14 @@ abstract final class _OrderFlowResolver {
     );
   }
 
-  static _ExceptionalOutcome? _exceptional(OrderTrackInfo info, String status) {
+  static _ExceptionalOutcome? _exceptional(
+    OrderTrackInfo info,
+    String status,
+    AppLocalizations l10n,
+  ) {
     if (_containsAny(status, const ['cancel', 'rejected'])) {
       return _ExceptionalOutcome(
-        title: 'ملغي',
+        title: l10n.orderStatusCancelled,
         reason: _resolveReason(info),
         dateLabel: _resolveOutcomeDate(info, const ['cancel', 'rejected']),
         icon: Icons.block,
@@ -872,7 +877,7 @@ abstract final class _OrderFlowResolver {
     }
     if (_containsAny(status, const ['failed', 'delivery-failed'])) {
       return _ExceptionalOutcome(
-        title: 'فشل التوصيل',
+        title: l10n.trackDeliveryFailed,
         reason: _resolveReason(info),
         dateLabel: _resolveOutcomeDate(info, const ['failed', 'delivery']),
         icon: Icons.warning,
@@ -881,7 +886,7 @@ abstract final class _OrderFlowResolver {
     }
     if (_containsAny(status, const ['returned', 'refund', 'refunded'])) {
       return _ExceptionalOutcome(
-        title: 'مرتجع',
+        title: l10n.trackReturned,
         reason: _resolveReason(info),
         dateLabel: _resolveOutcomeDate(info, const [
           'return',
@@ -894,7 +899,7 @@ abstract final class _OrderFlowResolver {
     }
     if (info.lastDecision.toLowerCase() == 'rejected') {
       return _ExceptionalOutcome(
-        title: 'ملغي',
+        title: l10n.orderStatusCancelled,
         reason: _resolveReason(info),
         dateLabel: _resolveOutcomeDate(info, const ['reject']),
         icon: Icons.block,
@@ -924,8 +929,9 @@ abstract final class _OrderFlowResolver {
   static int _timelineStepIndex(List<OrderTrackEvent> events) {
     var maxIndex = 0;
     for (final event in events) {
-      final text = '${event.type} ${event.messageAr}'.toLowerCase();
-      maxIndex = math.max(maxIndex, _statusStepIndex(text));
+      // Only the structured event type counts; free-text messages could
+      // contain words like "delivered" and push the tracker forward.
+      maxIndex = math.max(maxIndex, _statusStepIndex(event.type));
     }
     return maxIndex;
   }
@@ -980,14 +986,14 @@ abstract final class _OrderFlowResolver {
   }
 }
 
-String _decisionLabel(String decision) {
+String _decisionLabel(AppLocalizations l10n, String decision) {
   switch (decision.toLowerCase()) {
     case 'approved':
-      return 'مقبول';
+      return l10n.trackAcceptedShort;
     case 'rejected':
-      return 'مرفوض';
+      return l10n.trackRejectedShort;
     default:
-      return 'بانتظار القرار';
+      return l10n.trackAwaitingDecision;
   }
 }
 
@@ -998,6 +1004,3 @@ String _formatDate(String raw) {
   }
   return DateFormat('yyyy/MM/dd HH:mm').format(date);
 }
-
-
-

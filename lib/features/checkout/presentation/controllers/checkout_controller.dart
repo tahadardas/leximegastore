@@ -183,7 +183,9 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
           if (cart.appliedCoupon != null) 'coupon': cart.appliedCoupon!.code,
         };
 
-        debugPrint('[Checkout] create-order request prepared');
+        if (kDebugMode) {
+          debugPrint('[Checkout] create-order request prepared');
+        }
 
         final response = await client.post(
           Endpoints.checkoutCreateOrder(),
@@ -206,13 +208,21 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
           throw const FormatException('لم يتم إنشاء الطلب.');
         }
 
-        // Track Purchase
-        ref
-            .read(aiTrackerProvider)
-            .purchase(int.tryParse(orderId) ?? 0, total: total);
+        // The order already exists on the server at this point. Nothing below
+        // may surface an error, otherwise the customer retries and creates a
+        // duplicate order.
+        try {
+          ref
+              .read(aiTrackerProvider)
+              .purchase(int.tryParse(orderId) ?? 0, total: total);
+        } catch (_) {}
 
-        await ref.read(cartControllerProvider.notifier).clearCart();
-        await ref.read(ordersRealtimeServiceProvider).notifyOrderMutation();
+        try {
+          await ref.read(cartControllerProvider.notifier).clearCart();
+        } catch (_) {}
+        try {
+          await ref.read(ordersRealtimeServiceProvider).notifyOrderMutation();
+        } catch (_) {}
 
         state = state.copyWith(isProcessing: false, error: null);
 
@@ -328,6 +338,3 @@ final checkoutControllerProvider =
     StateNotifierProvider<CheckoutNotifier, CheckoutState>((ref) {
       return CheckoutNotifier(ref);
     });
-
-
-

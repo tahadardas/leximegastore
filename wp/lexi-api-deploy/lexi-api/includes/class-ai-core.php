@@ -1117,7 +1117,4 @@ class Lexi_AI_Core
             'view_count' => (int) $view_count,
         ];
     }
-}
-
-// Initialize
-Lexi_AI_Core::instance();
+}

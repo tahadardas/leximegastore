@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-
 import '../../design_system/lexi_motion.dart';
 import '../../design_system/lexi_tokens.dart';
+import '../../l10n/l10n.dart';
+
+enum AddToCartCounterMode { replaceButton, externalFullWidth }
 
 /// A button that shows a cart icon when the item is not in the cart,
-/// and transforms into a quantity counter (+/−) when the item is added.
+/// and transforms into a quantity counter (+/-) when the item is added.
 class AddToCartButton extends StatefulWidget {
   /// Current quantity of this product in the cart. 0 = not in cart.
   final int qty;
@@ -22,7 +24,7 @@ class AddToCartButton extends StatefulWidget {
   /// Called when the user taps the `+` button (qty > 0).
   final VoidCallback? onIncrement;
 
-  /// Called when the user taps the `−` button (qty > 0).
+  /// Called when the user taps the `-` button (qty > 0).
   final VoidCallback? onDecrement;
 
   /// Size of the circle button when in "add" mode.
@@ -31,6 +33,22 @@ class AddToCartButton extends StatefulWidget {
   /// Icon size inside the circle.
   final double iconSize;
 
+  /// Optional custom background color for the legacy add/counter surfaces.
+  final Color? backgroundColor;
+
+  /// Optional custom foreground/icon color.
+  final Color? foregroundColor;
+
+  /// Optional custom border color.
+  final Color? borderColor;
+
+  /// Optional custom border radius.
+  final BorderRadius? borderRadius;
+
+  final AddToCartCounterMode counterMode;
+  final Color? idleBackgroundColor;
+  final Color? activeBackgroundColor;
+
   const AddToCartButton({
     super.key,
     required this.qty,
@@ -38,9 +56,19 @@ class AddToCartButton extends StatefulWidget {
     this.onAdd,
     this.onIncrement,
     this.onDecrement,
-    this.size = 38,
-    this.iconSize = 14,
+    this.size = LexiTouchTargets.min,
+    this.iconSize = 20,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.borderColor,
+    this.borderRadius,
+    this.counterMode = AddToCartCounterMode.replaceButton,
+    this.idleBackgroundColor,
+    this.activeBackgroundColor,
+    this.requiresOptionSelection = false,
   });
+
+  final bool requiresOptionSelection;
 
   @override
   State<AddToCartButton> createState() => _AddToCartButtonState();
@@ -51,7 +79,11 @@ class _AddToCartButtonState extends State<AddToCartButton>
   bool _busy = false;
 
   Future<void> _handleAdd() async {
-    if (!widget.canAdd || widget.onAdd == null || _busy) return;
+    if (widget.qty > 0 &&
+        widget.counterMode == AddToCartCounterMode.externalFullWidth) {
+      return;
+    }
+    if (widget.onAdd == null || _busy) return;
     _busy = true;
     HapticFeedback.mediumImpact();
     try {
@@ -73,27 +105,133 @@ class _AddToCartButtonState extends State<AddToCartButton>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.requiresOptionSelection) {
+      return _buildOptionsButton();
+    }
+
+    if (widget.counterMode == AddToCartCounterMode.externalFullWidth) {
+      return _buildExternalCartButton(isActive: widget.qty > 0);
+    }
+
     if (widget.qty <= 0) {
       return _buildAddButton();
     }
     return _buildCounter();
   }
 
-  Widget _buildAddButton() {
-    final isEnabled = widget.canAdd && widget.onAdd != null;
+  Widget _buildOptionsButton() {
+    final r = widget.borderRadius ?? BorderRadius.circular(widget.size / 2);
+    final isCircular = r == BorderRadius.circular(widget.size / 2);
+
     return Tooltip(
-      message: 'إضافة إلى السلة',
+      message: context.l10n.addToCartSelectOptions,
       child: Material(
         color: Colors.transparent,
-        shape: const CircleBorder(),
+        shape: isCircular
+            ? const CircleBorder()
+            : RoundedRectangleBorder(borderRadius: r),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          customBorder: const CircleBorder(),
+          customBorder: isCircular
+              ? const CircleBorder()
+              : RoundedRectangleBorder(borderRadius: r),
+          onTap: _handleAdd,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: isCircular ? null : r,
+              shape: isCircular ? BoxShape.circle : BoxShape.rectangle,
+              color: LexiColors.neutral200,
+              border: Border.all(color: LexiColors.neutral300),
+              boxShadow: LexiShadows.sm,
+            ),
+            width: widget.size,
+            height: widget.size,
+            child: Center(
+              child: Icon(
+                Icons.tune_rounded,
+                size: widget.iconSize,
+                color: LexiColors.brandBlack,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExternalCartButton({required bool isActive}) {
+    final isEnabled = widget.canAdd && widget.onAdd != null;
+    final background = !isEnabled
+        ? LexiColors.neutral200
+        : isActive
+        ? (widget.activeBackgroundColor ?? LexiColors.neutral200)
+        : (widget.idleBackgroundColor ?? LexiColors.brandPrimary);
+    final border = isActive
+        ? LexiColors.neutral300
+        : (widget.borderColor ?? background);
+    final radius = widget.borderRadius ?? BorderRadius.circular(14);
+
+    return Tooltip(
+      message: isActive ? context.l10n.addToCartInCart : context.l10n.addToCart,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: isEnabled && !isActive ? _handleAdd : null,
+          child: Ink(
+            width: double.infinity,
+            height: widget.size,
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: radius,
+              border: Border.all(color: border),
+            ),
+            child: Center(
+              child: Icon(
+                Icons.add_shopping_cart_rounded,
+                size: widget.iconSize,
+                color: widget.foregroundColor ?? LexiColors.brandBlack,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAddButton() {
+    final isEnabled = widget.canAdd && widget.onAdd != null;
+    final bg =
+        widget.backgroundColor ??
+        (isEnabled ? LexiColors.primaryYellow : LexiColors.gray300);
+    final fg =
+        widget.foregroundColor ??
+        (isEnabled ? LexiColors.darkBlack : LexiColors.gray500);
+    final border = widget.borderColor ?? bg;
+    final r = widget.borderRadius ?? BorderRadius.circular(widget.size / 2);
+    final isCircular = r == BorderRadius.circular(widget.size / 2);
+
+    return Tooltip(
+      message: context.l10n.addToCart,
+      child: Material(
+        color: Colors.transparent,
+        shape: isCircular
+            ? const CircleBorder()
+            : RoundedRectangleBorder(borderRadius: r),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: isCircular
+              ? const CircleBorder()
+              : RoundedRectangleBorder(borderRadius: r),
           onTap: isEnabled ? _handleAdd : null,
           child: Ink(
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isEnabled ? LexiColors.primaryYellow : LexiColors.gray300,
+              borderRadius: isCircular ? null : r,
+              shape: isCircular ? BoxShape.circle : BoxShape.rectangle,
+              color: bg,
+              border: Border.all(color: border),
               boxShadow: LexiShadows.cta,
             ),
             width: widget.size,
@@ -102,7 +240,7 @@ class _AddToCartButtonState extends State<AddToCartButton>
               child: Icon(
                 Icons.shopping_cart,
                 size: widget.iconSize,
-                color: isEnabled ? LexiColors.darkBlack : LexiColors.gray500,
+                color: fg,
               ),
             ),
           ),
@@ -112,8 +250,12 @@ class _AddToCartButtonState extends State<AddToCartButton>
   }
 
   Widget _buildCounter() {
-    final counterHeight = widget.size.clamp(32.0, 38.0);
-    final btnSize = (counterHeight - 4).clamp(26.0, 32.0);
+    final counterHeight = widget.size;
+    final btnSize = counterHeight <= 40 ? 28.0 : counterHeight;
+    final qtyMinWidth = counterHeight <= 40 ? 20.0 : 24.0;
+    final bg = widget.backgroundColor ?? LexiColors.primaryYellow;
+    final fg = widget.foregroundColor ?? LexiColors.darkBlack;
+    final r = widget.borderRadius ?? BorderRadius.circular(counterHeight / 2);
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 140),
@@ -122,14 +264,13 @@ class _AddToCartButtonState extends State<AddToCartButton>
         key: const ValueKey('cart_counter'),
         height: counterHeight,
         decoration: BoxDecoration(
-          color: LexiColors.primaryYellow,
-          borderRadius: BorderRadius.circular(counterHeight / 2),
+          color: bg,
+          borderRadius: r,
           boxShadow: LexiShadows.cta,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Minus button
             SizedBox(
               width: btnSize,
               height: counterHeight,
@@ -142,21 +283,16 @@ class _AddToCartButtonState extends State<AddToCartButton>
                   onTap: _handleDecrement,
                   child: Center(
                     child: Icon(
-                      widget.qty == 1
-                          ? Icons.delete_outline
-                          : Icons.remove,
+                      widget.qty == 1 ? Icons.delete_outline : Icons.remove,
                       size: 12,
-                      color: widget.qty == 1
-                          ? LexiColors.discountRed
-                          : LexiColors.darkBlack,
+                      color: widget.qty == 1 ? LexiColors.discountRed : fg,
                     ),
                   ),
                 ),
               ),
             ),
-            // Quantity
             Container(
-              constraints: const BoxConstraints(minWidth: 24),
+              constraints: BoxConstraints(minWidth: qtyMinWidth),
               alignment: Alignment.center,
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 110),
@@ -165,15 +301,14 @@ class _AddToCartButtonState extends State<AddToCartButton>
                 child: Text(
                   '${widget.qty}',
                   key: ValueKey<int>(widget.qty),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
-                    color: LexiColors.darkBlack,
+                    color: fg,
                   ),
                 ),
               ),
             ),
-            // Plus button
             SizedBox(
               width: btnSize,
               height: counterHeight,
@@ -184,13 +319,7 @@ class _AddToCartButtonState extends State<AddToCartButton>
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: _handleIncrement,
-                  child: const Center(
-                    child: Icon(
-                      Icons.add,
-                      size: 12,
-                      color: LexiColors.darkBlack,
-                    ),
-                  ),
+                  child: Center(child: Icon(Icons.add, size: 12, color: fg)),
                 ),
               ),
             ),
@@ -200,6 +329,3 @@ class _AddToCartButtonState extends State<AddToCartButton>
     );
   }
 }
-
-
-

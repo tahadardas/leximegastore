@@ -138,6 +138,3 @@ class AdminAuthController extends StateNotifier<AsyncValue<AdminUser?>> {
 
   bool get canAccessAdminPanel => isAdmin || isShopManager;
 }
-
-
-

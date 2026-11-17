@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'app_routes.dart';
 import 'app_lock_guard.dart';
+import 'route_access_policy.dart';
 import '../../design_system/lexi_motion.dart';
 import '../../core/auth/auth_session_controller.dart';
 import '../../core/deeplink/share_links.dart';
@@ -13,6 +14,7 @@ import '../../features/auth/presentation/pages/unified_login_page.dart';
 import '../../features/auth/presentation/pages/customer_register_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/home/presentation/pages/discovery_tab_products_page.dart';
 import '../../features/admin/presentation/pages/dashboard_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 
@@ -528,15 +530,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         name: AppRouteNames.products,
         path: AppRoutePaths.products,
-        pageBuilder: (context, state) => _fadeSlidePage(
-          state,
-          const ProductsListingPage(
-            title: 'جميع المنتجات',
-            filterType: ProductsListingFilterType.home,
-            initialSort: 'newest',
-          ),
-          fallbackRouteName: AppRouteNames.home,
-        ),
+        pageBuilder: (context, state) {
+          final title = (state.uri.queryParameters['title'] ?? '').trim();
+          final sort = (state.uri.queryParameters['sort'] ?? '').trim();
+          return _fadeSlidePage(
+            state,
+            ProductsListingPage(
+              title: title.isEmpty ? 'جميع المنتجات' : title,
+              filterType: ProductsListingFilterType.home,
+              initialSort: sort.isEmpty ? 'newest' : sort,
+            ),
+            fallbackRouteName: AppRouteNames.home,
+          );
+        },
       ),
       GoRoute(
         name: AppRouteNames.product,
@@ -625,6 +631,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        name: AppRouteNames.discoveryTabProducts,
+        path: AppRoutePaths.discoveryTabProductsTemplate,
+        pageBuilder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          final title =
+              (state.uri.queryParameters['title'] ?? '').trim().isEmpty
+              ? 'وصل حديثاً'
+              : state.uri.queryParameters['title']!;
+          final key = (state.uri.queryParameters['key'] ?? '').trim();
+          return _fadeSlidePage(
+            state,
+            DiscoveryTabProductsPage(tabId: id, title: title, tabKey: key),
+            fallbackRouteName: AppRouteNames.home,
+          );
+        },
+      ),
+      GoRoute(
         name: AppRouteNames.search,
         path: AppRoutePaths.search,
         pageBuilder: (context, state) {
@@ -707,7 +730,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutePaths.supportChatTemplate,
         pageBuilder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
-          final token = (state.uri.queryParameters['token'] ?? '').trim();
+          final token = (state.extra is String ? state.extra as String : '')
+              .trim();
           return _fadeSlidePage(
             state,
             SupportTicketChatPage(ticketId: id, token: token),
@@ -733,7 +757,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           }
 
           if (!ShareLinks.requiresAuthType(target.type)) {
-            return inAppPath;
+            // Keep query parameters (for example the title of a discovery tab).
+            final query = state.uri.queryParameters;
+            return query.isEmpty
+                ? inAppPath
+                : Uri(path: inAppPath, queryParameters: query).toString();
           }
 
           final authStatus = authSession.state.status;
@@ -942,13 +970,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isSplash = state.uri.path == AppRoutePaths.splash;
       final isHome = state.uri.path == AppRoutePaths.home;
       final isProfileRoot = state.uri.path == AppRoutePaths.profile;
-      final isAdminRoute = state.uri.path.startsWith('/admin');
+      final isAdminRoute = RouteAccessPolicy.requiresAdmin(state.uri.path);
       final isDeliveryRoute = state.uri.path.startsWith('/delivery');
       final isSecurityRoute = state.uri.path.startsWith('/security');
       final isShareEntry = state.uri.path.startsWith('/${ShareLinks.segment}/');
 
       if (authState.status == AuthSessionStatus.unknown) {
-        return isHome ||
+        return RouteAccessPolicy.canOpenWhileAuthInitializing(currentPath) ||
+                isHome ||
                 isProfileRoot ||
                 isLoggingIn ||
                 isRegistering ||
@@ -1004,6 +1033,3 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
   );
 });
-
-
-
