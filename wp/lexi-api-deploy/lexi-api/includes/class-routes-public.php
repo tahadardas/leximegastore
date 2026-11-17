@@ -562,12 +562,8 @@ class Lexi_Routes_Public
                     'rating' => (float) $product->get_average_rating(),
                     'reviews_count' => (int) $product->get_review_count(),
                     'in_stock' => (bool) $product->is_in_stock(),
-                    'date_on_sale_from' => $product->get_date_on_sale_from()
-                        ? (int) $product->get_date_on_sale_from()->getTimestamp()
-                        : null,
-                    'date_on_sale_to' => $product->get_date_on_sale_to()
-                        ? (int) $product->get_date_on_sale_to()->getTimestamp()
-                        : null,
+                    'date_on_sale_from' => Lexi_Merch::effective_sale_dates($product)['from'],
+                    'date_on_sale_to' => Lexi_Merch::effective_sale_dates($product)['to'],
                 );
 
                 $product_names[] = self::normalize_text($product->get_name());

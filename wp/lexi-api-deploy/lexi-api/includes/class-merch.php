@@ -1888,12 +1888,9 @@ class Lexi_Merch
         $regular_price = $flash_prices['regular_price'];
         $sale_price = $flash_prices['sale_price'];
         $flash_deal = self::get_flash_deal_meta($product);
-        $date_on_sale_from = (bool) $flash_deal['active'] && (int) $flash_deal['from_ts'] > 0
-            ? (int) $flash_deal['from_ts']
-            : ($product->get_date_on_sale_from() ? $product->get_date_on_sale_from()->getTimestamp() : null);
-        $date_on_sale_to = (bool) $flash_deal['active'] && (int) $flash_deal['to_ts'] > 0
-            ? (int) $flash_deal['to_ts']
-            : ($product->get_date_on_sale_to() ? $product->get_date_on_sale_to()->getTimestamp() : null);
+        $sale_dates = self::effective_sale_dates($product);
+        $date_on_sale_from = $sale_dates['from'];
+        $date_on_sale_to = $sale_dates['to'];
 
         // Derived status for quick offers
         $now_ts = time();
@@ -2097,12 +2094,9 @@ class Lexi_Merch
         $regular_price = $flash_prices['regular_price'];
         $sale_price = $flash_prices['sale_price'];
         $flash_deal = self::get_flash_deal_meta($product);
-        $date_on_sale_from = (bool) $flash_deal['active'] && (int) $flash_deal['from_ts'] > 0
-            ? (int) $flash_deal['from_ts']
-            : ($product->get_date_on_sale_from() ? $product->get_date_on_sale_from()->getTimestamp() : null);
-        $date_on_sale_to = (bool) $flash_deal['active'] && (int) $flash_deal['to_ts'] > 0
-            ? (int) $flash_deal['to_ts']
-            : ($product->get_date_on_sale_to() ? $product->get_date_on_sale_to()->getTimestamp() : null);
+        $sale_dates = self::effective_sale_dates($product);
+        $date_on_sale_from = $sale_dates['from'];
+        $date_on_sale_to = $sale_dates['to'];
 
         // Derived status for quick offers
         $now_ts = time();
@@ -3094,6 +3088,34 @@ class Lexi_Merch
     /**
      * @return array{active:bool,price:?float,from_ts:int,to_ts:int}
      */
+    /**
+     * Sale window the app should honour.
+     *
+     * A flash deal's window counts only while that deal is still running or
+     * upcoming. When the deal flag is stale (the deal ended but the product
+     * kept its sale price and meta), reporting the dead window made the app
+     * hide a discount the customer is still charged for. In that case fall
+     * back to the product's own WooCommerce sale dates.
+     *
+     * @return array{from:?int,to:?int}
+     */
+    public static function effective_sale_dates(WC_Product $product): array
+    {
+        $flash = self::get_flash_deal_meta($product);
+        $now_ts = time();
+        $flash_alive = (bool) $flash['active']
+            && !((int) $flash['to_ts'] > 0 && (int) $flash['to_ts'] <= $now_ts);
+
+        $from = $flash_alive && (int) $flash['from_ts'] > 0
+            ? (int) $flash['from_ts']
+            : ($product->get_date_on_sale_from() ? (int) $product->get_date_on_sale_from()->getTimestamp() : null);
+        $to = $flash_alive && (int) $flash['to_ts'] > 0
+            ? (int) $flash['to_ts']
+            : ($product->get_date_on_sale_to() ? (int) $product->get_date_on_sale_to()->getTimestamp() : null);
+
+        return array('from' => $from, 'to' => $to);
+    }
+
     private static function get_flash_deal_meta(WC_Product $product): array
     {
         $price = self::normalize_price_or_null($product->get_meta('_lexi_flash_deal_price', true));
