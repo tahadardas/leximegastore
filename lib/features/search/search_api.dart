@@ -880,6 +880,8 @@ class SearchSuggestionProduct {
   final double rating;
   final int reviewsCount;
   final bool inStock;
+  final DateTime? saleStart;
+  final DateTime? saleEnd;
 
   const SearchSuggestionProduct({
     required this.id,
@@ -892,6 +894,8 @@ class SearchSuggestionProduct {
     required this.rating,
     required this.reviewsCount,
     required this.inStock,
+    this.saleStart,
+    this.saleEnd,
   });
 
   factory SearchSuggestionProduct.fromJson(Map<String, dynamic> json) {
@@ -906,11 +910,35 @@ class SearchSuggestionProduct {
       rating: parseDouble(json['rating']),
       reviewsCount: parseInt(json['reviews_count']),
       inStock: parseBool(json['in_stock']),
+      saleStart: _epochSeconds(json['date_on_sale_from']),
+      saleEnd: _epochSeconds(json['date_on_sale_to']),
     );
   }
 
-  bool get hasDiscount =>
-      salePrice > 0 && regularPrice > 0 && salePrice < regularPrice;
+  static DateTime? _epochSeconds(dynamic raw) {
+    final seconds = parseInt(raw);
+    return seconds > 0
+        ? DateTime.fromMillisecondsSinceEpoch(seconds * 1000)
+        : null;
+  }
+
+  /// Same rule as ProductEntity.isSaleActive: a sale whose scheduled window
+  /// has ended (or not started yet) must not be shown as a discount.
+  bool get hasDiscount {
+    if (!(salePrice > 0 && regularPrice > 0 && salePrice < regularPrice)) {
+      return false;
+    }
+    final now = DateTime.now();
+    final start = saleStart;
+    if (start != null && start.isAfter(now)) {
+      return false;
+    }
+    final end = saleEnd;
+    if (end != null && !end.isAfter(now)) {
+      return false;
+    }
+    return true;
+  }
 }
 
 class SearchSuggestionCategory {
