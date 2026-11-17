@@ -105,8 +105,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
         LexiAlert.info(
           context,
           title: context.l10n.shamNoticeTitle,
-          text:
-              context.l10n.shamNoticeBody,
+          text: context.l10n.shamNoticeBody,
         ),
       );
     });
@@ -290,9 +289,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
               ScaffoldMessenger.of(context).showSnackBar(
                 lexiFloatingSnackBar(
                   context,
-                  content: Text(
-                    context.l10n.shamUploadFailed,
-                  ),
+                  content: Text(context.l10n.shamUploadFailed),
                   backgroundColor: LexiColors.error,
                 ),
               );
@@ -439,7 +436,10 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
                   const SizedBox(height: LexiSpacing.sm),
                   GestureDetector(
                     onTap: () {
-                      _copyText(widget.orderId, context.l10n.shamOrderNumberCopied);
+                      _copyText(
+                        widget.orderId,
+                        context.l10n.shamOrderNumberCopied,
+                      );
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -517,7 +517,10 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
               ),
             ),
             const SizedBox(height: LexiSpacing.lg),
-            Text(context.l10n.shamPaymentProof, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              context.l10n.shamPaymentProof,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: LexiSpacing.sm),
             if (_proofImage == null)
               AppButton(

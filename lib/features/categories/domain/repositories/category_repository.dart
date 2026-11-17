@@ -12,5 +12,7 @@ abstract class CategoryRepository {
   Future<CategoryEntity> getCategoryById(String id, {bool preferCache = true});
 
   /// Fetches categories strip payload containing settings and items.
-  Future<CategoriesStripPayload> getCategoriesStrip({bool forceRefresh = false});
+  Future<CategoriesStripPayload> getCategoriesStrip({
+    bool forceRefresh = false,
+  });
 }

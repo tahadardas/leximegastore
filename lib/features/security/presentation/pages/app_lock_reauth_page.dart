@@ -201,7 +201,10 @@ class _AppLockReauthPageState extends ConsumerState<AppLockReauthPage> {
                                   color: LexiColors.brandBlack,
                                 ),
                               )
-                            : Text(context.l10n.commonContinue, style: LexiTypography.labelLg),
+                            : Text(
+                                context.l10n.commonContinue,
+                                style: LexiTypography.labelLg,
+                              ),
                       ),
                     ),
                   ],

@@ -59,7 +59,9 @@ class _ProductDeepLinkResolverPageState
     return Scaffold(
       body: SafeArea(
         child: ErrorState(
-          message: _message.isEmpty ? context.l10n.deepLinkOpenFailedShort : _message,
+          message: _message.isEmpty
+              ? context.l10n.deepLinkOpenFailedShort
+              : _message,
           error: _error,
           stackTrace: _stackTrace,
           onRetry: () => unawaited(_resolveAndNavigate(force: true)),

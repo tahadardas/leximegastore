@@ -530,7 +530,8 @@ class _SuggestionsSection extends StatelessWidget {
                 ),
                 const SizedBox(height: LexiSpacing.s12),
                 Text(
-                  state.suggestionMessage ?? context.l10n.searchSuggestionsError,
+                  state.suggestionMessage ??
+                      context.l10n.searchSuggestionsError,
                   style: LexiTypography.bodyMd.copyWith(
                     color: LexiColors.neutral500,
                   ),

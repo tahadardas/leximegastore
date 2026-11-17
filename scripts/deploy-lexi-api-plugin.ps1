@@ -13,11 +13,14 @@ param(
     [string[]]$Files = @(
         'lexi-api.php',
         'includes/class-push.php',
+        'includes/class-share-links.php',
         'assets/js/admin-dashboard.js'
     )
 )
 
 $ErrorActionPreference = 'Stop'
+# `powershell -File` passes -Files a,b as ONE string; split it.
+$Files = @($Files | ForEach-Object { $_ -split ',' } | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
 $root = Split-Path -Parent $PSScriptRoot
 $pluginRoot = Join-Path $root 'wp\lexi-api-deploy\lexi-api'
 

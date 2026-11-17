@@ -135,7 +135,10 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.l10n.profileAccountData, style: LexiTypography.h3),
+                      Text(
+                        context.l10n.profileAccountData,
+                        style: LexiTypography.h3,
+                      ),
                       const SizedBox(height: LexiSpacing.md),
                       Center(
                         child: Column(

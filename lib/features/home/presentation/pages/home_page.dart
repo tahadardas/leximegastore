@@ -277,10 +277,23 @@ class _HomePageState extends ConsumerState<HomePage>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const SizedBox(height: LexiSpacing.s4),
-                          Image.asset(
-                            'assets/images/logo_long.jpg',
+                          SizedBox(
+                            width: double.infinity,
                             height: 40,
-                            fit: BoxFit.contain,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/logo_long.jpg',
+                                  height: 40,
+                                  fit: BoxFit.contain,
+                                ),
+                                const PositionedDirectional(
+                                  end: LexiSpacing.s12,
+                                  child: LanguageToggleButton(),
+                                ),
+                              ],
+                            ),
                           ),
                           _SearchHeader(
                             controller: _searchController,
@@ -1113,17 +1126,11 @@ class _HomePageState extends ConsumerState<HomePage>
         ),
       );
       if (mounted && result.copiedToClipboard) {
-        await LexiAlert.info(
-          context,
-          text: context.l10n.productShareCopied,
-        );
+        await LexiAlert.info(context, text: context.l10n.productShareCopied);
       }
     } catch (_) {
       if (mounted) {
-        await LexiAlert.error(
-          context,
-          text: context.l10n.productShareFailed,
-        );
+        await LexiAlert.error(context, text: context.l10n.productShareFailed);
       }
     }
   }
@@ -2329,6 +2336,7 @@ class _HomeAppBar extends StatelessWidget {
       children: [
         const SizedBox(height: LexiSpacing.s8),
         SizedBox(
+          width: double.infinity,
           height: 40,
           child: Stack(
             alignment: Alignment.center,

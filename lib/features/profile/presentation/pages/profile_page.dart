@@ -206,9 +206,7 @@ class ProfilePage extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.profileDeleteAccount),
-        content: Text(
-          context.l10n.profileDeleteWarning,
-        ),
+        content: Text(context.l10n.profileDeleteWarning),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -556,7 +554,9 @@ class _AccountSummaryCard extends StatelessWidget {
           _DataLine(label: context.l10n.profileEmail, value: customer.email),
           _DataLine(
             label: context.l10n.profilePhone,
-            value: customer.phone.trim().isEmpty ? context.l10n.profileNotAdded : customer.phone,
+            value: customer.phone.trim().isEmpty
+                ? context.l10n.profileNotAdded
+                : customer.phone,
           ),
           _DataLine(
             label: context.l10n.authAddress,
@@ -625,7 +625,10 @@ class _SettingsCard extends ConsumerWidget {
         children: [
           ListTile(
             leading: const Icon(Icons.security, color: LexiColors.neutral600),
-            title: Text(context.l10n.profileSecurity, style: LexiTypography.labelLg),
+            title: Text(
+              context.l10n.profileSecurity,
+              style: LexiTypography.labelLg,
+            ),
           ),
           _buildAppLockTile(context, ref, isLoggedIn),
           const Divider(height: 1, color: LexiColors.neutral200),

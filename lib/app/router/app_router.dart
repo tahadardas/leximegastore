@@ -757,7 +757,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           }
 
           if (!ShareLinks.requiresAuthType(target.type)) {
-            return inAppPath;
+            // Keep query parameters (for example the title of a discovery tab).
+            final query = state.uri.queryParameters;
+            return query.isEmpty
+                ? inAppPath
+                : Uri(path: inAppPath, queryParameters: query).toString();
           }
 
           final authStatus = authSession.state.status;

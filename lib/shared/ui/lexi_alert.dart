@@ -191,10 +191,7 @@ class LexiAlert {
   ///
   /// [context] - The build context
   /// [text] - The loading message (default: 'جاري التحميل...')
-  static Future<void> loading(
-    BuildContext context, {
-    String? text,
-  }) async {
+  static Future<void> loading(BuildContext context, {String? text}) async {
     if (!context.mounted || _isLoadingDialogVisible) return;
 
     _isLoadingDialogVisible = true;
@@ -223,7 +220,12 @@ class LexiAlert {
                     child: CircularProgressIndicator(strokeWidth: 2.4),
                   ),
                   const SizedBox(width: 12),
-                  Flexible(child: Text(text ?? _l10n.alertLoading, textAlign: TextAlign.start)),
+                  Flexible(
+                    child: Text(
+                      text ?? _l10n.alertLoading,
+                      textAlign: TextAlign.start,
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -299,10 +299,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     final repo = ref.read(customerAuthRepositoryProvider);
     await repo.forgotPassword(_emailController.text.trim());
     if (mounted) {
-      await LexiAlert.success(
-        context,
-        text: context.l10n.authCodeSent,
-      );
+      await LexiAlert.success(context, text: context.l10n.authCodeSent);
       setState(() => _step = 1);
     }
   }
@@ -320,10 +317,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
       _newPasswordController.text,
     );
     if (mounted) {
-      await LexiAlert.success(
-        context,
-        text: context.l10n.authPasswordChanged,
-      );
+      await LexiAlert.success(context, text: context.l10n.authPasswordChanged);
       if (mounted) context.go('/login');
     }
   }

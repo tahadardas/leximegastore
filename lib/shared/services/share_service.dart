@@ -119,6 +119,61 @@ class ShareService {
     }
   }
 
+  /// Share link for a home "discovery" tab (e.g. seasonal offers). The title and
+  /// key travel in the query so the page opens with the right heading.
+  Uri buildDiscoveryTabUri({
+    required int tabId,
+    required String title,
+    String key = '',
+  }) {
+    final base = buildCanonicalUri(
+      type: ShareLinkTypes.discovery,
+      id: tabId.toString(),
+    );
+    final query = <String, String>{
+      if (title.trim().isNotEmpty) 'title': title.trim(),
+      if (key.trim().isNotEmpty) 'key': key.trim(),
+    };
+    return query.isEmpty ? base : base.replace(queryParameters: query);
+  }
+
+  Future<ShareActionResult> shareDiscoveryTab({
+    required int tabId,
+    required String title,
+    String key = '',
+  }) async {
+    final url = buildDiscoveryTabUri(
+      tabId: tabId,
+      title: title,
+      key: key,
+    ).toString();
+    final text = <String>[
+      if (title.trim().isNotEmpty) title.trim(),
+      url,
+    ].join(String.fromCharCode(10));
+
+    try {
+      final result = await _shareText(
+        text,
+        subject: title.trim().isEmpty ? null : title.trim(),
+      );
+      if (result.status == ShareResultStatus.unavailable) {
+        await _clipboardWriter(text);
+        return const ShareActionResult(ShareActionStatus.copiedToClipboard);
+      }
+      if (result.status == ShareResultStatus.dismissed) {
+        return const ShareActionResult(ShareActionStatus.dismissed);
+      }
+      return const ShareActionResult(ShareActionStatus.shared);
+    } on PlatformException {
+      await _clipboardWriter(text);
+      return const ShareActionResult(ShareActionStatus.copiedToClipboard);
+    } on MissingPluginException {
+      await _clipboardWriter(text);
+      return const ShareActionResult(ShareActionStatus.copiedToClipboard);
+    }
+  }
+
   Future<ShareActionResult> shareProduct(
     ProductEntity product, {
     String? priceText,

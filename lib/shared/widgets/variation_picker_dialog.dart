@@ -97,11 +97,7 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
               if (variations.isEmpty) {
                 return Padding(
                   padding: EdgeInsets.symmetric(vertical: LexiSpacing.s40),
-                  child: Center(
-                    child: Text(
-                      context.l10n.variationNone,
-                    ),
-                  ),
+                  child: Center(child: Text(context.l10n.variationNone)),
                 );
               }
 

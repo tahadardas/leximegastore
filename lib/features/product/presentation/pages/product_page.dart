@@ -222,7 +222,12 @@ class _ProductPageState extends ConsumerState<ProductPage> {
               initialIndex: _imageIndex,
               onImageChanged: (value) => setState(() => _imageIndex = value),
               discountBadge: hasDiscount
-                  ? context.l10n.productDiscountPercent(_discountPercent(selectedRegularPrice, selectedSalePrice!))
+                  ? context.l10n.productDiscountPercent(
+                      _discountPercent(
+                        selectedRegularPrice,
+                        selectedSalePrice!,
+                      ),
+                    )
                   : null,
               heroTag: widget.heroTag,
             ),
@@ -246,7 +251,10 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            context.l10n.productRatingSummary(product.rating.toStringAsFixed(1), product.reviewsCount),
+                            context.l10n.productRatingSummary(
+                              product.rating.toStringAsFixed(1),
+                              product.reviewsCount,
+                            ),
                             style: LexiTypography.body,
                           ),
                         ],
@@ -267,7 +275,10 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(context.l10n.productChooseVariant, style: LexiTypography.h3),
+                        Text(
+                          context.l10n.productChooseVariant,
+                          style: LexiTypography.h3,
+                        ),
                         const SizedBox(height: LexiSpacing.s12),
                         extrasAsync.when(
                           data: (loadedExtras) {
@@ -445,8 +456,9 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                               .isLoggedIn) {
                                             await LexiAlert.info(
                                               context,
-                                              text:
-                                                  context.l10n.productLoginToComment,
+                                              text: context
+                                                  .l10n
+                                                  .productLoginToComment,
                                             );
                                             return;
                                           }
@@ -496,7 +508,10 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.l10n.productDescription, style: LexiTypography.h3),
+                      Text(
+                        context.l10n.productDescription,
+                        style: LexiTypography.h3,
+                      ),
                       const SizedBox(height: LexiSpacing.s8),
                       Html(
                         data: product.description.isNotEmpty
@@ -578,7 +593,10 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.l10n.productSimilar, style: LexiTypography.h3),
+                      Text(
+                        context.l10n.productSimilar,
+                        style: LexiTypography.h3,
+                      ),
                       const SizedBox(height: LexiSpacing.s12),
                       similarAsync.when(
                         loading: () => const _SimilarProductsSkeleton(),
@@ -698,8 +716,9 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                           .isLoggedIn) {
                                         await LexiAlert.info(
                                           context,
-                                          text:
-                                              context.l10n.productLoginToComment,
+                                          text: context
+                                              .l10n
+                                              .productLoginToComment,
                                         );
                                         return;
                                       }
@@ -988,7 +1007,10 @@ class _ProductPageState extends ConsumerState<ProductPage> {
 
     if (_selectedVariation != null && !_selectedVariation!.inStock) {
       if (mounted) {
-        await LexiAlert.warning(context, text: context.l10n.productOptionUnavailable);
+        await LexiAlert.warning(
+          context,
+          text: context.l10n.productOptionUnavailable,
+        );
       }
       return;
     }
@@ -1112,17 +1134,11 @@ class _ProductPageState extends ConsumerState<ProductPage> {
         ),
       );
       if (mounted && result.copiedToClipboard) {
-        await LexiAlert.info(
-          context,
-          text: context.l10n.productShareCopied,
-        );
+        await LexiAlert.info(context, text: context.l10n.productShareCopied);
       }
     } catch (_) {
       if (mounted) {
-        await LexiAlert.error(
-          context,
-          text: context.l10n.productShareFailed,
-        );
+        await LexiAlert.error(context, text: context.l10n.productShareFailed);
       }
     }
   }
@@ -1289,7 +1305,10 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(context.l10n.productAddNewReview, style: LexiTypography.h3),
+                          Text(
+                            context.l10n.productAddNewReview,
+                            style: LexiTypography.h3,
+                          ),
                           const SizedBox(height: LexiSpacing.s12),
                           Row(
                             children: List.generate(5, (index) {
@@ -1639,7 +1658,9 @@ class _PriceCommercialBlock extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  context.l10n.productSave(CurrencyFormatter.formatAmount(savings)),
+                  context.l10n.productSave(
+                    CurrencyFormatter.formatAmount(savings),
+                  ),
                   style: LexiTypography.body.copyWith(
                     color: LexiColors.success,
                     fontWeight: FontWeight.w700,
@@ -2113,11 +2134,18 @@ class _TrustSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          children: [_TrustBadge(icon: Icons.security, text: context.l10n.trustSecurePayment)],
+          children: [
+            _TrustBadge(
+              icon: Icons.security,
+              text: context.l10n.trustSecurePayment,
+            ),
+          ],
         ),
         const SizedBox(height: LexiSpacing.s12),
         Text(
-          context.l10n.trustFreeShippingOver(CurrencyFormatter.formatAmount(freeShippingThreshold)),
+          context.l10n.trustFreeShippingOver(
+            CurrencyFormatter.formatAmount(freeShippingThreshold),
+          ),
           style: LexiTypography.title.copyWith(fontSize: 13),
         ),
         const SizedBox(height: LexiSpacing.s8),
@@ -2134,7 +2162,9 @@ class _TrustSection extends StatelessWidget {
         Text(
           left <= 0
               ? context.l10n.trustFreeShippingQualified
-              : context.l10n.trustFreeShippingLeft(CurrencyFormatter.formatAmount(left)),
+              : context.l10n.trustFreeShippingLeft(
+                  CurrencyFormatter.formatAmount(left),
+                ),
           style: LexiTypography.caption,
         ),
       ],

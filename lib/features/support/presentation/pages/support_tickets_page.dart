@@ -129,7 +129,9 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
     final session = ref.read(appSessionProvider);
     final customer = ref.read(customerAuthControllerProvider).asData?.value;
     final displayName = (session.displayName ?? '').trim();
-    final fallbackName = displayName.isNotEmpty ? displayName : context.l10n.commonCustomer;
+    final fallbackName = displayName.isNotEmpty
+        ? displayName
+        : context.l10n.commonCustomer;
 
     await showCreateSupportTicketSheet(
       context: context,
@@ -199,7 +201,9 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                                   },
                                   title: Text(
                                     ticket.ticketNumber.isEmpty
-                                        ? context.l10n.supportTicketNumber(ticket.ticketId)
+                                        ? context.l10n.supportTicketNumber(
+                                            ticket.ticketId,
+                                          )
                                         : ticket.ticketNumber,
                                     style: LexiTypography.labelMd,
                                   ),
@@ -321,7 +325,12 @@ class _EmptySupportTickets extends StatelessWidget {
           child: Icon(Icons.inbox, size: 40, color: LexiColors.neutral500),
         ),
         const SizedBox(height: LexiSpacing.sm),
-        Center(child: Text(context.l10n.supportNoTicketsYet, style: LexiTypography.labelLg)),
+        Center(
+          child: Text(
+            context.l10n.supportNoTicketsYet,
+            style: LexiTypography.labelLg,
+          ),
+        ),
         const SizedBox(height: 4),
         Center(
           child: Text(

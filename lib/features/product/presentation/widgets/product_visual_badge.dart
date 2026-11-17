@@ -22,14 +22,20 @@ ProductVisualBadge? resolveProductBadge(
   switch ((sectionType ?? '').trim()) {
     case 'new_arrivals':
     case 'newest':
-      return ProductVisualBadge(label: appL10n.badgeNewArrival, type: 'new_arrival');
+      return ProductVisualBadge(
+        label: appL10n.badgeNewArrival,
+        type: 'new_arrival',
+      );
     case 'best_sellers':
       return ProductVisualBadge(
         label: appL10n.badgeBestSeller,
         type: 'best_seller',
       );
     case 'trending':
-      return ProductVisualBadge(label: appL10n.badgeTrendingNow, type: 'trending');
+      return ProductVisualBadge(
+        label: appL10n.badgeTrendingNow,
+        type: 'trending',
+      );
   }
 
   if (product.wishlistCount >= 5) {

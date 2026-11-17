@@ -29,44 +29,32 @@ class PrivacyPolicyPage extends StatelessWidget {
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
             title: context.l10n.privacyWhyTitle,
-            paragraphs: [
-              context.l10n.privacyWhyBody,
-            ],
+            paragraphs: [context.l10n.privacyWhyBody],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
             title: context.l10n.privacyShareTitle,
-            paragraphs: [
-              context.l10n.privacyShareBody,
-            ],
+            paragraphs: [context.l10n.privacyShareBody],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
             title: context.l10n.privacyStorageTitle,
-            paragraphs: [
-              context.l10n.privacyStorageBody,
-            ],
+            paragraphs: [context.l10n.privacyStorageBody],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
             title: context.l10n.privacyRetentionTitle,
-            paragraphs: [
-              context.l10n.privacyRetentionBody,
-            ],
+            paragraphs: [context.l10n.privacyRetentionBody],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
             title: context.l10n.privacyRightsTitle,
-            paragraphs: [
-              context.l10n.privacyRightsBody,
-            ],
+            paragraphs: [context.l10n.privacyRightsBody],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
             title: context.l10n.privacyContactTitle,
-            paragraphs: [
-              context.l10n.privacyContactBody,
-            ],
+            paragraphs: [context.l10n.privacyContactBody],
           ),
         ],
       ),

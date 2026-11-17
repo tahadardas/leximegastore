@@ -165,7 +165,10 @@ Future<void> showCreateSupportTicketSheet({
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(context.l10n.ticketContactSupport, style: LexiTypography.h3),
+                          Text(
+                            context.l10n.ticketContactSupport,
+                            style: LexiTypography.h3,
+                          ),
                           const SizedBox(height: LexiSpacing.md),
                           TextFormField(
                             controller: nameController,

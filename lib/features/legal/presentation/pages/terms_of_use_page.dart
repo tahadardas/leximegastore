@@ -53,23 +53,17 @@ class TermsOfUsePage extends StatelessWidget {
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
             title: context.l10n.termsCancelTitle,
-            paragraphs: [
-              context.l10n.termsCancelBody,
-            ],
+            paragraphs: [context.l10n.termsCancelBody],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
             title: context.l10n.termsLiabilityTitle,
-            paragraphs: [
-              context.l10n.termsLiabilityBody,
-            ],
+            paragraphs: [context.l10n.termsLiabilityBody],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
             title: context.l10n.termsContactTitle,
-            paragraphs: [
-              context.l10n.termsContactBody,
-            ],
+            paragraphs: [context.l10n.termsContactBody],
           ),
         ],
       ),

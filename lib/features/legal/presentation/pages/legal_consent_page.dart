@@ -78,29 +78,25 @@ class _LegalConsentPageState extends ConsumerState<LegalConsentPage> {
               _ConsentPoint(
                 icon: Icons.storage,
                 title: context.l10n.legalDataCollectedTitle,
-                body:
-                    context.l10n.legalDataCollectedBody,
+                body: context.l10n.legalDataCollectedBody,
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
                 icon: Icons.help,
                 title: context.l10n.legalDataWhyTitle,
-                body:
-                    context.l10n.legalDataWhyBody,
+                body: context.l10n.legalDataWhyBody,
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
                 icon: Icons.lock,
                 title: context.l10n.legalPasswordTitle,
-                body:
-                    context.l10n.legalPasswordBody,
+                body: context.l10n.legalPasswordBody,
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
                 icon: Icons.location_on,
                 title: context.l10n.legalLocationTitle,
-                body:
-                    context.l10n.legalLocationBody,
+                body: context.l10n.legalLocationBody,
               ),
             ],
           ),

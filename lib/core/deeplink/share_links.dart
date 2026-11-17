@@ -14,6 +14,7 @@ abstract final class ShareLinkTypes {
   static const String category = 'c';
   static const String brand = 'b';
   static const String ticket = 't';
+  static const String discovery = 'd';
 }
 
 abstract final class ShareLinks {
@@ -158,6 +159,10 @@ abstract final class ShareLinks {
         final categoryId = _positiveInt(target.id);
         if (categoryId == null) return null;
         return AppRoutePaths.categoryProducts(categoryId);
+      case ShareLinkTypes.discovery:
+        final tabId = _positiveInt(target.id);
+        if (tabId == null) return null;
+        return '/discovery-tabs/$tabId/products';
       case ShareLinkTypes.brand:
         final brandId = _positiveInt(target.id);
         if (brandId == null) return null;

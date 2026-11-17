@@ -95,9 +95,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       final store = ref.read(supportTicketStoreProvider);
       final token = await _resolveTicketToken();
       if (token.isEmpty) {
-        throw AppFailure(
-          appL10n.ticketAccessLogin,
-        );
+        throw AppFailure(appL10n.ticketAccessLogin);
       }
       final result = await api.getTicketDetails(
         ticketId: widget.ticketId,
@@ -311,7 +309,10 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       );
     } catch (e) {
       if (!mounted) return;
-      await LexiAlert.error(context, text: _safeError(e, context.l10n.ticketAttachmentFailed));
+      await LexiAlert.error(
+        context,
+        text: _safeError(e, context.l10n.ticketAttachmentFailed),
+      );
     } finally {
       if (mounted) {
         setState(() => _uploading = false);
@@ -629,7 +630,9 @@ class _MessageBubble extends StatelessWidget {
               : Colors.white);
     final align = system
         ? Alignment.center
-        : (mine ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd);
+        : (mine
+              ? AlignmentDirectional.centerStart
+              : AlignmentDirectional.centerEnd);
 
     return Align(
       alignment: align,
@@ -667,7 +670,9 @@ class _MessageBubble extends StatelessWidget {
                       size: 18,
                     ),
                     label: Text(
-                      a.mimeType.contains('pdf') ? context.l10n.ticketPdfFile : context.l10n.ticketImageAttached,
+                      a.mimeType.contains('pdf')
+                          ? context.l10n.ticketPdfFile
+                          : context.l10n.ticketImageAttached,
                     ),
                   ),
                 ),
@@ -719,7 +724,9 @@ class _RatingCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            closed ? context.l10n.ticketRateSupport : context.l10n.ticketCloseWithRating,
+            closed
+                ? context.l10n.ticketRateSupport
+                : context.l10n.ticketCloseWithRating,
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
@@ -753,7 +760,11 @@ class _RatingCard extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(closed ? context.l10n.ticketSaveRating : context.l10n.ticketClose),
+                : Text(
+                    closed
+                        ? context.l10n.ticketSaveRating
+                        : context.l10n.ticketClose,
+                  ),
           ),
         ],
       ),

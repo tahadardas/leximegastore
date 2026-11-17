@@ -39,7 +39,10 @@ class CartAISection extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s12),
-              child: Text(context.l10n.youMayAlsoLike, style: LexiTypography.h4),
+              child: Text(
+                context.l10n.youMayAlsoLike,
+                style: LexiTypography.h4,
+              ),
             ),
             const SizedBox(height: LexiSpacing.s12),
             SizedBox(

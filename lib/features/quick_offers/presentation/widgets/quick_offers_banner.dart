@@ -209,7 +209,9 @@ class _QuickOfferHomeCard extends StatelessWidget {
                                 vertical: 4,
                               ),
                               child: Text(
-                                context.l10n.productDiscountPercent(discountPercent.toStringAsFixed(0)),
+                                context.l10n.productDiscountPercent(
+                                  discountPercent.toStringAsFixed(0),
+                                ),
                                 style: const TextStyle(
                                   color: LexiColors.white,
                                   fontSize: 11,

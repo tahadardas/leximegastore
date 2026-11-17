@@ -219,7 +219,9 @@ class _DiscoveryTabProductsPageState
                     ? () => onOpenBrand(product)
                     : null,
                 badgeText: product.hasDiscount
-                    ? context.l10n.productDiscountPercent(product.discountPercentage)
+                    ? context.l10n.productDiscountPercent(
+                        product.discountPercentage,
+                      )
                     : null,
                 isWishlisted: wishlistIds.contains(product.id),
                 canAddToCart: product.inStock && product.effectivePrice > 0,
@@ -263,7 +265,20 @@ class _DiscoveryTabProductsPageState
 
     return Scaffold(
       backgroundColor: LexiColors.neutral100,
-      appBar: LexiAppBar(title: widget.title),
+      appBar: LexiAppBar(
+        title: widget.title,
+        actions: [
+          IconButton(
+            tooltip: context.l10n.commonShare,
+            icon: const Icon(Icons.share_rounded),
+            onPressed: () => ShareService.instance.shareDiscoveryTab(
+              tabId: widget.tabId,
+              title: widget.title,
+              key: widget.tabKey,
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           OfflineBanner(onRetry: _refreshProducts),

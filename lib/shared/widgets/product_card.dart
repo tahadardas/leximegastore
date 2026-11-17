@@ -460,10 +460,7 @@ class _ProductCardState extends State<ProductCard>
       if (!mounted) {
         return;
       }
-      await LexiAlert.warning(
-        context,
-        text: context.l10n.cardUnavailableToBuy,
-      );
+      await LexiAlert.warning(context, text: context.l10n.cardUnavailableToBuy);
       return;
     }
 
@@ -478,10 +475,7 @@ class _ProductCardState extends State<ProductCard>
       if (!mounted) {
         return;
       }
-      await LexiAlert.error(
-        context,
-        text: context.l10n.cardAddToCartFailed,
-      );
+      await LexiAlert.error(context, text: context.l10n.cardAddToCartFailed);
     }
   }
 
@@ -787,7 +781,9 @@ class _ProductActionsRow extends StatelessWidget {
     final secondaryIcon = onShare != null
         ? Icons.share_rounded
         : Icons.mode_comment_outlined;
-    final secondaryTooltip = onShare != null ? context.l10n.commonShare : context.l10n.cardComments;
+    final secondaryTooltip = onShare != null
+        ? context.l10n.commonShare
+        : context.l10n.cardComments;
 
     return SizedBox(
       height: height,
@@ -954,7 +950,9 @@ class _CartActionButton extends StatelessWidget {
     return _LexiFooterActionButton(
       height: height,
       icon: Icons.add_shopping_cart_rounded,
-      tooltip: canAddToCart ? context.l10n.productAddToCart : context.l10n.productOutOfStock,
+      tooltip: canAddToCart
+          ? context.l10n.productAddToCart
+          : context.l10n.productOutOfStock,
       iconColor: canAddToCart ? LexiColors.brandBlack : LexiColors.gray500,
       backgroundColor: canAddToCart
           ? LexiColors.primaryYellow

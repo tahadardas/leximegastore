@@ -21,10 +21,7 @@ abstract final class UserFriendlyErrors {
     return _safe(raw) ?? fallback;
   }
 
-  static String fromDio(
-    DioException error, {
-    String? fallback,
-  }) {
+  static String fromDio(DioException error, {String? fallback}) {
     fallback ??= appL10n.errorUnexpected;
     if (error.type == DioExceptionType.connectionError ||
         error.type == DioExceptionType.connectionTimeout ||

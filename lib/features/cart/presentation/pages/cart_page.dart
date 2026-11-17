@@ -167,7 +167,10 @@ class _EmptyCartCommercial extends StatelessWidget {
               ),
             ),
             const SizedBox(height: LexiCommercialSpacing.s16),
-            Text(context.l10n.cartEmptyTitle, style: LexiCommercialTypography.h2),
+            Text(
+              context.l10n.cartEmptyTitle,
+              style: LexiCommercialTypography.h2,
+            ),
             const SizedBox(height: LexiCommercialSpacing.s8),
             Text(
               context.l10n.cartEmptySubtitle,
@@ -523,7 +526,10 @@ class _CartCheckoutPanel extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(context.l10n.commonShipping, style: LexiCommercialTypography.body),
+                      Text(
+                        context.l10n.commonShipping,
+                        style: LexiCommercialTypography.body,
+                      ),
                       if (shippingCostAsync.isLoading)
                         const SizedBox(
                           width: 16,
@@ -755,8 +761,7 @@ class _CouponInput extends ConsumerWidget {
                       if (context.mounted) {
                         final message = ArabicErrorMapper.map(
                           e,
-                          fallback:
-                              context.l10n.cartCouponError,
+                          fallback: context.l10n.cartCouponError,
                         );
                         ScaffoldMessenger.of(context).showSnackBar(
                           lexiFloatingSnackBar(

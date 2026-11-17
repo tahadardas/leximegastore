@@ -44,7 +44,9 @@ class HomeSectionsRepositoryImpl implements HomeSectionsRepository {
   }
 
   @override
-  Future<List<HomeAdBannerEntity>> getAdBanners({bool preferCache = true}) async {
+  Future<List<HomeAdBannerEntity>> getAdBanners({
+    bool preferCache = true,
+  }) async {
     final items = await _datasource.getAdBanners(preferCache: preferCache);
     return items.map((item) => item.toEntity()).toList();
   }

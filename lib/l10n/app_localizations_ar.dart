@@ -24,7 +24,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeEmptyStateTitle => 'لا توجد أقسام نشطة حالياً';
 
   @override
-  String get homeHeaderTitle => 'اكتشف ترتيب المنتجات المختارة بعناية في كل قسم';
+  String get homeHeaderTitle =>
+      'اكتشف ترتيب المنتجات المختارة بعناية في كل قسم';
 
   @override
   String get actionViewAll => 'عرض الكل';
@@ -104,7 +105,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginBiometricFailed => 'تعذر التحقق بالبصمة. حاول مرة أخرى.';
 
   @override
-  String get loginSessionExpired => 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول بكلمة المرور.';
+  String get loginSessionExpired =>
+      'انتهت صلاحية الجلسة. يرجى تسجيل الدخول بكلمة المرور.';
 
   @override
   String get loginFailedGeneric => 'تعذر تسجيل الدخول. حاول مرة أخرى.';
@@ -160,7 +162,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutLeaveTitle => 'مغادرة صفحة إتمام الطلب؟';
 
   @override
-  String get checkoutLeaveBody => 'لديك بيانات غير محفوظة. هل تريد العودة إلى السلة؟';
+  String get checkoutLeaveBody =>
+      'لديك بيانات غير محفوظة. هل تريد العودة إلى السلة؟';
 
   @override
   String get commonCancel => 'إلغاء';
@@ -175,7 +178,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ordersEmptyTitle => 'لا توجد طلبات بعد';
 
   @override
-  String get ordersEmptyDesc => 'عند إتمام أول طلب سيظهر هنا مع الحالة والتفاصيل.';
+  String get ordersEmptyDesc =>
+      'عند إتمام أول طلب سيظهر هنا مع الحالة والتفاصيل.';
 
   @override
   String get ordersStartShopping => 'ابدأ التسوق';
@@ -244,7 +248,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paymentInfoIntro => 'اختيار وسيلة الدفع يتم أثناء إتمام الطلب.';
 
   @override
-  String get paymentInfoSteps => 'عد إلى السلة ثم اضغط \"إتمام الطلب\" للمتابعة.';
+  String get paymentInfoSteps =>
+      'عد إلى السلة ثم اضغط \"إتمام الطلب\" للمتابعة.';
 
   @override
   String get paymentGoToCart => 'الذهاب إلى السلة';
@@ -306,7 +311,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get categoriesIntro => 'تصفّح الأقسام الرئيسية ثم افتح الأقسام الفرعية من السهم.';
+  String get categoriesIntro =>
+      'تصفّح الأقسام الرئيسية ثم افتح الأقسام الفرعية من السهم.';
 
   @override
   String get categoriesMain => 'الأقسام الرئيسية';
@@ -377,7 +383,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get productsNoMatches => 'لا توجد منتجات مطابقة';
 
   @override
-  String get productsTryDifferentSearch => 'حاول تغيير المسميات أو البحث عن شيء آخر لنتائج أفضل.';
+  String get productsTryDifferentSearch =>
+      'حاول تغيير المسميات أو البحث عن شيء آخر لنتائج أفضل.';
 
   @override
   String get productsSortBest => 'الأفضل';
@@ -447,7 +454,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsPermissionTitle => 'تفعيل الإشعارات';
 
   @override
-  String get notificationsPermissionBody => 'نستخدم الإشعارات لإرسال تحديثات الطلبات وحالة التوصيل بشكل فوري.';
+  String get notificationsPermissionBody =>
+      'نستخدم الإشعارات لإرسال تحديثات الطلبات وحالة التوصيل بشكل فوري.';
 
   @override
   String get notificationsLater => 'لاحقاً';
@@ -468,19 +476,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsUnexpectedError => 'خطأ غير متوقع.';
 
   @override
-  String get notificationsDecisionFailed => 'تعذر تنفيذ العملية. حاول مرة أخرى.';
+  String get notificationsDecisionFailed =>
+      'تعذر تنفيذ العملية. حاول مرة أخرى.';
 
   @override
-  String get notificationsDecisionNoProof => 'لا يمكن قبول طلب شام كاش قبل رفع إيصال الدفع.';
+  String get notificationsDecisionNoProof =>
+      'لا يمكن قبول طلب شام كاش قبل رفع إيصال الدفع.';
 
   @override
-  String get notificationsDecisionUnauthorized => 'انتهت جلسة الإدارة. يرجى تسجيل الدخول من جديد.';
+  String get notificationsDecisionUnauthorized =>
+      'انتهت جلسة الإدارة. يرجى تسجيل الدخول من جديد.';
 
   @override
-  String get notificationsDecisionValidationFailed => 'تعذر قبول الطلب لأن بياناته غير مكتملة أو غير متوافقة.';
+  String get notificationsDecisionValidationFailed =>
+      'تعذر قبول الطلب لأن بياناته غير مكتملة أو غير متوافقة.';
 
   @override
-  String get notificationsDecisionServerUnavailable => 'خدمة الطلبات غير متاحة حاليًا. حاول لاحقًا.';
+  String get notificationsDecisionServerUnavailable =>
+      'خدمة الطلبات غير متاحة حاليًا. حاول لاحقًا.';
 
   @override
   String get notificationsDecisionInvalidOrder => 'رقم الطلب غير صالح.';
@@ -492,7 +505,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsAdminEmpty => 'لا توجد إشعارات إدارية حتى الآن.';
 
   @override
-  String get notificationsCachedHint => 'تُعرض الإشعارات المخزنة. اسحب للأسفل للتحديث.';
+  String get notificationsCachedHint =>
+      'تُعرض الإشعارات المخزنة. اسحب للأسفل للتحديث.';
 
   @override
   String get cartTitle => 'سلة المشتريات';
@@ -571,10 +585,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutInvalidCityId => 'معرّف مدينة الشحن غير صالح.';
 
   @override
-  String get checkoutLocationSet => 'تم تحديد موقع التوصيل. يمكنك تعديل حقول العنوان يدويًا.';
+  String get checkoutLocationSet =>
+      'تم تحديد موقع التوصيل. يمكنك تعديل حقول العنوان يدويًا.';
 
   @override
-  String get checkoutLocationFailed => 'تعذر تحديد موقعك الحالي. يرجى إدخال العنوان يدويًا.';
+  String get checkoutLocationFailed =>
+      'تعذر تحديد موقعك الحالي. يرجى إدخال العنوان يدويًا.';
 
   @override
   String get checkoutLocationUnavailable => 'الموقع غير متاح';
@@ -583,7 +599,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutLocationBlockedTitle => 'صلاحية الموقع محظورة';
 
   @override
-  String get checkoutLocationBlockedBody => 'تم رفض صلاحية الموقع بشكل دائم. يمكنك المتابعة يدويًا أو فتح الإعدادات.';
+  String get checkoutLocationBlockedBody =>
+      'تم رفض صلاحية الموقع بشكل دائم. يمكنك المتابعة يدويًا أو فتح الإعدادات.';
 
   @override
   String get checkoutOpenSettings => 'فتح الإعدادات';
@@ -592,7 +609,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutLocationServicesOffTitle => 'خدمات الموقع متوقفة';
 
   @override
-  String get checkoutLocationServicesOffBody => 'يرجى تفعيل خدمات الموقع لاستخدام تحديد العنوان عبر GPS. ويمكنك إدخال العنوان يدويًا.';
+  String get checkoutLocationServicesOffBody =>
+      'يرجى تفعيل خدمات الموقع لاستخدام تحديد العنوان عبر GPS. ويمكنك إدخال العنوان يدويًا.';
 
   @override
   String get checkoutEnableGps => 'تفعيل GPS';
@@ -601,7 +619,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkoutLocationDeniedTitle => 'تم رفض صلاحية الموقع';
 
   @override
-  String get checkoutLocationDeniedBody => 'نستخدم موقعك لتسريع التوصيل. يمكنك منح الصلاحية أو متابعة إدخال العنوان يدويًا.';
+  String get checkoutLocationDeniedBody =>
+      'نستخدم موقعك لتسريع التوصيل. يمكنك منح الصلاحية أو متابعة إدخال العنوان يدويًا.';
 
   @override
   String get commonClose => 'إغلاق';
@@ -712,7 +731,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonBackHome => 'العودة للرئيسية';
 
   @override
-  String get myOrdersRefreshFailed => 'تعذر تحديث الطلبات الآن. يتم عرض آخر نسخة متاحة.';
+  String get myOrdersRefreshFailed =>
+      'تعذر تحديث الطلبات الآن. يتم عرض آخر نسخة متاحة.';
 
   @override
   String get orderStatusAwaitingPayment => 'بانتظار التحقق من الدفع';
@@ -830,7 +850,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get productViewCart => 'عرض السلة';
 
   @override
-  String get productSelectBeforeAdd => 'يرجى اختيار النوع أو اللون المطلوب قبل الإضافة للسلة.';
+  String get productSelectBeforeAdd =>
+      'يرجى اختيار النوع أو اللون المطلوب قبل الإضافة للسلة.';
 
   @override
   String get productOptionUnavailable => 'هذا الخيار غير متوفر حالياً.';
@@ -839,7 +860,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get productUnavailable => 'هذا المنتج غير متاح حالياً.';
 
   @override
-  String get productShareCopied => 'تعذر فتح نافذة المشاركة، تم نسخ رابط المنتج بدلاً من ذلك.';
+  String get productShareCopied =>
+      'تعذر فتح نافذة المشاركة، تم نسخ رابط المنتج بدلاً من ذلك.';
 
   @override
   String get productShareFailed => 'تعذرت مشاركة المنتج حالياً. حاول مرة أخرى.';
@@ -848,7 +870,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginRequiredTitle => 'تسجيل الدخول مطلوب';
 
   @override
-  String get productLoginToRateBody => 'يرجى تسجيل الدخول لإضافة تقييم لهذا المنتج.';
+  String get productLoginToRateBody =>
+      'يرجى تسجيل الدخول لإضافة تقييم لهذا المنتج.';
 
   @override
   String get commonSignIn => 'تسجيل الدخول';
@@ -857,7 +880,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonLater => 'لاحقاً';
 
   @override
-  String get productReviewSubmitFailed => 'تعذر إرسال المراجعة حالياً. حاول لاحقاً.';
+  String get productReviewSubmitFailed =>
+      'تعذر إرسال المراجعة حالياً. حاول لاحقاً.';
 
   @override
   String get productReviewSubmitted => 'تم إرسال مراجعتك بنجاح.';
@@ -883,7 +907,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get productDiscountLabel => 'خصم';
 
   @override
-  String get productPriceMayChange => 'السعر غير متاح حالياً، قد يتغير بعد اختيار نوع المنتج أو الكمية.';
+  String get productPriceMayChange =>
+      'السعر غير متاح حالياً، قد يتغير بعد اختيار نوع المنتج أو الكمية.';
 
   @override
   String get productChooseAttribute => 'اختر السمة';
@@ -900,7 +925,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get trustFreeShippingQualified => 'ممتاز! أنت مؤهل الآن للشحن المجاني.';
+  String get trustFreeShippingQualified =>
+      'ممتاز! أنت مؤهل الآن للشحن المجاني.';
 
   @override
   String trustFreeShippingLeft(Object amount) {
@@ -987,10 +1013,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderReceiptConfirmed => 'تم تأكيد استلام الطلب';
 
   @override
-  String get orderRejectReasonPrompt => 'يرجى ذكر سبب رفض استلام الطلب (إجباري):';
+  String get orderRejectReasonPrompt =>
+      'يرجى ذكر سبب رفض استلام الطلب (إجباري):';
 
   @override
-  String get orderRejectReasonHint => 'مثلاً: المنتجات تالفة، الطلب غير مكتمل...';
+  String get orderRejectReasonHint =>
+      'مثلاً: المنتجات تالفة، الطلب غير مكتمل...';
 
   @override
   String get orderRejectReasonRequired => 'يرجى إدخال سبب الرفض';
@@ -1031,7 +1059,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackAccepted => 'تم قبول طلبك وسيتم تجهيزه.';
 
   @override
-  String get trackRejected => 'تم رفض الطلب. راجع تفاصيل الطلب أو تواصل مع الدعم.';
+  String get trackRejected =>
+      'تم رفض الطلب. راجع تفاصيل الطلب أو تواصل مع الدعم.';
 
   @override
   String get trackNotFound => 'الطلب غير موجود.';
@@ -1201,7 +1230,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authForgotStep0 => 'أدخل بريدك الإلكتروني وسنرسل لك رمز التحقق';
 
   @override
-  String get authForgotStep1 => 'أدخل الرمز المكون من 6 أرقام الذي أرسلناه إلى بريدك';
+  String get authForgotStep1 =>
+      'أدخل الرمز المكون من 6 أرقام الذي أرسلناه إلى بريدك';
 
   @override
   String get authForgotStep2 => 'أدخل كلمة المرور الجديدة';
@@ -1219,7 +1249,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authCodeSent => 'تم إرسال رمز التحقق إلى بريدك الإلكتروني';
 
   @override
-  String get authPasswordChanged => 'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.';
+  String get authPasswordChanged =>
+      'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.';
 
   @override
   String get commonGenericError => 'حدث خطأ. حاول مرة أخرى.';
@@ -1240,19 +1271,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileUpdateData => 'تحديث البيانات';
 
   @override
-  String get profileUpdateDataSubtitle => 'تعديل العنوان ورقم الهاتف وبيانات الحساب';
+  String get profileUpdateDataSubtitle =>
+      'تعديل العنوان ورقم الهاتف وبيانات الحساب';
 
   @override
   String get profileDeleteAccount => 'حذف الحساب';
 
   @override
-  String get profileDeleteAccountSubtitle => 'طلب حذف الحساب من الخادم بشكل نهائي';
+  String get profileDeleteAccountSubtitle =>
+      'طلب حذف الحساب من الخادم بشكل نهائي';
 
   @override
-  String get profileSignInSubtitle => 'الدخول إلى حسابك لاستخدام بياناتك مباشرة عند الطلب';
+  String get profileSignInSubtitle =>
+      'الدخول إلى حسابك لاستخدام بياناتك مباشرة عند الطلب';
 
   @override
-  String get profileRegisterSubtitle => 'سجّل حساباً جديداً إذا لم يكن لديك حساب';
+  String get profileRegisterSubtitle =>
+      'سجّل حساباً جديداً إذا لم يكن لديك حساب';
 
   @override
   String get profileSignOut => 'تسجيل الخروج';
@@ -1264,7 +1299,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSignedOut => 'تم تسجيل الخروج.';
 
   @override
-  String get profileDeleteWarning => 'حذف الحساب إجراء نهائي وقد يؤدي إلى فقدان بيانات الحساب والطلبات المرتبطة به. لا يمكن تنفيذ الحذف محلياً فقط، ويجب أن يؤكده الخادم.';
+  String get profileDeleteWarning =>
+      'حذف الحساب إجراء نهائي وقد يؤدي إلى فقدان بيانات الحساب والطلبات المرتبطة به. لا يمكن تنفيذ الحذف محلياً فقط، ويجب أن يؤكده الخادم.';
 
   @override
   String get commonContinue => 'متابعة';
@@ -1273,7 +1309,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileAccountDeleted => 'تم حذف الحساب وتسجيل الخروج.';
 
   @override
-  String get profileDeleteFailed => 'تعذر حذف الحساب حالياً. حاول لاحقاً أو تواصل مع الدعم.';
+  String get profileDeleteFailed =>
+      'تعذر حذف الحساب حالياً. حاول لاحقاً أو تواصل مع الدعم.';
 
   @override
   String get profileDeleteConfirmTitle => 'تأكيد حذف الحساب';
@@ -1392,7 +1429,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchCategories => 'الأقسام';
 
   @override
-  String get searchNoResultsTryAgain => 'لم يتم العثور على نتائج. جرّب كلمة مختلفة.';
+  String get searchNoResultsTryAgain =>
+      'لم يتم العثور على نتائج. جرّب كلمة مختلفة.';
 
   @override
   String get sortNewest => 'الأحدث';
@@ -1421,7 +1459,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cardUnavailableToBuy => 'هذا المنتج غير متاح للشراء حالياً';
 
   @override
-  String get cardAddToCartFailed => 'تعذر إضافة المنتج إلى السلة حالياً. حاول مجددًا.';
+  String get cardAddToCartFailed =>
+      'تعذر إضافة المنتج إلى السلة حالياً. حاول مجددًا.';
 
   @override
   String get cardPrice => 'السعر';
@@ -1436,7 +1475,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get variationPickTitle => 'اختر اللون / التنوع';
 
   @override
-  String get variationNone => 'عذراً، لا يوجد تنوعات متوفرة حالياً لهذه المنتجات.';
+  String get variationNone =>
+      'عذراً، لا يوجد تنوعات متوفرة حالياً لهذه المنتجات.';
 
   @override
   String get addToCart => 'إضافة إلى السلة';
@@ -1577,7 +1617,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pendingOrderSent => 'تم إرسال طلبك بنجاح';
 
   @override
-  String get pendingOrderInfo => 'سيظهر طلبك ضمن صفحة الطلبات المعلقة حتى يتم التحقق من الدفع من قبل الإدارة.';
+  String get pendingOrderInfo =>
+      'سيظهر طلبك ضمن صفحة الطلبات المعلقة حتى يتم التحقق من الدفع من قبل الإدارة.';
 
   @override
   String get pendingOrderNotify => 'سيصلك إشعار فور صدور القرار (قبول أو رفض).';
@@ -1649,7 +1690,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lockBiometricBlocked => 'البصمة محظورة مؤقتًا. استخدم رمز PIN.';
 
   @override
-  String get lockBiometricFailed => 'لم يتم التعرف على البصمة. حاول مرة أخرى أو استخدم PIN.';
+  String get lockBiometricFailed =>
+      'لم يتم التعرف على البصمة. حاول مرة أخرى أو استخدم PIN.';
 
   @override
   String get lockEnterPin => 'أدخل رمز PIN';
@@ -1690,13 +1732,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shamStoreName => 'متجر ليكسي ميجا';
 
   @override
-  String get shamInstructions => 'اكتب رقم الطلب في ملاحظات التحويل ثم ارفع صورة الإيصال.';
+  String get shamInstructions =>
+      'اكتب رقم الطلب في ملاحظات التحويل ثم ارفع صورة الإيصال.';
 
   @override
   String get shamNoticeTitle => 'تنبيه';
 
   @override
-  String get shamNoticeBody => 'إذا لم ترفع إثبات الدفع الآن، فطلبك محفوظ في القائمة الجانبية ضمن صفحة \"شام كاش غير المكتملة\".';
+  String get shamNoticeBody =>
+      'إذا لم ترفع إثبات الدفع الآن، فطلبك محفوظ في القائمة الجانبية ضمن صفحة \"شام كاش غير المكتملة\".';
 
   @override
   String get shamConfigLoadFailed => 'تعذر تحميل إعدادات شام كاش حالياً.';
@@ -1779,31 +1823,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legalConsentTitle => 'الموافقة على الشروط والخصوصية';
 
   @override
-  String get legalConsentIntro => 'قبل استخدام التطبيق، نحتاج موافقتك على طريقة التعامل مع البيانات اللازمة لتشغيل المتجر وخدمة الطلبات.';
+  String get legalConsentIntro =>
+      'قبل استخدام التطبيق، نحتاج موافقتك على طريقة التعامل مع البيانات اللازمة لتشغيل المتجر وخدمة الطلبات.';
 
   @override
   String get legalDataCollectedTitle => 'البيانات التي قد نجمعها';
 
   @override
-  String get legalDataCollectedBody => 'الاسم، رقم الهاتف، العنوان، المدينة، بيانات الطلبات، السلة، المفضلة، بيانات الدفع أو إثبات الدفع عند الحاجة، رمز إشعارات الجهاز، وبيانات تقنية وسجلات أخطاء لتحسين الاستقرار.';
+  String get legalDataCollectedBody =>
+      'الاسم، رقم الهاتف، العنوان، المدينة، بيانات الطلبات، السلة، المفضلة، بيانات الدفع أو إثبات الدفع عند الحاجة، رمز إشعارات الجهاز، وبيانات تقنية وسجلات أخطاء لتحسين الاستقرار.';
 
   @override
   String get legalDataWhyTitle => 'سبب جمع البيانات';
 
   @override
-  String get legalDataWhyBody => 'إنشاء الحساب، إتمام الطلبات، التوصيل، الدعم، الإشعارات المتعلقة بالطلبات، تحسين الأداء، منع الأخطاء، وتأمين الحساب.';
+  String get legalDataWhyBody =>
+      'إنشاء الحساب، إتمام الطلبات، التوصيل، الدعم، الإشعارات المتعلقة بالطلبات، تحسين الأداء، منع الأخطاء، وتأمين الحساب.';
 
   @override
   String get legalPasswordTitle => 'كلمة المرور والجلسة';
 
   @override
-  String get legalPasswordBody => 'كلمة المرور لا تُعرض داخل التطبيق، ويتم التعامل مع الجلسة عبر tokens آمنة.';
+  String get legalPasswordBody =>
+      'كلمة المرور لا تُعرض داخل التطبيق، ويتم التعامل مع الجلسة عبر tokens آمنة.';
 
   @override
   String get legalLocationTitle => 'الموقع';
 
   @override
-  String get legalLocationBody => 'لا نطلب الموقع إلا عندما تختار بنفسك استخدام موقعي لتعبئة العنوان.';
+  String get legalLocationBody =>
+      'لا نطلب الموقع إلا عندما تختار بنفسك استخدام موقعي لتعبئة العنوان.';
 
   @override
   String get legalAgreeContinue => 'أوافق وأتابع';
@@ -1818,13 +1867,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legalHubTitle => 'الشروط والخصوصية';
 
   @override
-  String get legalHubIntro => 'يمكنك مراجعة شروط استخدام التطبيق وسياسة الخصوصية في أي وقت.';
+  String get legalHubIntro =>
+      'يمكنك مراجعة شروط استخدام التطبيق وسياسة الخصوصية في أي وقت.';
 
   @override
-  String get legalPrivacySubtitle => 'ما البيانات التي نجمعها ولماذا وكيف نحميها';
+  String get legalPrivacySubtitle =>
+      'ما البيانات التي نجمعها ولماذا وكيف نحميها';
 
   @override
-  String get legalTermsSubtitle => 'قواعد استخدام التطبيق والطلبات والدفع والتوصيل';
+  String get legalTermsSubtitle =>
+      'قواعد استخدام التطبيق والطلبات والدفع والتوصيل';
 
   @override
   String get badgeNewArrival => 'وصل حديثا';
@@ -1928,7 +1980,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ticketDetailsHint => 'اكتب تفاصيل واضحة للمشكلة...';
 
   @override
-  String get ticketDetailsMin => 'يرجى كتابة تفاصيل المشكلة (10 أحرف على الأقل).';
+  String get ticketDetailsMin =>
+      'يرجى كتابة تفاصيل المشكلة (10 أحرف على الأقل).';
 
   @override
   String get ticketType => 'نوع المشكلة';
@@ -1967,13 +2020,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ticketDetailsRequired => 'يرجى إدخال تفاصيل المشكلة';
 
   @override
-  String get ticketDetailsMoreDetail => 'يرجى كتابة وصف أكثر تفصيلاً (10 أحرف على الأقل)';
+  String get ticketDetailsMoreDetail =>
+      'يرجى كتابة وصف أكثر تفصيلاً (10 أحرف على الأقل)';
 
   @override
   String get ticketCreateAction => 'إنشاء التذكرة';
 
   @override
-  String get ticketAccessLogin => 'تعذر الوصول إلى التذكرة. يرجى تسجيل الدخول ثم إعادة المحاولة.';
+  String get ticketAccessLogin =>
+      'تعذر الوصول إلى التذكرة. يرجى تسجيل الدخول ثم إعادة المحاولة.';
 
   @override
   String get ticketLoadFailed => 'تعذر تحميل التذكرة.';
@@ -2053,103 +2108,123 @@ class AppLocalizationsAr extends AppLocalizations {
   String get termsUseTitle => 'استخدام التطبيق';
 
   @override
-  String get termsUseBody1 => 'يستخدم التطبيق لتصفح المنتجات، إنشاء الحساب، إدارة الطلبات، التواصل مع الدعم، واستلام تحديثات مرتبطة بالطلبات.';
+  String get termsUseBody1 =>
+      'يستخدم التطبيق لتصفح المنتجات، إنشاء الحساب، إدارة الطلبات، التواصل مع الدعم، واستلام تحديثات مرتبطة بالطلبات.';
 
   @override
-  String get termsUseBody2 => 'يجب استخدام التطبيق بطريقة قانونية ودون محاولة تعطيل الخدمة أو إساءة استخدامها.';
+  String get termsUseBody2 =>
+      'يجب استخدام التطبيق بطريقة قانونية ودون محاولة تعطيل الخدمة أو إساءة استخدامها.';
 
   @override
   String get termsAccountsTitle => 'الحسابات';
 
   @override
-  String get termsAccountsBody1 => 'يتحمل المستخدم مسؤولية صحة البيانات التي يقدمها، مثل الاسم ورقم الهاتف والعنوان، ومسؤولية الحفاظ على سرية بيانات الدخول.';
+  String get termsAccountsBody1 =>
+      'يتحمل المستخدم مسؤولية صحة البيانات التي يقدمها، مثل الاسم ورقم الهاتف والعنوان، ومسؤولية الحفاظ على سرية بيانات الدخول.';
 
   @override
   String get termsOrdersTitle => 'الطلبات والأسعار والعروض';
 
   @override
-  String get termsOrdersBody1 => 'تعرض الأسعار والعروض بحسب البيانات المتاحة من المتجر. قد تكون بعض العروض محدودة بوقت أو كمية، وتظهر فقط عندما تكون فعالة.';
+  String get termsOrdersBody1 =>
+      'تعرض الأسعار والعروض بحسب البيانات المتاحة من المتجر. قد تكون بعض العروض محدودة بوقت أو كمية، وتظهر فقط عندما تكون فعالة.';
 
   @override
-  String get termsOrdersBody2 => 'قد يتغير توفر المنتجات أو السعر قبل تأكيد الطلب النهائي بحسب مخزون المتجر وسياساته.';
+  String get termsOrdersBody2 =>
+      'قد يتغير توفر المنتجات أو السعر قبل تأكيد الطلب النهائي بحسب مخزون المتجر وسياساته.';
 
   @override
   String get termsPaymentTitle => 'الدفع والتوصيل';
 
   @override
-  String get termsPaymentBody1 => 'يعتمد الدفع والتوصيل على الطرق المتاحة داخل التطبيق وفي مناطق الخدمة. قد يطلب المتجر إثبات دفع عند اختيار طريقة دفع تتطلب ذلك.';
+  String get termsPaymentBody1 =>
+      'يعتمد الدفع والتوصيل على الطرق المتاحة داخل التطبيق وفي مناطق الخدمة. قد يطلب المتجر إثبات دفع عند اختيار طريقة دفع تتطلب ذلك.';
 
   @override
-  String get termsPaymentBody2 => 'يجب إدخال عنوان ورقم هاتف صحيحين لتسهيل التواصل والتوصيل.';
+  String get termsPaymentBody2 =>
+      'يجب إدخال عنوان ورقم هاتف صحيحين لتسهيل التواصل والتوصيل.';
 
   @override
   String get termsCancelTitle => 'الإلغاء والاسترجاع';
 
   @override
-  String get termsCancelBody => 'تخضع طلبات الإلغاء أو الاسترجاع لسياسة المتجر وحالة الطلب وطبيعة المنتج. يمكن التواصل مع الدعم للاستفسار عن الطلبات الجارية.';
+  String get termsCancelBody =>
+      'تخضع طلبات الإلغاء أو الاسترجاع لسياسة المتجر وحالة الطلب وطبيعة المنتج. يمكن التواصل مع الدعم للاستفسار عن الطلبات الجارية.';
 
   @override
   String get termsLiabilityTitle => 'حدود المسؤولية';
 
   @override
-  String get termsLiabilityBody => 'نبذل جهدًا للحفاظ على دقة البيانات واستقرار الخدمة، لكن قد تحدث أخطاء تقنية أو تغييرات في التوفر. لا يتحمل التطبيق مسؤولية أي استخدام مخالف أو بيانات غير صحيحة يدخلها المستخدم.';
+  String get termsLiabilityBody =>
+      'نبذل جهدًا للحفاظ على دقة البيانات واستقرار الخدمة، لكن قد تحدث أخطاء تقنية أو تغييرات في التوفر. لا يتحمل التطبيق مسؤولية أي استخدام مخالف أو بيانات غير صحيحة يدخلها المستخدم.';
 
   @override
   String get termsContactTitle => 'التواصل';
 
   @override
-  String get termsContactBody => 'يمكن التواصل مع الدعم من داخل التطبيق لأي سؤال عن الطلبات، الحساب، الدفع، التوصيل، أو هذه الشروط.';
+  String get termsContactBody =>
+      'يمكن التواصل مع الدعم من داخل التطبيق لأي سؤال عن الطلبات، الحساب، الدفع، التوصيل، أو هذه الشروط.';
 
   @override
-  String get termsFooter => 'باستخدامك التطبيق فإنك توافق على هذه الشروط المبسطة الخاصة بمتجر إلكتروني.';
+  String get termsFooter =>
+      'باستخدامك التطبيق فإنك توافق على هذه الشروط المبسطة الخاصة بمتجر إلكتروني.';
 
   @override
   String get privacyCollectTitle => 'البيانات التي نجمعها';
 
   @override
-  String get privacyCollectBody1 => 'قد نجمع الاسم، رقم الهاتف، العنوان، المدينة، بيانات الطلبات، السلة، المفضلة، بيانات الدفع أو إثبات الدفع عند الحاجة، رمز إشعارات الجهاز، وبيانات تقنية وسجلات أخطاء تساعدنا على تحسين الاستقرار.';
+  String get privacyCollectBody1 =>
+      'قد نجمع الاسم، رقم الهاتف، العنوان، المدينة، بيانات الطلبات، السلة، المفضلة، بيانات الدفع أو إثبات الدفع عند الحاجة، رمز إشعارات الجهاز، وبيانات تقنية وسجلات أخطاء تساعدنا على تحسين الاستقرار.';
 
   @override
-  String get privacyCollectBody2 => 'لا نطلب الموقع إلا عندما يضغط المستخدم على خيار استخدام موقعي لتعبئة العنوان.';
+  String get privacyCollectBody2 =>
+      'لا نطلب الموقع إلا عندما يضغط المستخدم على خيار استخدام موقعي لتعبئة العنوان.';
 
   @override
   String get privacyWhyTitle => 'لماذا نجمع البيانات';
 
   @override
-  String get privacyWhyBody => 'نستخدم البيانات لإنشاء الحساب، إتمام الطلبات، تجهيز التوصيل، تقديم الدعم، إرسال إشعارات مرتبطة بالطلبات، تحسين الأداء، منع الأخطاء، وحماية الحساب.';
+  String get privacyWhyBody =>
+      'نستخدم البيانات لإنشاء الحساب، إتمام الطلبات، تجهيز التوصيل، تقديم الدعم، إرسال إشعارات مرتبطة بالطلبات، تحسين الأداء، منع الأخطاء، وحماية الحساب.';
 
   @override
   String get privacyShareTitle => 'مشاركة البيانات';
 
   @override
-  String get privacyShareBody => 'قد نشارك البيانات الضرورية فقط مع مزودي الخدمة مثل الدفع، التوصيل، الإشعارات، التحليلات، أو خدمات رصد الأخطاء، وذلك بقدر ما يلزم لتشغيل الطلب والخدمة.';
+  String get privacyShareBody =>
+      'قد نشارك البيانات الضرورية فقط مع مزودي الخدمة مثل الدفع، التوصيل، الإشعارات، التحليلات، أو خدمات رصد الأخطاء، وذلك بقدر ما يلزم لتشغيل الطلب والخدمة.';
 
   @override
   String get privacyStorageTitle => 'التخزين والحماية';
 
   @override
-  String get privacyStorageBody => 'نتعامل مع الجلسة عبر tokens آمنة، ولا نعرض كلمة المرور داخل التطبيق. نستخدم وسائل التخزين المتاحة في النظام لحماية بيانات الجلسة والبيانات الحساسة.';
+  String get privacyStorageBody =>
+      'نتعامل مع الجلسة عبر tokens آمنة، ولا نعرض كلمة المرور داخل التطبيق. نستخدم وسائل التخزين المتاحة في النظام لحماية بيانات الجلسة والبيانات الحساسة.';
 
   @override
   String get privacyRetentionTitle => 'مدة الاحتفاظ والحذف';
 
   @override
-  String get privacyRetentionBody => 'نحتفظ بالبيانات للمدة اللازمة لتشغيل الحساب والطلبات والدعم والالتزامات القانونية. عند حذف الحساب، يتم حذف أو طلب حذف البيانات المرتبطة بالحساب حسب المتطلبات القانونية والطلبات الجارية.';
+  String get privacyRetentionBody =>
+      'نحتفظ بالبيانات للمدة اللازمة لتشغيل الحساب والطلبات والدعم والالتزامات القانونية. عند حذف الحساب، يتم حذف أو طلب حذف البيانات المرتبطة بالحساب حسب المتطلبات القانونية والطلبات الجارية.';
 
   @override
   String get privacyRightsTitle => 'حقوق المستخدم';
 
   @override
-  String get privacyRightsBody => 'يمكن للمستخدم طلب تحديث بياناته، الاستفسار عن استخدامها، أو طلب حذف الحساب من داخل التطبيق عندما يكون ذلك مدعومًا من الخادم.';
+  String get privacyRightsBody =>
+      'يمكن للمستخدم طلب تحديث بياناته، الاستفسار عن استخدامها، أو طلب حذف الحساب من داخل التطبيق عندما يكون ذلك مدعومًا من الخادم.';
 
   @override
   String get privacyContactTitle => 'التواصل مع المتجر';
 
   @override
-  String get privacyContactBody => 'لأي استفسار عن الخصوصية أو البيانات، يمكن التواصل مع الدعم من داخل التطبيق أو عبر قنوات التواصل الرسمية للمتجر.';
+  String get privacyContactBody =>
+      'لأي استفسار عن الخصوصية أو البيانات، يمكن التواصل مع الدعم من داخل التطبيق أو عبر قنوات التواصل الرسمية للمتجر.';
 
   @override
-  String get privacyFooter => 'نوضح هنا كيف يتعامل Lexi Mega Store مع بياناتك داخل التطبيق بطريقة مختصرة وواضحة.';
+  String get privacyFooter =>
+      'نوضح هنا كيف يتعامل Lexi Mega Store مع بياناتك داخل التطبيق بطريقة مختصرة وواضحة.';
 
   @override
   String get invoiceTitle => 'الفاتورة';
@@ -2209,19 +2284,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invoiceVerifyTitle => 'التحقق من صحة الفاتورة';
 
   @override
-  String get invoiceVerifyScan => 'يمكنك مسح رمز QR للتحقق من الفاتورة إلكترونياً.';
+  String get invoiceVerifyScan =>
+      'يمكنك مسح رمز QR للتحقق من الفاتورة إلكترونياً.';
 
   @override
-  String get invoiceQrNote => 'رمز QR مخصص للتحقق من الفاتورة.\nيمكنك فتح صفحة التحقق مباشرة من الزر أدناه.';
+  String get invoiceQrNote =>
+      'رمز QR مخصص للتحقق من الفاتورة.\nيمكنك فتح صفحة التحقق مباشرة من الزر أدناه.';
 
   @override
   String get invoiceOpenVerify => 'فتح صفحة التحقق';
 
   @override
-  String get invoiceVerifyUnavailable => 'رابط التحقق غير متوفر لهذه الفاتورة حالياً.';
+  String get invoiceVerifyUnavailable =>
+      'رابط التحقق غير متوفر لهذه الفاتورة حالياً.';
 
   @override
-  String get invoiceSignatureNote => 'هذه الفاتورة من متجر Lexi Mega Store وهي لا تحتاج إلى توقيع لأنها موقعة إلكترونياً.';
+  String get invoiceSignatureNote =>
+      'هذه الفاتورة من متجر Lexi Mega Store وهي لا تحتاج إلى توقيع لأنها موقعة إلكترونياً.';
 
   @override
   String get invoiceCannotDisplay => 'تعذر عرض الفاتورة داخل التطبيق.';
@@ -2264,7 +2343,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lockReenterPin => 'أعد إدخال نفس الرمز للتأكيد.';
 
   @override
-  String get lockEnter4Digits => 'أدخل رمزًا مكوّنًا من 4 أرقام لحماية التطبيق.';
+  String get lockEnter4Digits =>
+      'أدخل رمزًا مكوّنًا من 4 أرقام لحماية التطبيق.';
 
   @override
   String get lockPinMismatch => 'الرمزان غير متطابقَين. أعد المحاولة.';
@@ -2279,7 +2359,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lockEnableBiometric => 'تفعيل البصمة';
 
   @override
-  String get lockBiometricQuestion => 'هل تريد فتح التطبيق بالبصمة بدلًا من رمز PIN في كل مرة؟';
+  String get lockBiometricQuestion =>
+      'هل تريد فتح التطبيق بالبصمة بدلًا من رمز PIN في كل مرة؟';
 
   @override
   String get commonLaterAlt => 'لاحقًا';

@@ -89,7 +89,7 @@ class Lexi_Share_Links
      */
     private static function should_show_app_interstitial(string $type): bool
     {
-        if (!in_array($type, array('p', 'c', 'b'), true)) {
+        if (!in_array($type, array('p', 'c', 'b', 'd'), true)) {
             return false;
         }
         if (isset($_GET['web'])) {
@@ -109,7 +109,9 @@ class Lexi_Share_Links
         header('Content-Type: text/html; charset=utf-8');
 
         $host = (string) wp_parse_url(home_url('/'), PHP_URL_HOST);
+        $query = isset($_SERVER['QUERY_STRING']) ? (string) wp_unslash($_SERVER['QUERY_STRING']) : '';
         $intent = 'intent://' . $host . '/s/' . rawurlencode($type) . '/' . rawurlencode($id)
+            . ('' !== $query ? '?' . $query : '')
             . '#Intent;scheme=https;package=com.taha.leximega;S.browser_fallback_url='
             . rawurlencode($destination) . ';end';
 
@@ -185,6 +187,9 @@ class Lexi_Share_Links
                 return self::resolve_category_url($id);
             case 'b':
                 return self::resolve_brand_url($id);
+            case 'd':
+                // Home discovery tab (seasonal offers, new arrivals...): no web page, use the shop.
+                return self::shop_url();
             case 'o':
                 return self::resolve_private_login_url('/account/orders/' . rawurlencode($id));
             case 'i':
