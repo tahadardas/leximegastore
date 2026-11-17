@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import 'app_exception.dart';
+import '../../l10n/l10n_global.dart';
 
 abstract final class UserFriendlyErrors {
-  static String from(Object error, {String fallback = 'حدث خطأ غير متوقع.'}) {
+  static String from(Object error, {String? fallback}) {
+    fallback ??= appL10n.errorUnexpected;
     if (error is AppException) {
       return _safe(error.message) ?? fromStatusCode(error.statusCode);
     }
@@ -21,8 +23,9 @@ abstract final class UserFriendlyErrors {
 
   static String fromDio(
     DioException error, {
-    String fallback = 'حدث خطأ غير متوقع.',
+    String? fallback,
   }) {
+    fallback ??= appL10n.errorUnexpected;
     if (error.type == DioExceptionType.connectionError ||
         error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.sendTimeout ||
@@ -32,9 +35,9 @@ abstract final class UserFriendlyErrors {
       if (error.type == DioExceptionType.connectionError ||
           (error.type == DioExceptionType.unknown &&
               error.error is SocketException)) {
-        return 'لا يوجد اتصال بالإنترنت.';
+        return appL10n.errorNoInternet;
       }
-      return 'الاتصال بطيء. حاول مرة أخرى.';
+      return appL10n.errorSlowConnection;
     }
 
     final status = error.response?.statusCode;
@@ -90,21 +93,21 @@ abstract final class UserFriendlyErrors {
 
   static String fromStatusCode(int? statusCode) {
     if (statusCode == null) {
-      return 'حدث خطأ غير متوقع.';
+      return appL10n.errorUnexpected;
     }
     if (statusCode == 401 || statusCode == 403) {
-      return 'يلزم تسجيل الدخول للمتابعة.';
+      return appL10n.errorLoginRequired;
     }
     if (statusCode == 404) {
-      return 'المحتوى المطلوب غير متوفر.';
+      return appL10n.errorContentUnavailable;
     }
     if (statusCode == 408 || statusCode == 429) {
-      return 'الاتصال بطيء. حاول مرة أخرى.';
+      return appL10n.errorSlowConnection;
     }
     if (statusCode >= 500) {
-      return 'حدث خطأ بالخادم. حاول لاحقاً.';
+      return appL10n.errorServer;
     }
-    return 'حدث خطأ غير متوقع.';
+    return appL10n.errorUnexpected;
   }
 
   static String? _safe(String? message) {

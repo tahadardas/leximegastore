@@ -2308,9 +2308,45 @@ class Lexi_Routes_Public
             )
         );
 
+        $normalized_query = self::normalize_arabic_search_text($query);
+        $normalized_title_ids = array();
+        if ('' !== $normalized_query) {
+            $normalized_like = '%' . $wpdb->esc_like($normalized_query) . '%';
+            $normalized_title_expression = "LOWER(p.post_title)";
+            $replacements = array(
+                'أ' => 'ا',
+                'إ' => 'ا',
+                'آ' => 'ا',
+                'ٱ' => 'ا',
+                'ؤ' => 'و',
+                'ئ' => 'ي',
+                'ى' => 'ي',
+                'ة' => 'ه',
+                'ـ' => '',
+            );
+            foreach ($replacements as $from => $to) {
+                $normalized_title_expression = "REPLACE({$normalized_title_expression}, '{$from}', '{$to}')";
+            }
+
+            $normalized_title_ids = $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT p.ID
+                     FROM {$wpdb->posts} p
+                     WHERE p.post_type = 'product'
+                       AND p.post_status = 'publish'
+                       AND {$normalized_title_expression} LIKE %s
+                     ORDER BY p.post_date DESC
+                     LIMIT %d",
+                    $normalized_like,
+                    $limit
+                )
+            );
+        }
+
         $ids = array_values(array_unique(array_map('intval', array_merge(
             is_array($search_ids) ? $search_ids : array(),
-            is_array($sku_ids) ? $sku_ids : array()
+            is_array($sku_ids) ? $sku_ids : array(),
+            is_array($normalized_title_ids) ? $normalized_title_ids : array()
         ))));
 
         if (count($ids) > $limit) {
@@ -2327,13 +2363,13 @@ class Lexi_Routes_Public
     private static function build_query_suggestions(string $query, array $candidates, int $limit = 10): array
     {
         $limit = max(1, min(20, $limit));
-        $normalized_query = strtolower(trim($query));
+        $normalized_query = self::normalize_arabic_search_text($query);
         $seen = array();
         $suggestions = array();
 
         $base = trim($query);
         if ('' !== $base) {
-            $seen[strtolower($base)] = true;
+            $seen[self::normalize_arabic_search_text($base)] = true;
             $suggestions[] = $base;
         }
 
@@ -2343,7 +2379,7 @@ class Lexi_Routes_Public
                 continue;
             }
 
-            $normalized = strtolower($text);
+            $normalized = self::normalize_arabic_search_text($text);
             if (isset($seen[$normalized])) {
                 continue;
             }
@@ -2360,6 +2396,33 @@ class Lexi_Routes_Public
         }
 
         return $suggestions;
+    }
+
+    private static function normalize_arabic_search_text(string $value): string
+    {
+        $value = function_exists('mb_strtolower')
+            ? mb_strtolower(trim($value), 'UTF-8')
+            : strtolower(trim($value));
+
+        $value = preg_replace('/[\x{0610}-\x{061A}\x{064B}-\x{065F}\x{0670}\x{06D6}-\x{06ED}]/u', '', $value);
+        if (!is_string($value)) {
+            return '';
+        }
+
+        $value = strtr($value, array(
+            'أ' => 'ا',
+            'إ' => 'ا',
+            'آ' => 'ا',
+            'ٱ' => 'ا',
+            'ؤ' => 'و',
+            'ئ' => 'ي',
+            'ى' => 'ي',
+            'ة' => 'ه',
+            'ـ' => '',
+        ));
+
+        $value = preg_replace('/\s+/u', ' ', $value);
+        return is_string($value) ? trim($value) : '';
     }
 
     private static function highlight_prefix(string $query): string

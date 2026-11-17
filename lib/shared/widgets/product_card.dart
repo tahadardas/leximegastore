@@ -9,6 +9,7 @@ import '../ui/lexi_alert.dart';
 import 'add_to_cart_button.dart';
 import 'lexi_countdown_timer.dart';
 import 'product_card_image.dart';
+import '../../l10n/l10n.dart';
 
 enum ProductCardDensity { comfortable, compact, mini, ultraCompact }
 
@@ -461,7 +462,7 @@ class _ProductCardState extends State<ProductCard>
       }
       await LexiAlert.warning(
         context,
-        text: 'هذا المنتج غير متاح للشراء حالياً',
+        text: context.l10n.cardUnavailableToBuy,
       );
       return;
     }
@@ -479,7 +480,7 @@ class _ProductCardState extends State<ProductCard>
       }
       await LexiAlert.error(
         context,
-        text: 'تعذر إضافة المنتج إلى السلة حالياً. حاول مجددًا.',
+        text: context.l10n.cardAddToCartFailed,
       );
     }
   }
@@ -558,7 +559,7 @@ class _ProductMetaBlock extends StatelessWidget {
               height: countdownSlotHeight,
               child: hasCountdown
                   ? Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerStart,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: LexiSpacing.s8,
@@ -601,7 +602,7 @@ class _ProductMetaBlock extends StatelessWidget {
             height: chipSlotHeight,
             child: detailChipLabel.isNotEmpty
                 ? Align(
-                    alignment: Alignment.centerRight,
+                    alignment: AlignmentDirectional.centerStart,
                     child: _BrandBadge(
                       label: detailChipLabel,
                       compact: compact,
@@ -618,8 +619,8 @@ class _ProductMetaBlock extends StatelessWidget {
               name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
-              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.start,
+              textDirection: Directionality.of(context),
               style: LexiTypography.title.copyWith(
                 fontSize: isMini ? 12.5 : 13.5,
                 fontWeight: FontWeight.w800,
@@ -636,8 +637,8 @@ class _ProductMetaBlock extends StatelessWidget {
                       description,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.right,
-                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.start,
+                      textDirection: Directionality.of(context),
                       style: LexiTypography.bodySm.copyWith(
                         color: LexiColors.neutral600,
                         fontWeight: FontWeight.w600,
@@ -657,7 +658,7 @@ class _ProductMetaBlock extends StatelessWidget {
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.start,
                   )
                 : const SizedBox.shrink(),
           ),
@@ -696,7 +697,7 @@ class _ProductPricePanel extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'السعر',
+              context.l10n.cardPrice,
               maxLines: 1,
               style: LexiTypography.caption.copyWith(
                 fontSize: 9.5,
@@ -786,12 +787,12 @@ class _ProductActionsRow extends StatelessWidget {
     final secondaryIcon = onShare != null
         ? Icons.share_rounded
         : Icons.mode_comment_outlined;
-    final secondaryTooltip = onShare != null ? 'مشاركة' : 'التعليقات';
+    final secondaryTooltip = onShare != null ? context.l10n.commonShare : context.l10n.cardComments;
 
     return SizedBox(
       height: height,
       child: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: Directionality.of(context),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -836,7 +837,7 @@ class _ProductActionsRow extends StatelessWidget {
                 icon: isWishlisted
                     ? Icons.favorite_rounded
                     : Icons.favorite_border_rounded,
-                tooltip: 'المفضلة',
+                tooltip: context.l10n.commonFavorites,
                 iconColor: isWishlisted
                     ? LexiColors.error
                     : LexiColors.brandBlack,
@@ -953,7 +954,7 @@ class _CartActionButton extends StatelessWidget {
     return _LexiFooterActionButton(
       height: height,
       icon: Icons.add_shopping_cart_rounded,
-      tooltip: canAddToCart ? 'أضف للسلة' : 'غير متوفر',
+      tooltip: canAddToCart ? context.l10n.productAddToCart : context.l10n.productOutOfStock,
       iconColor: canAddToCart ? LexiColors.brandBlack : LexiColors.gray500,
       backgroundColor: canAddToCart
           ? LexiColors.primaryYellow
@@ -1114,7 +1115,7 @@ class _BrandBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(LexiRadius.button),
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
-          alignment: Alignment.centerRight,
+          alignment: AlignmentDirectional.centerStart,
           child: chip,
         ),
       ),
@@ -1185,7 +1186,7 @@ class _PopularBadge extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            'رائج',
+            context.l10n.cardTrending,
             style: LexiTypography.caption.copyWith(
               color: LexiColors.white,
               fontWeight: FontWeight.w900,

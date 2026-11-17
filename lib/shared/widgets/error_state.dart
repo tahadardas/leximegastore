@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../design_system/lexi_tokens.dart';
 import '../../design_system/lexi_typography.dart';
+import '../../l10n/l10n.dart';
 
 class ErrorState extends StatelessWidget {
   final String message;
@@ -52,7 +53,7 @@ class ErrorState extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('إعادة المحاولة'),
+                  label: Text(context.l10n.commonRetry),
                 ),
                 if (details != null) ...[
                   const SizedBox(height: LexiSpacing.sm),
@@ -69,8 +70,8 @@ class ErrorState extends StatelessWidget {
                         LexiSpacing.md,
                         LexiSpacing.md,
                       ),
-                      title: const Text(
-                        'تفاصيل تقنية (للمطور)',
+                      title: Text(
+                        context.l10n.errorTechnicalDetails,
                         style: TextStyle(fontSize: 13),
                       ),
                       children: [

@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:quickalert/quickalert.dart';
 
+import '../../core/localization/app_locale_controller.dart';
 import '../../design_system/lexi_tokens.dart';
+import '../../l10n/app_localizations.dart';
 
 typedef LexiAlertCallback = FutureOr<void> Function();
 
@@ -12,6 +14,9 @@ typedef LexiAlertCallback = FutureOr<void> Function();
 /// Uses QuickAlert under the hood with Lexi design system styling.
 /// All alerts are in Arabic to match the app's primary language.
 class LexiAlert {
+  static AppLocalizations get _l10n =>
+      lookupAppLocalizations(AppLocaleController.current);
+
   static int _activeDialogs = 0;
   static bool _isLoadingDialogVisible = false;
   static Completer<void>? _loadingDialogReady;
@@ -47,9 +52,9 @@ class LexiAlert {
       () => QuickAlert.show(
         context: context,
         type: QuickAlertType.success,
-        title: title ?? 'تم بنجاح',
+        title: title ?? _l10n.alertSuccess,
         text: text,
-        confirmBtnText: 'حسنًا',
+        confirmBtnText: _l10n.alertOk,
         confirmBtnColor: LexiColors.success,
         onConfirmBtnTap: () async {
           await _dismissAlert(context);
@@ -75,9 +80,9 @@ class LexiAlert {
       () => QuickAlert.show(
         context: context,
         type: QuickAlertType.error,
-        title: title ?? 'حدث خطأ',
+        title: title ?? _l10n.alertError,
         text: text,
-        confirmBtnText: 'حسنًا',
+        confirmBtnText: _l10n.alertOk,
         confirmBtnColor: LexiColors.error,
         onConfirmBtnTap: () async {
           await _dismissAlert(context);
@@ -103,9 +108,9 @@ class LexiAlert {
       () => QuickAlert.show(
         context: context,
         type: QuickAlertType.warning,
-        title: title ?? 'تحذير',
+        title: title ?? _l10n.alertWarning,
         text: text,
-        confirmBtnText: 'حسنًا',
+        confirmBtnText: _l10n.alertOk,
         confirmBtnColor: LexiColors.warning,
         onConfirmBtnTap: () async {
           await _dismissAlert(context);
@@ -131,9 +136,9 @@ class LexiAlert {
       () => QuickAlert.show(
         context: context,
         type: QuickAlertType.info,
-        title: title ?? 'معلومة',
+        title: title ?? _l10n.alertInfo,
         text: text,
-        confirmBtnText: 'حسنًا',
+        confirmBtnText: _l10n.alertOk,
         confirmBtnColor: LexiColors.info,
         onConfirmBtnTap: () async {
           await _dismissAlert(context);
@@ -156,8 +161,8 @@ class LexiAlert {
     BuildContext context, {
     String? title,
     required String text,
-    String confirmText = 'تأكيد',
-    String cancelText = 'إلغاء',
+    String? confirmText,
+    String? cancelText,
     required LexiAlertCallback onConfirm,
     LexiAlertCallback? onCancel,
   }) async {
@@ -165,10 +170,10 @@ class LexiAlert {
       () => QuickAlert.show(
         context: context,
         type: QuickAlertType.confirm,
-        title: title ?? 'تأكيد',
+        title: title ?? _l10n.commonConfirm,
         text: text,
-        confirmBtnText: confirmText,
-        cancelBtnText: cancelText,
+        confirmBtnText: confirmText ?? _l10n.commonConfirm,
+        cancelBtnText: cancelText ?? _l10n.commonCancel,
         confirmBtnColor: LexiColors.brandPrimary,
         onConfirmBtnTap: () async {
           await _dismissAlert(context);
@@ -188,7 +193,7 @@ class LexiAlert {
   /// [text] - The loading message (default: 'جاري التحميل...')
   static Future<void> loading(
     BuildContext context, {
-    String text = 'جاري التحميل...',
+    String? text,
   }) async {
     if (!context.mounted || _isLoadingDialogVisible) return;
 
@@ -218,7 +223,7 @@ class LexiAlert {
                     child: CircularProgressIndicator(strokeWidth: 2.4),
                   ),
                   const SizedBox(width: 12),
-                  Flexible(child: Text(text, textAlign: TextAlign.right)),
+                  Flexible(child: Text(text ?? _l10n.alertLoading, textAlign: TextAlign.start)),
                 ],
               ),
             ),
@@ -303,7 +308,7 @@ class LexiAlert {
     required QuickAlertType type,
     String? title,
     required String text,
-    String confirmBtnText = 'حسنًا',
+    String? confirmBtnText,
     Color? confirmBtnColor,
     LexiAlertCallback? onConfirm,
   }) async {
@@ -313,7 +318,7 @@ class LexiAlert {
         type: type,
         title: title,
         text: text,
-        confirmBtnText: confirmBtnText,
+        confirmBtnText: confirmBtnText ?? _l10n.alertOk,
         confirmBtnColor: confirmBtnColor ?? LexiColors.brandPrimary,
         onConfirmBtnTap: () async {
           await _dismissAlert(context);

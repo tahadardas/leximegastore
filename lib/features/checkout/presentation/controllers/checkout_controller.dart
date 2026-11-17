@@ -208,13 +208,21 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
           throw const FormatException('لم يتم إنشاء الطلب.');
         }
 
-        // Track Purchase
-        ref
-            .read(aiTrackerProvider)
-            .purchase(int.tryParse(orderId) ?? 0, total: total);
+        // The order already exists on the server at this point. Nothing below
+        // may surface an error, otherwise the customer retries and creates a
+        // duplicate order.
+        try {
+          ref
+              .read(aiTrackerProvider)
+              .purchase(int.tryParse(orderId) ?? 0, total: total);
+        } catch (_) {}
 
-        await ref.read(cartControllerProvider.notifier).clearCart();
-        await ref.read(ordersRealtimeServiceProvider).notifyOrderMutation();
+        try {
+          await ref.read(cartControllerProvider.notifier).clearCart();
+        } catch (_) {}
+        try {
+          await ref.read(ordersRealtimeServiceProvider).notifyOrderMutation();
+        } catch (_) {}
 
         state = state.copyWith(isProcessing: false, error: null);
 

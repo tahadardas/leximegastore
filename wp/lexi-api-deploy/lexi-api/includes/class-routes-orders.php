@@ -328,7 +328,7 @@ class Lexi_Routes_Orders
 
         $order = $prepared;
         $status = self::normalize_public_status((string) $order->get_status());
-        if (self::is_terminal_customer_decision_status($status)) {
+        if (self::is_terminal_customer_decision_status($status) || !self::can_customer_decide_receipt($status)) {
             return Lexi_Security::error('invalid_order_transition', 'لا يمكن تأكيد استلام هذا الطلب بحالته الحالية.', 422);
         }
 
@@ -385,7 +385,7 @@ class Lexi_Routes_Orders
 
         $order = $prepared;
         $status = self::normalize_public_status((string) $order->get_status());
-        if (self::is_terminal_customer_decision_status($status)) {
+        if (self::is_terminal_customer_decision_status($status) || !self::can_customer_decide_receipt($status)) {
             return Lexi_Security::error('invalid_order_transition', 'لا يمكن رفض هذا الطلب بحالته الحالية.', 422);
         }
 
@@ -594,7 +594,32 @@ class Lexi_Routes_Orders
             'item_count' => (int) $order->get_item_count(),
             'payment_method' => $payment_method,
             'shipping_method' => $shipping_method,
+            'subtotal' => (float) $order->get_subtotal(),
+            'shipping_cost' => (float) $order->get_shipping_total(),
+            'items' => self::format_my_orders_list_items($order),
         );
+    }
+
+    /**
+     * Lightweight item summary for the My Orders list (names and quantities).
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    private static function format_my_orders_list_items(WC_Order $order): array
+    {
+        $items = array();
+        foreach ($order->get_items() as $item) {
+            $items[] = array(
+                'name' => Lexi_Order_Flow::format_order_item_name($item),
+                'qty' => (int) $item->get_quantity(),
+                'total' => (float) $item->get_total(),
+            );
+            if (count($items) >= 6) {
+                break;
+            }
+        }
+
+        return $items;
     }
 
     private static function format_my_order_details(WC_Order $order): array
@@ -740,7 +765,8 @@ class Lexi_Routes_Orders
         );
 
         $orders_by_id = array();
-        $push_order = function ($candidate) use (&$orders_by_id, $user_id, $user, $payment_method_filter): void {
+        $link_budget = 25;
+        $push_order = function ($candidate) use (&$orders_by_id, &$link_budget, $user_id, $user, $payment_method_filter): void {
             if (!($candidate instanceof WC_Order)) {
                 return;
             }
@@ -754,6 +780,18 @@ class Lexi_Routes_Orders
             }
 
             $orders_by_id[(int) $candidate->get_id()] = $candidate;
+
+            // Attach matched guest orders to the account so they keep showing
+            // in "My orders" regardless of later phone/email changes.
+            if (0 === (int) $candidate->get_customer_id() && $link_budget > 0) {
+                $link_budget--;
+                try {
+                    $candidate->set_customer_id($user_id);
+                    $candidate->save();
+                } catch (Throwable $e) {
+                    // Linking is best effort; the order is still listed.
+                }
+            }
         };
 
         $linked_orders = wc_get_orders(array_merge($base_args, array('customer_id' => $user_id)));
@@ -859,6 +897,21 @@ class Lexi_Routes_Orders
         }
 
         return $order;
+    }
+
+    /**
+     * The customer may confirm or refuse receipt only once the order has left
+     * the store (out for delivery or delivered). Earlier statuses (pending,
+     * unpaid ShamCash, processing) must be handled by the store.
+     */
+    private static function can_customer_decide_receipt(string $status): bool
+    {
+        $status = self::normalize_public_status($status);
+        return in_array(
+            $status,
+            array(Lexi_Order_Flow::STATUS_OUT_FOR_DELIVERY, Lexi_Order_Flow::STATUS_DELIVERED_UNPAID),
+            true
+        );
     }
 
     private static function is_terminal_customer_decision_status(string $status): bool
@@ -1977,11 +2030,18 @@ class Lexi_Routes_Orders
 
     private static function is_phone_match(WC_Order $order, string $phone): bool
     {
-        $saved = Lexi_Security::sanitize_phone((string) $order->get_meta('_lexi_phone'));
-        if ('' === $saved) {
-            $saved = Lexi_Security::sanitize_phone((string) $order->get_billing_phone());
+        $wanted = Lexi_Security::phone_match_key($phone);
+        if ('' === $wanted) {
+            return false;
         }
-        return $saved === $phone;
+
+        foreach (array((string) $order->get_meta('_lexi_phone'), (string) $order->get_billing_phone()) as $candidate) {
+            if (Lexi_Security::phone_match_key($candidate) === $wanted) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

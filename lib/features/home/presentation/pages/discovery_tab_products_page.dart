@@ -25,6 +25,7 @@ import '../../../product/domain/entities/product_entity.dart';
 import '../../../product/presentation/controllers/paginated_products_controller.dart';
 import '../../../wishlist/presentation/controllers/wishlist_controller.dart';
 import '../controllers/discovery_tab_products_controller.dart';
+import '../../../../l10n/l10n.dart';
 
 class DiscoveryTabProductsPage extends ConsumerStatefulWidget {
   final int tabId;
@@ -102,7 +103,7 @@ class _DiscoveryTabProductsPageState
 
     if (state.errorInitial != null && state.items.isEmpty) {
       return ErrorState(
-        message: 'تعذر تحميل المنتجات حالياً.',
+        message: context.l10n.productsLoadError,
         error: state.errorInitial!,
         technicalDetails: 'source: discovery/tab-products',
         onRetry: _refreshProducts,
@@ -139,7 +140,7 @@ class _DiscoveryTabProductsPageState
     Future<void> onCommentProduct(ProductEntity product) async {
       final isLoggedIn = ref.read(appSessionProvider).isLoggedIn;
       if (!isLoggedIn) {
-        await LexiAlert.info(context, text: 'يرجى تسجيل الدخول لإضافة تعليق');
+        await LexiAlert.info(context, text: context.l10n.productLoginToComment);
         return;
       }
       if (!context.mounted) return;
@@ -218,7 +219,7 @@ class _DiscoveryTabProductsPageState
                     ? () => onOpenBrand(product)
                     : null,
                 badgeText: product.hasDiscount
-                    ? 'خصم ${product.discountPercentage}%'
+                    ? context.l10n.productDiscountPercent(product.discountPercentage)
                     : null,
                 isWishlisted: wishlistIds.contains(product.id),
                 canAddToCart: product.inStock && product.effectivePrice > 0,
@@ -302,7 +303,7 @@ class _DiscoveryTabEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'لا توجد منتجات حالياً',
+              context.l10n.productsEmpty,
               textAlign: TextAlign.center,
               style: LexiTypography.title.copyWith(
                 fontWeight: FontWeight.w900,
@@ -311,7 +312,7 @@ class _DiscoveryTabEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'سيتم إضافة منتجات لهذا القسم قريباً.',
+              context.l10n.productsEmptySectionSoon,
               textAlign: TextAlign.center,
               style: LexiTypography.body.copyWith(color: LexiColors.neutral600),
             ),
@@ -319,7 +320,7 @@ class _DiscoveryTabEmptyState extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () => unawaited(onRefresh()),
               icon: const Icon(Icons.refresh),
-              label: const Text('تحديث'),
+              label: Text(context.l10n.commonRefresh),
             ),
           ],
         ),

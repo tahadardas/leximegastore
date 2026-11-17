@@ -20,6 +20,7 @@ import '../../../../shared/widgets/error_state.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_app_bar.dart';
 import '../../../orders/data/local/pending_shamcash_store.dart';
 import '../../../orders/data/realtime/orders_realtime_service.dart';
+import '../../../../l10n/l10n.dart';
 
 class ShamCashPaymentPage extends ConsumerStatefulWidget {
   final String orderId;
@@ -71,7 +72,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
     super.initState();
     _accountName = widget.accountName?.trim().isNotEmpty == true
         ? widget.accountName!.trim()
-        : 'متجر ليكسي ميجا';
+        : context.l10n.shamStoreName;
     _qrValue = widget.qrValue?.trim().isNotEmpty == true
         ? widget.qrValue!.trim()
         : '';
@@ -80,7 +81,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
         : '';
     _instructionsAr = widget.instructionsAr?.trim().isNotEmpty == true
         ? widget.instructionsAr!.trim()
-        : 'اكتب رقم الطلب في ملاحظات التحويل ثم ارفع صورة الإيصال.';
+        : context.l10n.shamInstructions;
 
     _loadConfig();
     _schedulePendingProofReminder();
@@ -103,9 +104,9 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
       unawaited(
         LexiAlert.info(
           context,
-          title: 'تنبيه',
+          title: context.l10n.shamNoticeTitle,
           text:
-              'إذا لم ترفع إثبات الدفع الآن، فطلبك محفوظ في القائمة الجانبية ضمن صفحة "شام كاش غير المكتملة".',
+              context.l10n.shamNoticeBody,
         ),
       );
     });
@@ -147,7 +148,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
       });
     } catch (e) {
       setState(() {
-        _configError = 'تعذر تحميل إعدادات شام كاش حالياً.';
+        _configError = context.l10n.shamConfigLoadFailed;
       });
     } finally {
       if (mounted) {
@@ -181,7 +182,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('رقم الهاتف مطلوب قبل رفع إثبات الدفع.'),
+          content: Text(context.l10n.shamPhoneRequired),
           backgroundColor: LexiColors.error,
         ),
       );
@@ -230,7 +231,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
               ScaffoldMessenger.of(context).showSnackBar(
                 lexiFloatingSnackBar(
                   context,
-                  content: const Text('تم رفع إثبات الدفع بنجاح.'),
+                  content: Text(context.l10n.shamUploadSuccess),
                   backgroundColor: LexiColors.primary,
                 ),
               );
@@ -289,8 +290,8 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
               ScaffoldMessenger.of(context).showSnackBar(
                 lexiFloatingSnackBar(
                   context,
-                  content: const Text(
-                    'تعذر رفع إثبات الدفع حالياً. حاول مجدداً.',
+                  content: Text(
+                    context.l10n.shamUploadFailed,
                   ),
                   backgroundColor: LexiColors.error,
                 ),
@@ -307,7 +308,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('جاري رفع إثبات الدفع لهذا الطلب بالفعل.'),
+          content: Text(context.l10n.shamUploadInProgress),
           backgroundColor: Colors.orange,
         ),
       );
@@ -357,9 +358,9 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
     if (_configError != null && _qrValue.isEmpty && _barcodeValue.isEmpty) {
       return Scaffold(
         backgroundColor: LexiColors.lightGray,
-        appBar: const LexiAppBar(title: 'الدفع عبر شام كاش'),
+        appBar: LexiAppBar(title: context.l10n.shamPaymentTitle),
         body: ErrorState(
-          message: 'تعذر تحميل إعدادات شام كاش.',
+          message: context.l10n.shamConfigLoadFailedShort,
           onRetry: _loadConfig,
         ),
       );
@@ -367,7 +368,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
 
     return Scaffold(
       backgroundColor: LexiColors.lightGray,
-      appBar: const LexiAppBar(title: 'الدفع عبر شام كاش'),
+      appBar: LexiAppBar(title: context.l10n.shamPaymentTitle),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(LexiSpacing.md),
         child: Column(
@@ -406,7 +407,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
                       size: 200,
                     )
                   else
-                    const Text('QR غير متوفر حالياً'),
+                    Text(context.l10n.shamQrUnavailable),
                 ],
               ),
             ),
@@ -438,7 +439,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
                   const SizedBox(height: LexiSpacing.sm),
                   GestureDetector(
                     onTap: () {
-                      _copyText(widget.orderId, 'تم نسخ رقم الطلب');
+                      _copyText(widget.orderId, context.l10n.shamOrderNumberCopied);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -482,7 +483,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'نص الباركود (انسخه والصقه في شام كاش)',
+                            context.l10n.shamBarcodeText,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(fontWeight: FontWeight.w700),
                           ),
@@ -499,10 +500,10 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
                               ),
                               const SizedBox(width: LexiSpacing.sm),
                               IconButton(
-                                tooltip: 'نسخ الباركود',
+                                tooltip: context.l10n.shamCopyBarcode,
                                 onPressed: () => _copyText(
                                   _barcodeValue,
-                                  'تم نسخ نص الباركود',
+                                  context.l10n.shamBarcodeCopied,
                                 ),
                                 icon: const Icon(Icons.copy_rounded),
                               ),
@@ -516,11 +517,11 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
               ),
             ),
             const SizedBox(height: LexiSpacing.lg),
-            Text('إثبات الدفع', style: Theme.of(context).textTheme.titleMedium),
+            Text(context.l10n.shamPaymentProof, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: LexiSpacing.sm),
             if (_proofImage == null)
               AppButton(
-                label: 'رفع صورة الإيصال',
+                label: context.l10n.shamUploadReceipt,
                 icon: Icons.camera_alt_outlined,
                 onPressed: _pickImage,
                 type: AppButtonType.secondary,
@@ -537,13 +538,13 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
                 ),
               const SizedBox(height: LexiSpacing.md),
               AppButton(
-                label: 'تغيير الصورة',
+                label: context.l10n.shamChangeImage,
                 type: AppButtonType.text,
                 onPressed: _pickImage,
               ),
               const SizedBox(height: LexiSpacing.md),
               AppButton(
-                label: 'إرسال الإيصال',
+                label: context.l10n.shamSendReceipt,
                 isLoading: _isUploading,
                 onPressed: _uploadProof,
               ),

@@ -14,6 +14,7 @@ import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
 import '../widgets/pin_dots.dart';
 import '../widgets/pin_keypad.dart';
+import '../../../../l10n/l10n.dart';
 
 class AppLockScreen extends ConsumerStatefulWidget {
   final String? nextPath;
@@ -136,8 +137,8 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
       case PinVerifyResult.forcedLogout:
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('تم تسجيل خروجك بسبب محاولات فاشلة متكررة.'),
+            SnackBar(
+              content: Text(context.l10n.lockForcedLogout),
               backgroundColor: Colors.red,
             ),
           );
@@ -168,14 +169,14 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
           break;
         case BiometricAuthResult.lockedOut:
         case BiometricAuthResult.permanentlyLockedOut:
-          _showSnack('البصمة محظورة مؤقتًا. استخدم رمز PIN.');
+          _showSnack(context.l10n.lockBiometricBlocked);
           break;
         case BiometricAuthResult.notAvailable:
         case BiometricAuthResult.notEnrolled:
           setState(() => _biometricAvailable = false);
           break;
         case BiometricAuthResult.failed:
-          _showSnack('لم يتم التعرف على البصمة. حاول مرة أخرى أو استخدم PIN.');
+          _showSnack(context.l10n.lockBiometricFailed);
           break;
       }
     } finally {
@@ -226,12 +227,12 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                     ),
                     const SizedBox(height: LexiSpacing.lg),
                     Text(
-                      'أدخل رمز PIN',
+                      context.l10n.lockEnterPin,
                       style: LexiTypography.h2.copyWith(color: Colors.white),
                     ),
                     const SizedBox(height: LexiSpacing.xs),
                     Text(
-                      'لفتح التطبيق والمتابعة',
+                      context.l10n.lockUnlockSubtitle,
                       style: LexiTypography.bodyMd.copyWith(
                         color: Colors.white70,
                       ),
@@ -247,7 +248,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                       duration: const Duration(milliseconds: 200),
                       child: inCooldown
                           ? Text(
-                              'محاولات كثيرة — انتظر $_cooldownRemaining ثانية',
+                              context.l10n.lockCooldown(_cooldownRemaining),
                               key: const ValueKey('cooldown'),
                               style: LexiTypography.bodyMd.copyWith(
                                 color: LexiColors.error,
@@ -256,7 +257,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                             )
                           : _hasError
                           ? Text(
-                              'رمز PIN غير صحيح',
+                              context.l10n.lockWrongPin,
                               key: const ValueKey('error'),
                               style: LexiTypography.bodyMd.copyWith(
                                 color: LexiColors.error,
@@ -297,7 +298,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                               ),
                       ),
                       Text(
-                        'الدخول بالبصمة',
+                        context.l10n.lockUseBiometric,
                         style: LexiTypography.bodySm.copyWith(
                           color: Colors.white70,
                         ),
@@ -308,7 +309,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                     TextButton(
                       onPressed: () => context.go(AppRoutePaths.securityReauth),
                       child: Text(
-                        'نسيت رمز PIN؟',
+                        context.l10n.lockForgotPin,
                         style: LexiTypography.bodyMd.copyWith(
                           color: Colors.white60,
                           decoration: TextDecoration.underline,

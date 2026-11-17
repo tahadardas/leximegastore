@@ -34,6 +34,19 @@ abstract final class EndpointAuthPolicy {
     return true;
   }
 
+  /// Public routes that still must carry the bearer token when the user is
+  /// signed in, so the server can link the record to the account (for example
+  /// orders created at checkout must appear in "My orders").
+  static bool attachesTokenWhenAvailable(String path) {
+    final route = _canonicalRoute(path);
+    return _optionalAuthRoutePrefixes.any(route.startsWith);
+  }
+
+  static const List<String> _optionalAuthRoutePrefixes = <String>[
+    '/lexi/v1/checkout/guest',
+    '/lexi/v1/checkout/create-order',
+  ];
+
   static String _canonicalRoute(String rawPath) {
     final value = rawPath.trim();
     if (value.isEmpty) {

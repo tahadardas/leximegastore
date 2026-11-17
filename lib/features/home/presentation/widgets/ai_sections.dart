@@ -17,6 +17,7 @@ import '../../../cart/domain/entities/cart_item.dart';
 import '../../../cart/presentation/controllers/cart_controller.dart';
 import '../../../cart/presentation/utils/product_cart_actions.dart';
 import '../../../wishlist/presentation/controllers/wishlist_controller.dart';
+import '../../../../l10n/l10n.dart';
 
 class AIForYouSection extends ConsumerWidget {
   const AIForYouSection({super.key});
@@ -35,7 +36,7 @@ class AIForYouSection extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s12),
-              child: Text('مختار لك', style: LexiTypography.h3),
+              child: Text(context.l10n.pickedForYou, style: LexiTypography.h3),
             ),
             const SizedBox(height: LexiSpacing.s12),
             SizedBox(
@@ -125,7 +126,7 @@ class AIForYouSection extends ConsumerWidget {
                         if (!ref.read(appSessionProvider).isLoggedIn) {
                           await LexiAlert.info(
                             context,
-                            text: 'يرجى تسجيل الدخول لإضافة تعليق',
+                            text: context.l10n.productLoginToComment,
                           );
                           return;
                         }
@@ -160,7 +161,7 @@ class AIForYouSection extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s12),
-            child: Text('مختار لك', style: LexiTypography.h3),
+            child: Text(context.l10n.pickedForYou, style: LexiTypography.h3),
           ),
           const SizedBox(height: LexiSpacing.s12),
           LexiHorizontalStripSkeleton(
@@ -202,7 +203,7 @@ class AITrendingSection extends ConsumerWidget {
                     size: 18,
                   ),
                   const SizedBox(width: 8),
-                  Text('الأكثر رواجاً', style: LexiTypography.h3),
+                  Text(context.l10n.searchTrending, style: LexiTypography.h3),
                 ],
               ),
             ),
@@ -294,7 +295,7 @@ class AITrendingSection extends ConsumerWidget {
                         if (!ref.read(appSessionProvider).isLoggedIn) {
                           await LexiAlert.info(
                             context,
-                            text: 'يرجى تسجيل الدخول لإضافة تعليق',
+                            text: context.l10n.productLoginToComment,
                           );
                           return;
                         }
@@ -337,7 +338,7 @@ class AITrendingSection extends ConsumerWidget {
                   size: 18,
                 ),
                 const SizedBox(width: 8),
-                Text('الأكثر رواجاً', style: LexiTypography.h3),
+                Text(context.l10n.searchTrending, style: LexiTypography.h3),
               ],
             ),
           ),

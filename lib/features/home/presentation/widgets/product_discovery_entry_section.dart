@@ -120,7 +120,7 @@ class ProductDiscoveryEntrySection extends StatelessWidget {
         _DiscoveryHeader(title: title, subtitle: subtitle),
         const SizedBox(height: LexiSpacing.s8),
         Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: Directionality.of(context),
           child: SizedBox(
             height: 94,
             child: AnimationLimiter(
@@ -255,7 +255,7 @@ class _DiscoveryCircleButton extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      textDirection: TextDirection.rtl,
+                      textDirection: Directionality.of(context),
                       style: LexiTypography.labelMd.copyWith(
                         color: LexiColors.brandBlack,
                         fontSize: 11.5,

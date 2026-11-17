@@ -4,6 +4,7 @@ import '../../../design_system/lexi_tokens.dart';
 import '../../../design_system/lexi_typography.dart';
 import '../../../shared/widgets/lexi_network_image.dart';
 import '../domain/entities/category_entity.dart';
+import '../../../l10n/l10n.dart';
 
 class CategoryParentTile extends StatelessWidget {
   final CategoryEntity category;
@@ -81,7 +82,7 @@ class CategoryParentTile extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${category.count} منتج',
+                              context.l10n.categoryProductCount(category.count),
                               style: LexiTypography.bodySm.copyWith(
                                 color: LexiColors.neutral600,
                               ),
@@ -98,8 +99,8 @@ class CategoryParentTile extends StatelessWidget {
           if (hasChildren)
             IconButton(
               tooltip: isExpanded
-                  ? 'إغلاق الأقسام الفرعية'
-                  : 'عرض الأقسام الفرعية',
+                  ? context.l10n.categoryCollapse
+                  : context.l10n.categoryExpand,
               onPressed: onArrowTap,
               icon: AnimatedRotation(
                 turns: isExpanded ? 0.5 : 0,

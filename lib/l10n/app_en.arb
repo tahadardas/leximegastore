@@ -154,7 +154,11 @@
     "drawerLogout": "Sign out",
     "drawerGuestWelcome": "Welcome, valued guest",
     "drawerUserWelcome": "Welcome, {name}",
-    "@drawerUserWelcome": {"placeholders": {"name": {}}},
+    "@drawerUserWelcome": {
+        "placeholders": {
+            "name": {}
+        }
+    },
     "categoriesIntro": "Browse the main categories, then use the arrow to open subcategories.",
     "categoriesMain": "Main categories",
     "categoriesNoChildren": "No subcategories are available right now.",
@@ -173,7 +177,11 @@
     "homeFeaturedOffers": "Featured offers",
     "homeShopFeatured": "Shop our featured products",
     "homeFromBrand": "From {brand}",
-    "@homeFromBrand": {"placeholders": {"brand": {}}},
+    "@homeFromBrand": {
+        "placeholders": {
+            "brand": {}
+        }
+    },
     "homeOfferBadge": "Offer",
     "homeFeaturedBadge": "Featured",
     "homeDiscountBadge": "Discount",
@@ -189,13 +197,21 @@
     "productsSortFlashDeals": "Flash deals",
     "productsSortAllDeals": "All deals",
     "productsCount": "{count} products",
-    "@productsCount": {"placeholders": {"count": {}}},
+    "@productsCount": {
+        "placeholders": {
+            "count": {}
+        }
+    },
     "productsLoading": "Loading products...",
     "productsSearchWithin": "Search products",
     "productsLoadFailed": "Unable to load products right now.",
     "productsLoginToComment": "Sign in first to add a comment",
     "productsDiscountPercent": "{percent}% off",
-    "@productsDiscountPercent": {"placeholders": {"percent": {}}},
+    "@productsDiscountPercent": {
+        "placeholders": {
+            "percent": {}
+        }
+    },
     "productsLoadMoreFailed": "Unable to load more. Try again",
     "notificationsTitle": "Notifications",
     "notificationsUpdating": "Updating...",
@@ -218,5 +234,881 @@
     "notificationsDecisionInvalidOrder": "The order number is invalid.",
     "notificationsEmpty": "No notifications yet.",
     "notificationsAdminEmpty": "No admin notifications yet.",
-    "notificationsCachedHint": "Showing cached notifications. Pull down to refresh."
+    "notificationsCachedHint": "Showing cached notifications. Pull down to refresh.",
+    "cartTitle": "Shopping cart",
+    "cartClearAction": "Clear cart",
+    "cartLoadError": "Could not load the cart right now. Please try again.",
+    "cartClearConfirm": "Do you want to remove all products from the cart?",
+    "cartClearConfirmAction": "Clear",
+    "cartEmptyTitle": "Your cart is empty",
+    "cartEmptySubtitle": "Start shopping and add the products you like.",
+    "cartStartShopping": "Start shopping",
+    "cartItemRemoved": "Product removed from the cart",
+    "commonRemove": "Remove",
+    "cartSubtotalItems": "Subtotal ({count} items)",
+    "@cartSubtotalItems": {
+        "placeholders": {
+            "count": {
+                "type": "Object"
+            }
+        }
+    },
+    "cartDiscountValue": "Discount",
+    "commonShipping": "Shipping",
+    "cartShippingAtCheckout": "Calculated at checkout",
+    "commonTotal": "Total",
+    "cartCheckout": "Place order",
+    "cartCouponApplied": "Coupon code: {code}",
+    "@cartCouponApplied": {
+        "placeholders": {
+            "code": {
+                "type": "Object"
+            }
+        }
+    },
+    "cartCouponRemove": "Remove coupon",
+    "cartCouponHint": "Enter coupon code",
+    "cartCouponSuccess": "Coupon applied successfully!",
+    "cartCouponError": "Could not apply the coupon right now. Please try again.",
+    "commonApply": "Apply",
+    "checkoutSelectCityFirst": "Please select a shipping city first.",
+    "checkoutInvalidCityId": "Invalid shipping city.",
+    "checkoutLocationSet": "Delivery location detected. You can edit the address fields manually.",
+    "checkoutLocationFailed": "Could not detect your current location. Please enter the address manually.",
+    "checkoutLocationUnavailable": "Location unavailable",
+    "checkoutLocationBlockedTitle": "Location permission blocked",
+    "checkoutLocationBlockedBody": "Location permission was permanently denied. You can continue manually or open settings.",
+    "checkoutOpenSettings": "Open settings",
+    "checkoutLocationServicesOffTitle": "Location services are off",
+    "checkoutLocationServicesOffBody": "Please enable location services to use GPS address detection. You can also enter the address manually.",
+    "checkoutEnableGps": "Enable GPS",
+    "checkoutLocationDeniedTitle": "Location permission denied",
+    "checkoutLocationDeniedBody": "We use your location to speed up delivery. You can grant permission or continue entering the address manually.",
+    "commonClose": "Close",
+    "commonFieldRequired": "This field is required",
+    "checkoutStepReviewCart": "1) Review cart",
+    "checkoutQuantity": "Quantity: {qty}",
+    "@checkoutQuantity": {
+        "placeholders": {
+            "qty": {
+                "type": "Object"
+            }
+        }
+    },
+    "checkoutSubtotalLine": "Subtotal: {amount}",
+    "@checkoutSubtotalLine": {
+        "placeholders": {
+            "amount": {
+                "type": "Object"
+            }
+        }
+    },
+    "checkoutStepCity": "2) Select city",
+    "checkoutCitiesError": "Could not load cities.",
+    "checkoutNoCities": "No cities available right now.",
+    "checkoutShippingCity": "Shipping city",
+    "checkoutShippingCostLabel": "Shipping cost: ",
+    "checkoutStepRecipient": "3) Recipient details",
+    "checkoutDeliveryLocation": "Delivery location",
+    "checkoutLocationHint": "We use your location to speed up delivery.",
+    "checkoutFirstName": "First name",
+    "checkoutLastName": "Last name",
+    "checkoutPhone": "Phone number",
+    "checkoutPhoneRequired": "Phone number is required",
+    "checkoutPhoneInvalid": "Enter a valid phone number",
+    "checkoutStreet": "Street",
+    "checkoutAddressDetails": "Address details (optional)",
+    "checkoutDistrict": "District / area (optional)",
+    "checkoutBuilding": "Building / landmark (optional)",
+    "checkoutPostalCode": "Postal code (optional)",
+    "checkoutDeliveryNotes": "Delivery notes (optional)",
+    "checkoutStepPayment": "4) Payment method",
+    "checkoutCod": "Cash on delivery",
+    "checkoutShamCash": "ShamCash",
+    "commonSubtotal": "Subtotal",
+    "orderSuccessTitle": "Order placed successfully!",
+    "orderSuccessNumber": "Order number: #{id}",
+    "@orderSuccessNumber": {
+        "placeholders": {
+            "id": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderSuccessBody": "Your order will be delivered soon.\nCash on delivery.",
+    "orderTrack": "Track order",
+    "orderReceipt": "Order receipt",
+    "commonBackHome": "Back to home",
+    "myOrdersRefreshFailed": "Could not refresh orders now. Showing the last available version.",
+    "orderStatusAwaitingPayment": "Awaiting payment verification",
+    "orderStatusAwaitingVerification": "Awaiting verification",
+    "orderStatusProcessing": "Processing",
+    "orderStatusShipped": "Shipped",
+    "orderStatusDelivered": "Delivered",
+    "orderStatusCompleted": "Completed",
+    "orderStatusCancelled": "Cancelled",
+    "orderStatusFailed": "Failed",
+    "orderStatusRefunded": "Refunded",
+    "checkoutGpsCoordinates": "GPS coordinates",
+    "productDetailsTitle": "Product details",
+    "commonShare": "Share",
+    "commonFavorites": "Favorites",
+    "productLoadError": "Could not load product details right now.",
+    "productDiscountPercent": "{percent}% off",
+    "@productDiscountPercent": {
+        "placeholders": {
+            "percent": {
+                "type": "Object"
+            }
+        }
+    },
+    "productRatingSummary": "{rating} ({count} reviews)",
+    "@productRatingSummary": {
+        "placeholders": {
+            "rating": {
+                "type": "Object"
+            },
+            "count": {
+                "type": "Object"
+            }
+        }
+    },
+    "productChooseVariant": "Choose product type",
+    "productOptionsUnavailable": "Product options are currently unavailable.",
+    "productOptionsLoadError": "Could not load product options right now.",
+    "productYouMayLike": "Products you may like",
+    "productLoginToComment": "Please sign in to add a comment",
+    "productDescription": "Description",
+    "productCustomerReviews": "Customer reviews",
+    "productAddReview": "Add your review",
+    "productLoginToReview": "Sign in to review",
+    "productNoReviews": "No reviews yet.",
+    "productReviewsLoadError": "Could not load reviews right now.",
+    "productSimilar": "Similar products",
+    "productSimilarLoadError": "Could not load similar products right now.",
+    "productNoSimilar": "No similar products right now.",
+    "productLoadingOptions": "Loading options",
+    "productOptionsLoadFailedShort": "Could not load options",
+    "productOutOfStock": "Out of stock",
+    "productSelectType": "Select type",
+    "productPriceUnavailable": "Price unavailable",
+    "productAddToCart": "Add to cart",
+    "productViewCart": "View cart",
+    "productSelectBeforeAdd": "Please select the required type or color before adding to cart.",
+    "productOptionUnavailable": "This option is currently unavailable.",
+    "productUnavailable": "This product is currently unavailable.",
+    "productShareCopied": "Could not open the share sheet; the product link was copied instead.",
+    "productShareFailed": "Could not share the product right now. Please try again.",
+    "loginRequiredTitle": "Sign-in required",
+    "productLoginToRateBody": "Please sign in to add a review for this product.",
+    "commonSignIn": "Sign in",
+    "commonLater": "Later",
+    "productReviewSubmitFailed": "Could not submit the review right now. Please try later.",
+    "productReviewSubmitted": "Your review was submitted successfully.",
+    "productAddNewReview": "Add a new review",
+    "productWriteComment": "Write your comment about the product",
+    "productCommentRequired": "Please write a comment",
+    "commonSend": "Send",
+    "productSave": "Save {amount}",
+    "@productSave": {
+        "placeholders": {
+            "amount": {
+                "type": "Object"
+            }
+        }
+    },
+    "productDiscountLabel": "Discount",
+    "productPriceMayChange": "Price is unavailable now and may change after choosing the product type or quantity.",
+    "productChooseAttribute": "Choose attribute",
+    "productChooseSuitableType": "Choose the suitable type",
+    "trustSecurePayment": "100% secure payment",
+    "trustFreeShippingOver": "Free shipping over {amount}",
+    "@trustFreeShippingOver": {
+        "placeholders": {
+            "amount": {
+                "type": "Object"
+            }
+        }
+    },
+    "trustFreeShippingQualified": "Great! You now qualify for free shipping.",
+    "trustFreeShippingLeft": "Add {amount} more to get free shipping.",
+    "@trustFreeShippingLeft": {
+        "placeholders": {
+            "amount": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderDetailsTitleNumber": "Order details #{number}",
+    "@orderDetailsTitleNumber": {
+        "placeholders": {
+            "number": {
+                "type": "Object"
+            }
+        }
+    },
+    "commonErrorWithDetails": "An error occurred: {error}",
+    "@commonErrorWithDetails": {
+        "placeholders": {
+            "error": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderDetailsTitle": "Order details",
+    "orderInvalidNumber": "Invalid order number.",
+    "orderDetailsLoadError": "Could not load order details: {error}",
+    "@orderDetailsLoadError": {
+        "placeholders": {
+            "error": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderShareTracking": "Share order tracking",
+    "orderStatusTitle": "Order status",
+    "orderDate": "Order date",
+    "orderInvoiceNumber": "Invoice number",
+    "orderProductsCount": "Products ({count})",
+    "@orderProductsCount": {
+        "placeholders": {
+            "count": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderItemDiscount": "Discount: {amount}",
+    "@orderItemDiscount": {
+        "placeholders": {
+            "amount": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderShippingCost": "Shipping cost",
+    "orderGrandTotal": "Grand total",
+    "orderConfirmReceived": "Order received successfully",
+    "orderRejectReceipt": "Reject order receipt",
+    "orderViewInvoice": "View e-invoice",
+    "orderExportPdf": "Export as PDF",
+    "orderReorder": "Reorder these products",
+    "orderReorderAdded": "All products were added to the cart",
+    "orderConfirmReceiptTitle": "Confirm receipt",
+    "orderConfirmReceiptBody": "Are you sure you received the order successfully?",
+    "commonConfirm": "Confirm",
+    "orderReceiptConfirmed": "Order receipt confirmed",
+    "orderRejectReasonPrompt": "Please state the reason for rejecting the order (required):",
+    "orderRejectReasonHint": "e.g. damaged products, incomplete order...",
+    "orderRejectReasonRequired": "Please enter the rejection reason",
+    "orderRejectConfirm": "Confirm rejection",
+    "orderRejectRecorded": "Order rejection recorded",
+    "orderExportFailed": "Could not export the invoice: {error}",
+    "@orderExportFailed": {
+        "placeholders": {
+            "error": {
+                "type": "Object"
+            }
+        }
+    },
+    "trackReceived": "Received",
+    "trackConfirmed": "Confirmed",
+    "trackPreparing": "Preparing",
+    "trackReadyToShip": "Ready to ship",
+    "trackOutForDelivery": "Out for delivery",
+    "trackDelivered": "Delivered",
+    "trackEnterOrderNumber": "Please enter the order number.",
+    "trackAccepted": "Your order was accepted and will be prepared.",
+    "trackRejected": "The order was rejected. Check the order details or contact support.",
+    "trackNotFound": "Order not found.",
+    "trackTooManyAttempts": "Too many attempts. Please try later.",
+    "trackRefreshFailed": "Could not refresh the order status right now.",
+    "trackNoData": "No data to display.",
+    "commonRefresh": "Refresh",
+    "trackOrderNumber": "Order #{number}",
+    "@trackOrderNumber": {
+        "placeholders": {
+            "number": {
+                "type": "Object"
+            }
+        }
+    },
+    "trackStages": "Order stages",
+    "trackInProgressNow": "In progress now",
+    "trackUpdateDetails": "Update details",
+    "trackNoUpdates": "No updates yet.",
+    "trackMessages": "Order messages",
+    "trackDeliveryFailed": "Delivery failed",
+    "trackReturned": "Returned",
+    "trackAcceptedShort": "Accepted",
+    "trackRejectedShort": "Rejected",
+    "trackAwaitingDecision": "Awaiting decision",
+    "authPassword": "Password",
+    "authCreateAccount": "Create account",
+    "accountMyAccount": "My account",
+    "accountManage": "Manage your account",
+    "accountSignInOrCreate": "Sign in or create a new account",
+    "authSignInFailedRetry": "Could not sign in. Please try again.",
+    "authLastName": "Last name",
+    "authPhoneInvalid": "Invalid phone number",
+    "authAddressOptional": "Address (optional)",
+    "authCityOptional": "City (optional)",
+    "authPasswordMin6": "Password must be at least 6 characters",
+    "authConfirmPassword": "Confirm password",
+    "authPasswordsMismatch": "Passwords do not match",
+    "authRegisterFailedRetry": "Could not create the account. Please try again.",
+    "authAddress": "Address",
+    "authCity": "City",
+    "authUserLoginTitle": "User sign in",
+    "authIdentifierLabel": "Email, username or phone number",
+    "authIdentifierRequired": "Please enter your email or username",
+    "authPasswordHint": "Enter your password",
+    "authPasswordRequired": "Password is required",
+    "authNoAccountCreate": "Don't have an account? Create a new one",
+    "authSignInFailed": "Sign in failed, please try again.",
+    "authServerUnreachable": "Could not reach the server. Check your network.",
+    "authEmail": "Email",
+    "authEmailRequired": "Please enter your email",
+    "authEmailInvalid": "Invalid email address",
+    "authVerificationCode": "Verification code",
+    "authCodeRequired": "Please enter the verification code",
+    "authCode6Digits": "The verification code has 6 digits",
+    "authNewPassword": "New password",
+    "authEnterPassword": "Please enter the password",
+    "authPleaseConfirmPassword": "Please confirm the password",
+    "authPasswordsMismatchPlural": "Passwords do not match",
+    "authBackToSignIn": "Back to sign in",
+    "authForgotPassword": "Forgot password?",
+    "authEnterVerificationCode": "Enter the verification code",
+    "authNewPasswordTitle": "New password",
+    "authForgotStep0": "Enter your email and we'll send you a verification code",
+    "authForgotStep1": "Enter the 6-digit code we sent to your email",
+    "authForgotStep2": "Enter your new password",
+    "authSendCode": "Send verification code",
+    "authVerify": "Verify",
+    "authSetPassword": "Set password",
+    "authCodeSent": "A verification code was sent to your email",
+    "authPasswordChanged": "Password changed successfully. You can sign in now.",
+    "commonGenericError": "Something went wrong. Please try again.",
+    "profileNotifications": "Notifications",
+    "profileMyOrders": "My orders",
+    "profileTrackOrder": "Track an order",
+    "profileSupport": "Support",
+    "profileUpdateData": "Update details",
+    "profileUpdateDataSubtitle": "Edit your address, phone number and account details",
+    "profileDeleteAccount": "Delete account",
+    "profileDeleteAccountSubtitle": "Permanently request account deletion from the server",
+    "profileSignInSubtitle": "Sign in to use your saved details when ordering",
+    "profileRegisterSubtitle": "Register a new account if you don't have one",
+    "profileSignOut": "Sign out",
+    "profileSignOutSubtitle": "End the current session",
+    "profileSignedOut": "Signed out.",
+    "profileDeleteWarning": "Deleting the account is permanent and may result in losing account data and related orders. Deletion cannot be done locally only and must be confirmed by the server.",
+    "commonContinue": "Continue",
+    "profileAccountDeleted": "Account deleted and signed out.",
+    "profileDeleteFailed": "Could not delete the account right now. Try later or contact support.",
+    "profileDeleteConfirmTitle": "Confirm account deletion",
+    "profileAccountData": "Account details",
+    "profileName": "Name",
+    "profileEmail": "Email",
+    "profilePhone": "Phone",
+    "profileNotAdded": "Not added",
+    "profileSecurity": "Security",
+    "profileSignInFirst": "Sign in first",
+    "profileLockEnabled": "Enabled - tap to manage",
+    "profileLockDisabled": "Disabled - tap to enable",
+    "profileAppLock": "App lock",
+    "profileChangePhoto": "Change profile photo",
+    "profileDisplayName": "Display name",
+    "profileUsername": "Username",
+    "profileUseMyLocation": "Use my current location",
+    "profileSaveChanges": "Save changes",
+    "profileAddressFilled": "Address filled from your current location.",
+    "profileSaved": "Changes saved successfully.",
+    "profilePhotoUpdated": "Profile photo updated.",
+    "authEmailRequiredShort": "Email is required",
+    "authEmailInvalidShort": "Invalid email",
+    "profileUpdateFailed": "Could not update your details. Please try again.",
+    "searchClearHistoryTitle": "Clear search history",
+    "searchClearHistoryBody": "Delete all recent searches?",
+    "searchClearAll": "Clear all",
+    "commonBack": "Back",
+    "searchHint": "Search for products...",
+    "searchClear": "Clear",
+    "searchRecent": "Recent searches",
+    "searchNoRecent": "No recent searches yet.",
+    "searchTrending": "Trending",
+    "searchMin2Chars": "Type at least 2 characters to see suggestions.",
+    "searchSuggestionsError": "Could not load suggestions right now.",
+    "searchNoResultsFor": "No results for \"{query}\"",
+    "@searchNoResultsFor": {
+        "placeholders": {
+            "query": {
+                "type": "Object"
+            }
+        }
+    },
+    "searchTryDifferent": "Try different search words",
+    "searchSuggestions": "Search suggestions",
+    "searchProducts": "Products",
+    "searchCategories": "Categories",
+    "searchNoResultsTryAgain": "No results found. Try a different word.",
+    "sortNewest": "Newest",
+    "sortPriceLowHigh": "Price: low to high",
+    "sortPriceHighLow": "Price: high to low",
+    "sortTopRated": "Top rated",
+    "sortOnSale": "On sale",
+    "sortMostRelevant": "Most relevant",
+    "searchFilterLabel": "Filter: {label}",
+    "@searchFilterLabel": {
+        "placeholders": {
+            "label": {
+                "type": "Object"
+            }
+        }
+    },
+    "cardUnavailableToBuy": "This product is currently unavailable for purchase",
+    "cardAddToCartFailed": "Could not add the product to the cart right now. Please try again.",
+    "cardPrice": "Price",
+    "cardComments": "Comments",
+    "cardTrending": "Trending",
+    "variationPickTitle": "Choose color / variation",
+    "variationNone": "Sorry, no variations are currently available for these products.",
+    "addToCart": "Add to cart",
+    "variationFetchError": "Error fetching data: {error}",
+    "@variationFetchError": {
+        "placeholders": {
+            "error": {
+                "type": "Object"
+            }
+        }
+    },
+    "addToCartSelectOptions": "Select options",
+    "addToCartInCart": "In cart",
+    "errorTechnicalDetails": "Technical details (for developers)",
+    "orderShareStatus": "Status: {status}",
+    "@orderShareStatus": {
+        "placeholders": {
+            "status": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderShareDate": "Date: {date}",
+    "@orderShareDate": {
+        "placeholders": {
+            "date": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderShareItemCount": "Number of products: {count}",
+    "@orderShareItemCount": {
+        "placeholders": {
+            "count": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderShareSubtotal": "Subtotal: {amount}",
+    "@orderShareSubtotal": {
+        "placeholders": {
+            "amount": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderShareShipping": "Shipping cost: {amount}",
+    "@orderShareShipping": {
+        "placeholders": {
+            "amount": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderShareTotal": "Grand total: {amount}",
+    "@orderShareTotal": {
+        "placeholders": {
+            "amount": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderShareProducts": "Products:",
+    "orderShareNoProducts": "- No products in this order",
+    "commonProduct": "Product",
+    "orderShareMoreItems": "- ... and {count} more products",
+    "@orderShareMoreItems": {
+        "placeholders": {
+            "count": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderShareTrackSubject": "Track order #{id}",
+    "@orderShareTrackSubject": {
+        "placeholders": {
+            "id": {
+                "type": "Object"
+            }
+        }
+    },
+    "orderShareTrackText": "Track your order: {url}",
+    "@orderShareTrackText": {
+        "placeholders": {
+            "url": {
+                "type": "Object"
+            }
+        }
+    },
+    "invoiceShareText": "Invoice: {url}",
+    "@invoiceShareText": {
+        "placeholders": {
+            "url": {
+                "type": "Object"
+            }
+        }
+    },
+    "invoiceShareSubject": "Order invoice #{id}",
+    "@invoiceShareSubject": {
+        "placeholders": {
+            "id": {
+                "type": "Object"
+            }
+        }
+    },
+    "ticketShareText": "Support ticket: {url}",
+    "@ticketShareText": {
+        "placeholders": {
+            "url": {
+                "type": "Object"
+            }
+        }
+    },
+    "ticketShareSubject": "Support ticket #{id}",
+    "@ticketShareSubject": {
+        "placeholders": {
+            "id": {
+                "type": "Object"
+            }
+        }
+    },
+    "commonUnknown": "Unknown",
+    "orderStatusPending": "Pending",
+    "orderStatusOutForDelivery": "Out for delivery",
+    "youMayAlsoLike": "You may also like",
+    "pickedForYou": "Picked for you",
+    "categoryProductCount": "{count} products",
+    "@categoryProductCount": {
+        "placeholders": {
+            "count": {
+                "type": "Object"
+            }
+        }
+    },
+    "categoryCollapse": "Hide subcategories",
+    "categoryExpand": "Show subcategories",
+    "trackEnterOrderLabel": "Enter the order number",
+    "trackOrderNumberRequired": "Please enter the order number",
+    "trackOrderNumberInvalid": "Invalid order number",
+    "trackAction": "Track",
+    "trackFailed": "Could not track the order. Check the number and try again.",
+    "pendingOrdersTitle": "Pending orders",
+    "pendingOrderSent": "Your order was sent successfully",
+    "pendingOrderInfo": "Your order will appear in the pending orders page until the payment is verified by the administration.",
+    "pendingOrderNotify": "You will be notified as soon as a decision is made (accepted or rejected).",
+    "pendingOrderViewStatus": "View order status",
+    "commonBackToHome": "Back to home",
+    "productsLoadError": "Could not load products right now.",
+    "productsEmpty": "No products right now",
+    "productsEmptySectionSoon": "Products will be added to this section soon.",
+    "alertSuccess": "Success",
+    "alertError": "Error",
+    "alertWarning": "Warning",
+    "alertInfo": "Info",
+    "alertOk": "OK",
+    "alertLoading": "Loading...",
+    "errorUnexpected": "An unexpected error occurred.",
+    "errorNoInternet": "No internet connection.",
+    "errorSlowConnection": "The connection is slow. Please try again.",
+    "errorLoginRequired": "Please sign in to continue.",
+    "errorContentUnavailable": "The requested content is unavailable.",
+    "errorServer": "A server error occurred. Please try later.",
+    "errorItemNotFound": "The requested item was not found.",
+    "errorInvalidData": "The entered data is invalid.",
+    "errorServiceUnavailable": "The service is currently unavailable. Please try later.",
+    "lockForcedLogout": "You were signed out due to repeated failed attempts.",
+    "lockBiometricBlocked": "Biometrics are temporarily blocked. Use your PIN.",
+    "lockBiometricFailed": "Fingerprint not recognized. Try again or use your PIN.",
+    "lockEnterPin": "Enter PIN",
+    "lockUnlockSubtitle": "To unlock the app and continue",
+    "lockCooldown": "Too many attempts — wait {seconds} seconds",
+    "@lockCooldown": {
+        "placeholders": {
+            "seconds": {
+                "type": "Object"
+            }
+        }
+    },
+    "lockWrongPin": "Incorrect PIN",
+    "lockUseBiometric": "Sign in with fingerprint",
+    "lockForgotPin": "Forgot PIN?",
+    "reauthEnterPassword": "Please enter your password.",
+    "reauthNoAccount": "No account is currently signed in.",
+    "reauthWrongPassword": "Incorrect password. Please try again.",
+    "reauthTitle": "Re-verify",
+    "reauthSubtitle": "Enter your account password to recreate your PIN.",
+    "shamStoreName": "Lexi Mega Store",
+    "shamInstructions": "Write the order number in the transfer notes, then upload the receipt photo.",
+    "shamNoticeTitle": "Notice",
+    "shamNoticeBody": "If you do not upload the payment proof now, your order is saved in the side menu under the \"Incomplete ShamCash\" page.",
+    "shamConfigLoadFailed": "Could not load ShamCash settings right now.",
+    "shamPhoneRequired": "Phone number is required before uploading the payment proof.",
+    "shamUploadSuccess": "Payment proof uploaded successfully.",
+    "shamUploadFailed": "Could not upload the payment proof right now. Please try again.",
+    "shamUploadInProgress": "The payment proof for this order is already being uploaded.",
+    "shamPaymentTitle": "Pay with ShamCash",
+    "shamConfigLoadFailedShort": "Could not load ShamCash settings.",
+    "shamQrUnavailable": "QR is currently unavailable",
+    "shamOrderNumberCopied": "Order number copied",
+    "shamBarcodeText": "Barcode text (copy it and paste it in ShamCash)",
+    "shamCopyBarcode": "Copy barcode",
+    "shamBarcodeCopied": "Barcode text copied",
+    "shamPaymentProof": "Payment proof",
+    "shamUploadReceipt": "Upload receipt photo",
+    "shamChangeImage": "Change image",
+    "shamSendReceipt": "Send receipt",
+    "supportTicketsTitle": "Support tickets",
+    "supportNoTicketsNow": "No tickets right now",
+    "supportCreateNewTicket": "Create a new ticket",
+    "commonCustomer": "Customer",
+    "supportMyTickets": "My tickets",
+    "supportCreateTicket": "Create ticket",
+    "supportTicketNumber": "Ticket #{id}",
+    "@supportTicketNumber": {
+        "placeholders": {
+            "id": {
+                "type": "Object"
+            }
+        }
+    },
+    "supportNoTicketsYet": "No tickets yet",
+    "supportCreateHint": "Create a new ticket and we will reply as soon as possible.",
+    "legalConsentTitle": "Agree to the terms and privacy policy",
+    "legalConsentIntro": "Before using the app, we need your consent on how we handle the data required to run the store and serve orders.",
+    "legalDataCollectedTitle": "Data we may collect",
+    "legalDataCollectedBody": "Name, phone number, address, city, order data, cart, favorites, payment data or proof of payment when needed, device notification token, and technical data and error logs to improve stability.",
+    "legalDataWhyTitle": "Why we collect data",
+    "legalDataWhyBody": "Creating the account, completing orders, delivery, support, order-related notifications, improving performance, preventing errors, and securing the account.",
+    "legalPasswordTitle": "Password and session",
+    "legalPasswordBody": "The password is never shown inside the app, and the session is handled using secure tokens.",
+    "legalLocationTitle": "Location",
+    "legalLocationBody": "We only request the location when you choose to use my location to fill in the address.",
+    "legalAgreeContinue": "I agree and continue",
+    "legalPrivacyPolicy": "Privacy policy",
+    "legalTermsOfUse": "Terms of use",
+    "legalHubTitle": "Terms and privacy",
+    "legalHubIntro": "You can review the app terms of use and privacy policy at any time.",
+    "legalPrivacySubtitle": "What data we collect, why, and how we protect it",
+    "legalTermsSubtitle": "Rules for using the app, orders, payment and delivery",
+    "badgeNewArrival": "New arrival",
+    "badgeBestSeller": "Best seller",
+    "badgeTrendingNow": "Trending now",
+    "badgePopular": "Popular",
+    "quickOffersTitle": "Flash offers",
+    "quickOffersEnded": "Ended",
+    "quickOffersEndsIn": "Ends in {duration}",
+    "@quickOffersEndsIn": {
+        "placeholders": {
+            "duration": {
+                "type": "Object"
+            }
+        }
+    },
+    "shippingCitiesLoadFailed": "Failed to load cities",
+    "shippingNoCities": "No cities available",
+    "shippingSelectCity": "Select city",
+    "deepLinkOpening": "Opening the product page...",
+    "deepLinkOpenFailedShort": "Could not open the product from the link.",
+    "deepLinkInvalid": "The product link is invalid.",
+    "deepLinkNotFound": "We could not find this product.",
+    "deepLinkOpenFailed": "Could not open the product from the link right now.",
+    "ticketCatShipping": "Shipping",
+    "ticketCatPayment": "Payment",
+    "ticketCatTechnical": "Technical issue",
+    "ticketCatOther": "Other",
+    "ticketPriLow": "Low",
+    "ticketPriMedium": "Medium",
+    "ticketPriHigh": "High",
+    "ticketPriUrgent": "Urgent",
+    "ticketCreateFailed": "Could not create the ticket right now.",
+    "ticketCreated": "Ticket created successfully",
+    "ticketContactSupport": "Contact support",
+    "ticketNameInvalid": "Please enter a valid name",
+    "ticketPhoneInvalid": "Please enter a valid phone number",
+    "ticketEmailOptional": "Email (optional)",
+    "ticketSubject": "Issue title",
+    "ticketSubjectRequired": "Issue title is required",
+    "ticketDetails": "Issue details",
+    "ticketDetailsHint": "Write clear details about the issue...",
+    "ticketDetailsMin": "Please write the issue details (at least 10 characters).",
+    "ticketType": "Issue type",
+    "ticketPriority": "Priority",
+    "ticketCatGeneral": "General inquiry",
+    "ticketCatBilling": "Billing and payments",
+    "ticketCatOrders": "Orders and shipping",
+    "errorUnexpectedShort": "An unexpected error occurred",
+    "ticketSubjectHint": "Summarize the issue in a few words",
+    "ticketSubjectRequiredPlease": "Please enter the issue title",
+    "ticketSubjectShort": "The title is too short",
+    "ticketCategory": "Category",
+    "ticketDetailsHint2": "Explain the issue in detail...",
+    "ticketDetailsRequired": "Please enter the issue details",
+    "ticketDetailsMoreDetail": "Please write a more detailed description (at least 10 characters)",
+    "ticketCreateAction": "Create ticket",
+    "ticketAccessLogin": "Could not access the ticket. Please sign in and try again.",
+    "ticketLoadFailed": "Could not load the ticket.",
+    "ticketNewReply": "New reply from support",
+    "ticketAccessFailed": "Could not access the ticket.",
+    "ticketSendFailed": "Could not send the message.",
+    "ticketAttachmentUploaded": "Attachment uploaded successfully.",
+    "ticketAttachmentFailed": "Could not upload the attachment.",
+    "ticketClosedRated": "Ticket closed and rating saved.",
+    "ticketRatingFailed": "Could not submit the rating right now.",
+    "ticketSupportTicket": "Support ticket",
+    "ticketDataLoadFailed": "Could not load the ticket data.",
+    "ticketCloseAndRate": "Close ticket and rate support",
+    "ticketMessageHint": "Type your message...",
+    "ticketStatusLine": "Status: {status}",
+    "@ticketStatusLine": {
+        "placeholders": {
+            "status": {
+                "type": "Object"
+            }
+        }
+    },
+    "ticketPdfFile": "PDF file",
+    "ticketImageAttached": "Attached image",
+    "ticketRateSupport": "Rate your support experience",
+    "ticketCloseWithRating": "Close ticket with rating",
+    "ticketNoteOptional": "Add your note (optional)",
+    "ticketSaveRating": "Save rating",
+    "ticketClose": "Close ticket",
+    "ticketsLoadFailed": "Could not load tickets.",
+    "ticketFetchFailed": "Could not fetch the ticket data.",
+    "ticketCloseFailed": "Could not close the ticket right now.",
+    "ticketRefreshFailed": "Could not refresh the conversation.",
+    "termsUseTitle": "Using the app",
+    "termsUseBody1": "The app is used to browse products, create an account, manage orders, contact support, and receive order-related updates.",
+    "termsUseBody2": "The app must be used lawfully and without attempting to disrupt or abuse the service.",
+    "termsAccountsTitle": "Accounts",
+    "termsAccountsBody1": "Users are responsible for the accuracy of the data they provide, such as name, phone number and address, and for keeping their sign-in details confidential.",
+    "termsOrdersTitle": "Orders, prices and offers",
+    "termsOrdersBody1": "Prices and offers are shown according to the data available from the store. Some offers may be limited by time or quantity, and appear only while active.",
+    "termsOrdersBody2": "Product availability or price may change before the final order confirmation, depending on store stock and policies.",
+    "termsPaymentTitle": "Payment and delivery",
+    "termsPaymentBody1": "Payment and delivery depend on the methods available in the app and in the service areas. The store may request proof of payment when a payment method requires it.",
+    "termsPaymentBody2": "A valid address and phone number must be entered to facilitate contact and delivery.",
+    "termsCancelTitle": "Cancellation and returns",
+    "termsCancelBody": "Cancellation or return requests are subject to the store policy, the order status and the nature of the product. You can contact support to inquire about ongoing orders.",
+    "termsLiabilityTitle": "Limitation of liability",
+    "termsLiabilityBody": "We strive to keep data accurate and the service stable, but technical errors or availability changes may occur. The app is not responsible for any improper use or incorrect data entered by the user.",
+    "termsContactTitle": "Contact",
+    "termsContactBody": "You can contact support from inside the app for any question about orders, your account, payment, delivery, or these terms.",
+    "termsFooter": "By using the app, you agree to these simplified terms for an online store.",
+    "privacyCollectTitle": "Data we collect",
+    "privacyCollectBody1": "We may collect your name, phone number, address, city, order data, cart, favorites, payment data or proof of payment when needed, device notification token, and technical data and error logs that help us improve stability.",
+    "privacyCollectBody2": "We only request the location when the user taps the option to use my location to fill in the address.",
+    "privacyWhyTitle": "Why we collect data",
+    "privacyWhyBody": "We use data to create the account, complete orders, prepare delivery, provide support, send order-related notifications, improve performance, prevent errors, and protect the account.",
+    "privacyShareTitle": "Data sharing",
+    "privacyShareBody": "We may share only the necessary data with service providers such as payment, delivery, notifications, analytics or error monitoring services, to the extent required to operate the order and the service.",
+    "privacyStorageTitle": "Storage and protection",
+    "privacyStorageBody": "We handle the session using secure tokens and never show the password inside the app. We use the storage mechanisms available on the system to protect session and sensitive data.",
+    "privacyRetentionTitle": "Retention and deletion",
+    "privacyRetentionBody": "We keep data for as long as needed to operate the account, orders, support and legal obligations. When the account is deleted, the data linked to it is deleted or requested to be deleted according to legal requirements and ongoing orders.",
+    "privacyRightsTitle": "User rights",
+    "privacyRightsBody": "Users can request to update their data, inquire about how it is used, or request account deletion from inside the app when supported by the server.",
+    "privacyContactTitle": "Contacting the store",
+    "privacyContactBody": "For any question about privacy or data, you can contact support from inside the app or through the store official channels.",
+    "privacyFooter": "Here we briefly and clearly explain how Lexi Mega Store handles your data inside the app.",
+    "invoiceTitle": "Invoice",
+    "invoiceSharePdf": "Share PDF",
+    "invoiceDownloadPdf": "Download PDF",
+    "invoiceOrderTitle": "Order invoice #{number}",
+    "@invoiceOrderTitle": {
+        "placeholders": {
+            "number": {
+                "type": "Object"
+            }
+        }
+    },
+    "invoicePaymentMethod": "Payment method",
+    "invoiceBuyerData": "Buyer details",
+    "invoiceCourierData": "Courier details",
+    "invoiceCourierName": "Courier name",
+    "invoiceCourierPhone": "Courier phone",
+    "invoiceItems": "Invoice items",
+    "invoiceItemsCount": "{count} products",
+    "@invoiceItemsCount": {
+        "placeholders": {
+            "count": {
+                "type": "Object"
+            }
+        }
+    },
+    "invoiceNoItems": "No items available for this invoice.",
+    "invoiceQtyUnitPrice": "Quantity: {qty}  •  Unit price: {price}",
+    "@invoiceQtyUnitPrice": {
+        "placeholders": {
+            "qty": {
+                "type": "Object"
+            },
+            "price": {
+                "type": "Object"
+            }
+        }
+    },
+    "invoiceDiscount": "Discount",
+    "invoiceTax": "Tax",
+    "invoiceFinalTotal": "Final total",
+    "invoiceVerifyTitle": "Verify the invoice",
+    "invoiceVerifyScan": "You can scan the QR code to verify the invoice electronically.",
+    "invoiceQrNote": "This QR code is for verifying the invoice.\nYou can open the verification page directly from the button below.",
+    "invoiceOpenVerify": "Open verification page",
+    "invoiceVerifyUnavailable": "The verification link is not available for this invoice right now.",
+    "invoiceSignatureNote": "This invoice is from Lexi Mega Store and does not need a signature because it is electronically signed.",
+    "invoiceCannotDisplay": "Could not display the invoice inside the app.",
+    "invoiceOpenInBrowserHint": "You can open the invoice in the browser.",
+    "invoiceOpenInBrowser": "Open in browser",
+    "invoiceDownloadFailed": "Could not download the invoice: {error}",
+    "@invoiceDownloadFailed": {
+        "placeholders": {
+            "error": {
+                "type": "Object"
+            }
+        }
+    },
+    "invoiceShareFailed": "Could not share the invoice: {error}",
+    "@invoiceShareFailed": {
+        "placeholders": {
+            "error": {
+                "type": "Object"
+            }
+        }
+    },
+    "invoiceInvalidLink": "Invalid link.",
+    "invoiceOpenLinkFailed": "Could not open the link.",
+    "lockPinSaveFailed": "Could not save the PIN. Please try again.",
+    "lockBiometricEnableFailed": "Could not enable fingerprint.",
+    "lockConfirmPin": "Confirm PIN",
+    "lockCreatePin": "Create PIN",
+    "lockReenterPin": "Re-enter the same code to confirm.",
+    "lockEnter4Digits": "Enter a 4-digit code to protect the app.",
+    "lockPinMismatch": "The codes do not match. Try again.",
+    "lockRestartEntry": "Start over",
+    "lockSkipNow": "Skip for now",
+    "lockEnableBiometric": "Enable fingerprint",
+    "lockBiometricQuestion": "Do you want to unlock the app with your fingerprint instead of entering your PIN every time?",
+    "commonLaterAlt": "Later",
+    "orderStatusDeliveredUnpaid": "Delivered - unpaid"
 }

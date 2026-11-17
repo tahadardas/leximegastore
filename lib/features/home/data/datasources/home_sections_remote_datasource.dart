@@ -402,21 +402,44 @@ class HomeSectionsRemoteDatasource {
 
   bool _canServeCachedSections(CachedJsonEntry cached) {
     final payload = cached.data['payload'];
-    final ttl = _containsFlashDealsSection(payload)
+    final ttl = _containsTimeSensitiveContent(payload)
         ? _timeSensitiveHomeCacheTtl
         : CachePolicy.ttl(CacheKey.homeProducts);
     return DateTime.now().difference(cached.savedAt) <= ttl;
   }
 
-  bool _containsFlashDealsSection(dynamic payload) {
+  bool _containsTimeSensitiveContent(dynamic payload) {
     final rows = extractList(payload);
     for (final row in rows) {
       if (row is! Map) {
         continue;
       }
       final type = (row['type'] ?? '').toString().trim().toLowerCase();
-      if (type == 'flash_deals') {
+      if (type == 'flash_deals' || type == 'on_sale') {
         return true;
+      }
+
+      for (final item in extractList(row['items'])) {
+        if (item is Map &&
+            parseDouble(item['sale_price']) > 0 &&
+            parseDouble(item['regular_price']) >
+                parseDouble(item['sale_price'])) {
+          return true;
+        }
+      }
+
+      for (final tab in extractList(row['tabs'])) {
+        if (tab is! Map) {
+          continue;
+        }
+        for (final item in extractList(tab['items'])) {
+          if (item is Map &&
+              parseDouble(item['sale_price']) > 0 &&
+              parseDouble(item['regular_price']) >
+                  parseDouble(item['sale_price'])) {
+            return true;
+          }
+        }
       }
     }
     return false;

@@ -19,6 +19,7 @@ import '../../../../shared/widgets/lexi_ui/lexi_card.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_input.dart';
 import '../../../../shared/ui/lexi_alert.dart';
 import '../../../auth/presentation/controllers/customer_auth_controller.dart';
+import '../../../../l10n/l10n.dart';
 
 class ProfileUpdatePage extends ConsumerStatefulWidget {
   const ProfileUpdatePage({super.key});
@@ -120,7 +121,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: LexiColors.neutral100,
-      appBar: const LexiAppBar(title: 'تحديث البيانات'),
+      appBar: LexiAppBar(title: context.l10n.profileUpdateData),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(LexiSpacing.md),
         child: Center(
@@ -134,7 +135,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('بيانات الحساب', style: LexiTypography.h3),
+                      Text(context.l10n.profileAccountData, style: LexiTypography.h3),
                       const SizedBox(height: LexiSpacing.md),
                       Center(
                         child: Column(
@@ -196,7 +197,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'تغيير الصورة الشخصية',
+                              context.l10n.profileChangePhoto,
                               style: LexiTypography.bodySm,
                             ),
                           ],
@@ -205,7 +206,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                       const SizedBox(height: LexiSpacing.md),
                       LexiInput(
                         controller: _displayNameController,
-                        label: 'الاسم المعروض',
+                        label: context.l10n.profileDisplayName,
                         focusNode: _displayNameFocus,
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) =>
@@ -216,7 +217,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                       const SizedBox(height: LexiSpacing.sm),
                       LexiInput(
                         controller: _usernameController,
-                        label: 'اسم المستخدم',
+                        label: context.l10n.profileUsername,
                         readOnly: true,
                       ),
                       const SizedBox(height: LexiSpacing.sm),
@@ -225,7 +226,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                           Expanded(
                             child: LexiInput(
                               controller: _firstNameController,
-                              label: 'الاسم الأول',
+                              label: context.l10n.checkoutFirstName,
                               focusNode: _firstNameFocus,
                               textInputAction: TextInputAction.next,
                               onFieldSubmitted: (_) => _focusChain.focusNext(
@@ -240,7 +241,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                           Expanded(
                             child: LexiInput(
                               controller: _lastNameController,
-                              label: 'الاسم الأخير',
+                              label: context.l10n.authLastName,
                               focusNode: _lastNameFocus,
                               textInputAction: TextInputAction.next,
                               onFieldSubmitted: (_) => _focusChain.focusNext(
@@ -256,7 +257,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                       const SizedBox(height: LexiSpacing.sm),
                       LexiInput(
                         controller: _emailController,
-                        label: 'البريد الإلكتروني',
+                        label: context.l10n.authEmail,
                         focusNode: _emailFocus,
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) =>
@@ -268,7 +269,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                       const SizedBox(height: LexiSpacing.sm),
                       LexiInput(
                         controller: _phoneController,
-                        label: 'رقم الهاتف',
+                        label: context.l10n.checkoutPhone,
                         focusNode: _phoneFocus,
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) =>
@@ -280,7 +281,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                       const SizedBox(height: LexiSpacing.sm),
                       LexiInput(
                         controller: _addressController,
-                        label: 'العنوان',
+                        label: context.l10n.authAddress,
                         focusNode: _addressFocus,
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) =>
@@ -291,7 +292,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                       const SizedBox(height: LexiSpacing.sm),
                       LexiInput(
                         controller: _cityController,
-                        label: 'المدينة',
+                        label: context.l10n.authCity,
                         focusNode: _cityFocus,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) =>
@@ -313,11 +314,11 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                                 ),
                               )
                             : const Icon(Icons.my_location_outlined),
-                        label: const Text('استخدام موقعي الحالي'),
+                        label: Text(context.l10n.profileUseMyLocation),
                       ),
                       const SizedBox(height: LexiSpacing.lg),
                       LexiButton(
-                        label: 'حفظ التغييرات',
+                        label: context.l10n.profileSaveChanges,
                         icon: Icons.save_outlined,
                         isLoading: _isSaving,
                         isFullWidth: true,
@@ -327,7 +328,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
                       Center(
                         child: TextButton(
                           onPressed: _isSaving ? null : () => context.pop(),
-                          child: const Text('إلغاء'),
+                          child: Text(context.l10n.commonCancel),
                         ),
                       ),
                     ],
@@ -360,7 +361,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('تم تعبئة العنوان من موقعك الحالي.'),
+          content: Text(context.l10n.profileAddressFilled),
         ),
       );
     } catch (e) {
@@ -415,7 +416,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
       if (!mounted) {
         return;
       }
-      await LexiAlert.success(context, text: 'تم حفظ التغييرات بنجاح.');
+      await LexiAlert.success(context, text: context.l10n.profileSaved);
       if (!mounted) {
         return;
       }
@@ -456,7 +457,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('تم تحديث الصورة الشخصية.'),
+          content: Text(context.l10n.profilePhotoUpdated),
         ),
       );
     } catch (e) {
@@ -475,7 +476,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
 
   String? _requiredValidator(String? value) {
     if ((value ?? '').trim().isEmpty) {
-      return 'هذا الحقل مطلوب';
+      return context.l10n.commonFieldRequired;
     }
     return null;
   }
@@ -483,10 +484,10 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
   String? _emailValidator(String? value) {
     final email = (value ?? '').trim();
     if (email.isEmpty) {
-      return 'البريد الإلكتروني مطلوب';
+      return context.l10n.authEmailRequiredShort;
     }
     if (!email.contains('@') || !email.contains('.')) {
-      return 'البريد الإلكتروني غير صحيح';
+      return context.l10n.authEmailInvalidShort;
     }
     return null;
   }
@@ -494,10 +495,10 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
   String? _phoneValidator(String? value) {
     final phone = (value ?? '').trim();
     if (phone.isEmpty) {
-      return 'رقم الهاتف مطلوب';
+      return context.l10n.checkoutPhoneRequired;
     }
     if (phone.length < 9) {
-      return 'رقم الهاتف غير صحيح';
+      return context.l10n.authPhoneInvalid;
     }
     return null;
   }
@@ -509,7 +510,7 @@ class _ProfileUpdatePageState extends ConsumerState<ProfileUpdatePage> {
     if (error is AppFailure) {
       return error.message;
     }
-    return 'تعذر تحديث البيانات. حاول مرة أخرى.';
+    return context.l10n.profileUpdateFailed;
   }
 
   String _resolveRole(String? currentRole, List<String> roles) {

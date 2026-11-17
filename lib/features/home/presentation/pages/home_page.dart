@@ -17,6 +17,7 @@ import '../../../../shared/services/share_service.dart';
 import '../../../../shared/ui/lexi_alert.dart';
 import '../../../../shared/widgets/error_state.dart';
 import '../../../../shared/widgets/lexi_network_image.dart';
+import '../../../../shared/widgets/language_toggle_button.dart';
 import '../../../../shared/widgets/loading_body_stack.dart';
 import '../../../../shared/widgets/product_card.dart';
 import '../../../../design_system/lexi_tokens.dart';
@@ -762,14 +763,16 @@ class _HomePageState extends ConsumerState<HomePage>
         return;
       }
       unawaited(
-        ref.read(homeSectionsControllerProvider.notifier).refreshSilently(),
+        ref
+            .read(homeSectionsControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
       );
       unawaited(
         ref
             .read(
               paginatedProductsControllerProvider(_homeProductsQuery).notifier,
             )
-            .refreshSilently(),
+            .refreshSilently(forceRefresh: true),
       );
       unawaited(
         ref
@@ -1101,13 +1104,28 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   Future<void> _shareProduct(ProductEntity product) async {
-    await ShareService.instance.shareProductById(
-      productId: product.id,
-      name: product.name,
-      priceText: CurrencyFormatter.formatAmountOrUnavailable(
-        product.effectivePrice,
-      ),
-    );
+    try {
+      final result = await ShareService.instance.shareProductById(
+        productId: product.id,
+        name: product.name,
+        priceText: CurrencyFormatter.formatAmountOrUnavailable(
+          product.effectivePrice,
+        ),
+      );
+      if (mounted && result.copiedToClipboard) {
+        await LexiAlert.info(
+          context,
+          text: context.l10n.productShareCopied,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        await LexiAlert.error(
+          context,
+          text: context.l10n.productShareFailed,
+        );
+      }
+    }
   }
 
   Future<void> _openReviewShortcut(ProductEntity product) async {
@@ -2310,10 +2328,22 @@ class _HomeAppBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const SizedBox(height: LexiSpacing.s8),
-        Image.asset(
-          'assets/images/logo_long.jpg',
+        SizedBox(
           height: 40,
-          fit: BoxFit.contain,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Image.asset(
+                'assets/images/logo_long.jpg',
+                height: 40,
+                fit: BoxFit.contain,
+              ),
+              const PositionedDirectional(
+                end: LexiSpacing.s8,
+                child: LanguageToggleButton(),
+              ),
+            ],
+          ),
         ),
         Row(
           children: [

@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import '../../design_system/lexi_tokens.dart';
+import '../../l10n/l10n.dart';
 
 class OfflineBanner extends StatefulWidget {
   final VoidCallback? onRetry;
@@ -108,7 +109,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              child: const Text('إعادة المحاولة'),
+              child: Text(context.l10n.commonRetry),
             ),
         ],
       ),

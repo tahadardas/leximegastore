@@ -22,6 +22,7 @@ import '../../domain/entities/cart_item.dart';
 import '../controllers/cart_controller.dart';
 import '../widgets/cart_ai_section.dart';
 import '../../../../core/ai/ai_tracker.dart';
+import '../../../../l10n/l10n.dart';
 
 class CartPage extends ConsumerStatefulWidget {
   const CartPage({super.key});
@@ -47,12 +48,12 @@ class _CartPageState extends ConsumerState<CartPage> {
       drawer: const LexiDrawer(),
       backgroundColor: LexiCommercialColors.background,
       appBar: AppBar(
-        title: const Text('سلة المشتريات'),
+        title: Text(context.l10n.cartTitle),
         actions: [
           cartAsync.whenOrNull(
                 data: (cart) => cart.isNotEmpty
                     ? IconButton(
-                        tooltip: 'إفراغ السلة',
+                        tooltip: context.l10n.cartClearAction,
                         onPressed: () => _confirmClear(context, ref),
                         icon: const Icon(Icons.delete_outline, size: 16),
                       )
@@ -67,7 +68,7 @@ class _CartPageState extends ConsumerState<CartPage> {
             const _CartLoadingSkeleton(key: ValueKey('cart_loading')),
         error: (error, stackTrace) => ErrorState(
           key: const ValueKey('cart_error'),
-          message: 'تعذر تحميل السلة حالياً. حاول مجددًا.',
+          message: context.l10n.cartLoadError,
           onRetry: () => ref.invalidate(cartControllerProvider),
         ),
         data: (cart) {
@@ -115,12 +116,12 @@ class _CartPageState extends ConsumerState<CartPage> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('إفراغ السلة'),
-        content: const Text('هل تريد حذف جميع المنتجات من السلة؟'),
+        title: Text(context.l10n.cartClearAction),
+        content: Text(context.l10n.cartClearConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () {
@@ -130,7 +131,7 @@ class _CartPageState extends ConsumerState<CartPage> {
             style: TextButton.styleFrom(
               foregroundColor: LexiCommercialColors.discountRed,
             ),
-            child: const Text('إفراغ'),
+            child: Text(context.l10n.cartClearConfirmAction),
           ),
         ],
       ),
@@ -166,10 +167,10 @@ class _EmptyCartCommercial extends StatelessWidget {
               ),
             ),
             const SizedBox(height: LexiCommercialSpacing.s16),
-            Text('سلتك فارغة الآن', style: LexiCommercialTypography.h2),
+            Text(context.l10n.cartEmptyTitle, style: LexiCommercialTypography.h2),
             const SizedBox(height: LexiCommercialSpacing.s8),
             Text(
-              'ابدأ التسوق وأضف المنتجات التي تعجبك.',
+              context.l10n.cartEmptySubtitle,
               style: LexiCommercialTypography.body,
               textAlign: TextAlign.center,
             ),
@@ -179,7 +180,7 @@ class _EmptyCartCommercial extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => context.goNamedSafe(AppRouteNames.home),
                 icon: const Icon(Icons.shopping_bag, size: 14),
-                label: const Text('ابدأ التسوق'),
+                label: Text(context.l10n.cartStartShopping),
               ),
             ),
           ],
@@ -222,7 +223,7 @@ class _CartItemCard extends ConsumerWidget {
           ..showSnackBar(
             lexiFloatingSnackBar(
               context,
-              content: const Text('تمت إزالة المنتج من السلة'),
+              content: Text(context.l10n.cartItemRemoved),
               backgroundColor: LexiCommercialColors.darkBlack,
             ),
           );
@@ -337,7 +338,7 @@ class _CartItemCard extends ConsumerWidget {
               onPressed: () => ref
                   .read(cartControllerProvider.notifier)
                   .removeItem(item.cartKey),
-              tooltip: 'إزالة',
+              tooltip: context.l10n.commonRemove,
               icon: const Icon(
                 Icons.delete,
                 size: 13,
@@ -503,7 +504,7 @@ class _CartCheckoutPanel extends ConsumerWidget {
               child: Column(
                 children: [
                   _SummaryRow(
-                    label: 'المجموع الفرعي (${cart.totalQty} عنصر)',
+                    label: context.l10n.cartSubtotalItems(cart.totalQty),
                     value: CurrencyFormatter.formatAmount(cart.subtotal),
                   ),
                   if (cart.discountAmount > 0)
@@ -512,7 +513,7 @@ class _CartCheckoutPanel extends ConsumerWidget {
                         top: LexiCommercialSpacing.s8,
                       ),
                       child: _SummaryRow(
-                        label: 'قيمة الحسم',
+                        label: context.l10n.cartDiscountValue,
                         value:
                             '- ${CurrencyFormatter.formatAmount(cart.discountAmount)}',
                         textColor: LexiCommercialColors.discountRed,
@@ -522,7 +523,7 @@ class _CartCheckoutPanel extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('الشحن', style: LexiCommercialTypography.body),
+                      Text(context.l10n.commonShipping, style: LexiCommercialTypography.body),
                       if (shippingCostAsync.isLoading)
                         const SizedBox(
                           width: 16,
@@ -532,7 +533,7 @@ class _CartCheckoutPanel extends ConsumerWidget {
                       else
                         Text(
                           selectedCity == null
-                              ? 'سيتم تحديده في الدفع'
+                              ? context.l10n.cartShippingAtCheckout
                               : CurrencyFormatter.formatAmount(shippingCost),
                           style: LexiCommercialTypography.body.copyWith(
                             color: LexiCommercialColors.successGreen,
@@ -548,7 +549,7 @@ class _CartCheckoutPanel extends ConsumerWidget {
                     child: Divider(height: 1),
                   ),
                   _SummaryRow(
-                    label: 'الإجمالي',
+                    label: context.l10n.commonTotal,
                     value: CurrencyFormatter.formatAmount(total),
                     bold: true,
                   ),
@@ -570,7 +571,7 @@ class _CartCheckoutPanel extends ConsumerWidget {
                         }
                       : null,
                   icon: const Icon(Icons.arrow_back, size: 13),
-                  label: const Text('إتمام الطلب'),
+                  label: Text(context.l10n.cartCheckout),
                 ),
               ),
             ),
@@ -672,7 +673,7 @@ class _CouponInput extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'كود الحسم: ${appliedCoupon.code}',
+                    context.l10n.cartCouponApplied(appliedCoupon.code),
                     style: LexiCommercialTypography.title.copyWith(
                       color: LexiCommercialColors.successGreen,
                     ),
@@ -697,7 +698,7 @@ class _CouponInput extends ConsumerWidget {
                 size: 16,
                 color: LexiCommercialColors.discountRed,
               ),
-              tooltip: 'إزالة كود الحسم',
+              tooltip: context.l10n.cartCouponRemove,
             ),
           ],
         ),
@@ -711,8 +712,8 @@ class _CouponInput extends ConsumerWidget {
             controller: controller,
             textInputAction: TextInputAction.done,
             enabled: !isApplying,
-            decoration: const InputDecoration(
-              hintText: 'أدخل كود الحسم',
+            decoration: InputDecoration(
+              hintText: context.l10n.cartCouponHint,
               prefixIcon: Padding(
                 padding: EdgeInsets.only(top: 14),
                 child: Icon(
@@ -745,7 +746,7 @@ class _CouponInput extends ConsumerWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           lexiFloatingSnackBar(
                             context,
-                            content: const Text('تم تطبيق كود الحسم بنجاح!'),
+                            content: Text(context.l10n.cartCouponSuccess),
                             backgroundColor: LexiCommercialColors.successGreen,
                           ),
                         );
@@ -755,7 +756,7 @@ class _CouponInput extends ConsumerWidget {
                         final message = ArabicErrorMapper.map(
                           e,
                           fallback:
-                              'تعذر تطبيق كود الحسم حالياً. حاول مرة أخرى.',
+                              context.l10n.cartCouponError,
                         );
                         ScaffoldMessenger.of(context).showSnackBar(
                           lexiFloatingSnackBar(
@@ -783,7 +784,7 @@ class _CouponInput extends ConsumerWidget {
                       strokeWidth: 2,
                     ),
                   )
-                : const Text('تطبيق'),
+                : Text(context.l10n.commonApply),
           ),
         ),
       ],

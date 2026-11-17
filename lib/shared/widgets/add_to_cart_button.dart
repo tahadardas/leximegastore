@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../design_system/lexi_motion.dart';
 import '../../design_system/lexi_tokens.dart';
+import '../../l10n/l10n.dart';
 
 enum AddToCartCounterMode { replaceButton, externalFullWidth }
 
@@ -123,7 +124,7 @@ class _AddToCartButtonState extends State<AddToCartButton>
     final isCircular = r == BorderRadius.circular(widget.size / 2);
 
     return Tooltip(
-      message: 'تحديد الخيارات',
+      message: context.l10n.addToCartSelectOptions,
       child: Material(
         color: Colors.transparent,
         shape: isCircular
@@ -171,7 +172,7 @@ class _AddToCartButtonState extends State<AddToCartButton>
     final radius = widget.borderRadius ?? BorderRadius.circular(14);
 
     return Tooltip(
-      message: isActive ? 'موجود في السلة' : 'إضافة إلى السلة',
+      message: isActive ? context.l10n.addToCartInCart : context.l10n.addToCart,
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,
@@ -213,7 +214,7 @@ class _AddToCartButtonState extends State<AddToCartButton>
     final isCircular = r == BorderRadius.circular(widget.size / 2);
 
     return Tooltip(
-      message: 'إضافة إلى السلة',
+      message: context.l10n.addToCart,
       child: Material(
         color: Colors.transparent,
         shape: isCircular

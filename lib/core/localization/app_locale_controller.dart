@@ -12,6 +12,10 @@ class AppLocaleController extends Notifier<Locale> {
   static const String _preferenceKey = 'app_locale_v1';
   static const Set<String> _supportedLanguageCodes = <String>{'ar', 'en'};
 
+  /// Latest selected locale, readable from code that has no BuildContext
+  /// (services, error mappers, alerts).
+  static Locale current = const Locale('ar');
+
   int _revision = 0;
 
   @override
@@ -28,6 +32,7 @@ class AppLocaleController extends Notifier<Locale> {
 
     _revision++;
     state = Locale(normalized);
+    current = state;
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString(_preferenceKey, normalized);
   }
@@ -42,5 +47,6 @@ class AppLocaleController extends Notifier<Locale> {
       return;
     }
     state = Locale(stored);
+    current = state;
   }
 }

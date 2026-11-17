@@ -37,29 +37,29 @@ class ProfilePage extends ConsumerWidget {
     final quickActions = <_QuickActionData>[
       _QuickActionData(
         icon: LexiIcons.wishlist,
-        label: 'المفضلة',
+        label: context.l10n.commonFavorites,
         onTap: () => context.push('/wishlist'),
       ),
       _QuickActionData(
         icon: LexiIcons.notifications,
-        label: 'الإشعارات',
+        label: context.l10n.profileNotifications,
         onTap: () => context.push('/notifications'),
       ),
       if (isLoggedIn)
         _QuickActionData(
           icon: LexiIcons.orders,
-          label: 'طلباتي',
+          label: context.l10n.profileMyOrders,
           onTap: () => context.push('/orders'),
         )
       else
         _QuickActionData(
           icon: LexiIcons.package,
-          label: 'تتبع طلب',
+          label: context.l10n.profileTrackOrder,
           onTap: () => context.push('/track-order'),
         ),
       _QuickActionData(
         icon: LexiIcons.support,
-        label: 'الدعم',
+        label: context.l10n.profileSupport,
         onTap: () => context.push('/support/tickets'),
       ),
     ];
@@ -68,36 +68,36 @@ class ProfilePage extends ConsumerWidget {
       if (isLoggedIn)
         _ActionData(
           icon: Icons.manage_accounts_outlined,
-          title: 'تحديث البيانات',
-          subtitle: 'تعديل العنوان ورقم الهاتف وبيانات الحساب',
+          title: context.l10n.profileUpdateData,
+          subtitle: context.l10n.profileUpdateDataSubtitle,
           onTap: () => context.push('/profile/update'),
         ),
       if (isLoggedIn)
         _ActionData(
           icon: Icons.delete_outline,
-          title: 'حذف الحساب',
-          subtitle: 'طلب حذف الحساب من الخادم بشكل نهائي',
+          title: context.l10n.profileDeleteAccount,
+          subtitle: context.l10n.profileDeleteAccountSubtitle,
           onTap: () => _startDeleteAccountFlow(context, ref),
         ),
       if (!isLoggedIn)
         _ActionData(
           icon: Icons.login,
-          title: 'تسجيل الدخول',
-          subtitle: 'الدخول إلى حسابك لاستخدام بياناتك مباشرة عند الطلب',
+          title: context.l10n.commonSignIn,
+          subtitle: context.l10n.profileSignInSubtitle,
           onTap: () => context.push('/login'),
         ),
       if (!isLoggedIn)
         _ActionData(
           icon: Icons.person_add_outlined,
-          title: 'إنشاء حساب',
-          subtitle: 'سجّل حساباً جديداً إذا لم يكن لديك حساب',
+          title: context.l10n.authCreateAccount,
+          subtitle: context.l10n.profileRegisterSubtitle,
           onTap: () => context.push('/register'),
         ),
       if (isLoggedIn)
         _ActionData(
           icon: Icons.logout,
-          title: 'تسجيل الخروج',
-          subtitle: 'إنهاء الجلسة الحالية',
+          title: context.l10n.profileSignOut,
+          subtitle: context.l10n.profileSignOutSubtitle,
           onTap: () async {
             await ref.read(authSessionControllerProvider).logout();
             if (!context.mounted) {
@@ -106,7 +106,7 @@ class ProfilePage extends ConsumerWidget {
             ScaffoldMessenger.of(context).showSnackBar(
               lexiFloatingSnackBar(
                 context,
-                content: const Text('تم تسجيل الخروج.'),
+                content: Text(context.l10n.profileSignedOut),
               ),
             );
           },
@@ -205,19 +205,19 @@ class ProfilePage extends ConsumerWidget {
     final shouldContinue = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('حذف الحساب'),
-        content: const Text(
-          'حذف الحساب إجراء نهائي وقد يؤدي إلى فقدان بيانات الحساب والطلبات المرتبطة به. لا يمكن تنفيذ الحذف محلياً فقط، ويجب أن يؤكده الخادم.',
+        title: Text(context.l10n.profileDeleteAccount),
+        content: Text(
+          context.l10n.profileDeleteWarning,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(backgroundColor: LexiColors.error),
-            child: const Text('متابعة'),
+            child: Text(context.l10n.commonContinue),
           ),
         ],
       ),
@@ -246,7 +246,7 @@ class ProfilePage extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('تم حذف الحساب وتسجيل الخروج.'),
+          content: Text(context.l10n.profileAccountDeleted),
         ),
       );
       context.go(AppRoutePaths.home);
@@ -257,20 +257,20 @@ class ProfilePage extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: Text(_deleteAccountErrorMessage(error)),
+          content: Text(_deleteAccountErrorMessage(context, error)),
         ),
       );
     }
   }
 
-  String _deleteAccountErrorMessage(Object error) {
+  String _deleteAccountErrorMessage(BuildContext context, Object error) {
     if (error is AccountDeletionUnavailableException) {
       return error.message;
     }
     if (error is AppFailure) {
       return error.message;
     }
-    return 'تعذر حذف الحساب حالياً. حاول لاحقاً أو تواصل مع الدعم.';
+    return context.l10n.profileDeleteFailed;
   }
 }
 
@@ -310,7 +310,7 @@ class _DeleteAccountConfirmDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('تأكيد حذف الحساب'),
+      title: Text(context.l10n.profileDeleteConfirmTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,12 +332,12 @@ class _DeleteAccountConfirmDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           onPressed: _canConfirm ? () => Navigator.of(context).pop(true) : null,
           style: FilledButton.styleFrom(backgroundColor: LexiColors.error),
-          child: const Text('حذف الحساب'),
+          child: Text(context.l10n.profileDeleteAccount),
         ),
       ],
     );
@@ -550,18 +550,18 @@ class _AccountSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('بيانات الحساب', style: LexiTypography.labelLg),
+          Text(context.l10n.profileAccountData, style: LexiTypography.labelLg),
           const SizedBox(height: LexiSpacing.s8),
-          _DataLine(label: 'الاسم', value: customer.fullName),
-          _DataLine(label: 'البريد', value: customer.email),
+          _DataLine(label: context.l10n.profileName, value: customer.fullName),
+          _DataLine(label: context.l10n.profileEmail, value: customer.email),
           _DataLine(
-            label: 'الهاتف',
-            value: customer.phone.trim().isEmpty ? 'غير مضاف' : customer.phone,
+            label: context.l10n.profilePhone,
+            value: customer.phone.trim().isEmpty ? context.l10n.profileNotAdded : customer.phone,
           ),
           _DataLine(
-            label: 'العنوان',
+            label: context.l10n.authAddress,
             value: customer.address1.trim().isEmpty
-                ? 'غير مضاف'
+                ? context.l10n.profileNotAdded
                 : customer.address1,
           ),
         ],
@@ -625,7 +625,7 @@ class _SettingsCard extends ConsumerWidget {
         children: [
           ListTile(
             leading: const Icon(Icons.security, color: LexiColors.neutral600),
-            title: Text('الأمان', style: LexiTypography.labelLg),
+            title: Text(context.l10n.profileSecurity, style: LexiTypography.labelLg),
           ),
           _buildAppLockTile(context, ref, isLoggedIn),
           const Divider(height: 1, color: LexiColors.neutral200),
@@ -661,17 +661,17 @@ class _SettingsCard extends ConsumerWidget {
     final lockService = ref.watch(appLockServiceProvider);
     final lockEnabled = lockService.lockEnabled;
     final statusText = !isLoggedIn
-        ? 'سجّل الدخول أولاً'
+        ? context.l10n.profileSignInFirst
         : lockEnabled
-        ? 'مفعّل - انقر للإدارة'
-        : 'غير مفعّل - انقر للتفعيل';
+        ? context.l10n.profileLockEnabled
+        : context.l10n.profileLockDisabled;
 
     return ListTile(
       leading: Icon(
         lockEnabled ? Icons.lock_rounded : Icons.lock_open_rounded,
         color: lockEnabled ? LexiColors.brandPrimary : LexiColors.neutral600,
       ),
-      title: Text('قفل التطبيق', style: LexiTypography.bodyMd),
+      title: Text(context.l10n.profileAppLock, style: LexiTypography.bodyMd),
       subtitle: Text(statusText, style: LexiTypography.bodySm),
       trailing: const Icon(
         Icons.arrow_back_ios_new,

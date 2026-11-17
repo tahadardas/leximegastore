@@ -1,7 +1,7 @@
 name: lexi_mega_store
 description: "Lexi Mega Store - Premium Arabic E-Commerce App"
 publish_to: 'none'
-version: 2.0.0+6
+version: 2.0.1+7
 
 environment:
   sdk: ^3.10.7

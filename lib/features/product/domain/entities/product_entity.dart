@@ -129,9 +129,6 @@ class ProductEntity {
     if (!_hasValidSalePrice) {
       return false;
     }
-    if (!inStock) {
-      return false;
-    }
     final now = DateTime.now();
     final start = saleStartDate;
     if (start != null && start.isAfter(now)) {

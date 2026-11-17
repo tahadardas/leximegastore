@@ -11,6 +11,7 @@ enum CacheKey {
 
 abstract final class CachePolicy {
   static const Duration _ttl30Minutes = Duration(minutes: 30);
+  static const Duration _ttl5Minutes = Duration(minutes: 5);
   static const Duration _ttl45Seconds = Duration(seconds: 45);
   static const Duration _ttl24Hours = Duration(hours: 24);
 
@@ -19,7 +20,7 @@ abstract final class CachePolicy {
       CacheKey.homeCategories => _ttl24Hours,
       CacheKey.homeDeals => _ttl45Seconds,
       CacheKey.homeAdBanners => _ttl30Minutes,
-      CacheKey.homeProducts => _ttl30Minutes,
+      CacheKey.homeProducts => _ttl5Minutes,
       CacheKey.categoriesList => _ttl24Hours,
       CacheKey.categoriesStrip => const Duration(seconds: 15),
       CacheKey.productsByCategory => _ttl30Minutes,

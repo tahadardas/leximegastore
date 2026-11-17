@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/lexi_theme.dart';
 import '../../domain/entities/city.dart';
 import '../controllers/shipping_controller.dart';
+import '../../../../l10n/l10n.dart';
 
 class ShippingCitySelector extends ConsumerWidget {
   const ShippingCitySelector({super.key});
@@ -17,7 +18,7 @@ class ShippingCitySelector extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'المدينة',
+          context.l10n.authCity,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: LexiColors.secondaryText),
@@ -45,7 +46,7 @@ class ShippingCitySelector extends ConsumerWidget {
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  'فشل تحميل المدن',
+                  context.l10n.shippingCitiesLoadFailed,
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: LexiColors.error),
@@ -56,7 +57,7 @@ class ShippingCitySelector extends ConsumerWidget {
               InkWell(
                 onTap: () => ref.refresh(citiesProvider),
                 child: Text(
-                  'إعادة المحاولة',
+                  context.l10n.commonRetry,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: LexiColors.primary,
                     decoration: TextDecoration.underline,
@@ -67,7 +68,7 @@ class ShippingCitySelector extends ConsumerWidget {
           ),
           data: (cities) {
             if (cities.isEmpty) {
-              return const Text('لا توجد مدن متاحة');
+              return Text(context.l10n.shippingNoCities);
             }
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.sm),
@@ -78,7 +79,7 @@ class ShippingCitySelector extends ConsumerWidget {
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<City>(
                   value: selectedCity,
-                  hint: const Text('اختر المدينة'),
+                  hint: Text(context.l10n.shippingSelectCity),
                   isExpanded: true,
                   icon: const Icon(Icons.keyboard_arrow_down),
                   items: cities.map((city) {

@@ -9,6 +9,7 @@ import '../../../../design_system/lexi_typography.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_button.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_card.dart';
 import '../../data/legal_consent_service.dart';
+import '../../../../l10n/l10n.dart';
 
 class LegalConsentPage extends ConsumerStatefulWidget {
   const LegalConsentPage({super.key});
@@ -55,13 +56,13 @@ class _LegalConsentPageState extends ConsumerState<LegalConsentPage> {
         ),
         const SizedBox(height: LexiSpacing.s20),
         Text(
-          'الموافقة على الشروط والخصوصية',
+          context.l10n.legalConsentTitle,
           style: LexiTypography.h2,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: LexiSpacing.s8),
         Text(
-          'قبل استخدام التطبيق، نحتاج موافقتك على طريقة التعامل مع البيانات اللازمة لتشغيل المتجر وخدمة الطلبات.',
+          context.l10n.legalConsentIntro,
           style: LexiTypography.bodyMd.copyWith(
             color: LexiColors.textSecondary,
           ),
@@ -73,40 +74,40 @@ class _LegalConsentPageState extends ConsumerState<LegalConsentPage> {
           boxShadow: LexiShadows.cardLow,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
+            children: [
               _ConsentPoint(
                 icon: Icons.storage,
-                title: 'البيانات التي قد نجمعها',
+                title: context.l10n.legalDataCollectedTitle,
                 body:
-                    'الاسم، رقم الهاتف، العنوان، المدينة، بيانات الطلبات، السلة، المفضلة، بيانات الدفع أو إثبات الدفع عند الحاجة، رمز إشعارات الجهاز، وبيانات تقنية وسجلات أخطاء لتحسين الاستقرار.',
+                    context.l10n.legalDataCollectedBody,
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
                 icon: Icons.help,
-                title: 'سبب جمع البيانات',
+                title: context.l10n.legalDataWhyTitle,
                 body:
-                    'إنشاء الحساب، إتمام الطلبات، التوصيل، الدعم، الإشعارات المتعلقة بالطلبات، تحسين الأداء، منع الأخطاء، وتأمين الحساب.',
+                    context.l10n.legalDataWhyBody,
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
                 icon: Icons.lock,
-                title: 'كلمة المرور والجلسة',
+                title: context.l10n.legalPasswordTitle,
                 body:
-                    'كلمة المرور لا تُعرض داخل التطبيق، ويتم التعامل مع الجلسة عبر tokens آمنة.',
+                    context.l10n.legalPasswordBody,
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
                 icon: Icons.location_on,
-                title: 'الموقع',
+                title: context.l10n.legalLocationTitle,
                 body:
-                    'لا نطلب الموقع إلا عندما تختار بنفسك استخدام موقعي لتعبئة العنوان.',
+                    context.l10n.legalLocationBody,
               ),
             ],
           ),
         ),
         const SizedBox(height: LexiSpacing.s16),
         LexiButton(
-          label: 'أوافق وأتابع',
+          label: context.l10n.legalAgreeContinue,
           isFullWidth: true,
           isLoading: _isAccepting,
           onPressed: _isAccepting ? null : _acceptAndContinue,
@@ -116,14 +117,14 @@ class _LegalConsentPageState extends ConsumerState<LegalConsentPage> {
           children: [
             Expanded(
               child: LexiButton(
-                label: 'سياسة الخصوصية',
+                label: context.l10n.legalPrivacyPolicy,
                 type: LexiButtonType.text,
                 onPressed: () => context.push(AppRoutePaths.privacyPolicy),
               ),
             ),
             Expanded(
               child: LexiButton(
-                label: 'شروط الاستخدام',
+                label: context.l10n.legalTermsOfUse,
                 type: LexiButtonType.text,
                 onPressed: () => context.push(AppRoutePaths.termsOfUse),
               ),

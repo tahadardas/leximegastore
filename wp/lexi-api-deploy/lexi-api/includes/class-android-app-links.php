@@ -16,6 +16,9 @@ class Lexi_Android_App_Links
 
     private const DEFAULT_PACKAGE = 'com.taha.leximega';
     private const DEFAULT_DEBUG_FINGERPRINT = '39:DC:F1:0B:E4:F4:22:CC:CD:52:E5:DD:0A:9B:38:F3:C9:F5:86:B1:45:CE:54:BD:7F:1D:B3:37:9E:93:66:41';
+    // Google Play App Signing key (from Play Console > App integrity). Required
+    // so Android verifies links for builds installed from the Play Store.
+    private const PLAY_SIGNING_FINGERPRINT = 'D4:E5:C5:6F:11:83:D4:AF:4E:5F:04:49:04:EA:40:E4:DA:C8:FC:77:48:B4:9B:4C:27:83:C0:4B:E8:CE:BD:67';
     private const DEFAULT_RELEASE_FINGERPRINT = '8C:6C:A3:BD:3F:25:14:68:E0:AC:BA:F8:56:B8:66:70:5E:67:E4:84:4D:3C:27:3B:CD:25:68:C6:AB:0D:BB:A8';
 
     public static function init(): void

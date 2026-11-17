@@ -1,4 +1,5 @@
 import '../../domain/entities/product_entity.dart';
+import '../../../../l10n/l10n_global.dart';
 
 class ProductVisualBadge {
   final String label;
@@ -21,18 +22,18 @@ ProductVisualBadge? resolveProductBadge(
   switch ((sectionType ?? '').trim()) {
     case 'new_arrivals':
     case 'newest':
-      return const ProductVisualBadge(label: 'وصل حديثا', type: 'new_arrival');
+      return ProductVisualBadge(label: appL10n.badgeNewArrival, type: 'new_arrival');
     case 'best_sellers':
-      return const ProductVisualBadge(
-        label: 'الأكثر مبيعا',
+      return ProductVisualBadge(
+        label: appL10n.badgeBestSeller,
         type: 'best_seller',
       );
     case 'trending':
-      return const ProductVisualBadge(label: 'الرائج الآن', type: 'trending');
+      return ProductVisualBadge(label: appL10n.badgeTrendingNow, type: 'trending');
   }
 
   if (product.wishlistCount >= 5) {
-    return const ProductVisualBadge(label: 'محبوب', type: 'popular');
+    return ProductVisualBadge(label: appL10n.badgePopular, type: 'popular');
   }
 
   return null;

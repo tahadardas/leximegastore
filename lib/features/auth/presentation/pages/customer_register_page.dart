@@ -126,7 +126,7 @@ class _CustomerRegisterPageState extends ConsumerState<CustomerRegisterPage> {
                           Expanded(
                             child: LexiInput(
                               controller: _firstNameController,
-                              label: 'الاسم الأول',
+                              label: context.l10n.checkoutFirstName,
                               focusNode: _firstNameFocus,
                               textInputAction: TextInputAction.next,
                               onFieldSubmitted: (_) => _focusChain.focusNext(
@@ -141,7 +141,7 @@ class _CustomerRegisterPageState extends ConsumerState<CustomerRegisterPage> {
                           Expanded(
                             child: LexiInput(
                               controller: _lastNameController,
-                              label: 'الاسم الأخير',
+                              label: context.l10n.authLastName,
                               focusNode: _lastNameFocus,
                               textInputAction: TextInputAction.next,
                               onFieldSubmitted: (_) => _focusChain.focusNext(
@@ -157,7 +157,7 @@ class _CustomerRegisterPageState extends ConsumerState<CustomerRegisterPage> {
                       const SizedBox(height: LexiSpacing.sm),
                       LexiInput(
                         controller: _phoneController,
-                        label: 'رقم الهاتف',
+                        label: context.l10n.checkoutPhone,
                         focusNode: _phoneFocus,
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) =>
@@ -167,10 +167,10 @@ class _CustomerRegisterPageState extends ConsumerState<CustomerRegisterPage> {
                         validator: (value) {
                           final phone = (value ?? '').trim();
                           if (phone.isEmpty) {
-                            return 'رقم الهاتف مطلوب';
+                            return context.l10n.checkoutPhoneRequired;
                           }
                           if (phone.length < 9) {
-                            return 'رقم الهاتف غير صحيح';
+                            return context.l10n.authPhoneInvalid;
                           }
                           return null;
                         },
@@ -178,7 +178,7 @@ class _CustomerRegisterPageState extends ConsumerState<CustomerRegisterPage> {
                       const SizedBox(height: LexiSpacing.sm),
                       LexiInput(
                         controller: _addressController,
-                        label: 'العنوان',
+                        label: context.l10n.authAddress,
                         focusNode: _addressFocus,
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) =>
@@ -188,7 +188,7 @@ class _CustomerRegisterPageState extends ConsumerState<CustomerRegisterPage> {
                       const SizedBox(height: LexiSpacing.sm),
                       LexiInput(
                         controller: _cityController,
-                        label: 'المدينة',
+                        label: context.l10n.authCity,
                         focusNode: _cityFocus,
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) =>
@@ -214,7 +214,7 @@ class _CustomerRegisterPageState extends ConsumerState<CustomerRegisterPage> {
                       const SizedBox(height: LexiSpacing.sm),
                       LexiInput(
                         controller: _passwordController,
-                        label: 'كلمة المرور',
+                        label: context.l10n.authPassword,
                         focusNode: _passwordFocus,
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) =>
@@ -226,7 +226,7 @@ class _CustomerRegisterPageState extends ConsumerState<CustomerRegisterPage> {
                             return context.l10n.fieldRequired;
                           }
                           if (value!.trim().length < 6) {
-                            return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+                            return context.l10n.authPasswordMin6;
                           }
                           return null;
                         },
@@ -234,7 +234,7 @@ class _CustomerRegisterPageState extends ConsumerState<CustomerRegisterPage> {
                       const SizedBox(height: LexiSpacing.sm),
                       LexiInput(
                         controller: _confirmPasswordController,
-                        label: 'تأكيد كلمة المرور',
+                        label: context.l10n.authConfirmPassword,
                         focusNode: _confirmPasswordFocus,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) =>
@@ -247,7 +247,7 @@ class _CustomerRegisterPageState extends ConsumerState<CustomerRegisterPage> {
                           }
                           if (value!.trim() !=
                               _passwordController.text.trim()) {
-                            return 'كلمتا المرور غير متطابقتين';
+                            return context.l10n.authPasswordsMismatch;
                           }
                           return null;
                         },

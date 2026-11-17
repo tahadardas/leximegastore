@@ -4,6 +4,7 @@ import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_app_bar.dart';
 import '../widgets/legal_section_card.dart';
+import '../../../../l10n/l10n.dart';
 
 class TermsOfUsePage extends StatelessWidget {
   const TermsOfUsePage({super.key});
@@ -12,62 +13,62 @@ class TermsOfUsePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: LexiColors.neutral50,
-      appBar: const LexiAppBar(title: 'شروط الاستخدام'),
+      appBar: LexiAppBar(title: context.l10n.legalTermsOfUse),
       body: ListView(
         padding: const EdgeInsets.all(LexiSpacing.s16),
-        children: const [
+        children: [
           _IntroText(),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'استخدام التطبيق',
+            title: context.l10n.termsUseTitle,
             paragraphs: [
-              'يستخدم التطبيق لتصفح المنتجات، إنشاء الحساب، إدارة الطلبات، التواصل مع الدعم، واستلام تحديثات مرتبطة بالطلبات.',
-              'يجب استخدام التطبيق بطريقة قانونية ودون محاولة تعطيل الخدمة أو إساءة استخدامها.',
+              context.l10n.termsUseBody1,
+              context.l10n.termsUseBody2,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'الحسابات',
+            title: context.l10n.termsAccountsTitle,
             paragraphs: [
-              'يتحمل المستخدم مسؤولية صحة البيانات التي يقدمها، مثل الاسم ورقم الهاتف والعنوان، ومسؤولية الحفاظ على سرية بيانات الدخول.',
-              'كلمة المرور لا تُعرض داخل التطبيق، ويتم التعامل مع الجلسة عبر tokens آمنة.',
+              context.l10n.termsAccountsBody1,
+              context.l10n.legalPasswordBody,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'الطلبات والأسعار والعروض',
+            title: context.l10n.termsOrdersTitle,
             paragraphs: [
-              'تعرض الأسعار والعروض بحسب البيانات المتاحة من المتجر. قد تكون بعض العروض محدودة بوقت أو كمية، وتظهر فقط عندما تكون فعالة.',
-              'قد يتغير توفر المنتجات أو السعر قبل تأكيد الطلب النهائي بحسب مخزون المتجر وسياساته.',
+              context.l10n.termsOrdersBody1,
+              context.l10n.termsOrdersBody2,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'الدفع والتوصيل',
+            title: context.l10n.termsPaymentTitle,
             paragraphs: [
-              'يعتمد الدفع والتوصيل على الطرق المتاحة داخل التطبيق وفي مناطق الخدمة. قد يطلب المتجر إثبات دفع عند اختيار طريقة دفع تتطلب ذلك.',
-              'يجب إدخال عنوان ورقم هاتف صحيحين لتسهيل التواصل والتوصيل.',
+              context.l10n.termsPaymentBody1,
+              context.l10n.termsPaymentBody2,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'الإلغاء والاسترجاع',
+            title: context.l10n.termsCancelTitle,
             paragraphs: [
-              'تخضع طلبات الإلغاء أو الاسترجاع لسياسة المتجر وحالة الطلب وطبيعة المنتج. يمكن التواصل مع الدعم للاستفسار عن الطلبات الجارية.',
+              context.l10n.termsCancelBody,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'حدود المسؤولية',
+            title: context.l10n.termsLiabilityTitle,
             paragraphs: [
-              'نبذل جهدًا للحفاظ على دقة البيانات واستقرار الخدمة، لكن قد تحدث أخطاء تقنية أو تغييرات في التوفر. لا يتحمل التطبيق مسؤولية أي استخدام مخالف أو بيانات غير صحيحة يدخلها المستخدم.',
+              context.l10n.termsLiabilityBody,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'التواصل',
+            title: context.l10n.termsContactTitle,
             paragraphs: [
-              'يمكن التواصل مع الدعم من داخل التطبيق لأي سؤال عن الطلبات، الحساب، الدفع، التوصيل، أو هذه الشروط.',
+              context.l10n.termsContactBody,
             ],
           ),
         ],
@@ -82,7 +83,7 @@ class _IntroText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'باستخدامك التطبيق فإنك توافق على هذه الشروط المبسطة الخاصة بمتجر إلكتروني.',
+      context.l10n.termsFooter,
       style: LexiTypography.bodyLg.copyWith(color: LexiColors.textSecondary),
     );
   }

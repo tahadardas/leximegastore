@@ -72,8 +72,72 @@ class Lexi_Share_Links
             $destination = home_url('/');
         }
 
+        if (self::should_show_app_interstitial($type)) {
+            self::render_app_interstitial($type, $id, $destination);
+            exit;
+        }
+
         wp_safe_redirect($destination, 302);
         exit;
+    }
+
+    /**
+     * Android browsers that did not hand the link to the installed app (for
+     * example when App Links verification is pending, or inside in-app
+     * browsers) get a small page that tries the app first and falls back to
+     * the web page. Verified App Links never reach this page.
+     */
+    private static function should_show_app_interstitial(string $type): bool
+    {
+        if (!in_array($type, array('p', 'c', 'b'), true)) {
+            return false;
+        }
+        if (isset($_GET['web'])) {
+            return false;
+        }
+        $ua = isset($_SERVER['HTTP_USER_AGENT']) ? (string) wp_unslash($_SERVER['HTTP_USER_AGENT']) : '';
+        return false !== stripos($ua, 'Android');
+    }
+
+    private static function render_app_interstitial(string $type, string $id, string $destination): void
+    {
+        if (!defined('DONOTCACHEPAGE')) {
+            define('DONOTCACHEPAGE', true);
+        }
+        nocache_headers();
+        header('Vary: User-Agent');
+        header('Content-Type: text/html; charset=utf-8');
+
+        $host = (string) wp_parse_url(home_url('/'), PHP_URL_HOST);
+        $intent = 'intent://' . $host . '/s/' . rawurlencode($type) . '/' . rawurlencode($id)
+            . '#Intent;scheme=https;package=com.taha.leximega;S.browser_fallback_url='
+            . rawurlencode($destination) . ';end';
+
+        $intent_js = wp_json_encode($intent);
+        $dest_js = wp_json_encode($destination);
+        $intent_attr = esc_attr($intent);
+        $dest_attr = esc_url($destination);
+
+        echo '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            . '<meta name="robots" content="noindex">'
+            . '<title>Lexi Mega Store</title>'
+            . '<style>body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;margin:0;'
+            . 'min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f6f7f9;color:#111}'
+            . '.c{max-width:360px;margin:16px;padding:28px 22px;background:#fff;border-radius:16px;'
+            . 'box-shadow:0 4px 24px rgba(0,0,0,.08);text-align:center}'
+            . 'h1{font-size:18px;margin:0 0 8px}p{margin:0 0 18px;color:#555;font-size:14px}'
+            . 'a.b{display:block;padding:14px;border-radius:12px;text-decoration:none;font-weight:700;margin-top:10px}'
+            . 'a.p{background:#111;color:#fff}a.s{background:#eee;color:#111}</style></head><body><div class="c">'
+            . '<h1>Lexi Mega Store</h1><p>جاري فتح المنتج في التطبيق...</p>'
+            . '<a class="b p" href="' . $intent_attr . '">فتح في التطبيق</a>'
+            . '<a class="b s" href="' . $dest_attr . '">المتابعة في المتصفح</a></div>'
+            . '<script>(function(){var i=' . $intent_js . ',d=' . $dest_js . ',gone=false;'
+            . 'document.addEventListener("visibilitychange",function(){if(document.hidden){gone=true;}});'
+            . 'window.addEventListener("pagehide",function(){gone=true;});'
+            . 'setTimeout(function(){try{window.location.href=i;}catch(e){}},50);'
+            . 'setTimeout(function(){if(!gone){window.location.replace(d);}},2500);})();</script>'
+            . '</body></html>';
     }
 
     private static function maybe_redirect_numeric_product_path(): void

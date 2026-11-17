@@ -4,6 +4,7 @@ import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_app_bar.dart';
 import '../widgets/legal_section_card.dart';
+import '../../../../l10n/l10n.dart';
 
 class PrivacyPolicyPage extends StatelessWidget {
   const PrivacyPolicyPage({super.key});
@@ -12,59 +13,59 @@ class PrivacyPolicyPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: LexiColors.neutral50,
-      appBar: const LexiAppBar(title: 'سياسة الخصوصية'),
+      appBar: LexiAppBar(title: context.l10n.legalPrivacyPolicy),
       body: ListView(
         padding: const EdgeInsets.all(LexiSpacing.s16),
-        children: const [
+        children: [
           _IntroText(),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'البيانات التي نجمعها',
+            title: context.l10n.privacyCollectTitle,
             paragraphs: [
-              'قد نجمع الاسم، رقم الهاتف، العنوان، المدينة، بيانات الطلبات، السلة، المفضلة، بيانات الدفع أو إثبات الدفع عند الحاجة، رمز إشعارات الجهاز، وبيانات تقنية وسجلات أخطاء تساعدنا على تحسين الاستقرار.',
-              'لا نطلب الموقع إلا عندما يضغط المستخدم على خيار استخدام موقعي لتعبئة العنوان.',
+              context.l10n.privacyCollectBody1,
+              context.l10n.privacyCollectBody2,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'لماذا نجمع البيانات',
+            title: context.l10n.privacyWhyTitle,
             paragraphs: [
-              'نستخدم البيانات لإنشاء الحساب، إتمام الطلبات، تجهيز التوصيل، تقديم الدعم، إرسال إشعارات مرتبطة بالطلبات، تحسين الأداء، منع الأخطاء، وحماية الحساب.',
+              context.l10n.privacyWhyBody,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'مشاركة البيانات',
+            title: context.l10n.privacyShareTitle,
             paragraphs: [
-              'قد نشارك البيانات الضرورية فقط مع مزودي الخدمة مثل الدفع، التوصيل، الإشعارات، التحليلات، أو خدمات رصد الأخطاء، وذلك بقدر ما يلزم لتشغيل الطلب والخدمة.',
+              context.l10n.privacyShareBody,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'التخزين والحماية',
+            title: context.l10n.privacyStorageTitle,
             paragraphs: [
-              'نتعامل مع الجلسة عبر tokens آمنة، ولا نعرض كلمة المرور داخل التطبيق. نستخدم وسائل التخزين المتاحة في النظام لحماية بيانات الجلسة والبيانات الحساسة.',
+              context.l10n.privacyStorageBody,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'مدة الاحتفاظ والحذف',
+            title: context.l10n.privacyRetentionTitle,
             paragraphs: [
-              'نحتفظ بالبيانات للمدة اللازمة لتشغيل الحساب والطلبات والدعم والالتزامات القانونية. عند حذف الحساب، يتم حذف أو طلب حذف البيانات المرتبطة بالحساب حسب المتطلبات القانونية والطلبات الجارية.',
+              context.l10n.privacyRetentionBody,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'حقوق المستخدم',
+            title: context.l10n.privacyRightsTitle,
             paragraphs: [
-              'يمكن للمستخدم طلب تحديث بياناته، الاستفسار عن استخدامها، أو طلب حذف الحساب من داخل التطبيق عندما يكون ذلك مدعومًا من الخادم.',
+              context.l10n.privacyRightsBody,
             ],
           ),
           SizedBox(height: LexiSpacing.s12),
           LegalSectionCard(
-            title: 'التواصل مع المتجر',
+            title: context.l10n.privacyContactTitle,
             paragraphs: [
-              'لأي استفسار عن الخصوصية أو البيانات، يمكن التواصل مع الدعم من داخل التطبيق أو عبر قنوات التواصل الرسمية للمتجر.',
+              context.l10n.privacyContactBody,
             ],
           ),
         ],
@@ -79,7 +80,7 @@ class _IntroText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'نوضح هنا كيف يتعامل Lexi Mega Store مع بياناتك داخل التطبيق بطريقة مختصرة وواضحة.',
+      context.l10n.privacyFooter,
       style: LexiTypography.bodyLg.copyWith(color: LexiColors.textSecondary),
     );
   }

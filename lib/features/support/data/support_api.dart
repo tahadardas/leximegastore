@@ -9,6 +9,7 @@ import '../../../core/network/dio_client.dart';
 import '../domain/entities/support_attachment.dart';
 import '../domain/entities/support_message.dart';
 import '../domain/entities/support_ticket.dart';
+import '../../../l10n/l10n_global.dart';
 
 final supportApiProvider = Provider<SupportApi>((ref) {
   return SupportApi(ref.watch(dioClientProvider));
@@ -144,7 +145,7 @@ class SupportApi {
       final data = extractMap(response.data);
       return data;
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر إنشاء التذكرة حالياً.');
+      throw _mapError(e, fallback: appL10n.ticketCreateFailed);
     }
   }
 
@@ -157,7 +158,7 @@ class SupportApi {
         source: 'support/my-tickets',
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر تحميل التذاكر.');
+      throw _mapError(e, fallback: appL10n.ticketsLoadFailed);
     }
   }
 
@@ -191,7 +192,7 @@ class SupportApi {
         attachments: attachments,
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر جلب بيانات التذكرة.');
+      throw _mapError(e, fallback: appL10n.ticketFetchFailed);
     }
   }
 
@@ -211,7 +212,7 @@ class SupportApi {
       final messageData = extractMap(data['message']);
       return SupportMessage.fromJson(messageData);
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر إرسال الرسالة.');
+      throw _mapError(e, fallback: appL10n.ticketSendFailed);
     }
   }
 
@@ -243,7 +244,7 @@ class SupportApi {
       final attachmentMap = extractMap(data['attachment']);
       return SupportAttachment.fromJson(attachmentMap);
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر رفع المرفق.');
+      throw _mapError(e, fallback: appL10n.ticketAttachmentFailed);
     }
   }
 
@@ -271,7 +272,7 @@ class SupportApi {
 
       return extractMap(response.data);
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر إغلاق التذكرة حالياً.');
+      throw _mapError(e, fallback: appL10n.ticketCloseFailed);
     }
   }
 
@@ -312,7 +313,7 @@ class SupportApi {
         attachments: attachments,
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر تحديث المحادثة.');
+      throw _mapError(e, fallback: appL10n.ticketRefreshFailed);
     }
   }
 

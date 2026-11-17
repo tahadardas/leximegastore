@@ -13,6 +13,7 @@ import 'search_controller.dart';
 import 'widgets/search_category_chip.dart';
 import 'widgets/search_product_tile.dart';
 import 'widgets/search_suggestion_tile.dart';
+import '../../l10n/l10n.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   final String initialQuery;
@@ -86,16 +87,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('مسح سجل البحث'),
-          content: const Text('حذف جميع عمليات البحث الأخيرة؟'),
+          title: Text(context.l10n.searchClearHistoryTitle),
+          content: Text(context.l10n.searchClearHistoryBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('إلغاء'),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('مسح الكل'),
+              child: Text(context.l10n.searchClearAll),
             ),
           ],
         );
@@ -139,7 +140,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final showRecents = query.isEmpty;
 
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: Directionality.of(context),
       child: Scaffold(
         backgroundColor: LexiColors.neutral100,
         body: SafeArea(
@@ -242,7 +243,7 @@ class _SearchHeaderBar extends StatelessWidget {
           IconButton(
             onPressed: onBack,
             icon: const Icon(Icons.arrow_back),
-            tooltip: 'رجوع',
+            tooltip: context.l10n.commonBack,
           ),
           Expanded(
             child: Container(
@@ -260,7 +261,7 @@ class _SearchHeaderBar extends StatelessWidget {
                 textAlignVertical: TextAlignVertical.center,
                 onSubmitted: onSubmit,
                 decoration: InputDecoration(
-                  hintText: 'ابحث عن المنتجات...',
+                  hintText: context.l10n.searchHint,
                   hintStyle: LexiTypography.bodyMd.copyWith(
                     color: LexiColors.neutral500,
                   ),
@@ -283,7 +284,7 @@ class _SearchHeaderBar extends StatelessWidget {
                   ),
                   suffixIcon: hasValue
                       ? IconButton(
-                          tooltip: 'مسح',
+                          tooltip: context.l10n.searchClear,
                           onPressed: onClearTap,
                           icon: const Icon(
                             Icons.close,
@@ -336,7 +337,7 @@ class _RecentSearchesSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'عمليات البحث الأخيرة',
+                  context.l10n.searchRecent,
                   style: LexiTypography.h3.copyWith(fontSize: 16),
                 ),
               ),
@@ -344,7 +345,7 @@ class _RecentSearchesSection extends StatelessWidget {
                 TextButton(
                   onPressed: onClearAll,
                   child: Text(
-                    'مسح الكل',
+                    context.l10n.searchClearAll,
                     style: LexiTypography.bodySm.copyWith(
                       color: LexiColors.darkBlack,
                       fontWeight: FontWeight.w700,
@@ -359,7 +360,7 @@ class _RecentSearchesSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s16),
             child: Text(
-              'لا توجد عمليات بحث حديثة بعد.',
+              context.l10n.searchNoRecent,
               style: LexiTypography.bodySm.copyWith(color: LexiColors.gray500),
             ),
           )
@@ -431,7 +432,7 @@ class _TrendingSearchesSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s16),
           child: Text(
-            'الأكثر رواجاً',
+            context.l10n.searchTrending,
             style: LexiTypography.h3.copyWith(fontSize: 16),
           ),
         ),
@@ -502,7 +503,7 @@ class _SuggestionsSection extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(LexiSpacing.s16),
           child: Text(
-            'اكتب حرفين على الأقل لعرض الاقتراحات.',
+            context.l10n.searchMin2Chars,
             style: LexiTypography.bodyMd.copyWith(color: LexiColors.gray500),
             textAlign: TextAlign.center,
           ),
@@ -511,7 +512,7 @@ class _SuggestionsSection extends StatelessWidget {
     }
 
     if (state.isLoadingSuggestions) {
-      return _buildSkeleton();
+      return _buildSkeleton(context);
     }
 
     if (!_hasAnyData) {
@@ -529,7 +530,7 @@ class _SuggestionsSection extends StatelessWidget {
                 ),
                 const SizedBox(height: LexiSpacing.s12),
                 Text(
-                  state.suggestionMessage ?? 'تعذر تحميل الاقتراحات حالياً.',
+                  state.suggestionMessage ?? context.l10n.searchSuggestionsError,
                   style: LexiTypography.bodyMd.copyWith(
                     color: LexiColors.neutral500,
                   ),
@@ -539,7 +540,7 @@ class _SuggestionsSection extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh, size: 18),
-                  label: const Text('إعادة المحاولة'),
+                  label: Text(context.l10n.commonRetry),
                 ),
               ],
             ),
@@ -560,7 +561,7 @@ class _SuggestionsSection extends StatelessWidget {
               ),
               const SizedBox(height: LexiSpacing.s12),
               Text(
-                'لا توجد نتائج لـ "$query"',
+                context.l10n.searchNoResultsFor(query),
                 style: LexiTypography.bodyMd.copyWith(
                   color: LexiColors.neutral500,
                 ),
@@ -568,7 +569,7 @@ class _SuggestionsSection extends StatelessWidget {
               ),
               const SizedBox(height: LexiSpacing.s4),
               Text(
-                'جرّب كلمات بحث مختلفة',
+                context.l10n.searchTryDifferent,
                 style: LexiTypography.bodySm.copyWith(
                   color: LexiColors.neutral400,
                 ),
@@ -589,7 +590,7 @@ class _SuggestionsSection extends StatelessWidget {
       ),
       children: [
         if (state.suggestions.isNotEmpty) ...[
-          const _SectionTitle(title: 'اقتراحات البحث'),
+          _SectionTitle(title: context.l10n.searchSuggestions),
           const SizedBox(height: LexiSpacing.s4),
           ...state.suggestions.map(
             (item) => SearchSuggestionTile(
@@ -601,7 +602,7 @@ class _SuggestionsSection extends StatelessWidget {
           const SizedBox(height: LexiSpacing.s16),
         ],
         if (state.suggestedProducts.isNotEmpty) ...[
-          const _SectionTitle(title: 'المنتجات'),
+          _SectionTitle(title: context.l10n.searchProducts),
           const SizedBox(height: LexiSpacing.s4),
           ...state.suggestedProducts.map(
             (item) => SearchProductTile(
@@ -620,7 +621,7 @@ class _SuggestionsSection extends StatelessWidget {
           const SizedBox(height: LexiSpacing.s16),
         ],
         if (state.suggestedCategories.isNotEmpty) ...[
-          const _SectionTitle(title: 'الأقسام'),
+          _SectionTitle(title: context.l10n.searchCategories),
           const SizedBox(height: LexiSpacing.s8),
           Wrap(
             spacing: LexiSpacing.s8,
@@ -640,11 +641,11 @@ class _SuggestionsSection extends StatelessWidget {
     );
   }
 
-  Widget _buildSkeleton() {
+  Widget _buildSkeleton(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(LexiSpacing.s16),
       children: [
-        const _SectionTitle(title: 'اقتراحات البحث'),
+        _SectionTitle(title: context.l10n.searchSuggestions),
         const SizedBox(height: LexiSpacing.s8),
         ...List.generate(
           3,
@@ -654,7 +655,7 @@ class _SuggestionsSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: LexiSpacing.s16),
-        const _SectionTitle(title: 'المنتجات'),
+        _SectionTitle(title: context.l10n.searchProducts),
         const SizedBox(height: LexiSpacing.s8),
         ...List.generate(
           3,

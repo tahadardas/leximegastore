@@ -9,6 +9,8 @@ import '../../../../design_system/lexi_tokens.dart';
 import '../../../../shared/widgets/lexi_network_image.dart';
 import '../../../quick_offers/presentation/controllers/quick_offers_controller.dart';
 import '../../data/models/quick_offer_model.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/l10n_global.dart';
 
 class QuickOffersBanner extends ConsumerStatefulWidget {
   const QuickOffersBanner({super.key});
@@ -104,7 +106,7 @@ class _QuickOffersBannerState extends ConsumerState<QuickOffersBanner> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'عروض سريعة',
+                    context.l10n.quickOffersTitle,
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w900,
@@ -207,7 +209,7 @@ class _QuickOfferHomeCard extends StatelessWidget {
                                 vertical: 4,
                               ),
                               child: Text(
-                                'خصم ${discountPercent.toStringAsFixed(0)}%',
+                                context.l10n.productDiscountPercent(discountPercent.toStringAsFixed(0)),
                                 style: const TextStyle(
                                   color: LexiColors.white,
                                   fontSize: 11,
@@ -231,8 +233,8 @@ class _QuickOfferHomeCard extends StatelessWidget {
                           offer.productName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.right,
-                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.start,
+                          textDirection: Directionality.of(context),
                           style: const TextStyle(
                             color: LexiColors.brandBlack,
                             fontSize: 12.5,
@@ -242,7 +244,7 @@ class _QuickOfferHomeCard extends StatelessWidget {
                         ),
                         const Spacer(),
                         Directionality(
-                          textDirection: TextDirection.rtl,
+                          textDirection: Directionality.of(context),
                           child: Row(
                             children: [
                               Flexible(
@@ -300,13 +302,16 @@ class _CountdownTimer extends StatelessWidget {
 
   String _formatDuration(Duration d) {
     if (d.isNegative) {
-      return 'انتهى';
+      return appL10n.quickOffersEnded;
     }
     final hours = d.inHours;
     final mins = d.inMinutes.remainder(60);
     final secs = d.inSeconds.remainder(60);
     if (hours > 0) {
-      return '$hoursس ${mins.toString().padLeft(2, '0')}د';
+      final isArabic = appL10n.localeName == 'ar';
+      final hourUnit = isArabic ? 'س' : 'h';
+      final minUnit = isArabic ? 'د' : 'm';
+      return '$hours$hourUnit ${mins.toString().padLeft(2, '0')}$minUnit';
     }
     return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
   }
@@ -345,10 +350,10 @@ class _CountdownTimer extends StatelessWidget {
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                'ينتهي خلال ${_formatDuration(remaining!)}',
+                context.l10n.quickOffersEndsIn(_formatDuration(remaining!)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textDirection: TextDirection.rtl,
+                textDirection: Directionality.of(context),
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,

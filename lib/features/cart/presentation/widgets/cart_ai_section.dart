@@ -15,6 +15,7 @@ import '../../../wishlist/presentation/controllers/wishlist_controller.dart';
 import '../../domain/entities/cart_item.dart';
 import '../controllers/cart_controller.dart';
 import '../utils/product_cart_actions.dart';
+import '../../../../l10n/l10n.dart';
 
 class CartAISection extends ConsumerWidget {
   const CartAISection({super.key});
@@ -38,7 +39,7 @@ class CartAISection extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s12),
-              child: Text('قد يعجبك أيضاً', style: LexiTypography.h4),
+              child: Text(context.l10n.youMayAlsoLike, style: LexiTypography.h4),
             ),
             const SizedBox(height: LexiSpacing.s12),
             SizedBox(
@@ -130,7 +131,7 @@ class CartAISection extends ConsumerWidget {
                         if (!ref.read(appSessionProvider).isLoggedIn) {
                           await LexiAlert.info(
                             context,
-                            text: 'يرجى تسجيل الدخول لإضافة تعليق',
+                            text: context.l10n.productLoginToComment,
                           );
                           return;
                         }

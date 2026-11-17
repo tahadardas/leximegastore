@@ -131,8 +131,8 @@ class _ProductDiscoveryTabsSectionState
                   fontSize: 18,
                   color: LexiColors.brandBlack,
                 ),
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.start,
+                textDirection: Directionality.of(context),
               ),
               if (subtitle.isNotEmpty) ...[
                 const SizedBox(height: 4),
@@ -141,8 +141,8 @@ class _ProductDiscoveryTabsSectionState
                   style: LexiTypography.bodySm.copyWith(
                     color: LexiColors.neutral500,
                   ),
-                  textAlign: TextAlign.right,
-                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.start,
+                  textDirection: Directionality.of(context),
                 ),
               ],
             ],

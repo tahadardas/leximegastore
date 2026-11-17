@@ -8,11 +8,11 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $distDirectory = Join-Path $projectRoot 'dist'
 $apkSource = Join-Path $projectRoot 'build\app\outputs\flutter-apk\app-release.apk'
-$apkDestination = Join-Path $distDirectory 'leximegastore-2.0.0+6-release.apk'
+$apkDestination = Join-Path $distDirectory 'leximegastore-2.0.1+7-release.apk'
 $aabSource = Join-Path $projectRoot 'build\app\outputs\bundle\release\app-release.aab'
-$aabDestination = Join-Path $distDirectory 'leximegastore-2.0.0+6-release.aab'
+$aabDestination = Join-Path $distDirectory 'leximegastore-2.0.1+7-release.aab'
 $pluginSource = Join-Path $projectRoot 'wp\lexi-api-deploy\lexi-api'
-$pluginDestination = Join-Path $distDirectory 'lexi-api-1.3.29-server.zip'
+$pluginDestination = Join-Path $distDirectory 'lexi-api-1.3.31-wordpress.zip'
 $pluginStageParent = Join-Path ([IO.Path]::GetTempPath()) ("lexi-plugin-package-" + [guid]::NewGuid().ToString('N'))
 $pluginStage = Join-Path $pluginStageParent 'lexi-api'
 
@@ -26,12 +26,12 @@ try {
             throw "Flutter tests failed with exit code $LASTEXITCODE."
         }
 
-        flutter build apk --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.0+6
+        flutter build apk --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.1+7
         if ($LASTEXITCODE -ne 0) {
             throw "Flutter APK build failed with exit code $LASTEXITCODE."
         }
 
-        flutter build appbundle --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.0+6
+        flutter build appbundle --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.1+7
         if ($LASTEXITCODE -ne 0) {
             throw "Flutter app bundle build failed with exit code $LASTEXITCODE."
         }
@@ -52,7 +52,16 @@ try {
         throw 'Plugin package contains a credential marker. Packaging was stopped.'
     }
 
-    Compress-Archive -Path $pluginStage -DestinationPath $pluginDestination -CompressionLevel Optimal -Force
+    # PowerShell Compress-Archive stores Windows backslashes in ZIP entry names.
+    # Linux then treats entries such as includes\class-text.php as literal file
+    # names instead of nested paths. bsdtar emits portable forward-slash paths.
+    if (Test-Path -LiteralPath $pluginDestination) {
+        Remove-Item -LiteralPath $pluginDestination -Force
+    }
+    & tar.exe -a -cf $pluginDestination -C $pluginStageParent 'lexi-api'
+    if ($LASTEXITCODE -ne 0) {
+        throw "Plugin archive build failed with exit code $LASTEXITCODE."
+    }
 
     $artifacts = @($pluginDestination)
     if (-not $PluginOnly) {

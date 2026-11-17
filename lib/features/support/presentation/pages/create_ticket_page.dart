@@ -5,6 +5,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../data/repositories/support_repository_impl.dart';
 import '../controllers/support_controller.dart';
+import '../../../../l10n/l10n.dart';
 
 class CreateTicketPage extends ConsumerStatefulWidget {
   const CreateTicketPage({super.key});
@@ -21,19 +22,19 @@ class _CreateTicketPageState extends ConsumerState<CreateTicketPage> {
   String _selectedCategory = 'other';
   bool _isLoading = false;
 
-  final List<Map<String, String>> _categories = [
-    {'value': 'general', 'label': 'استفسار عام'},
-    {'value': 'technical', 'label': 'مشكلة تقنية'},
-    {'value': 'billing', 'label': 'الفواتير والمدفوعات'},
-    {'value': 'orders', 'label': 'الطلبات والشحن'},
-    {'value': 'other', 'label': 'أخرى'},
+  List<Map<String, String>> get _categories => [
+    {'value': 'general', 'label': context.l10n.ticketCatGeneral},
+    {'value': 'technical', 'label': context.l10n.ticketCatTechnical},
+    {'value': 'billing', 'label': context.l10n.ticketCatBilling},
+    {'value': 'orders', 'label': context.l10n.ticketCatOrders},
+    {'value': 'other', 'label': context.l10n.ticketCatOther},
   ];
 
-  final List<Map<String, String>> _priorities = [
-    {'value': 'low', 'label': 'منخفضة'},
-    {'value': 'medium', 'label': 'متوسطة'},
-    {'value': 'high', 'label': 'عالية'},
-    {'value': 'urgent', 'label': 'عاجلة'},
+  List<Map<String, String>> get _priorities => [
+    {'value': 'low', 'label': context.l10n.ticketPriLow},
+    {'value': 'medium', 'label': context.l10n.ticketPriMedium},
+    {'value': 'high', 'label': context.l10n.ticketPriHigh},
+    {'value': 'urgent', 'label': context.l10n.ticketPriUrgent},
   ];
 
   Future<void> _submitTicket() async {
@@ -64,8 +65,8 @@ class _CreateTicketPageState extends ConsumerState<CreateTicketPage> {
         },
         (ticket) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('تم إنشاء التذكرة بنجاح'),
+            SnackBar(
+              content: Text(context.l10n.ticketCreated),
               backgroundColor: Colors.green,
             ),
           );
@@ -79,8 +80,8 @@ class _CreateTicketPageState extends ConsumerState<CreateTicketPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('حدث خطأ غير متوقع'),
+        SnackBar(
+          content: Text(context.l10n.errorUnexpectedShort),
           backgroundColor: Colors.red,
         ),
       );
@@ -101,7 +102,7 @@ class _CreateTicketPageState extends ConsumerState<CreateTicketPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('إنشاء تذكرة جديدة')),
+      appBar: AppBar(title: Text(context.l10n.supportCreateNewTicket)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Form(
@@ -111,14 +112,14 @@ class _CreateTicketPageState extends ConsumerState<CreateTicketPage> {
             children: [
               AppTextField(
                 controller: _subjectController,
-                label: 'عنوان المشكلة',
-                hint: 'لخص المشكلة في بضع كلمات',
+                label: context.l10n.ticketSubject,
+                hint: context.l10n.ticketSubjectHint,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'يرجى إدخال عنوان المشكلة';
+                    return context.l10n.ticketSubjectRequiredPlease;
                   }
                   if (value.length < 3) {
-                    return 'العنوان قصير جداً';
+                    return context.l10n.ticketSubjectShort;
                   }
                   return null;
                 },
@@ -126,8 +127,8 @@ class _CreateTicketPageState extends ConsumerState<CreateTicketPage> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _selectedCategory,
-                decoration: const InputDecoration(
-                  labelText: 'التصنيف',
+                decoration: InputDecoration(
+                  labelText: context.l10n.ticketCategory,
                   border: OutlineInputBorder(),
                 ),
                 items: _categories.map((category) {
@@ -142,8 +143,8 @@ class _CreateTicketPageState extends ConsumerState<CreateTicketPage> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _selectedPriority,
-                decoration: const InputDecoration(
-                  labelText: 'الأولوية',
+                decoration: InputDecoration(
+                  labelText: context.l10n.ticketPriority,
                   border: OutlineInputBorder(),
                 ),
                 items: _priorities.map((priority) {
@@ -158,22 +159,22 @@ class _CreateTicketPageState extends ConsumerState<CreateTicketPage> {
               const SizedBox(height: 16),
               AppTextField(
                 controller: _messageController,
-                label: 'تفاصيل المشكلة',
-                hint: 'اشرح المشكلة بالتفصيل...',
+                label: context.l10n.ticketDetails,
+                hint: context.l10n.ticketDetailsHint2,
                 maxLines: 5,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'يرجى إدخال تفاصيل المشكلة';
+                    return context.l10n.ticketDetailsRequired;
                   }
                   if (value.length < 10) {
-                    return 'يرجى كتابة وصف أكثر تفصيلاً (10 أحرف على الأقل)';
+                    return context.l10n.ticketDetailsMoreDetail;
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 24),
               AppButton(
-                label: 'إنشاء التذكرة',
+                label: context.l10n.ticketCreateAction,
                 onPressed: _isLoading ? null : _submitTicket,
                 isLoading: _isLoading,
               ),

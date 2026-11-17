@@ -37,6 +37,7 @@ import '../../../wishlist/presentation/controllers/wishlist_controller.dart';
 import '../../domain/entities/product_entity.dart';
 import '../../domain/entities/product_extras.dart';
 import '../controllers/product_details_controller.dart';
+import '../../../../l10n/l10n.dart';
 import '../controllers/product_extras_controller.dart'
     hide similarProductsProvider;
 
@@ -98,16 +99,16 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     return Scaffold(
       backgroundColor: LexiColors.neutral50,
       appBar: AppBar(
-        title: const Text('تفاصيل المنتج'),
+        title: Text(context.l10n.productDetailsTitle),
         actions: state.hasValue
             ? [
                 IconButton(
-                  tooltip: 'مشاركة',
+                  tooltip: context.l10n.commonShare,
                   onPressed: () => _shareProduct(state.value!),
                   icon: const Icon(Icons.share, size: 17),
                 ),
                 IconButton(
-                  tooltip: 'المفضلة',
+                  tooltip: context.l10n.commonFavorites,
                   onPressed: () async {
                     HapticFeedback.lightImpact();
                     await ref
@@ -130,7 +131,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
         data: (product) => _buildContent(product, extrasAsync),
         loading: () => const _ProductPageSkeleton(),
         error: (error, stackTrace) => ErrorState(
-          message: 'تعذر تحميل تفاصيل المنتج حالياً.',
+          message: context.l10n.productLoadError,
           onRetry: () {
             ref.invalidate(
               productDetailsControllerProvider(widget.productId.toString()),
@@ -221,7 +222,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
               initialIndex: _imageIndex,
               onImageChanged: (value) => setState(() => _imageIndex = value),
               discountBadge: hasDiscount
-                  ? 'خصم ${_discountPercent(selectedRegularPrice, selectedSalePrice!)}%'
+                  ? context.l10n.productDiscountPercent(_discountPercent(selectedRegularPrice, selectedSalePrice!))
                   : null,
               heroTag: widget.heroTag,
             ),
@@ -245,7 +246,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            '${product.rating.toStringAsFixed(1)} (${product.reviewsCount} تقييم)',
+                            context.l10n.productRatingSummary(product.rating.toStringAsFixed(1), product.reviewsCount),
                             style: LexiTypography.body,
                           ),
                         ],
@@ -266,7 +267,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('اختر نوع المنتج', style: LexiTypography.h3),
+                        Text(context.l10n.productChooseVariant, style: LexiTypography.h3),
                         const SizedBox(height: LexiSpacing.s12),
                         extrasAsync.when(
                           data: (loadedExtras) {
@@ -276,7 +277,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
 
                             if (availableVariations.isEmpty) {
                               return Text(
-                                'خيارات المنتج غير متاحة حالياً.',
+                                context.l10n.productOptionsUnavailable,
                                 style: LexiTypography.body,
                               );
                             }
@@ -294,7 +295,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                           },
                           loading: () => const _VariationOptionsSkeleton(),
                           error: (error, stackTrace) => Text(
-                            'تعذر تحميل خيارات المنتج حالياً.',
+                            context.l10n.productOptionsLoadError,
                             style: LexiTypography.body,
                           ),
                         ),
@@ -329,7 +330,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    'منتجات قد تعجبك',
+                                    context.l10n.productYouMayLike,
                                     style: LexiTypography.h3,
                                   ),
                                 ],
@@ -445,7 +446,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                             await LexiAlert.info(
                                               context,
                                               text:
-                                                  'يرجى تسجيل الدخول لإضافة تعليق',
+                                                  context.l10n.productLoginToComment,
                                             );
                                             return;
                                           }
@@ -495,7 +496,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('الوصف', style: LexiTypography.h3),
+                      Text(context.l10n.productDescription, style: LexiTypography.h3),
                       const SizedBox(height: LexiSpacing.s8),
                       Html(
                         data: product.description.isNotEmpty
@@ -527,7 +528,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'تقييمات العملاء',
+                                  context.l10n.productCustomerReviews,
                                   style: LexiTypography.h3,
                                 ),
                               ),
@@ -540,8 +541,8 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                 ),
                                 label: Text(
                                   isLoggedIn
-                                      ? 'أضف تقييمك'
-                                      : 'سجّل للدخول للتقييم',
+                                      ? context.l10n.productAddReview
+                                      : context.l10n.productLoginToReview,
                                 ),
                               ),
                             ],
@@ -551,7 +552,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                             data: (value) {
                               if (value.reviews.isEmpty) {
                                 return Text(
-                                  'لا توجد تقييمات حتى الآن.',
+                                  context.l10n.productNoReviews,
                                   style: LexiTypography.body,
                                 );
                               }
@@ -563,7 +564,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                             },
                             loading: () => const _ReviewsSkeleton(),
                             error: (error, stackTrace) => Text(
-                              'تعذر تحميل التقييمات حالياً.',
+                              context.l10n.productReviewsLoadError,
                               style: LexiTypography.body,
                             ),
                           ),
@@ -577,12 +578,12 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('منتجات مشابهة', style: LexiTypography.h3),
+                      Text(context.l10n.productSimilar, style: LexiTypography.h3),
                       const SizedBox(height: LexiSpacing.s12),
                       similarAsync.when(
                         loading: () => const _SimilarProductsSkeleton(),
                         error: (error, stackTrace) => Text(
-                          'تعذر تحميل المنتجات المشابهة حالياً.',
+                          context.l10n.productSimilarLoadError,
                           style: LexiTypography.body,
                         ),
                         data: (items) {
@@ -591,7 +592,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                               .toList();
                           if (filtered.isEmpty) {
                             return Text(
-                              'لا توجد منتجات مشابهة حالياً.',
+                              context.l10n.productNoSimilar,
                               style: LexiTypography.body,
                             );
                           }
@@ -698,7 +699,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                         await LexiAlert.info(
                                           context,
                                           text:
-                                              'يرجى تسجيل الدخول لإضافة تعليق',
+                                              context.l10n.productLoginToComment,
                                         );
                                         return;
                                       }
@@ -792,16 +793,16 @@ class _ProductPageState extends ConsumerState<ProductPage> {
         didFailVariationOptions ||
         hasNoAvailableVariation;
     final addToCartLabel = isWaitingForVariationOptions
-        ? 'جاري تحميل الخيارات'
+        ? context.l10n.productLoadingOptions
         : didFailVariationOptions
-        ? 'تعذر تحميل الخيارات'
+        ? context.l10n.productOptionsLoadFailedShort
         : hasNoAvailableVariation || isOutOfStock
-        ? 'غير متوفر'
+        ? context.l10n.productOutOfStock
         : hasNoVariationSelected
-        ? 'اختر النوع'
+        ? context.l10n.productSelectType
         : !hasPrice
-        ? 'السعر غير متاح'
-        : 'أضف للسلة';
+        ? context.l10n.productPriceUnavailable
+        : context.l10n.productAddToCart;
 
     // --- Cart quantity lookup ---
     final cartState = ref.watch(cartControllerProvider).valueOrNull;
@@ -847,8 +848,8 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                           onPressed: () =>
                               context.goNamedSafe(AppRouteNames.cart),
                           icon: const Icon(Icons.shopping_cart, size: 14),
-                          label: const Text(
-                            'عرض السلة',
+                          label: Text(
+                            context.l10n.productViewCart,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -979,7 +980,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
       if (mounted) {
         await LexiAlert.warning(
           context,
-          text: 'يرجى اختيار النوع أو اللون المطلوب قبل الإضافة للسلة.',
+          text: context.l10n.productSelectBeforeAdd,
         );
       }
       return;
@@ -987,7 +988,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
 
     if (_selectedVariation != null && !_selectedVariation!.inStock) {
       if (mounted) {
-        await LexiAlert.warning(context, text: 'هذا الخيار غير متوفر حالياً.');
+        await LexiAlert.warning(context, text: context.l10n.productOptionUnavailable);
       }
       return;
     }
@@ -1006,7 +1007,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
 
     if (effectivePrice <= 0) {
       if (mounted) {
-        await LexiAlert.warning(context, text: 'هذا المنتج غير متاح حالياً.');
+        await LexiAlert.warning(context, text: context.l10n.productUnavailable);
       }
       return;
     }
@@ -1101,14 +1102,29 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     return (((regularPrice - salePrice) / regularPrice) * 100).round();
   }
 
-  void _shareProduct(ProductEntity product) {
-    ShareService.instance.shareProductById(
-      productId: product.id,
-      name: product.name,
-      priceText: CurrencyFormatter.formatAmountOrUnavailable(
-        product.effectivePrice,
-      ),
-    );
+  Future<void> _shareProduct(ProductEntity product) async {
+    try {
+      final result = await ShareService.instance.shareProductById(
+        productId: product.id,
+        name: product.name,
+        priceText: CurrencyFormatter.formatAmountOrUnavailable(
+          product.effectivePrice,
+        ),
+      );
+      if (mounted && result.copiedToClipboard) {
+        await LexiAlert.info(
+          context,
+          text: context.l10n.productShareCopied,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        await LexiAlert.error(
+          context,
+          text: context.l10n.productShareFailed,
+        );
+      }
+    }
   }
 
   Future<void> _prefetchGalleryImages(List<String> images) async {
@@ -1151,10 +1167,10 @@ class _ProductPageState extends ConsumerState<ProductPage> {
     if (!isLoggedIn) {
       await LexiAlert.confirm(
         context,
-        title: 'تسجيل الدخول مطلوب',
-        text: 'يرجى تسجيل الدخول لإضافة تقييم لهذا المنتج.',
-        confirmText: 'تسجيل الدخول',
-        cancelText: 'لاحقاً',
+        title: context.l10n.loginRequiredTitle,
+        text: context.l10n.productLoginToRateBody,
+        confirmText: context.l10n.commonSignIn,
+        cancelText: context.l10n.commonLater,
         onConfirm: () async {
           if (!mounted) {
             return;
@@ -1229,7 +1245,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                   if (error != null) {
                     await LexiAlert.error(
                       this.context,
-                      text: 'تعذر إرسال المراجعة حالياً. حاول لاحقاً.',
+                      text: this.context.l10n.productReviewSubmitFailed,
                     );
                     if (mounted) {
                       setSheetState(() => isSubmitting = false);
@@ -1240,7 +1256,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                   Navigator.of(this.context).pop();
                   await LexiAlert.success(
                     this.context,
-                    text: 'تم إرسال مراجعتك بنجاح.',
+                    text: this.context.l10n.productReviewSubmitted,
                   );
                   ref.invalidate(
                     productDetailsExtrasProvider(widget.productId),
@@ -1273,7 +1289,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('أضف مراجعة جديدة', style: LexiTypography.h3),
+                          Text(context.l10n.productAddNewReview, style: LexiTypography.h3),
                           const SizedBox(height: LexiSpacing.s12),
                           Row(
                             children: List.generate(5, (index) {
@@ -1297,13 +1313,13 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                             maxLines: 4,
                             textInputAction: TextInputAction.done,
                             onFieldSubmitted: (_) => submitReview(),
-                            decoration: const InputDecoration(
-                              labelText: 'اكتب تعليقك عن المنتج',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.productWriteComment,
                               border: OutlineInputBorder(),
                             ),
                             validator: (value) {
                               if ((value ?? '').trim().isEmpty) {
-                                return 'يرجى كتابة التعليق';
+                                return context.l10n.productCommentRequired;
                               }
                               return null;
                             },
@@ -1321,7 +1337,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                                         strokeWidth: 2,
                                       ),
                                     )
-                                  : const Text('إرسال'),
+                                  : Text(context.l10n.commonSend),
                             ),
                           ),
                         ],
@@ -1623,7 +1639,7 @@ class _PriceCommercialBlock extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'وفّر ${CurrencyFormatter.formatAmount(savings)}',
+                  context.l10n.productSave(CurrencyFormatter.formatAmount(savings)),
                   style: LexiTypography.body.copyWith(
                     color: LexiColors.success,
                     fontWeight: FontWeight.w700,
@@ -1640,7 +1656,7 @@ class _PriceCommercialBlock extends StatelessWidget {
                     borderRadius: BorderRadius.circular(LexiRadius.button),
                   ),
                   child: Text(
-                    'خصم',
+                    context.l10n.productDiscountLabel,
                     style: LexiTypography.caption.copyWith(
                       color: LexiColors.white,
                       fontWeight: FontWeight.w800,
@@ -1653,7 +1669,7 @@ class _PriceCommercialBlock extends StatelessWidget {
           if (!hasPrice) ...[
             const SizedBox(height: LexiSpacing.s8),
             Text(
-              'السعر غير متاح حالياً، قد يتغير بعد اختيار نوع المنتج أو الكمية.',
+              context.l10n.productPriceMayChange,
               style: LexiTypography.caption.copyWith(
                 color: LexiColors.neutral500,
               ),
@@ -1726,8 +1742,8 @@ class _VariationDropdownField extends StatelessWidget {
       menuMaxHeight: 320,
       icon: const Icon(Icons.keyboard_arrow_down_rounded),
       decoration: InputDecoration(
-        labelText: 'اختر السمة',
-        hintText: 'اختر النوع المناسب',
+        labelText: context.l10n.productChooseAttribute,
+        hintText: context.l10n.productChooseSuitableType,
         filled: true,
         fillColor: LexiColors.neutral50,
         contentPadding: const EdgeInsets.symmetric(
@@ -2097,11 +2113,11 @@ class _TrustSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          children: [_TrustBadge(icon: Icons.security, text: 'دفع آمن 100%')],
+          children: [_TrustBadge(icon: Icons.security, text: context.l10n.trustSecurePayment)],
         ),
         const SizedBox(height: LexiSpacing.s12),
         Text(
-          'شحن مجاني فوق ${CurrencyFormatter.formatAmount(freeShippingThreshold)}',
+          context.l10n.trustFreeShippingOver(CurrencyFormatter.formatAmount(freeShippingThreshold)),
           style: LexiTypography.title.copyWith(fontSize: 13),
         ),
         const SizedBox(height: LexiSpacing.s8),
@@ -2117,8 +2133,8 @@ class _TrustSection extends StatelessWidget {
         const SizedBox(height: LexiSpacing.s8),
         Text(
           left <= 0
-              ? 'ممتاز! أنت مؤهل الآن للشحن المجاني.'
-              : 'أضف بقيمة ${CurrencyFormatter.formatAmount(left)} لتحصل على شحن مجاني.',
+              ? context.l10n.trustFreeShippingQualified
+              : context.l10n.trustFreeShippingLeft(CurrencyFormatter.formatAmount(left)),
           style: LexiTypography.caption,
         ),
       ],

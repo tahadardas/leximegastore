@@ -158,6 +158,32 @@ class Lexi_Security
     /* ── Sanitization ──────────────────────────────────────── */
 
     /**
+     * Canonical key used ONLY to compare two phone numbers.
+     *
+     * Tolerates Arabic-Indic digits, spaces, "+963"/"00963" prefixes and a
+     * missing leading zero, so "0933 123 456", "+963933123456" and
+     * "933123456" all yield the same key. Never store or display this value.
+     */
+    public static function phone_match_key(string $phone): string
+    {
+        $phone = strtr($phone, array(
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+        ));
+        $digits = (string) preg_replace('/\D+/', '', $phone);
+        if (0 === strpos($digits, '00963')) {
+            $digits = substr($digits, 5);
+        } elseif (0 === strpos($digits, '963')) {
+            $digits = substr($digits, 3);
+        }
+        $digits = ltrim($digits, '0');
+
+        return strlen($digits) >= 8 ? $digits : '';
+    }
+
+    /**
      * Normalize a Syrian phone number to digits-only, stripping +963 / 00963.
      *
      * @param string $phone Raw phone input.

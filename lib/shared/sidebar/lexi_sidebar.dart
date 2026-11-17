@@ -50,7 +50,7 @@ class LexiSidebar extends StatelessWidget {
               width: double.infinity,
               height: _headerHeight,
               color: _headerColor,
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerStart,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: const SafeArea(
                 bottom: false,
