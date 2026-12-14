@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 
@@ -174,20 +175,20 @@ class ShamCashVerificationNotifier
     if (error is AppException) {
       final code = (error.data ?? '').toString().trim().toLowerCase();
       if (code == 'no_proof') {
-        return 'لا يمكن قبول الطلب قبل رفع إيصال الدفع.';
+        return appL10n.theOrderCannotBeApprovedBefore;
       }
       if (error.statusCode == 401 || error.statusCode == 403) {
-        return 'غير مصرح بتنفيذ هذه العملية.';
+        return appL10n.youAreNotAllowedToPerform;
       }
       if (error.statusCode == 422) {
-        return 'تعذر تنفيذ العملية. تحقق من البيانات ثم أعد المحاولة.';
+        return appL10n.couldNotCompleteTheActionCheck;
       }
       if ((error.statusCode ?? 0) >= 500) {
-        return 'الخدمة غير متاحة حالياً. حاول لاحقاً.';
+        return appL10n.theServiceIsCurrentlyUnavailableTry;
       }
     }
 
-    return 'حدث خطأ غير متوقع. حاول مرة أخرى.';
+    return appL10n.anUnexpectedErrorOccurredPleaseTry;
   }
 }
 

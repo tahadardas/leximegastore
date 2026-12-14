@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import '../../../../core/utils/safe_parsers.dart';
 import '../../../../core/utils/text_normalizer.dart';
 import '../../../orders/domain/entities/order.dart';
@@ -208,7 +209,7 @@ class DeliveryOrderCard {
       deliveryState: TextNormalizer.normalize(assignment['delivery_state']),
       total: parseDouble(json['total']),
       cod: cod,
-      customerName: billingName.isEmpty ? 'عميل' : billingName,
+      customerName: billingName.isEmpty ? appL10n.commonCustomer : billingName,
       customerPhone: TextNormalizer.normalize(billing['phone']),
       address: resolvedAddress,
       mapsNavigateUrl: resolvedMaps.navigateUrl,

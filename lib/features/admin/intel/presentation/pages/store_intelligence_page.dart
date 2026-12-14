@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,8 +29,8 @@ class _StoreIntelligencePageState extends ConsumerState<StoreIntelligencePage> {
     QuickAlert.show(
       context: context,
       type: QuickAlertType.loading,
-      title: 'جاري التنفيذ',
-      text: 'يتم إنشاء مسودة عرض تجريبي...',
+      title: context.l10n.workingOnIt,
+      text: context.l10n.creatingAFlashOfferDraft,
       barrierDismissible: false,
     );
     try {
@@ -46,9 +47,9 @@ class _StoreIntelligencePageState extends ConsumerState<StoreIntelligencePage> {
       await QuickAlert.show(
         context: context,
         type: QuickAlertType.success,
-        title: 'تم بنجاح',
+        title: context.l10n.done,
         text: result.message.isEmpty
-            ? 'تم إنشاء مسودة عرض وبانتظار الاعتماد.'
+            ? context.l10n.theOfferDraftWasCreatedAnd
             : result.message,
       );
       await _refreshAll();
@@ -60,10 +61,10 @@ class _StoreIntelligencePageState extends ConsumerState<StoreIntelligencePage> {
       await QuickAlert.show(
         context: context,
         type: QuickAlertType.error,
-        title: 'تعذر التنفيذ',
+        title: context.l10n.couldNotComplete,
         text: UserFriendlyErrors.from(
           error,
-          fallback: 'تعذر إنشاء مسودة العرض حالياً.',
+          fallback: context.l10n.couldNotCreateTheOfferDraft,
         ),
       );
     }
@@ -78,8 +79,8 @@ class _StoreIntelligencePageState extends ConsumerState<StoreIntelligencePage> {
     QuickAlert.show(
       context: context,
       type: QuickAlertType.loading,
-      title: 'جاري التنفيذ',
-      text: 'يتم تثبيت المنتج في الرئيسية...',
+      title: context.l10n.workingOnIt,
+      text: context.l10n.pinningTheProductToTheHome,
       barrierDismissible: false,
     );
     try {
@@ -93,9 +94,9 @@ class _StoreIntelligencePageState extends ConsumerState<StoreIntelligencePage> {
       await QuickAlert.show(
         context: context,
         type: QuickAlertType.success,
-        title: 'تم بنجاح',
+        title: context.l10n.done,
         text: result.message.isEmpty
-            ? 'تم تثبيت المنتج في الرئيسية.'
+            ? context.l10n.theProductWasPinnedToThe
             : result.message,
       );
       await _refreshAll();
@@ -107,10 +108,10 @@ class _StoreIntelligencePageState extends ConsumerState<StoreIntelligencePage> {
       await QuickAlert.show(
         context: context,
         type: QuickAlertType.error,
-        title: 'تعذر التنفيذ',
+        title: context.l10n.couldNotComplete,
         text: UserFriendlyErrors.from(
           error,
-          fallback: 'تعذر تثبيت المنتج حالياً.',
+          fallback: context.l10n.couldNotPinTheProductRight,
         ),
       );
     }
@@ -125,20 +126,20 @@ class _StoreIntelligencePageState extends ConsumerState<StoreIntelligencePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const ListTile(title: Text('اختر القسم المراد التثبيت فيه')),
+              ListTile(title: Text(context.l10n.chooseTheSectionToPinTo)),
               ListTile(
                 leading: const Icon(Icons.flash_on, size: 16),
-                title: const Text('عروض البرق'),
+                title: Text(context.l10n.flashOffers),
                 onTap: () => Navigator.of(context).pop('flash_deals'),
               ),
               ListTile(
                 leading: const Icon(Icons.local_fire_department, size: 16),
-                title: const Text('المنتجات الرائجة'),
+                title: Text(context.l10n.trendingProducts),
                 onTap: () => Navigator.of(context).pop('trending'),
               ),
               ListTile(
                 leading: const Icon(Icons.emoji_events, size: 16),
-                title: const Text('الأكثر مبيعًا'),
+                title: Text(context.l10n.bestSellers2),
                 onTap: () => Navigator.of(context).pop('best_seller'),
               ),
               const SizedBox(height: LexiSpacing.sm),
@@ -164,16 +165,16 @@ class _StoreIntelligencePageState extends ConsumerState<StoreIntelligencePage> {
           children: [
             Material(
               color: Theme.of(context).colorScheme.surface,
-              child: const TabBar(
+              child: TabBar(
                 isScrollable: true,
                 tabs: [
-                  Tab(text: 'نظرة عامة'),
-                  Tab(text: 'المنتجات الرائجة'),
-                  Tab(text: 'فرص التحسين'),
-                  Tab(text: 'المفضلة'),
-                  Tab(text: 'البحث'),
-                  Tab(text: 'باقات مقترحة'),
-                  Tab(text: 'تنبيهات المخزون'),
+                  Tab(text: context.l10n.overview),
+                  Tab(text: context.l10n.trendingProducts),
+                  Tab(text: context.l10n.opportunities),
+                  Tab(text: context.l10n.wishlist),
+                  Tab(text: context.l10n.search),
+                  Tab(text: context.l10n.suggestedBundles),
+                  Tab(text: context.l10n.stockAlerts),
                 ],
               ),
             ),
@@ -223,21 +224,21 @@ class _OverviewTab extends ConsumerWidget {
             spacing: LexiSpacing.sm,
             children: [
               _RangeChip(
-                label: 'اليوم',
+                label: context.l10n.today,
                 selected: selectedRange == 'today',
                 onTap: () =>
                     ref.read(adminIntelOverviewRangeProvider.notifier).state =
                         'today',
               ),
               _RangeChip(
-                label: 'آخر 7 أيام',
+                label: context.l10n.last7Days,
                 selected: selectedRange == '7d',
                 onTap: () =>
                     ref.read(adminIntelOverviewRangeProvider.notifier).state =
                         '7d',
               ),
               _RangeChip(
-                label: 'آخر 30 يوم',
+                label: context.l10n.last30Days,
                 selected: selectedRange == '30d',
                 onTap: () =>
                     ref.read(adminIntelOverviewRangeProvider.notifier).state =
@@ -251,7 +252,7 @@ class _OverviewTab extends ConsumerWidget {
             error: (error, _) => _ErrorCard(
               message: UserFriendlyErrors.from(
                 error,
-                fallback: 'تعذر تحميل مؤشرات الأداء.',
+                fallback: context.l10n.couldNotLoadThePerformanceIndicators,
               ),
             ),
             data: (overview) => Column(
@@ -265,37 +266,37 @@ class _OverviewTab extends ConsumerWidget {
                   childAspectRatio: 1.35,
                   children: [
                     _KpiCard(
-                      title: 'الجلسات',
+                      title: context.l10n.sessions,
                       value: overview.sessions.toString(),
                       icon: Icons.people,
                       color: LexiColors.info,
                     ),
                     _KpiCard(
-                      title: 'مشاهدات المنتجات',
+                      title: context.l10n.productViews,
                       value: overview.productViews.toString(),
                       icon: Icons.visibility,
                       color: LexiColors.brandBlack,
                     ),
                     _KpiCard(
-                      title: 'الإضافة للسلة',
+                      title: context.l10n.addToCart2,
                       value: overview.addToCart.toString(),
                       icon: Icons.shopping_cart,
                       color: LexiColors.warning,
                     ),
                     _KpiCard(
-                      title: 'بدء الدفع',
+                      title: context.l10n.checkoutStarted,
                       value: overview.checkoutStart.toString(),
                       icon: Icons.receipt,
                       color: LexiColors.info,
                     ),
                     _KpiCard(
-                      title: 'المشتريات',
+                      title: context.l10n.purchases,
                       value: overview.purchases.toString(),
                       icon: Icons.receipt,
                       color: LexiColors.success,
                     ),
                     _KpiCard(
-                      title: 'الإيراد',
+                      title: context.l10n.revenue,
                       value: CurrencyFormatter.formatAmount(overview.revenue),
                       icon: Icons.attach_money,
                       color: LexiColors.brandPrimary,
@@ -335,14 +336,14 @@ class _TrendingTab extends ConsumerWidget {
             spacing: LexiSpacing.sm,
             children: [
               _RangeChip(
-                label: 'آخر 24 ساعة',
+                label: context.l10n.last24Hours,
                 selected: selectedRange == '24h',
                 onTap: () =>
                     ref.read(adminIntelTrendingRangeProvider.notifier).state =
                         '24h',
               ),
               _RangeChip(
-                label: 'آخر 7 أيام',
+                label: context.l10n.last7Days,
                 selected: selectedRange == '7d',
                 onTap: () =>
                     ref.read(adminIntelTrendingRangeProvider.notifier).state =
@@ -356,13 +357,13 @@ class _TrendingTab extends ConsumerWidget {
             error: (error, _) => _ErrorCard(
               message: UserFriendlyErrors.from(
                 error,
-                fallback: 'تعذر تحميل المنتجات الرائجة.',
+                fallback: context.l10n.couldNotLoadTrendingProducts,
               ),
             ),
             data: (items) {
               if (items.isEmpty) {
-                return const _EmptyCard(
-                  text: 'لا توجد بيانات رائجة في المدى المختار.',
+                return _EmptyCard(
+                  text: context.l10n.noTrendingDataInTheSelected,
                 );
               }
               return Column(
@@ -371,10 +372,15 @@ class _TrendingTab extends ConsumerWidget {
                       (item) => _ProductStatTile(
                         image: item.image,
                         title: item.name,
-                        subtitle:
-                            'المشاهدات: ${item.views}  •  السلة: ${item.addToCart}  •  المشتريات: ${item.purchases}',
-                        trailing:
-                            'النقاط ${item.score} • ${CurrencyFormatter.formatAmount(item.price)}',
+                        subtitle: context.l10n.viewsCartPurchases(
+                          item.views,
+                          item.addToCart,
+                          item.purchases,
+                        ),
+                        trailing: context.l10n.score(
+                          item.score,
+                          CurrencyFormatter.formatAmount(item.price),
+                        ),
                       ),
                     )
                     .toList(growable: false),
@@ -412,12 +418,14 @@ class _OpportunitiesTab extends ConsumerWidget {
             error: (error, _) => _ErrorCard(
               message: UserFriendlyErrors.from(
                 error,
-                fallback: 'تعذر تحميل فرص التحسين.',
+                fallback: context.l10n.couldNotLoadTheOpportunities,
               ),
             ),
             data: (items) {
               if (items.isEmpty) {
-                return const _EmptyCard(text: 'لا توجد فرص حرجة حالياً.');
+                return _EmptyCard(
+                  text: context.l10n.noCriticalOpportunitiesRightNow,
+                );
               }
               return Column(
                 children: items
@@ -435,10 +443,15 @@ class _OpportunitiesTab extends ConsumerWidget {
                               _ProductStatTile(
                                 image: item.image,
                                 title: item.name,
-                                subtitle:
-                                    'مشاهدات ${item.views} • سلة ${item.addToCart} • مشتريات ${item.purchases}',
-                                trailing:
-                                    'تحويل $conversionPercent% • ${CurrencyFormatter.formatAmount(item.price)}',
+                                subtitle: context.l10n.viewsCartPurchases2(
+                                  item.views,
+                                  item.addToCart,
+                                  item.purchases,
+                                ),
+                                trailing: context.l10n.conversion(
+                                  conversionPercent,
+                                  CurrencyFormatter.formatAmount(item.price),
+                                ),
                               ),
                               const SizedBox(height: LexiSpacing.sm),
                               Container(
@@ -465,7 +478,9 @@ class _OpportunitiesTab extends ConsumerWidget {
                                         Icons.auto_fix_high,
                                         size: 14,
                                       ),
-                                      label: const Text('إنشاء عرض تجريبي'),
+                                      label: Text(
+                                        context.l10n.createFlashOffer,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: LexiSpacing.sm),
@@ -477,7 +492,7 @@ class _OpportunitiesTab extends ConsumerWidget {
                                         Icons.push_pin,
                                         size: 14,
                                       ),
-                                      label: const Text('تثبيت في الرئيسية'),
+                                      label: Text(context.l10n.pinToHomePage),
                                     ),
                                   ),
                                 ],
@@ -516,12 +531,12 @@ class _WishlistTab extends ConsumerWidget {
             error: (error, _) => _ErrorCard(
               message: UserFriendlyErrors.from(
                 error,
-                fallback: 'تعذر تحميل بيانات المفضلة.',
+                fallback: context.l10n.couldNotLoadWishlistData,
               ),
             ),
             data: (items) {
               if (items.isEmpty) {
-                return const _EmptyCard(text: 'لا توجد بيانات مفضلة حالياً.');
+                return _EmptyCard(text: context.l10n.noWishlistDataYet);
               }
               return Column(
                 children: items
@@ -529,8 +544,9 @@ class _WishlistTab extends ConsumerWidget {
                       (item) => _ProductStatTile(
                         image: item.image,
                         title: item.name,
-                        subtitle:
-                            'عدد الإضافات للمفضلة: ${item.favoritesCount}',
+                        subtitle: context.l10n.addedToWishlists(
+                          item.favoritesCount,
+                        ),
                         trailing: CurrencyFormatter.formatAmount(item.price),
                       ),
                     )
@@ -564,35 +580,37 @@ class _SearchTab extends ConsumerWidget {
             error: (error, _) => _ErrorCard(
               message: UserFriendlyErrors.from(
                 error,
-                fallback: 'تعذر تحميل تحليلات البحث.',
+                fallback: context.l10n.couldNotLoadSearchAnalytics,
               ),
             ),
             data: (data) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _SectionTitle('أكثر عبارات البحث'),
+                _SectionTitle(context.l10n.topSearches),
                 const SizedBox(height: LexiSpacing.sm),
                 if (data.topQueries.isEmpty)
-                  const _EmptyCard(text: 'لا توجد بيانات بحث بعد.')
+                  _EmptyCard(text: context.l10n.noSearchDataYet)
                 else
                   ...data.topQueries.map(
                     (item) => _SimpleStatTile(
                       title: item.query,
-                      value: '${item.searches} مرة',
+                      value: context.l10n.times(item.searches),
                       icon: Icons.search,
                     ),
                   ),
                 const SizedBox(height: LexiSpacing.md),
-                const _SectionTitle('بحث بدون نتائج'),
+                _SectionTitle(context.l10n.searchesWithNoResults),
                 const SizedBox(height: LexiSpacing.sm),
                 if (data.zeroResultQueries.isEmpty)
-                  const _EmptyCard(text: 'لا توجد عبارات بدون نتائج.')
+                  _EmptyCard(text: context.l10n.noSearchesWithoutResults)
                 else
                   ...data.zeroResultQueries.map(
                     (item) => _SimpleStatTile(
                       title: item.query,
-                      value:
-                          '${item.zeroResults} بدون نتائج • ${item.searches} بحث',
+                      value: context.l10n.withoutResultsSearches(
+                        item.zeroResults,
+                        item.searches,
+                      ),
                       icon: Icons.error,
                       iconColor: LexiColors.warning,
                     ),
@@ -623,20 +641,20 @@ class _BundlesTab extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(LexiSpacing.md),
         children: [
-          const _SectionTitle('اختر منتجًا لتحليل الباقات'),
+          _SectionTitle(context.l10n.chooseAProductToAnalyzeBundles),
           const SizedBox(height: LexiSpacing.sm),
           trendingAsync.when(
             loading: () => const _LoadingCard(),
             error: (error, _) => _ErrorCard(
               message: UserFriendlyErrors.from(
                 error,
-                fallback: 'تعذر تحميل المنتجات المقترحة.',
+                fallback: context.l10n.couldNotLoadTheSuggestedProducts,
               ),
             ),
             data: (items) {
               if (items.isEmpty) {
-                return const _EmptyCard(
-                  text: 'لا توجد منتجات متاحة لاستخراج الباقات.',
+                return _EmptyCard(
+                  text: context.l10n.noProductsAvailableForBundleAnalysis,
                 );
               }
               return Wrap(
@@ -669,18 +687,16 @@ class _BundlesTab extends ConsumerWidget {
             error: (error, _) => _ErrorCard(
               message: UserFriendlyErrors.from(
                 error,
-                fallback: 'تعذر تحميل الباقات المقترحة.',
+                fallback: context.l10n.couldNotLoadTheSuggestedBundles,
               ),
             ),
             data: (bundle) {
               if (bundle.productId <= 0) {
-                return const _EmptyCard(
-                  text: 'اختر منتجًا أولاً لعرض المنتجات المشتراة معه.',
-                );
+                return _EmptyCard(text: context.l10n.chooseAProductFirstToSee);
               }
               if (bundle.withProducts.isEmpty) {
-                return const _EmptyCard(
-                  text: 'لا توجد باقات مقترحة لهذا المنتج في الفترة الحالية.',
+                return _EmptyCard(
+                  text: context.l10n.noSuggestedBundlesForThisProduct,
                 );
               }
               return Card(
@@ -690,7 +706,7 @@ class _BundlesTab extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'المنتج الأساسي: ${bundle.productName}',
+                        context.l10n.mainProduct(bundle.productName),
                         style: LexiTypography.bodyMd.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -700,7 +716,9 @@ class _BundlesTab extends ConsumerWidget {
                         (item) => _ProductStatTile(
                           image: item.image,
                           title: item.name,
-                          subtitle: 'تم شراؤه معًا ${item.count} مرة',
+                          subtitle: context.l10n.boughtTogetherTimes(
+                            item.count,
+                          ),
                           trailing: 'ID ${item.id}',
                         ),
                       ),
@@ -735,54 +753,56 @@ class _StockAlertsTab extends ConsumerWidget {
             error: (error, _) => _ErrorCard(
               message: UserFriendlyErrors.from(
                 error,
-                fallback: 'تعذر تحميل تنبيهات المخزون.',
+                fallback: context.l10n.couldNotLoadStockAlerts,
               ),
             ),
             data: (data) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _SectionTitle('نفاد المخزون'),
+                _SectionTitle(context.l10n.outOfStock),
                 const SizedBox(height: LexiSpacing.sm),
                 if (data.outOfStock.isEmpty)
-                  const _EmptyCard(text: 'لا توجد منتجات نافدة حالياً.')
+                  _EmptyCard(text: context.l10n.noProductsAreOutOfStock)
                 else
                   ...data.outOfStock.map(
                     (item) => _ProductStatTile(
                       image: item.image,
                       title: item.name,
-                      subtitle: 'المخزون: ${item.stockQty}',
+                      subtitle: context.l10n.stock(item.stockQty),
                       trailing: CurrencyFormatter.formatAmount(item.price),
                     ),
                   ),
                 const SizedBox(height: LexiSpacing.md),
-                const _SectionTitle('مخزون منخفض'),
+                _SectionTitle(context.l10n.lowStock),
                 const SizedBox(height: LexiSpacing.sm),
                 if (data.lowStock.isEmpty)
-                  const _EmptyCard(text: 'لا توجد منتجات بمخزون منخفض حالياً.')
+                  _EmptyCard(text: context.l10n.noProductsAreLowOnStock)
                 else
                   ...data.lowStock.map(
                     (item) => _ProductStatTile(
                       image: item.image,
                       title: item.name,
-                      subtitle:
-                          'المتوفر ${item.stockQty} • الحد الأدنى ${item.lowStockThreshold}',
+                      subtitle: context.l10n.availableMinimum(
+                        item.stockQty,
+                        item.lowStockThreshold,
+                      ),
                       trailing: CurrencyFormatter.formatAmount(item.price),
                     ),
                   ),
                 const SizedBox(height: LexiSpacing.md),
-                const _SectionTitle('طلب مرتفع + مخزون منخفض'),
+                _SectionTitle(context.l10n.highDemandLowStock),
                 const SizedBox(height: LexiSpacing.sm),
                 if (data.highDemandLowStock.isEmpty)
-                  const _EmptyCard(
-                    text: 'لا توجد حالات ضغط مرتفع على مخزون منخفض حالياً.',
-                  )
+                  _EmptyCard(text: context.l10n.noHighDemandLowStockCases)
                 else
                   ...data.highDemandLowStock.map(
                     (item) => _ProductStatTile(
                       image: item.image,
                       title: item.name,
-                      subtitle:
-                          'مشاهدات 7 أيام: ${item.views7d} • المتوفر: ${item.stockQty}',
+                      subtitle: context.l10n.msg7dayviewsavailable(
+                        item.views7d,
+                        item.stockQty,
+                      ),
                       trailing: CurrencyFormatter.formatAmount(item.price),
                     ),
                   ),
@@ -825,9 +845,12 @@ class _ConversionCompareCard extends StatelessWidget {
           color: trendUp ? LexiColors.success : LexiColors.error,
           size: 16,
         ),
-        title: const Text('مقارنة التحويل: اليوم مقابل آخر 7 أيام'),
+        title: Text(context.l10n.conversionTodayVsTheLast7),
         subtitle: Text(
-          'اليوم ${todayRate.toStringAsFixed(2)}% • 7 أيام ${weekRate.toStringAsFixed(2)}%',
+          context.l10n.today7Days(
+            todayRate.toStringAsFixed(2),
+            weekRate.toStringAsFixed(2),
+          ),
         ),
         trailing: Text(
           '${trendUp ? '+' : '-'}$diffText%',
@@ -854,22 +877,22 @@ class _RatePanel extends StatelessWidget {
         child: Column(
           children: [
             _SimpleStatTile(
-              title: 'معدل التحويل',
+              title: context.l10n.conversionRate,
               value: '${(overview.conversionRate * 100).toStringAsFixed(2)}%',
               icon: Icons.percent,
             ),
             _SimpleStatTile(
-              title: 'معدل الإضافة للسلة',
+              title: context.l10n.addToCartRate,
               value: '${(overview.addToCartRate * 100).toStringAsFixed(2)}%',
               icon: Icons.add_shopping_cart,
             ),
             _SimpleStatTile(
-              title: 'معدل بدء الدفع',
+              title: context.l10n.checkoutStartRate,
               value: '${(overview.checkoutRate * 100).toStringAsFixed(2)}%',
               icon: Icons.receipt,
             ),
             _SimpleStatTile(
-              title: 'متوسط قيمة الطلب',
+              title: context.l10n.averageOrderValue,
               value: CurrencyFormatter.formatAmount(overview.avgOrderValue),
               icon: Icons.trending_up,
             ),

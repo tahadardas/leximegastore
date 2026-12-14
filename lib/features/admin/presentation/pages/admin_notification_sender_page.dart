@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -132,8 +133,8 @@ class _AdminNotificationSenderPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'إعدادات Firebase',
+            Text(
+              context.l10n.firebaseSettings,
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
             ),
             if (configWarning.isNotEmpty) ...[
@@ -147,7 +148,7 @@ class _AdminNotificationSenderPageState
                   border: Border.all(color: Colors.red.shade200),
                 ),
                 child: Text(
-                  'تحذير إعدادات FCM: $configWarning',
+                  context.l10n.fcmSettingsWarning(configWarning),
                   style: TextStyle(color: Colors.red.shade800),
                 ),
               ),
@@ -156,7 +157,12 @@ class _AdminNotificationSenderPageState
                 serviceAccountProjectId.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                'Project فعّال: ${effectiveProjectId.isEmpty ? '-' : effectiveProjectId} | Service Account: ${serviceAccountProjectId.isEmpty ? '-' : serviceAccountProjectId}',
+                context.l10n.activeProjectServiceAccount(
+                  effectiveProjectId.isEmpty ? '-' : effectiveProjectId,
+                  serviceAccountProjectId.isEmpty
+                      ? '-'
+                      : serviceAccountProjectId,
+                ),
                 style: TextStyle(
                   color: Colors.grey.shade700,
                   fontSize: 12,
@@ -167,33 +173,31 @@ class _AdminNotificationSenderPageState
             const SizedBox(height: 12),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('تفعيل الإرسال عبر FCM'),
-              subtitle: const Text(
-                'عند الإيقاف سيتم حفظ الإشعار داخل التطبيق فقط',
-              ),
+              title: Text(context.l10n.enableSendingThroughFcm),
+              subtitle: Text(context.l10n.whenOffNotificationsAreOnlySaved),
               value: _pushEnabled,
               onChanged: (value) => setState(() => _pushEnabled = value),
             ),
             TextField(
               controller: _fcmProjectIdController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'FCM Project ID',
-                hintText: 'مثال: leximegastore-25c4d',
+                hintText: context.l10n.exampleLeximegastore25c4d,
               ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _fcmServiceAccountPathController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'FCM Service Account JSON Path',
-                hintText: 'المسار البرمجي لملف مفاتيح Firebase',
+                hintText: context.l10n.serverPathToTheFirebaseKey,
               ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _defaultImageController,
-              decoration: const InputDecoration(
-                labelText: 'رابط صورة افتراضية (اختياري)',
+              decoration: InputDecoration(
+                labelText: context.l10n.defaultImageUrlOptional,
               ),
             ),
             const SizedBox(height: 10),
@@ -202,37 +206,37 @@ class _AdminNotificationSenderPageState
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _defaultOpenMode,
-                    decoration: const InputDecoration(
-                      labelText: 'وضع الفتح الافتراضي',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.defaultOpenMode,
                     ),
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                         value: 'home',
-                        child: Text('الصفحة الرئيسية'),
+                        child: Text(context.l10n.homePage),
                       ),
                       DropdownMenuItem(
                         value: 'notifications',
-                        child: Text('صفحة الإشعارات'),
+                        child: Text(context.l10n.notificationsPage),
                       ),
                       DropdownMenuItem(
                         value: 'in_app',
-                        child: Text('داخل التطبيق'),
+                        child: Text(context.l10n.insideTheApp),
                       ),
                       DropdownMenuItem(
                         value: 'external',
-                        child: Text('رابط خارجي'),
+                        child: Text(context.l10n.externalLink),
                       ),
                       DropdownMenuItem(
                         value: 'product',
-                        child: Text('صفحة منتج'),
+                        child: Text(context.l10n.productPage),
                       ),
                       DropdownMenuItem(
                         value: 'category',
-                        child: Text('صفحة قسم'),
+                        child: Text(context.l10n.categoryPage),
                       ),
                       DropdownMenuItem(
                         value: 'deals',
-                        child: Text('صفحة العروض'),
+                        child: Text(context.l10n.offersPage),
                       ),
                     ],
                     onChanged: (value) {
@@ -247,8 +251,8 @@ class _AdminNotificationSenderPageState
                   child: TextField(
                     controller: _ttlController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'مدة حياة الإشعار (ثانية)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.notificationLifetimeSeconds,
                     ),
                   ),
                 ),
@@ -266,8 +270,8 @@ class _AdminNotificationSenderPageState
                   : const Icon(Icons.save_outlined),
               label: Text(
                 state.isSavingSettings
-                    ? 'جارٍ الحفظ...'
-                    : 'حفظ إعدادات Firebase',
+                    ? context.l10n.saving2
+                    : context.l10n.saveFirebaseSettings,
               ),
             ),
           ],
@@ -285,30 +289,30 @@ class _AdminNotificationSenderPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'إرسال إشعار / عرض',
+              Text(
+                context.l10n.sendNotificationOffer,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _target,
-                decoration: const InputDecoration(labelText: 'الاستهداف'),
-                items: const [
+                decoration: InputDecoration(labelText: context.l10n.targeting),
+                items: [
                   DropdownMenuItem(
                     value: 'broadcast',
-                    child: Text('كل العملاء'),
+                    child: Text(context.l10n.allCustomers),
                   ),
                   DropdownMenuItem(
                     value: 'all_admins',
-                    child: Text('كل المدراء'),
+                    child: Text(context.l10n.allManagers),
                   ),
                   DropdownMenuItem(
                     value: 'specific_user',
-                    child: Text('مستخدم محدد (User ID)'),
+                    child: Text(context.l10n.specificUserUserId),
                   ),
                   DropdownMenuItem(
                     value: 'specific_device',
-                    child: Text('جهاز محدد (Device ID)'),
+                    child: Text(context.l10n.specificDeviceDeviceId),
                   ),
                 ],
                 onChanged: (value) {
@@ -325,10 +329,16 @@ class _AdminNotificationSenderPageState
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: _audience,
-                decoration: const InputDecoration(labelText: 'الجمهور'),
-                items: const [
-                  DropdownMenuItem(value: 'customer', child: Text('عملاء')),
-                  DropdownMenuItem(value: 'admin', child: Text('إدارة')),
+                decoration: InputDecoration(labelText: context.l10n.audience),
+                items: [
+                  DropdownMenuItem(
+                    value: 'customer',
+                    child: Text(context.l10n.customers),
+                  ),
+                  DropdownMenuItem(
+                    value: 'admin',
+                    child: Text(context.l10n.management),
+                  ),
                 ],
                 onChanged: _target == 'all_admins'
                     ? null
@@ -348,7 +358,7 @@ class _AdminNotificationSenderPageState
                     if (_target != 'specific_user') return null;
                     final id = int.tryParse((value ?? '').trim());
                     if (id == null || id <= 0) {
-                      return 'أدخل User ID صالح';
+                      return context.l10n.enterAValidUserId;
                     }
                     return null;
                   },
@@ -362,7 +372,7 @@ class _AdminNotificationSenderPageState
                   validator: (value) {
                     if (_target != 'specific_device') return null;
                     if ((value ?? '').trim().isEmpty) {
-                      return 'أدخل Device ID';
+                      return context.l10n.enterTheDeviceId;
                     }
                     return null;
                   },
@@ -371,11 +381,22 @@ class _AdminNotificationSenderPageState
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: _type,
-                decoration: const InputDecoration(labelText: 'نوع الرسالة'),
-                items: const [
-                  DropdownMenuItem(value: 'offer', child: Text('عرض')),
-                  DropdownMenuItem(value: 'manual', child: Text('تنبيه يدوي')),
-                  DropdownMenuItem(value: 'announcement', child: Text('إعلان')),
+                decoration: InputDecoration(
+                  labelText: context.l10n.messageType,
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: 'offer',
+                    child: Text(context.l10n.homeOfferBadge),
+                  ),
+                  DropdownMenuItem(
+                    value: 'manual',
+                    child: Text(context.l10n.manualAlert),
+                  ),
+                  DropdownMenuItem(
+                    value: 'announcement',
+                    child: Text(context.l10n.announcementWord),
+                  ),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -386,10 +407,10 @@ class _AdminNotificationSenderPageState
               const SizedBox(height: 10),
               TextFormField(
                 controller: _titleController,
-                decoration: const InputDecoration(labelText: 'العنوان'),
+                decoration: InputDecoration(labelText: context.l10n.title),
                 validator: (value) {
                   if ((value ?? '').trim().isEmpty) {
-                    return 'العنوان مطلوب';
+                    return context.l10n.theTitleIsRequired;
                   }
                   return null;
                 },
@@ -398,10 +419,12 @@ class _AdminNotificationSenderPageState
               TextFormField(
                 controller: _bodyController,
                 maxLines: 4,
-                decoration: const InputDecoration(labelText: 'نص الإشعار'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.notificationText,
+                ),
                 validator: (value) {
                   if ((value ?? '').trim().isEmpty) {
-                    return 'نص الإشعار مطلوب';
+                    return context.l10n.theNotificationTextIsRequired;
                   }
                   return null;
                 },
@@ -409,33 +432,36 @@ class _AdminNotificationSenderPageState
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: _campaignOpenMode,
-                decoration: const InputDecoration(labelText: 'طريقة الفتح'),
-                items: const [
+                decoration: InputDecoration(labelText: context.l10n.openMethod),
+                items: [
                   DropdownMenuItem(
                     value: 'home',
-                    child: Text('الصفحة الرئيسية'),
+                    child: Text(context.l10n.homePage),
                   ),
                   DropdownMenuItem(
                     value: 'notifications',
-                    child: Text('صفحة الإشعارات'),
+                    child: Text(context.l10n.notificationsPage),
                   ),
                   DropdownMenuItem(
                     value: 'in_app',
-                    child: Text('داخل التطبيق'),
+                    child: Text(context.l10n.insideTheApp),
                   ),
                   DropdownMenuItem(
                     value: 'external',
-                    child: Text('رابط خارجي'),
+                    child: Text(context.l10n.externalLink),
                   ),
                   DropdownMenuItem(
                     value: 'product',
-                    child: Text('منتج (ضع ID)'),
+                    child: Text(context.l10n.productEnterId),
                   ),
                   DropdownMenuItem(
                     value: 'category',
-                    child: Text('قسم (اختر أو الصق رابطه)'),
+                    child: Text(context.l10n.categoryChooseOrPasteItsLink),
                   ),
-                  DropdownMenuItem(value: 'deals', child: Text('العروض')),
+                  DropdownMenuItem(
+                    value: 'deals',
+                    child: Text(context.l10n.offers2),
+                  ),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -455,28 +481,28 @@ class _AdminNotificationSenderPageState
                     : null,
                 decoration: InputDecoration(
                   labelText: _campaignOpenMode == 'product'
-                      ? 'المعرّف (ID)'
+                      ? context.l10n.identifierId
                       : _campaignOpenMode == 'category'
-                      ? 'أو الصق رابط القسم / رقمه'
-                      : 'الرابط الداخلي/الخارجي',
+                      ? context.l10n.orPasteTheCategoryLinkNumber
+                      : context.l10n.internalExternalLink,
                   hintText: _campaignOpenMode == 'product'
-                      ? 'مثال: 123'
+                      ? context.l10n.example123
                       : _campaignOpenMode == 'category'
-                      ? 'مثال: https://leximega.store/s/c/33'
-                      : 'مثال: /deals أو https://...',
+                      ? context.l10n.exampleHttpsLeximegaStoreSC
+                      : context.l10n.exampleDealsOrHttps,
                 ),
               ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: _imageUrlController,
-                decoration: const InputDecoration(
-                  labelText: 'رابط الصورة التي ستظهر في الإشعار (اختياري)',
+                decoration: InputDecoration(
+                  labelText: context.l10n.imageUrlToShowInThe,
                 ),
               ),
               const SizedBox(height: 8),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('إرسال Push عبر Firebase'),
+                title: Text(context.l10n.sendPushThroughFirebase),
                 value: _sendPush,
                 onChanged: (value) => setState(() => _sendPush = value),
               ),
@@ -494,8 +520,10 @@ class _AdminNotificationSenderPageState
                     : const Icon(Icons.send),
                 label: Text(
                   _cooldownActive
-                      ? 'الرجاء الانتظار...'
-                      : (state.isLoading ? 'جارٍ الإرسال...' : 'إرسال الآن'),
+                      ? context.l10n.pleaseWait
+                      : (state.isLoading
+                            ? context.l10n.sending
+                            : context.l10n.sendNow),
                 ),
               ),
             ],
@@ -519,19 +547,19 @@ class _AdminNotificationSenderPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'آخر نتيجة إرسال',
+            Text(
+              context.l10n.lastSendResult,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            Text('تم الحفظ داخل صندوق الإشعارات: $stored'),
-            Text('الأجهزة المستهدفة (Push): $targeted'),
-            Text('نجح الإرسال: $success'),
-            Text('فشل الإرسال: $failed'),
-            Text('حالة المزوّد: $status'),
+            Text(context.l10n.savedToTheNotificationInbox(stored)),
+            Text(context.l10n.targetDevicesPush(targeted)),
+            Text(context.l10n.sent(success)),
+            Text(context.l10n.failed2(failed)),
+            Text(context.l10n.providerStatus(status)),
             if ((campaign['provider_error'] ?? '').toString().trim().isNotEmpty)
               Text(
-                'تفاصيل: ${campaign['provider_error']}',
+                context.l10n.details2(campaign['provider_error']),
                 style: const TextStyle(color: Colors.red),
               ),
           ],
@@ -542,10 +570,10 @@ class _AdminNotificationSenderPageState
 
   Widget _buildCampaignsHistory(List<Map<String, dynamic>> campaigns) {
     if (campaigns.isEmpty) {
-      return const Card(
+      return Card(
         child: Padding(
           padding: EdgeInsets.all(16),
-          child: Text('لا يوجد سجل حملات حتى الآن.'),
+          child: Text(context.l10n.noCampaignsYet),
         ),
       );
     }
@@ -556,8 +584,8 @@ class _AdminNotificationSenderPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'سجل آخر الحملات',
+            Text(
+              context.l10n.recentCampaigns,
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
             ),
             const SizedBox(height: 10),
@@ -584,9 +612,15 @@ class _AdminNotificationSenderPageState
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 4),
-                    Text('الوقت: $date'),
-                    Text('المستهدف: $targeted | نجح: $success | فشل: $failed'),
-                    Text('الحالة: $status'),
+                    Text(context.l10n.time(date)),
+                    Text(
+                      context.l10n.targetedSentFailed(
+                        targeted,
+                        success,
+                        failed,
+                      ),
+                    ),
+                    Text(context.l10n.ticketStatusLine(status)),
                   ],
                 ),
               );
@@ -612,9 +646,9 @@ class _AdminNotificationSenderPageState
         );
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم حفظ إعدادات Firebase بنجاح')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.firebaseSettingsSaved)));
   }
 
   Widget _buildCategoryPicker() {
@@ -624,8 +658,7 @@ class _AdminNotificationSenderPageState
         padding: EdgeInsets.symmetric(vertical: 12),
         child: LinearProgressIndicator(),
       ),
-      error: (_, _) =>
-          const Text('تعذر تحميل الأقسام. يمكنك لصق رابط القسم أو رقمه.'),
+      error: (_, _) => Text(context.l10n.couldNotLoadTheCategoriesYou),
       data: (categories) {
         final ordered = _orderedCategories(categories);
         final selected =
@@ -636,7 +669,7 @@ class _AdminNotificationSenderPageState
           key: ValueKey('category-$selected-${ordered.length}'),
           initialValue: selected,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'اختر القسم'),
+          decoration: InputDecoration(labelText: context.l10n.chooseACategory2),
           items: [
             for (final entry in ordered)
               DropdownMenuItem<int>(
@@ -705,9 +738,7 @@ class _AdminNotificationSenderPageState
           CategoryLinkResolver.resolve(finalDeepLink, categories);
       if (categoryId == null || categoryId <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('اختر قسماً من القائمة أو الصق رابطاً صحيحاً للقسم'),
-          ),
+          SnackBar(content: Text(context.l10n.chooseACategoryFromTheList)),
         );
         return;
       }
@@ -716,11 +747,7 @@ class _AdminNotificationSenderPageState
       final parsedId = int.tryParse(finalDeepLink);
       if (parsedId == null || parsedId <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'عند اختيار منتج يجب إدخال رقم ID صحيح أكبر من الصفر',
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.forAProductEnterAValid)),
         );
         return;
       }
@@ -728,11 +755,7 @@ class _AdminNotificationSenderPageState
       if (!finalDeepLink.startsWith('http://') &&
           !finalDeepLink.startsWith('https://')) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'عند اختيار رابط خارجي يجب إدخال رابط يبدأ بـ http:// أو https://',
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.forAnExternalLinkEnterA)),
         );
         return;
       }
@@ -756,18 +779,16 @@ class _AdminNotificationSenderPageState
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('تأكيد الإرسال الجماعي'),
-          content: const Text(
-            'سيتم إرسال هذا الإشعار لعدد كبير من المستخدمين. هل تريد المتابعة؟',
-          ),
+          title: Text(context.l10n.confirmBulkSend),
+          content: Text(context.l10n.thisNotificationWillBeSentTo),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('إلغاء'),
+              child: Text(context.l10n.commonCancel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('نعم، إرسال'),
+              child: Text(context.l10n.yesSend),
             ),
           ],
         ),
@@ -798,7 +819,9 @@ class _AdminNotificationSenderPageState
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم إرسال الإشعار وتسجيل الحملة')),
+        SnackBar(
+          content: Text(context.l10n.notificationSentAndCampaignRecorded),
+        ),
       );
 
       // Start a 5-second cooldown

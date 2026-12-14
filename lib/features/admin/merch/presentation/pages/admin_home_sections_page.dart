@@ -1,3 +1,5 @@
+import '../../../../../l10n/l10n_global.dart';
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,7 +23,7 @@ class AdminHomeSectionsPage extends ConsumerStatefulWidget {
 class _AdminHomeSectionsPageState extends ConsumerState<AdminHomeSectionsPage> {
   List<AdminHomeSection> _sections = const [];
 
-  static const _types = _kHomeSectionTypes;
+  static Map<String, String> get _types => _kHomeSectionTypes;
 
   @override
   Widget build(BuildContext context) {
@@ -49,13 +51,13 @@ class _AdminHomeSectionsPageState extends ConsumerState<AdminHomeSectionsPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('تعذر تحميل الأقسام حالياً.'),
+              Text(context.l10n.couldNotLoadTheSections),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () => ref
                     .read(adminHomeSectionsControllerProvider.notifier)
                     .refresh(),
-                child: const Text('إعادة المحاولة'),
+                child: Text(context.l10n.retry),
               ),
             ],
           ),
@@ -66,7 +68,7 @@ class _AdminHomeSectionsPageState extends ConsumerState<AdminHomeSectionsPage> {
           }
 
           if (_sections.isEmpty) {
-            return const Center(child: Text('لا توجد أقسام حتى الآن.'));
+            return Center(child: Text(context.l10n.thereAreNoSectionsYet));
           }
 
           return ReorderableListView.builder(
@@ -89,7 +91,10 @@ class _AdminHomeSectionsPageState extends ConsumerState<AdminHomeSectionsPage> {
                 child: ListTile(
                   title: Text(section.titleAr),
                   subtitle: Text(
-                    '${_types[section.type] ?? section.type} • العناصر: ${section.itemsCount}',
+                    context.l10n.items(
+                      _types[section.type] ?? section.type,
+                      section.itemsCount,
+                    ),
                   ),
                   trailing: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
@@ -115,7 +120,7 @@ class _AdminHomeSectionsPageState extends ConsumerState<AdminHomeSectionsPage> {
                           height: 36,
                         ),
                         visualDensity: VisualDensity.compact,
-                        tooltip: 'إدارة العناصر',
+                        tooltip: context.l10n.manageItems,
                         icon: const Icon(Icons.view_list_outlined, size: 20),
                         onPressed: () {
                           Navigator.of(context).push(
@@ -133,7 +138,7 @@ class _AdminHomeSectionsPageState extends ConsumerState<AdminHomeSectionsPage> {
                           height: 36,
                         ),
                         visualDensity: VisualDensity.compact,
-                        tooltip: 'حذف',
+                        tooltip: context.l10n.commonDeleteWord,
                         icon: const Icon(Icons.delete_outline, size: 20),
                         onPressed: () => _deleteSection(section.id),
                       ),
@@ -213,7 +218,7 @@ class _AdminHomeSectionsPageState extends ConsumerState<AdminHomeSectionsPage> {
   }
 
   Future<void> _saveReorder() async {
-    await LexiAlert.loading(context, text: 'جاري حفظ ترتيب الأقسام...');
+    await LexiAlert.loading(context, text: context.l10n.savingSectionOrder);
     var saved = false;
     try {
       await ref
@@ -229,19 +234,22 @@ class _AdminHomeSectionsPageState extends ConsumerState<AdminHomeSectionsPage> {
 
     if (!mounted) return;
     if (saved) {
-      await LexiAlert.success(context, text: 'تم حفظ ترتيب الأقسام بنجاح.');
+      await LexiAlert.success(context, text: context.l10n.sectionOrderSaved);
     } else {
-      await LexiAlert.error(context, text: 'تعذر حفظ ترتيب الأقسام حالياً.');
+      await LexiAlert.error(
+        context,
+        text: context.l10n.couldNotSaveTheSectionOrder,
+      );
     }
   }
 
   Future<void> _deleteSection(int id) async {
     await LexiAlert.confirm(
       context,
-      title: 'حذف القسم',
-      text: 'هل تريد حذف هذا القسم نهائياً؟',
+      title: context.l10n.deleteSection,
+      text: context.l10n.permanentlyDeleteThisSection,
       onConfirm: () async {
-        await LexiAlert.loading(context, text: 'جاري الحذف...');
+        await LexiAlert.loading(context, text: context.l10n.deleting);
         var deleted = false;
         try {
           await ref
@@ -257,10 +265,13 @@ class _AdminHomeSectionsPageState extends ConsumerState<AdminHomeSectionsPage> {
 
         if (!mounted) return;
         if (deleted) {
-          await LexiAlert.success(context, text: 'تم حذف القسم بنجاح.');
+          await LexiAlert.success(context, text: context.l10n.sectionDeleted);
           setState(() => _sections = const []);
         } else {
-          await LexiAlert.error(context, text: 'تعذر حذف القسم حالياً.');
+          await LexiAlert.error(
+            context,
+            text: context.l10n.couldNotDeleteTheSection,
+          );
         }
       },
     );
@@ -295,15 +306,15 @@ class _CreateHomeSectionRequest {
   });
 }
 
-const _kHomeSectionTypes = <String, String>{
-  'hero_banner': 'بانر رئيسي',
-  'manual_products': 'يدوي',
-  'category': 'تصنيف',
-  'on_sale': 'عروض',
-  'newest': 'الأحدث',
-  'top_rated': 'الأعلى تقييماً',
-  'flash_deals': 'صفقات سريعة',
-  'product_discovery_tabs': 'اختيارات المنتجات',
+Map<String, String> get _kHomeSectionTypes => {
+  'hero_banner': appL10n.mainBanner,
+  'manual_products': appL10n.manual,
+  'category': appL10n.category,
+  'on_sale': appL10n.offers,
+  'newest': appL10n.sortNewest,
+  'top_rated': appL10n.sortTopRated,
+  'flash_deals': appL10n.quickDeals,
+  'product_discovery_tabs': appL10n.productPicks,
 };
 
 class _AddSectionSheetContent extends StatefulWidget {
@@ -315,11 +326,11 @@ class _AddSectionSheetContent extends StatefulWidget {
       _AddSectionSheetContentState();
 }
 
-const _kLayoutTypes = <String, String>{
-  'horizontal_rail': 'سلايدر منتجات أفقي',
-  'circle_navigation_tabs': 'دوائر تنقل',
-  'banner_carousel': 'سلايدر بنرات',
-  'compact_grid': 'شبكة مختصرة',
+Map<String, String> get _kLayoutTypes => {
+  'horizontal_rail': appL10n.horizontalProductSlider,
+  'circle_navigation_tabs': appL10n.navigationCircles,
+  'banner_carousel': appL10n.bannerSlider,
+  'compact_grid': appL10n.compactGrid,
 };
 
 class _AddSectionSheetContentState extends State<_AddSectionSheetContent> {
@@ -581,7 +592,7 @@ class _AddSectionSheetContentState extends State<_AddSectionSheetContent> {
                             if (bg.isNotEmpty && !_isValidHexColor(bg)) {
                               setState(() {
                                 _validationMessage =
-                                    'لون الخلفية غير صالح. يجب أن يكون بصيغة Hex (مثال: #FFFFFF أو FFFFFF)';
+                                    context.l10n.invalidBackgroundColorUseAHex;
                               });
                               return;
                             }
@@ -590,7 +601,7 @@ class _AddSectionSheetContentState extends State<_AddSectionSheetContent> {
                                 !_isValidHexColor(accent)) {
                               setState(() {
                                 _validationMessage =
-                                    'لون التمييز غير صالح. يجب أن يكون بصيغة Hex (مثال: #FFFFFF أو FFFFFF)';
+                                    context.l10n.invalidAccentColorUseAHex;
                               });
                               return;
                             }

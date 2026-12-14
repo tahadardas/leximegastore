@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -29,15 +30,15 @@ class _AdminCourierReportsPageState
         raw.contains('forbidden') ||
         raw.contains('unauthorized') ||
         raw.contains('rest_forbidden')) {
-      return 'انتهت جلسة الإدارة. يرجى تسجيل الدخول مرة أخرى.';
+      return context.l10n.theAdminSessionHasEndedPlease;
     }
     if (raw.contains('connection') ||
         raw.contains('socketexception') ||
         raw.contains('xmlhttprequest') ||
         raw.contains('timeout')) {
-      return 'تعذر الاتصال بالخادم حالياً. تحقق من الشبكة ثم أعد المحاولة.';
+      return context.l10n.couldNotReachTheServerCheck2;
     }
-    return 'تعذر تحميل تقارير المندوبين حالياً.';
+    return context.l10n.couldNotLoadTheCourierReports;
   }
 
   Future<void> _pickDate() async {
@@ -46,7 +47,7 @@ class _AdminCourierReportsPageState
       initialDate: _selectedDate,
       firstDate: DateTime(2024, 1, 1),
       lastDate: DateTime.now().add(const Duration(days: 1)),
-      helpText: 'اختر اليوم',
+      helpText: context.l10n.chooseDay,
     );
     if (picked == null) {
       return;
@@ -106,11 +107,11 @@ class _AdminCourierReportsPageState
                       child: asyncSnapshot.when(
                         loading: () => Column(
                           mainAxisSize: MainAxisSize.min,
-                          children: const [
+                          children: [
                             SizedBox(height: 12),
                             CircularProgressIndicator(),
                             SizedBox(height: 12),
-                            Text('جاري تحميل موقع المندوب...'),
+                            Text(context.l10n.loadingTheCourierLocation),
                           ],
                         ),
                         error: (error, _) => Column(
@@ -118,7 +119,7 @@ class _AdminCourierReportsPageState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'موقع المندوب',
+                              context.l10n.courierLocation,
                               style: LexiTypography.h3.copyWith(
                                 fontWeight: FontWeight.w800,
                               ),
@@ -138,7 +139,7 @@ class _AdminCourierReportsPageState
                                     )
                                     .refreshNow(courier.id, soft: false),
                                 icon: const Icon(Icons.refresh),
-                                label: const Text('إعادة المحاولة'),
+                                label: Text(context.l10n.retry),
                               ),
                             ),
                           ],
@@ -151,13 +152,15 @@ class _AdminCourierReportsPageState
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'موقع المندوب',
+                                  context.l10n.courierLocation,
                                   style: LexiTypography.h3.copyWith(
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
                                 const SizedBox(height: LexiSpacing.sm),
-                                const Text('لا يوجد موقع مسجل للمندوب بعد.'),
+                                Text(
+                                  context.l10n.noLocationRecordedForThisCourier,
+                                ),
                                 const SizedBox(height: LexiSpacing.md),
                                 SizedBox(
                                   width: double.infinity,
@@ -168,7 +171,7 @@ class _AdminCourierReportsPageState
                                         )
                                         .refreshNow(courier.id, soft: false),
                                     icon: const Icon(Icons.refresh),
-                                    label: const Text('إعادة المحاولة'),
+                                    label: Text(context.l10n.retry),
                                   ),
                                 ),
                               ],
@@ -183,39 +186,56 @@ class _AdminCourierReportsPageState
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      'موقع المندوب: ${courier.displayName.isEmpty ? 'مندوب #${courier.id}' : courier.displayName}',
+                                      context.l10n.courierLocation2(
+                                        courier.displayName.isEmpty
+                                            ? context.l10n.courierNumber(
+                                                courier.id,
+                                              )
+                                            : courier.displayName,
+                                      ),
                                       style: LexiTypography.h3.copyWith(
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                   ),
                                   if (location.isOutdated || snapshot.isStale)
-                                    const _TinyBadge(
-                                      text: 'الموقع قديم',
+                                    _TinyBadge(
+                                      text: context.l10n.locationIsOutOfDate,
                                       color: Colors.redAccent,
                                     ),
                                 ],
                               ),
                               const SizedBox(height: LexiSpacing.sm),
                               Text(
-                                'آخر تحديث: ${location.updatedAtLocal.isEmpty ? location.updatedAt : location.updatedAtLocal}',
+                                context.l10n.lastUpdate(
+                                  location.updatedAtLocal.isEmpty
+                                      ? location.updatedAt
+                                      : location.updatedAtLocal,
+                                ),
                                 style: LexiTypography.bodyMd,
                               ),
                               if (location.ageMinutes != null)
                                 Text(
-                                  'منذ ${location.ageMinutes} دقيقة',
+                                  context.l10n.minutesAgo(
+                                    location.ageMinutes ?? 0,
+                                  ),
                                   style: LexiTypography.bodySm,
                                 ),
                               const SizedBox(height: LexiSpacing.sm),
                               Text(
-                                'الإحداثيات: ${location.lat.toStringAsFixed(6)}, ${location.lng.toStringAsFixed(6)}',
+                                context.l10n.coordinates(
+                                  location.lat.toStringAsFixed(6),
+                                  location.lng.toStringAsFixed(6),
+                                ),
                                 style: LexiTypography.bodyMd.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               if (location.accuracyM != null)
                                 Text(
-                                  'الدقة: ±${location.accuracyM!.toStringAsFixed(0)} م',
+                                  context.l10n.accuracyM(
+                                    location.accuracyM!.toStringAsFixed(0),
+                                  ),
                                   style: LexiTypography.bodySm,
                                 ),
                               const SizedBox(height: LexiSpacing.md),
@@ -229,7 +249,7 @@ class _AdminCourierReportsPageState
                                           location.mapsNavigateUrl,
                                         ),
                                   icon: const Icon(Icons.navigation_rounded),
-                                  label: const Text('بدء الملاحة'),
+                                  label: Text(context.l10n.startNavigation),
                                 ),
                               ),
                               const SizedBox(height: LexiSpacing.xs),
@@ -241,7 +261,7 @@ class _AdminCourierReportsPageState
                                       : () =>
                                             _openExternal(location.mapsOpenUrl),
                                   icon: const Icon(Icons.map_outlined),
-                                  label: const Text('فتح الخريطة'),
+                                  label: Text(context.l10n.openMap),
                                 ),
                               ),
                               const SizedBox(height: LexiSpacing.xs),
@@ -254,7 +274,7 @@ class _AdminCourierReportsPageState
                                       )
                                       .refreshNow(courier.id, soft: false),
                                   icon: const Icon(Icons.refresh),
-                                  label: const Text('تحديث الآن'),
+                                  label: Text(context.l10n.refreshNow),
                                 ),
                               ),
                             ],
@@ -284,19 +304,21 @@ class _AdminCourierReportsPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('تسديد حساب المندوب'),
+        title: Text(context.l10n.settleCourierAccount),
         content: Text(
-          'هل أنت متأكد من تسديد كافّة المبالغ غير المحصلة (COD) للمندوب ${courier.displayName}؟\n'
-          'إجمالي المبلغ غير المسدد: ${courier.codCollectedSum.toStringAsFixed(2)}',
+          context.l10n.settleAllUncollectedCodAmountsFor(
+            courier.displayName,
+            courier.codCollectedSum.toStringAsFixed(2),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('تأكيد التسديد'),
+            child: Text(context.l10n.confirmSettlement),
           ),
         ],
       ),
@@ -311,12 +333,12 @@ class _AdminCourierReportsPageState
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('تم تسديد مبلغ $total بنجاح.')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.settled(total))));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('حدث خطأ أثناء التسديد: ${_friendlyError(e)}'),
+          content: Text(context.l10n.settlementFailed(_friendlyError(e))),
           backgroundColor: Colors.red,
         ),
       );
@@ -353,7 +375,7 @@ class _AdminCourierReportsPageState
                     .read(adminCourierReportsControllerProvider.notifier)
                     .refresh(),
                 icon: const Icon(Icons.refresh),
-                label: const Text('إعادة المحاولة'),
+                label: Text(context.l10n.retry),
               ),
             ],
           ),
@@ -392,18 +414,16 @@ class _AdminCourierReportsPageState
             _SummaryCards(summary: data.summary),
             const SizedBox(height: LexiSpacing.md),
             Text(
-              'تفاصيل أداء المندوبين',
+              context.l10n.courierPerformanceDetails,
               style: LexiTypography.h3.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: LexiSpacing.sm),
             if (data.items.isEmpty)
-              const Card(
+              Card(
                 child: Padding(
                   padding: EdgeInsets.all(LexiSpacing.lg),
                   child: Center(
-                    child: Text(
-                      'لا توجد بيانات للمندوبين ضمن الفلاتر الحالية.',
-                    ),
+                    child: Text(context.l10n.noCourierDataForTheCurrent),
                   ),
                 ),
               )
@@ -446,7 +466,7 @@ class _FiltersCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'فلاتر التقرير',
+              context.l10n.reportFilters,
               style: LexiTypography.labelLg.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -460,26 +480,26 @@ class _FiltersCard extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: onPickDate,
                   icon: const Icon(Icons.calendar_today_rounded, size: 18),
-                  label: Text('اليوم: $dateText'),
+                  label: Text(context.l10n.day(dateText)),
                 ),
                 SizedBox(
                   width: 280,
                   child: couriersAsync.when(
                     loading: () => const LinearProgressIndicator(minHeight: 2),
                     error: (error, stackTrace) =>
-                        const Text('تعذر تحميل قائمة المندوبين'),
+                        Text(context.l10n.couldNotLoadTheCourierList),
                     data: (couriers) {
                       return DropdownButtonFormField<int?>(
                         initialValue: selectedCourierId,
-                        decoration: const InputDecoration(
-                          labelText: 'المندوب',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.courier,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
                         items: [
-                          const DropdownMenuItem<int?>(
+                          DropdownMenuItem<int?>(
                             value: null,
-                            child: Text('كل المندوبين'),
+                            child: Text(context.l10n.allCouriers),
                           ),
                           ...couriers.whereType<AdminCourier>().map((item) {
                             return DropdownMenuItem<int?>(
@@ -518,42 +538,42 @@ class _SummaryCards extends StatelessWidget {
       childAspectRatio: 1.35,
       children: [
         _MetricCard(
-          title: 'عدد المندوبين',
+          title: context.l10n.couriers,
           value: summary.couriersCount.toString(),
           icon: Icons.group_rounded,
         ),
         _MetricCard(
-          title: 'إسنادات',
+          title: context.l10n.assignments,
           value: summary.assignedTotal.toString(),
           icon: Icons.assignment_ind_rounded,
         ),
         _MetricCard(
-          title: 'قبول',
+          title: context.l10n.accepted,
           value: summary.acceptedTotal.toString(),
           icon: Icons.check_circle_outline_rounded,
         ),
         _MetricCard(
-          title: 'رفض',
+          title: context.l10n.rejected,
           value: summary.rejectedTotal.toString(),
           icon: Icons.block_rounded,
         ),
         _MetricCard(
-          title: 'تسليم',
+          title: context.l10n.delivered,
           value: summary.deliveredTotal.toString(),
           icon: Icons.local_shipping_rounded,
         ),
         _MetricCard(
-          title: 'فشل/مرتجع',
+          title: context.l10n.failedReturned,
           value: summary.failedTotal.toString(),
           icon: Icons.assignment_late_rounded,
         ),
         _MetricCard(
-          title: 'COD محصل',
+          title: context.l10n.codCollected,
           value: summary.codCollectedTotal.toStringAsFixed(2),
           icon: Icons.payments_rounded,
         ),
         _MetricCard(
-          title: 'متوسط دقيقة التسليم',
+          title: context.l10n.averageDeliveryMinutes,
           value: summary.averageDeliveryMinutes.toStringAsFixed(1),
           icon: Icons.timer_rounded,
         ),
@@ -630,7 +650,7 @@ class _CourierReportCard extends StatelessWidget {
         ),
         title: Text(
           courier.displayName.isEmpty
-              ? 'مندوب #${courier.id}'
+              ? context.l10n.courier2(courier.id)
               : courier.displayName,
           style: LexiTypography.labelLg.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -641,27 +661,29 @@ class _CourierReportCard extends StatelessWidget {
             runSpacing: 4,
             children: [
               _TinyBadge(
-                text: courier.isAvailable ? 'متوفر' : 'غير متوفر',
+                text: courier.isAvailable
+                    ? context.l10n.available
+                    : context.l10n.unavailable,
                 color: statusColor,
               ),
               _TinyBadge(
-                text: 'نشط: ${courier.activeOrdersCount}',
+                text: context.l10n.active2(courier.activeOrdersCount),
                 color: Colors.blueGrey,
               ),
               _TinyBadge(
-                text: 'إسناد: ${courier.assignedCount}',
+                text: context.l10n.assigned(courier.assignedCount),
                 color: Colors.indigo,
               ),
               _TinyBadge(
-                text: 'قبول: ${courier.acceptedCount}',
+                text: context.l10n.accepted2(courier.acceptedCount),
                 color: Colors.teal,
               ),
               _TinyBadge(
-                text: 'تسليم: ${courier.deliveredCount}',
+                text: context.l10n.delivered2(courier.deliveredCount),
                 color: Colors.blue,
               ),
               _TinyBadge(
-                text: 'فشل/مرتجع: ${courier.failedCount}',
+                text: context.l10n.failedReturned2(courier.failedCount),
                 color: Colors.redAccent,
               ),
               _TinyBadge(
@@ -669,8 +691,9 @@ class _CourierReportCard extends StatelessWidget {
                 color: Colors.green,
               ),
               _TinyBadge(
-                text:
-                    'متوسط: ${courier.avgDeliveryMinutes.toStringAsFixed(1)} دقيقة',
+                text: context.l10n.averageMin(
+                  courier.avgDeliveryMinutes.toStringAsFixed(1),
+                ),
                 color: Colors.orange,
               ),
             ],
@@ -687,21 +710,21 @@ class _CourierReportCard extends StatelessWidget {
                       ? null
                       : () => onSettleAccount(courier),
                   icon: const Icon(Icons.payments_rounded, size: 18),
-                  label: const Text('تسديد الحساب'),
+                  label: Text(context.l10n.settleAccount),
                 ),
                 const SizedBox(width: LexiSpacing.sm),
                 OutlinedButton.icon(
                   onPressed: () => onFindCourier(courier),
                   icon: const Icon(Icons.my_location_rounded, size: 18),
-                  label: const Text('إيجاد المندوب'),
+                  label: Text(context.l10n.findCourier),
                 ),
               ],
             ),
           ),
           if (courier.deliveriesToday.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: LexiSpacing.sm),
-              child: Text('لا توجد عمليات تسليم مسجلة ضمن المدة المحددة.'),
+              child: Text(context.l10n.noDeliveriesRecordedInTheSelected),
             )
           else
             ...courier.deliveriesToday.map(
@@ -710,19 +733,27 @@ class _CourierReportCard extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.receipt_long_rounded, size: 20),
                 title: Text(
-                  'طلب #${entry.orderNumber.isEmpty ? entry.orderId : entry.orderNumber}',
+                  context.l10n.order(
+                    entry.orderNumber.isEmpty
+                        ? entry.orderId
+                        : entry.orderNumber,
+                  ),
                   style: LexiTypography.bodyMd.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 subtitle: Text(
-                  'بدء: ${entry.startedAt.isEmpty ? '--' : entry.startedAt}\n'
-                  'تسليم: ${entry.deliveredAt.isEmpty ? '--' : entry.deliveredAt}',
+                  context.l10n.startDelivered(
+                    entry.startedAt.isEmpty ? '--' : entry.startedAt,
+                    entry.deliveredAt.isEmpty ? '--' : entry.deliveredAt,
+                  ),
                 ),
                 trailing: Text(
                   entry.durationMinutes == null
                       ? '--'
-                      : '${entry.durationMinutes!.toStringAsFixed(1)} د',
+                      : context.l10n.min(
+                          entry.durationMinutes!.toStringAsFixed(1),
+                        ),
                   style: LexiTypography.labelMd.copyWith(
                     color: LexiColors.brandBlack,
                   ),

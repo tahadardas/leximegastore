@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -127,12 +128,14 @@ class _DashboardContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'مرحبًا${userName == null ? '' : '، $userName'}',
+          context.l10n.welcome2(
+            userName == null ? '' : context.l10n.greetingNameSuffix(userName!),
+          ),
           style: LexiTypography.h2,
         ),
         const SizedBox(height: LexiSpacing.xs),
         Text(
-          'هذه نظرة فورية على أداء المتجر والطلبات.',
+          context.l10n.aLiveViewOfStoreAnd,
           style: LexiTypography.bodyMd.copyWith(color: LexiColors.neutral500),
         ),
         const SizedBox(height: LexiSpacing.lg),
@@ -152,37 +155,37 @@ class _DashboardContent extends StatelessWidget {
           childAspectRatio: 1.28,
           children: [
             _KPICard(
-              title: 'مبيعات اليوم',
+              title: context.l10n.todaySSales,
               value: CurrencyFormatter.formatAmount(stats.todaySales),
               icon: Icons.payments_rounded,
               color: LexiColors.brandBlack,
             ),
             _KPICard(
-              title: 'طلبات اليوم',
+              title: context.l10n.todaySOrders,
               value: stats.todayOrdersCount.toString(),
               icon: Icons.today_rounded,
               color: LexiColors.info,
             ),
             _KPICard(
-              title: 'كل الطلبات',
+              title: context.l10n.allOrders,
               value: stats.totalOrdersCount.toString(),
               icon: Icons.inventory_2_outlined,
               color: LexiColors.brandBlack,
             ),
             _KPICard(
-              title: 'بانتظار التحقق',
+              title: context.l10n.orderStatusAwaitingVerification,
               value: stats.pendingVerificationCount.toString(),
               icon: Icons.rule_folder_outlined,
               color: LexiColors.warning,
             ),
             _KPICard(
-              title: 'قيد المعالجة',
+              title: context.l10n.orderStatusProcessing,
               value: stats.processingCount.toString(),
               icon: Icons.autorenew_rounded,
               color: LexiColors.info,
             ),
             _KPICard(
-              title: 'مكتمل',
+              title: context.l10n.orderStatusCompleted,
               value: completedCount.toString(),
               icon: Icons.task_alt_rounded,
               color: LexiColors.success,
@@ -191,7 +194,10 @@ class _DashboardContent extends StatelessWidget {
         ),
 
         const SizedBox(height: LexiSpacing.xl),
-        Text('أداء المتجر (الذكاء)', style: LexiTypography.h3),
+        Text(
+          context.l10n.storePerformanceIntelligence,
+          style: LexiTypography.h3,
+        ),
         const SizedBox(height: LexiSpacing.md),
         GridView.count(
           shrinkWrap: true,
@@ -202,25 +208,25 @@ class _DashboardContent extends StatelessWidget {
           childAspectRatio: 1.28,
           children: [
             _KPICard(
-              title: 'معدل التحويل',
+              title: context.l10n.conversionRate,
               value: '${intelStats.conversionRate.toStringAsFixed(2)}%',
               icon: Icons.trending_up_rounded,
               color: LexiColors.success,
             ),
             _KPICard(
-              title: 'متوسط قيمة الطلب',
+              title: context.l10n.averageOrderValue,
               value: CurrencyFormatter.formatAmount(intelStats.avgOrderValue),
               icon: Icons.shopping_bag_outlined,
               color: LexiColors.brandBlack,
             ),
             _KPICard(
-              title: 'الإضافة للسلة',
+              title: context.l10n.addToCart2,
               value: '${intelStats.addToCartRate.toStringAsFixed(2)}%',
               icon: Icons.add_shopping_cart_rounded,
               color: LexiColors.info,
             ),
             _KPICard(
-              title: 'إجمالي الجلسات',
+              title: context.l10n.totalSessions,
               value: intelStats.sessions.toString(),
               icon: Icons.people_outline_rounded,
               color: LexiColors.brandBlack,
@@ -229,13 +235,13 @@ class _DashboardContent extends StatelessWidget {
         ),
 
         const SizedBox(height: LexiSpacing.xl),
-        Text('مؤشرات الحالة', style: LexiTypography.h3),
+        Text(context.l10n.statusIndicators, style: LexiTypography.h3),
         const SizedBox(height: LexiSpacing.md),
         LexiCard(
           child: Column(
             children: [
               _StatusProgressTile(
-                label: 'بانتظار التحقق',
+                label: context.l10n.orderStatusAwaitingVerification,
                 count: stats.pendingVerificationCount,
                 total: total,
                 progress: pendingRatio,
@@ -243,7 +249,7 @@ class _DashboardContent extends StatelessWidget {
               ),
               const SizedBox(height: LexiSpacing.md),
               _StatusProgressTile(
-                label: 'قيد المعالجة',
+                label: context.l10n.orderStatusProcessing,
                 count: stats.processingCount,
                 total: total,
                 progress: processingRatio,
@@ -251,7 +257,7 @@ class _DashboardContent extends StatelessWidget {
               ),
               const SizedBox(height: LexiSpacing.md),
               _StatusProgressTile(
-                label: 'مكتمل',
+                label: context.l10n.orderStatusCompleted,
                 count: completedCount,
                 total: total,
                 progress: completedRatio,
@@ -262,91 +268,90 @@ class _DashboardContent extends StatelessWidget {
         ),
 
         const SizedBox(height: LexiSpacing.xl),
-        Text('إجراءات سريعة', style: LexiTypography.h3),
+        Text(context.l10n.quickActions, style: LexiTypography.h3),
         const SizedBox(height: LexiSpacing.md),
 
         _DashboardActionCard(
-          title: 'إدارة الطلبات',
-          subtitle: 'مراجعة الحالات وتأكيد المدفوعات.',
+          title: context.l10n.manageOrders,
+          subtitle: context.l10n.reviewStatusesAndConfirmPayments,
           icon: Icons.list_alt_rounded,
           onTap: () => context.push('/admin/orders'),
         ),
         const SizedBox(height: LexiSpacing.sm),
         _DashboardActionCard(
-          title: 'تقارير المندوبين',
-          subtitle:
-              'متابعة عدد الطلبات المسندة، التسليمات اليومية، ومتوسط زمن التسليم.',
+          title: context.l10n.courierReports,
+          subtitle: context.l10n.trackAssignedOrdersDailyDeliveriesAnd,
           icon: Icons.analytics_rounded,
           onTap: () => context.push('/admin/couriers/reports'),
         ),
         const SizedBox(height: LexiSpacing.sm),
         _DashboardActionCard(
-          title: 'عروض الفلاش',
-          subtitle: 'جدولة الخصومات المؤقتة والعد التنازلي.',
+          title: context.l10n.flashOffers2,
+          subtitle: context.l10n.scheduleTemporaryDiscountsAndCountdowns,
           icon: Icons.flash_on_rounded,
           onTap: () => context.push('/admin/merch/deals'),
         ),
         const SizedBox(height: LexiSpacing.sm),
         _DashboardActionCard(
-          title: 'ترتيب الأقسام',
-          subtitle: 'التحكم في ظهور وترتيب أقسام الصفحة الرئيسية.',
+          title: context.l10n.sectionOrder,
+          subtitle: context.l10n.controlWhichHomePageSectionsShow,
           icon: Icons.dashboard_customize_rounded,
           onTap: () => context.push('/admin/merch/home-sections'),
         ),
         const SizedBox(height: LexiSpacing.sm),
         _DashboardActionCard(
-          title: 'بانرات إعلانية',
-          subtitle: 'إدارة بانرات الصور الإعلانية في الصفحة الرئيسية.',
+          title: context.l10n.advertisingBanners,
+          subtitle: context.l10n.manageTheImageBannersOnThe,
           icon: Icons.photo_library_outlined,
           onTap: () => context.push('/admin/merch/ad-banners'),
         ),
         const SizedBox(height: LexiSpacing.sm),
         _DashboardActionCard(
-          title: 'تصنيفات المنتجات',
-          subtitle: 'إدارة التصنيفات وترتيب المنتجات داخلها.',
+          title: context.l10n.productCategories,
+          subtitle: context.l10n.manageCategoriesAndOrderTheProducts,
           icon: Icons.category_rounded,
           onTap: () => context.push('/admin/merch/categories'),
         ),
         const SizedBox(height: LexiSpacing.sm),
         _DashboardActionCard(
-          title: 'مراجعة التقييمات',
-          subtitle: 'الموافقة على تقييمات العملاء أو حذفها.',
+          title: context.l10n.reviewModeration,
+          subtitle: context.l10n.approveOrDeleteCustomerReviews,
           icon: Icons.rate_review_rounded,
           onTap: () => context.push('/admin/merch/reviews'),
         ),
         const SizedBox(height: LexiSpacing.sm),
         _DashboardActionCard(
-          title: 'إرسال إشعار يدوي',
-          subtitle: 'إرسال تنبيهات مخصصة أو عامة للمستخدمين.',
+          title: context.l10n.sendAManualNotification,
+          subtitle: context.l10n.sendTargetedOrGeneralAlertsTo,
           icon: Icons.notification_add_rounded,
           onTap: () => context.push('/admin/notifications/send'),
         ),
         const SizedBox(height: LexiSpacing.sm),
         _DashboardActionCard(
-          title: 'إدارة المدن والشحن',
-          subtitle: 'تعديل أسعار الشحن وتفعيل المناطق.',
+          title: context.l10n.citiesAndShipping,
+          subtitle: context.l10n.editShippingPricesAndEnableAreas,
           icon: Icons.local_shipping_outlined,
           onTap: () => context.push('/admin/shipping/cities'),
         ),
         const SizedBox(height: LexiSpacing.sm),
         _DashboardActionCard(
-          title: 'إشعارات الإدارة',
-          subtitle: 'ضبط بريد استقبال الطلبات الجديدة تلقائياً.',
+          title: context.l10n.notificationsAdminTab,
+          subtitle: context.l10n.setTheAddressesThatReceiveNew,
           icon: Icons.mark_email_read_outlined,
           onTap: () => context.push('/admin/notification-settings'),
         ),
 
         const SizedBox(height: LexiSpacing.sm),
         _DashboardActionCard(
-          title: 'فحص اتصال API',
-          subtitle: 'تشخيص سريع لاتصال المنتجات والتصنيفات.',
+          title: context.l10n.apiConnectionCheck,
+          subtitle: context.l10n.quickDiagnosisOfTheProductsAnd,
           icon: Icons.network_check_rounded,
           onTap: () => context.push('/debug-api'),
         ),
 
         const SizedBox(height: LexiSpacing.lg),
         LexiButton(
-          label: 'تحديث البيانات الآن',
+          label: context.l10n.refreshDataNow,
           icon: Icons.refresh_rounded,
           onPressed: onRefresh,
           isFullWidth: true,
@@ -358,7 +363,7 @@ class _DashboardContent extends StatelessWidget {
             onPressed: onExitPanel,
             icon: const Icon(Icons.exit_to_app, color: LexiColors.error),
             label: Text(
-              'الخروج من لوحة التحكم',
+              context.l10n.leaveTheControlPanel,
               style: LexiTypography.bodyMd.copyWith(color: LexiColors.error),
             ),
           ),
@@ -390,7 +395,7 @@ class _HeroSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ملخص اليوم',
+            context.l10n.todaySSummary,
             style: LexiTypography.labelLg.copyWith(
               color: LexiColors.brandWhite,
             ),
@@ -402,7 +407,7 @@ class _HeroSummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: LexiSpacing.xs),
           Text(
-            'عدد طلبات اليوم: $todayOrdersCount',
+            context.l10n.ordersToday(todayOrdersCount),
             style: LexiTypography.bodyMd.copyWith(color: LexiColors.neutral300),
           ),
         ],

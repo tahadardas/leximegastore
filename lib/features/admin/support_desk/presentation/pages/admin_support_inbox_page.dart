@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -65,7 +66,10 @@ class _AdminSupportInboxPageState extends ConsumerState<AdminSupportInboxPage> {
       });
     } catch (e) {
       if (!mounted) return;
-      await LexiAlert.error(context, text: 'تعذر تحميل صندوق الدعم.');
+      await LexiAlert.error(
+        context,
+        text: context.l10n.couldNotLoadTheSupportInbox2,
+      );
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -93,7 +97,7 @@ class _AdminSupportInboxPageState extends ConsumerState<AdminSupportInboxPage> {
                   _buildFilters(),
                   const SizedBox(height: LexiSpacing.md),
                   if (_tickets.isEmpty)
-                    const Center(child: Text('لا توجد تذاكر مطابقة حالياً.')),
+                    Center(child: Text(context.l10n.noMatchingTickets)),
                   ..._tickets.map(
                     (ticket) => _AdminTicketCard(
                       ticket: ticket,
@@ -115,7 +119,7 @@ class _AdminSupportInboxPageState extends ConsumerState<AdminSupportInboxPage> {
             TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'بحث برقم التذكرة أو الهاتف أو الموضوع',
+                hintText: context.l10n.searchByTicketNumberPhoneOr,
                 suffixIcon: IconButton(
                   onPressed: _load,
                   icon: const Icon(Icons.search),
@@ -129,51 +133,51 @@ class _AdminSupportInboxPageState extends ConsumerState<AdminSupportInboxPage> {
               runSpacing: 8,
               children: [
                 _drop(
-                  title: 'الحالة',
+                  title: context.l10n.status2,
                   value: _status,
-                  items: const [
-                    ('', 'الكل'),
-                    ('open', 'مفتوحة'),
-                    ('pending_admin', 'بانتظار الدعم'),
-                    ('pending_customer', 'بانتظار العميل'),
-                    ('in_progress', 'قيد المعالجة'),
-                    ('resolved', 'تم الحل'),
-                    ('closed', 'مغلقة'),
+                  items: [
+                    ('', context.l10n.all),
+                    ('open', context.l10n.open),
+                    ('pending_admin', context.l10n.awaitingSupport),
+                    ('pending_customer', context.l10n.awaitingCustomer),
+                    ('in_progress', context.l10n.orderStatusProcessing),
+                    ('resolved', context.l10n.resolved),
+                    ('closed', context.l10n.closed),
                   ],
                   onChanged: (v) => setState(() => _status = v),
                 ),
                 _drop(
-                  title: 'الأولوية',
+                  title: context.l10n.ticketPriority,
                   value: _priority,
-                  items: const [
-                    ('', 'الكل'),
-                    ('low', 'منخفضة'),
-                    ('medium', 'متوسطة'),
-                    ('high', 'عالية'),
-                    ('urgent', 'عاجلة'),
+                  items: [
+                    ('', context.l10n.all),
+                    ('low', context.l10n.ticketPriLow),
+                    ('medium', context.l10n.ticketPriMedium),
+                    ('high', context.l10n.ticketPriHigh),
+                    ('urgent', context.l10n.ticketPriUrgent),
                   ],
                   onChanged: (v) => setState(() => _priority = v),
                 ),
                 _drop(
-                  title: 'التصنيف',
+                  title: context.l10n.ticketCategory,
                   value: _category,
-                  items: const [
-                    ('', 'الكل'),
-                    ('shipping', 'الشحن'),
-                    ('payment', 'الدفع'),
-                    ('product', 'المنتجات'),
-                    ('technical', 'تقني'),
-                    ('other', 'أخرى'),
+                  items: [
+                    ('', context.l10n.all),
+                    ('shipping', context.l10n.ticketCatShipping),
+                    ('payment', context.l10n.ticketCatPayment),
+                    ('product', context.l10n.searchProducts),
+                    ('technical', context.l10n.technical),
+                    ('other', context.l10n.ticketCatOther),
                   ],
                   onChanged: (v) => setState(() => _category = v),
                 ),
                 _drop(
-                  title: 'التعيين',
+                  title: context.l10n.assignment,
                   value: _assigned,
-                  items: const [
-                    ('', 'الكل'),
-                    ('me', 'مُعيّنة لي'),
-                    ('unassigned', 'غير مُعيّنة'),
+                  items: [
+                    ('', context.l10n.all),
+                    ('me', context.l10n.assignedToMe),
+                    ('unassigned', context.l10n.unassigned),
                   ],
                   onChanged: (v) => setState(() => _assigned = v),
                 ),
@@ -185,7 +189,7 @@ class _AdminSupportInboxPageState extends ConsumerState<AdminSupportInboxPage> {
               child: ElevatedButton.icon(
                 onPressed: _load,
                 icon: const Icon(Icons.filter_alt_outlined),
-                label: const Text('تطبيق الفلاتر'),
+                label: Text(context.l10n.applyFilters),
               ),
             ),
           ],
@@ -244,10 +248,10 @@ class _AnalyticsStrip extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _kpi('تذاكر مفتوحة', '$open'),
-        _kpi('تجاوز SLA', '$sla'),
-        _kpi('متوسط أول رد (د)', avg),
-        _kpi('متوسط التقييم', rating),
+        _kpi(context.l10n.openTickets, '$open'),
+        _kpi(context.l10n.slaBreaches, '$sla'),
+        _kpi(context.l10n.averageFirstResponseMin, avg),
+        _kpi(context.l10n.averageRating, rating),
       ],
     );
   }
@@ -311,9 +315,9 @@ class _AdminTicketCard extends StatelessWidget {
                 _chip(ticket.priorityLabelAr),
                 _chip(ticket.statusLabelAr),
                 if (ticket.unreadCount > 0)
-                  _chip('غير مقروء: ${ticket.unreadCount}'),
+                  _chip(context.l10n.unread(ticket.unreadCount)),
                 if (ticket.firstResponseOverdue || ticket.resolutionOverdue)
-                  _chip('تنبيه SLA', color: Colors.red.shade100),
+                  _chip(context.l10n.slaAlert, color: Colors.red.shade100),
               ],
             ),
           ],

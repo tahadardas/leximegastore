@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,7 +43,7 @@ class _AdminHomeSectionItemsPageState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('عناصر القسم: ${widget.section.titleAr}'),
+        title: Text(context.l10n.sectionItems(widget.section.titleAr)),
         actions: [
           IconButton(
             icon: const Icon(Icons.save_outlined),
@@ -52,7 +53,8 @@ class _AdminHomeSectionItemsPageState
       ),
       body: asyncItems.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const Center(child: Text('تعذر تحميل عناصر القسم.')),
+        error: (_, _) =>
+            Center(child: Text(context.l10n.couldNotLoadTheSectionItems)),
         data: (loaded) {
           if (!_didHydrate) {
             _items = List<AdminMerchProduct>.from(loaded);
@@ -68,8 +70,8 @@ class _AdminHomeSectionItemsPageState
                     Expanded(
                       child: TextField(
                         controller: _searchController,
-                        decoration: const InputDecoration(
-                          hintText: 'ابحث عن منتج لإضافته...',
+                        decoration: InputDecoration(
+                          hintText: context.l10n.searchForAProductToAdd,
                           border: OutlineInputBorder(),
                         ),
                         onSubmitted: (_) => _searchProducts(),
@@ -84,7 +86,7 @@ class _AdminHomeSectionItemsPageState
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('بحث'),
+                          : Text(context.l10n.search2),
                     ),
                   ],
                 ),
@@ -99,7 +101,7 @@ class _AdminHomeSectionItemsPageState
                       return ListTile(
                         title: Text(product.name),
                         subtitle: Text(
-                          '${product.price.toStringAsFixed(0)} ل.س',
+                          context.l10n.syp(product.price.toStringAsFixed(0)),
                         ),
                         trailing: IconButton(
                           icon: const Icon(Icons.add_circle_outline),
@@ -111,7 +113,7 @@ class _AdminHomeSectionItemsPageState
                 ),
               Expanded(
                 child: _items.isEmpty
-                    ? const Center(child: Text('لا توجد عناصر في هذا القسم.'))
+                    ? Center(child: Text(context.l10n.thereAreNoItemsInThis))
                     : ReorderableListView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                         itemCount: _items.length,
@@ -139,7 +141,7 @@ class _AdminHomeSectionItemsPageState
                               ),
                               title: Text(item.name),
                               subtitle: Text(
-                                '${item.price.toStringAsFixed(0)} ل.س',
+                                context.l10n.syp(item.price.toStringAsFixed(0)),
                               ),
                               trailing: SizedBox(
                                 width: 100, // Reduced from 140
@@ -192,7 +194,7 @@ class _AdminHomeSectionItemsPageState
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _items.isEmpty ? null : _save,
         icon: const Icon(Icons.save),
-        label: const Text('حفظ'),
+        label: Text(context.l10n.save),
       ),
     );
   }
@@ -229,7 +231,7 @@ class _AdminHomeSectionItemsPageState
       });
     } catch (_) {
       if (!mounted) return;
-      await LexiAlert.error(context, text: 'تعذر تنفيذ البحث حالياً.');
+      await LexiAlert.error(context, text: context.l10n.couldNotSearchRightNow);
     } finally {
       if (mounted) {
         setState(() => _isSearching = false);
@@ -258,7 +260,7 @@ class _AdminHomeSectionItemsPageState
       (index) => merged[index].copyWith(sortOrder: index + 1),
     );
 
-    await LexiAlert.loading(context, text: 'جاري حفظ عناصر القسم...');
+    await LexiAlert.loading(context, text: context.l10n.savingSectionItems);
     try {
       await ref
           .read(
@@ -270,12 +272,15 @@ class _AdminHomeSectionItemsPageState
       _didHydrate = false;
       await LexiAlert.dismiss(context);
       if (!mounted) return;
-      await LexiAlert.success(context, text: 'تم حفظ عناصر القسم بنجاح.');
+      await LexiAlert.success(context, text: context.l10n.sectionItemsSaved);
     } catch (e) {
       if (!mounted) return;
       await LexiAlert.dismiss(context);
       if (!mounted) return;
-      await LexiAlert.error(context, text: 'تعذر حفظ عناصر القسم حالياً.\n$e');
+      await LexiAlert.error(
+        context,
+        text: context.l10n.couldNotSaveTheSectionItems(e),
+      );
     }
   }
 }

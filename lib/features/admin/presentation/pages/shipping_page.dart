@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/lexi_theme.dart';
@@ -21,10 +22,10 @@ class AdminShippingPage extends ConsumerWidget {
       ),
       body: citiesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(child: Text('خطأ: $e')),
+        error: (e, st) => Center(child: Text(context.l10n.error(e))),
         data: (cities) {
           if (cities.isEmpty) {
-            return const Center(child: Text('لا توجد مناطق شحن مضافة.'));
+            return Center(child: Text(context.l10n.noShippingAreasAdded));
           }
 
           return ListView.builder(
@@ -89,10 +90,10 @@ class AdminShippingPage extends ConsumerWidget {
   ) {
     LexiAlert.confirm(
       context,
-      title: 'حذف المنطقة',
-      text: 'هل أنت متأكد من حذف "${city.name}"؟',
-      confirmText: 'حذف',
-      cancelText: 'إلغاء',
+      title: context.l10n.deleteArea,
+      text: context.l10n.delete(city.name),
+      confirmText: context.l10n.commonDeleteWord,
+      cancelText: context.l10n.commonCancel,
       onConfirm: () {
         ref.read(adminShippingControllerProvider.notifier).deleteCity(city.id);
       },
@@ -142,7 +143,7 @@ class _AdminShippingCityDialogState
   Widget build(BuildContext context) {
     final isEditing = widget.city != null;
     return AlertDialog(
-      title: Text(isEditing ? 'تعديل منطقة' : 'إضافة منطقة'),
+      title: Text(isEditing ? context.l10n.editArea : context.l10n.addArea),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -151,27 +152,27 @@ class _AdminShippingCityDialogState
             children: [
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(labelText: 'اسم المنطقة'),
-                validator: (v) => v!.isEmpty ? 'مطلوب' : null,
+                decoration: InputDecoration(labelText: context.l10n.areaName),
+                validator: (v) => v!.isEmpty ? context.l10n.msgRequired : null,
               ),
               const SizedBox(height: LexiSpacing.sm),
               TextFormField(
                 controller: _priceController,
-                decoration: const InputDecoration(labelText: 'سعر التوصيل'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.deliveryPrice,
+                ),
                 keyboardType: TextInputType.number,
-                validator: (v) => v!.isEmpty ? 'مطلوب' : null,
+                validator: (v) => v!.isEmpty ? context.l10n.msgRequired : null,
               ),
               const SizedBox(height: LexiSpacing.sm),
               TextFormField(
                 controller: _sortOrderController,
-                decoration: const InputDecoration(
-                  labelText: 'الترتيب (Sort Order)',
-                ),
+                decoration: InputDecoration(labelText: context.l10n.sortOrder),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: LexiSpacing.sm),
               SwitchListTile(
-                title: const Text('نشط'),
+                title: Text(context.l10n.active),
                 value: _isActive,
                 onChanged: (val) => setState(() => _isActive = val),
               ),
@@ -182,10 +183,10 @@ class _AdminShippingCityDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         AppButton(
-          label: isEditing ? 'حفظ' : 'إضافة',
+          label: isEditing ? context.l10n.save : context.l10n.actionAdd,
           onPressed: () async {
             if (_formKey.currentState!.validate()) {
               final name = _nameController.text;

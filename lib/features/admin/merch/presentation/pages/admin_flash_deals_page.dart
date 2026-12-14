@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -53,9 +54,9 @@ class AdminFlashDealsPage extends ConsumerWidget {
                 color: LexiColors.error,
               ),
               const SizedBox(height: LexiSpacing.md),
-              Text('حدث خطأ: $err'),
+              Text(context.l10n.somethingWentWrong(err)),
               LexiButton(
-                label: 'إعادة المحاولة',
+                label: context.l10n.retry,
                 onPressed: () => ref
                     .read(quickOffersControllerProvider.notifier)
                     .refresh(forceRefresh: true),
@@ -108,22 +109,22 @@ class _DealCardState extends ConsumerState<_DealCard> {
       case DealState.cancelled:
         badgeColor = LexiColors.brandGrey.withValues(alpha: 0.12);
         badgeTextColor = LexiColors.brandGrey;
-        statusLabel = 'ملغي';
+        statusLabel = context.l10n.orderStatusCancelled;
         break;
       case DealState.expired:
         badgeColor = LexiColors.brandGrey.withValues(alpha: 0.12);
         badgeTextColor = LexiColors.brandGrey;
-        statusLabel = 'منتهي';
+        statusLabel = context.l10n.ended;
         break;
       case DealState.scheduled:
         badgeColor = Colors.orange.withValues(alpha: 0.12);
         badgeTextColor = Colors.orange.shade800;
-        statusLabel = 'مجدول';
+        statusLabel = context.l10n.scheduled;
         break;
       case DealState.active:
         badgeColor = Colors.green.withValues(alpha: 0.12);
         badgeTextColor = Colors.green.shade800;
-        statusLabel = 'نشط الآن';
+        statusLabel = context.l10n.liveNow;
         break;
     }
 
@@ -201,14 +202,14 @@ class _DealCardState extends ConsumerState<_DealCard> {
               const SizedBox(width: LexiSpacing.sm),
               if (status == DealState.active || status == DealState.scheduled)
                 LexiButton(
-                  label: 'إلغاء',
+                  label: context.l10n.commonCancel,
                   onPressed: () => _confirmCancel(context, ref),
                   variant: LexiButtonVariant.outline,
                   size: LexiButtonSize.small,
                 ),
               if (status == DealState.cancelled)
                 LexiButton(
-                  label: 'تفعيل',
+                  label: context.l10n.activate,
                   onPressed: () => _confirmActivate(context, ref),
                   variant: LexiButtonVariant.outline,
                   size: LexiButtonSize.small,
@@ -223,14 +224,14 @@ class _DealCardState extends ConsumerState<_DealCard> {
             children: [
               _InfoItem(
                 icon: Icons.calendar_today_rounded,
-                label: 'يبدأ',
+                label: context.l10n.starts,
                 value: intl.DateFormat(
                   'yyyy/MM/dd HH:mm',
                 ).format(deal.startsAt),
               ),
               _InfoItem(
                 icon: Icons.timer_outlined,
-                label: 'ينتهي',
+                label: context.l10n.ends,
                 value: intl.DateFormat('yyyy/MM/dd HH:mm').format(deal.endsAt),
               ),
             ],
@@ -245,7 +246,9 @@ class _DealCardState extends ConsumerState<_DealCard> {
                 borderRadius: BorderRadius.circular(LexiSpacing.xs),
               ),
               child: Text(
-                status == DealState.expired ? 'العرض منتهي' : 'العرض ملغي',
+                status == DealState.expired
+                    ? context.l10n.offerEnded
+                    : context.l10n.offerCancelled,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: LexiColors.error, fontSize: 12),
               ),
@@ -271,7 +274,7 @@ class _DealCardState extends ConsumerState<_DealCard> {
                   ),
                   const SizedBox(width: LexiSpacing.xs),
                   Text(
-                    'يبدأ بعد:',
+                    context.l10n.startsIn,
                     style: LexiTypography.bodySmallBold.copyWith(
                       color: Colors.orange.shade800,
                     ),
@@ -311,7 +314,7 @@ class _DealCardState extends ConsumerState<_DealCard> {
                   ),
                   const SizedBox(width: LexiSpacing.xs),
                   Text(
-                    'نشط الآن! ينتهي بعد:',
+                    context.l10n.liveNowEndsIn,
                     style: LexiTypography.bodySmallBold.copyWith(
                       color: Colors.green.shade800,
                     ),
@@ -339,14 +342,12 @@ class _DealCardState extends ConsumerState<_DealCard> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('إلغاء العرض؟'),
-        content: Text(
-          'هل أنت متأكد من إلغاء العرض على "${widget.deal.productName}"؟',
-        ),
+        title: Text(context.l10n.cancelOffer),
+        content: Text(context.l10n.cancelTheOfferOn(widget.deal.productName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('رجوع'),
+            child: Text(context.l10n.commonBack),
           ),
           TextButton(
             onPressed: () {
@@ -355,8 +356,8 @@ class _DealCardState extends ConsumerState<_DealCard> {
                   .cancelQuickOffer(widget.deal.id);
               Navigator.pop(context);
             },
-            child: const Text(
-              'نعم، إلغاء',
+            child: Text(
+              context.l10n.yesCancel,
               style: TextStyle(color: LexiColors.error),
             ),
           ),
@@ -369,14 +370,14 @@ class _DealCardState extends ConsumerState<_DealCard> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تفعيل العرض؟'),
+        title: Text(context.l10n.activateOffer),
         content: Text(
-          'هل أنت متأكد من إعادة تفعيل العرض على "${widget.deal.productName}"؟',
+          context.l10n.activateTheOfferOnAgain(widget.deal.productName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('رجوع'),
+            child: Text(context.l10n.commonBack),
           ),
           TextButton(
             onPressed: () {
@@ -385,8 +386,8 @@ class _DealCardState extends ConsumerState<_DealCard> {
                   .activateQuickOffer(widget.deal.id);
               Navigator.pop(context);
             },
-            child: const Text(
-              'نعم، تفعيل',
+            child: Text(
+              context.l10n.yesActivate,
               style: TextStyle(color: LexiColors.brandPrimary),
             ),
           ),
@@ -437,9 +438,9 @@ class _BuildEmptyDeals extends StatelessWidget {
             color: LexiColors.brandGrey.withValues(alpha: 0.5),
           ),
           const SizedBox(height: LexiSpacing.lg),
-          Text('لا توجد عروض حالياً', style: LexiTypography.h4),
+          Text(context.l10n.thereAreNoOffersYet, style: LexiTypography.h4),
           const SizedBox(height: LexiSpacing.md),
-          LexiButton(label: 'إضافة عرض جديد', onPressed: onAdd),
+          LexiButton(label: context.l10n.addNewOffer, onPressed: onAdd),
         ],
       ),
     );

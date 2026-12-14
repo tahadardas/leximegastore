@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -75,38 +76,38 @@ class _AssignmentDecisionScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('قرار استلام الطلب')),
+      appBar: AppBar(title: Text(context.l10n.orderAssignmentDecision)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
             Text(
-              'طلب #${widget.orderId}',
+              context.l10n.order2(widget.orderId),
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 12),
             _infoTile(
-              'المبلغ للتحصيل',
+              context.l10n.amountToCollect,
               widget.amountDue.isEmpty ? '--' : widget.amountDue,
             ),
             _infoTile(
-              'العميل',
+              context.l10n.customer,
               widget.customerName.isEmpty ? '--' : widget.customerName,
             ),
             _infoTile(
-              'العنوان',
+              context.l10n.title,
               widget.address.isEmpty ? '--' : widget.address,
             ),
             _infoTile(
-              'الهاتف',
+              context.l10n.profilePhone,
               widget.customerPhone.isEmpty ? '--' : widget.customerPhone,
             ),
             _infoTile(
-              'ينتهي خلال',
-              _expired ? 'انتهت المهلة' : _formatDuration(_remaining),
+              context.l10n.expiresIn,
+              _expired ? context.l10n.timeExpired : _formatDuration(_remaining),
             ),
             if (widget.deepLink.trim().isNotEmpty)
-              _infoTile('رابط داخلي', widget.deepLink.trim()),
+              _infoTile(context.l10n.internalLink, widget.deepLink.trim()),
             const SizedBox(height: 12),
             if (_errorText.trim().isNotEmpty)
               Container(
@@ -123,7 +124,7 @@ class _AssignmentDecisionScreenState
               ),
             const SizedBox(height: 16),
             AppButton(
-              label: 'قبول الطلب',
+              label: context.l10n.acceptOrder,
               icon: Icons.check_circle_outline,
               isLoading: _isSubmitting,
               onPressed: (_isSubmitting || _expired)
@@ -132,7 +133,7 @@ class _AssignmentDecisionScreenState
             ),
             const SizedBox(height: 8),
             AppButton(
-              label: 'رفض الطلب',
+              label: context.l10n.rejectOrder,
               icon: Icons.cancel_outlined,
               type: AppButtonType.outline,
               isLoading: _isSubmitting,
@@ -142,7 +143,9 @@ class _AssignmentDecisionScreenState
             ),
             const SizedBox(height: 12),
             Text(
-              'وقت الاستلام: ${DateFormat('yyyy-MM-dd HH:mm:ss').format(widget.receivedAt)}',
+              context.l10n.pickupTime(
+                DateFormat('yyyy-MM-dd HH:mm:ss').format(widget.receivedAt),
+              ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -184,7 +187,7 @@ class _AssignmentDecisionScreenState
   Future<void> _submit(String action, {bool autoTriggered = false}) async {
     if (_expired) {
       setState(() {
-        _errorText = 'انتهت مهلة الرد على هذا الإسناد.';
+        _errorText = context.l10n.theTimeToRespondToThis;
       });
       return;
     }
@@ -207,8 +210,8 @@ class _AssignmentDecisionScreenState
       }
 
       final message = action == 'accept'
-          ? 'تم قبول الطلب بنجاح.'
-          : 'تم رفض الطلب بنجاح.';
+          ? context.l10n.orderAccepted
+          : context.l10n.orderRejected;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
@@ -223,8 +226,8 @@ class _AssignmentDecisionScreenState
       }
       setState(() {
         _errorText = autoTriggered
-            ? 'تعذر تنفيذ $action تلقائيًا. يمكنك إعادة المحاولة يدويًا.'
-            : 'تعذر تنفيذ الطلب: $error';
+            ? context.l10n.couldNotAutomaticallyYouCanRetry(action)
+            : context.l10n.couldNotCompleteTheRequest2(error);
       });
     } finally {
       if (mounted) {

@@ -2900,4 +2900,2208 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get colorWord => 'لون';
+
+  @override
+  String get receiptVerified => 'تم التحقق من الإيصال';
+
+  @override
+  String get serverJwtSetupErrorCheckJwt =>
+      'خطأ إعداد JWT على السيرفر. تأكد من JWT_AUTH_SECRET_KEY وتمرير Authorization header.';
+
+  @override
+  String get thisAccountIsNotAllowedTo =>
+      'هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم.';
+
+  @override
+  String flashOffer(Object productName) {
+    return 'عرض تجريبي: $productName';
+  }
+
+  @override
+  String get workingOnIt => 'جاري التنفيذ';
+
+  @override
+  String get creatingAFlashOfferDraft => 'يتم إنشاء مسودة عرض تجريبي...';
+
+  @override
+  String get done => 'تم بنجاح';
+
+  @override
+  String get theOfferDraftWasCreatedAnd =>
+      'تم إنشاء مسودة عرض وبانتظار الاعتماد.';
+
+  @override
+  String get couldNotComplete => 'تعذر التنفيذ';
+
+  @override
+  String get couldNotCreateTheOfferDraft => 'تعذر إنشاء مسودة العرض حالياً.';
+
+  @override
+  String get pinningTheProductToTheHome => 'يتم تثبيت المنتج في الرئيسية...';
+
+  @override
+  String get theProductWasPinnedToThe => 'تم تثبيت المنتج في الرئيسية.';
+
+  @override
+  String get couldNotPinTheProductRight => 'تعذر تثبيت المنتج حالياً.';
+
+  @override
+  String get chooseTheSectionToPinTo => 'اختر القسم المراد التثبيت فيه';
+
+  @override
+  String get flashOffers => 'عروض البرق';
+
+  @override
+  String get trendingProducts => 'المنتجات الرائجة';
+
+  @override
+  String get bestSellers2 => 'الأكثر مبيعًا';
+
+  @override
+  String get overview => 'نظرة عامة';
+
+  @override
+  String get opportunities => 'فرص التحسين';
+
+  @override
+  String get wishlist => 'المفضلة';
+
+  @override
+  String get search => 'البحث';
+
+  @override
+  String get suggestedBundles => 'باقات مقترحة';
+
+  @override
+  String get stockAlerts => 'تنبيهات المخزون';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get last7Days => 'آخر 7 أيام';
+
+  @override
+  String get last30Days => 'آخر 30 يوم';
+
+  @override
+  String get couldNotLoadThePerformanceIndicators =>
+      'تعذر تحميل مؤشرات الأداء.';
+
+  @override
+  String get sessions => 'الجلسات';
+
+  @override
+  String get productViews => 'مشاهدات المنتجات';
+
+  @override
+  String get addToCart2 => 'الإضافة للسلة';
+
+  @override
+  String get checkoutStarted => 'بدء الدفع';
+
+  @override
+  String get purchases => 'المشتريات';
+
+  @override
+  String get revenue => 'الإيراد';
+
+  @override
+  String get last24Hours => 'آخر 24 ساعة';
+
+  @override
+  String get couldNotLoadTrendingProducts => 'تعذر تحميل المنتجات الرائجة.';
+
+  @override
+  String get noTrendingDataInTheSelected =>
+      'لا توجد بيانات رائجة في المدى المختار.';
+
+  @override
+  String viewsCartPurchases(Object value, Object value2, Object value3) {
+    return 'المشاهدات: $value  •  السلة: $value2  •  المشتريات: $value3';
+  }
+
+  @override
+  String score(Object value, Object value2) {
+    return 'النقاط $value • $value2';
+  }
+
+  @override
+  String get couldNotLoadTheOpportunities => 'تعذر تحميل فرص التحسين.';
+
+  @override
+  String get noCriticalOpportunitiesRightNow => 'لا توجد فرص حرجة حالياً.';
+
+  @override
+  String viewsCartPurchases2(Object value, Object value2, Object value3) {
+    return 'مشاهدات $value • سلة $value2 • مشتريات $value3';
+  }
+
+  @override
+  String conversion(Object conversionPercent, Object value) {
+    return 'تحويل $conversionPercent% • $value';
+  }
+
+  @override
+  String get createFlashOffer => 'إنشاء عرض تجريبي';
+
+  @override
+  String get pinToHomePage => 'تثبيت في الرئيسية';
+
+  @override
+  String get couldNotLoadWishlistData => 'تعذر تحميل بيانات المفضلة.';
+
+  @override
+  String get noWishlistDataYet => 'لا توجد بيانات مفضلة حالياً.';
+
+  @override
+  String addedToWishlists(Object value) {
+    return 'عدد الإضافات للمفضلة: $value';
+  }
+
+  @override
+  String get couldNotLoadSearchAnalytics => 'تعذر تحميل تحليلات البحث.';
+
+  @override
+  String get topSearches => 'أكثر عبارات البحث';
+
+  @override
+  String get noSearchDataYet => 'لا توجد بيانات بحث بعد.';
+
+  @override
+  String times(Object value) {
+    return '$value مرة';
+  }
+
+  @override
+  String get searchesWithNoResults => 'بحث بدون نتائج';
+
+  @override
+  String get noSearchesWithoutResults => 'لا توجد عبارات بدون نتائج.';
+
+  @override
+  String withoutResultsSearches(Object value, Object value2) {
+    return '$value بدون نتائج • $value2 بحث';
+  }
+
+  @override
+  String get chooseAProductToAnalyzeBundles => 'اختر منتجًا لتحليل الباقات';
+
+  @override
+  String get couldNotLoadTheSuggestedProducts =>
+      'تعذر تحميل المنتجات المقترحة.';
+
+  @override
+  String get noProductsAvailableForBundleAnalysis =>
+      'لا توجد منتجات متاحة لاستخراج الباقات.';
+
+  @override
+  String get couldNotLoadTheSuggestedBundles => 'تعذر تحميل الباقات المقترحة.';
+
+  @override
+  String get chooseAProductFirstToSee =>
+      'اختر منتجًا أولاً لعرض المنتجات المشتراة معه.';
+
+  @override
+  String get noSuggestedBundlesForThisProduct =>
+      'لا توجد باقات مقترحة لهذا المنتج في الفترة الحالية.';
+
+  @override
+  String mainProduct(Object value) {
+    return 'المنتج الأساسي: $value';
+  }
+
+  @override
+  String boughtTogetherTimes(Object value) {
+    return 'تم شراؤه معًا $value مرة';
+  }
+
+  @override
+  String get couldNotLoadStockAlerts => 'تعذر تحميل تنبيهات المخزون.';
+
+  @override
+  String get outOfStock => 'نفاد المخزون';
+
+  @override
+  String get noProductsAreOutOfStock => 'لا توجد منتجات نافدة حالياً.';
+
+  @override
+  String stock(Object value) {
+    return 'المخزون: $value';
+  }
+
+  @override
+  String get lowStock => 'مخزون منخفض';
+
+  @override
+  String get noProductsAreLowOnStock => 'لا توجد منتجات بمخزون منخفض حالياً.';
+
+  @override
+  String availableMinimum(Object value, Object value2) {
+    return 'المتوفر $value • الحد الأدنى $value2';
+  }
+
+  @override
+  String get highDemandLowStock => 'طلب مرتفع + مخزون منخفض';
+
+  @override
+  String get noHighDemandLowStockCases =>
+      'لا توجد حالات ضغط مرتفع على مخزون منخفض حالياً.';
+
+  @override
+  String msg7dayviewsavailable(Object value, Object value2) {
+    return 'مشاهدات 7 أيام: $value • المتوفر: $value2';
+  }
+
+  @override
+  String get conversionTodayVsTheLast7 =>
+      'مقارنة التحويل: اليوم مقابل آخر 7 أيام';
+
+  @override
+  String today7Days(Object value, Object value2) {
+    return 'اليوم $value% • 7 أيام $value2%';
+  }
+
+  @override
+  String get conversionRate => 'معدل التحويل';
+
+  @override
+  String get addToCartRate => 'معدل الإضافة للسلة';
+
+  @override
+  String get checkoutStartRate => 'معدل بدء الدفع';
+
+  @override
+  String get averageOrderValue => 'متوسط قيمة الطلب';
+
+  @override
+  String get addBanner => 'إضافة بانر';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get addTheFirstBanner => 'إضافة أول بانر';
+
+  @override
+  String get thereIsNoHeroBannerSection =>
+      'لا يوجد قسم hero_banner، لذلك لن تظهر المنتجات المتحركة في الرئيسية.';
+
+  @override
+  String get theHeroBannerSectionIsOff =>
+      'قسم hero_banner متوقف حاليًا. فعّله من الأقسام لعرض المنتجات المتحركة.';
+
+  @override
+  String get theHeroBannerSectionIsOn =>
+      'قسم hero_banner نشط لكن بدون منتجات. أضف منتجات من زر \"المنتجات المتحركة\".';
+
+  @override
+  String movingProductsOnTheHomePage(Object heroItemsCount) {
+    return 'مصدر المنتجات المتحركة في الرئيسية هو hero_banner فقط ($heroItemsCount منتج).';
+  }
+
+  @override
+  String get noBannersAreActiveSoThe =>
+      'لا توجد بانرات نشطة الآن، لذلك المعاينة تعرض جميع البانرات (بما فيها المتوقفة).';
+
+  @override
+  String get livePreview => 'معاينة حيّة';
+
+  @override
+  String get nothingToPreview => 'لا يوجد عناصر للمعاينة';
+
+  @override
+  String banner(Object value) {
+    return 'بانر $value';
+  }
+
+  @override
+  String get noLink => 'بدون رابط';
+
+  @override
+  String get active => 'نشط';
+
+  @override
+  String get inactive => 'متوقف';
+
+  @override
+  String get deleteBanner => 'حذف البانر';
+
+  @override
+  String get deleteThisBanner => 'هل تريد حذف هذا البانر؟';
+
+  @override
+  String get bannerEditor => 'محرر البانر';
+
+  @override
+  String get imageUrl => 'رابط الصورة *';
+
+  @override
+  String get linkOnTapOptional => 'الرابط عند الضغط (اختياري)';
+
+  @override
+  String get titleOptional => 'العنوان (اختياري)';
+
+  @override
+  String get shortDescriptionOptional => 'وصف قصير (اختياري)';
+
+  @override
+  String get badge => 'شارة (Badge)';
+
+  @override
+  String get ctaText => 'نص CTA';
+
+  @override
+  String get textColor => 'لون النص';
+
+  @override
+  String get badgeColor => 'لون الشارة';
+
+  @override
+  String get theImageUrlIsRequired => 'رابط الصورة مطلوب.';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get savingBanners => 'جاري حفظ البنرات...';
+
+  @override
+  String get bannersSaved => 'تم حفظ البنرات بنجاح.';
+
+  @override
+  String get couldNotSaveTheBannersRight => 'تعذر حفظ البنرات حاليًا.';
+
+  @override
+  String get confirmSchedule => 'تأكيد الجدولة';
+
+  @override
+  String get chooseProduct => 'اختيار المنتج';
+
+  @override
+  String get setPrice => 'تحديد السعر';
+
+  @override
+  String syp(Object value) {
+    return '$value ل.س';
+  }
+
+  @override
+  String get schedule => 'الموعد';
+
+  @override
+  String get chooseACategory => 'اختر التصنيف';
+
+  @override
+  String get chooseAProduct => 'اختر المنتج:';
+
+  @override
+  String error(Object e) {
+    return 'خطأ: $e';
+  }
+
+  @override
+  String get pleaseChooseAProductFirst => 'برجاء اختيار منتج أولاً';
+
+  @override
+  String currentPrice(Object value) {
+    return 'السعر الحالي: $value';
+  }
+
+  @override
+  String get offerPriceSyp => 'سعر العرض (ل.س)';
+
+  @override
+  String get startTime => 'وقت البدء';
+
+  @override
+  String get endTime => 'وقت الانتهاء';
+
+  @override
+  String get pleaseChooseAProduct => 'برجاء اختيار منتج';
+
+  @override
+  String get sorryThisProductIsCurrentlyOut =>
+      'عذراً، هذا المنتج غير متوفر في المخزن حالياً';
+
+  @override
+  String get pleaseSetTheOfferPrice => 'برجاء تحديد سعر العرض';
+
+  @override
+  String get enterAValidPriceGreaterThan =>
+      'برجاء إدخال سعر صالح أكبر من الصفر';
+
+  @override
+  String theOfferPriceMustBeLower2(Object value) {
+    return 'يجب أن يكون سعر العرض أقل من السعر الأصلي للمنتج ($value)';
+  }
+
+  @override
+  String get theEndDateMustBeIn => 'يجب أن يكون تاريخ الانتهاء في المستقبل';
+
+  @override
+  String get theStartDateMustBeBefore2 =>
+      'يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء';
+
+  @override
+  String get attention => 'تنبيه';
+
+  @override
+  String get theOfferStartTimeIsNow =>
+      'وقت بداية العرض أصبح في الماضي. هل تريد بدء العرض الآن؟';
+
+  @override
+  String get changeTime => 'تعديل الموعد';
+
+  @override
+  String get startNow => 'البدء الآن';
+
+  @override
+  String get theEndDateMustBeAfter =>
+      'يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء الجديد';
+
+  @override
+  String get creatingTheOfferOnTheServer => 'جاري إنشاء العرض على السيرفر...';
+
+  @override
+  String get offerCreated => 'تم إنشاء العرض بنجاح';
+
+  @override
+  String get thereAreNoProductsInThis2 => 'لا يوجد منتجات في هذا التصنيف';
+
+  @override
+  String couldNotLoadProducts(Object e) {
+    return 'خطأ في تحميل المنتجات: $e';
+  }
+
+  @override
+  String somethingWentWrong(Object err) {
+    return 'حدث خطأ: $err';
+  }
+
+  @override
+  String get ended => 'منتهي';
+
+  @override
+  String get scheduled => 'مجدول';
+
+  @override
+  String get liveNow => 'نشط الآن';
+
+  @override
+  String get activate => 'تفعيل';
+
+  @override
+  String get starts => 'يبدأ';
+
+  @override
+  String get ends => 'ينتهي';
+
+  @override
+  String get offerEnded => 'العرض منتهي';
+
+  @override
+  String get offerCancelled => 'العرض ملغي';
+
+  @override
+  String get startsIn => 'يبدأ بعد:';
+
+  @override
+  String get liveNowEndsIn => 'نشط الآن! ينتهي بعد:';
+
+  @override
+  String get cancelOffer => 'إلغاء العرض؟';
+
+  @override
+  String cancelTheOfferOn(Object value) {
+    return 'هل أنت متأكد من إلغاء العرض على \"$value\"؟';
+  }
+
+  @override
+  String get yesCancel => 'نعم، إلغاء';
+
+  @override
+  String get activateOffer => 'تفعيل العرض؟';
+
+  @override
+  String activateTheOfferOnAgain(Object value) {
+    return 'هل أنت متأكد من إعادة تفعيل العرض على \"$value\"؟';
+  }
+
+  @override
+  String get yesActivate => 'نعم، تفعيل';
+
+  @override
+  String get thereAreNoOffersYet => 'لا توجد عروض حالياً';
+
+  @override
+  String get addNewOffer => 'إضافة عرض جديد';
+
+  @override
+  String sectionItems(Object value) {
+    return 'عناصر القسم: $value';
+  }
+
+  @override
+  String get couldNotLoadTheSectionItems => 'تعذر تحميل عناصر القسم.';
+
+  @override
+  String get searchForAProductToAdd => 'ابحث عن منتج لإضافته...';
+
+  @override
+  String get search2 => 'بحث';
+
+  @override
+  String get thereAreNoItemsInThis => 'لا توجد عناصر في هذا القسم.';
+
+  @override
+  String get couldNotSearchRightNow => 'تعذر تنفيذ البحث حالياً.';
+
+  @override
+  String get savingSectionItems => 'جاري حفظ عناصر القسم...';
+
+  @override
+  String get sectionItemsSaved => 'تم حفظ عناصر القسم بنجاح.';
+
+  @override
+  String couldNotSaveTheSectionItems(Object e) {
+    return 'تعذر حفظ عناصر القسم حالياً.\\n$e';
+  }
+
+  @override
+  String get couldNotLoadTheSections => 'تعذر تحميل الأقسام حالياً.';
+
+  @override
+  String get thereAreNoSectionsYet => 'لا توجد أقسام حتى الآن.';
+
+  @override
+  String items(Object value, Object value2) {
+    return '$value • العناصر: $value2';
+  }
+
+  @override
+  String get manageItems => 'إدارة العناصر';
+
+  @override
+  String get savingSectionOrder => 'جاري حفظ ترتيب الأقسام...';
+
+  @override
+  String get sectionOrderSaved => 'تم حفظ ترتيب الأقسام بنجاح.';
+
+  @override
+  String get couldNotSaveTheSectionOrder => 'تعذر حفظ ترتيب الأقسام حالياً.';
+
+  @override
+  String get deleteSection => 'حذف القسم';
+
+  @override
+  String get permanentlyDeleteThisSection => 'هل تريد حذف هذا القسم نهائياً؟';
+
+  @override
+  String get deleting => 'جاري الحذف...';
+
+  @override
+  String get sectionDeleted => 'تم حذف القسم بنجاح.';
+
+  @override
+  String get couldNotDeleteTheSection => 'تعذر حذف القسم حالياً.';
+
+  @override
+  String get mainBanner => 'بانر رئيسي';
+
+  @override
+  String get manual => 'يدوي';
+
+  @override
+  String get category => 'تصنيف';
+
+  @override
+  String get offers => 'عروض';
+
+  @override
+  String get quickDeals => 'صفقات سريعة';
+
+  @override
+  String get productPicks => 'اختيارات المنتجات';
+
+  @override
+  String get horizontalProductSlider => 'سلايدر منتجات أفقي';
+
+  @override
+  String get navigationCircles => 'دوائر تنقل';
+
+  @override
+  String get bannerSlider => 'سلايدر بنرات';
+
+  @override
+  String get compactGrid => 'شبكة مختصرة';
+
+  @override
+  String get invalidBackgroundColorUseAHex =>
+      'لون الخلفية غير صالح. يجب أن يكون بصيغة Hex (مثال: #FFFFFF أو FFFFFF)';
+
+  @override
+  String get invalidAccentColorUseAHex =>
+      'لون التمييز غير صالح. يجب أن يكون بصيغة Hex (مثال: #FFFFFF أو FFFFFF)';
+
+  @override
+  String get couldNotLoadTheCategories => 'تعذر تحميل التصنيفات حالياً.';
+
+  @override
+  String get noCategoriesAvailable => 'لا توجد تصنيفات متاحة.';
+
+  @override
+  String products2(Object value) {
+    return 'عدد المنتجات: $value';
+  }
+
+  @override
+  String get saving => 'جاري الحفظ...';
+
+  @override
+  String get saveOrder => 'حفظ الترتيب';
+
+  @override
+  String get saveTheCurrentCategoryOrder =>
+      'هل تريد حفظ ترتيب التصنيفات الحالي؟';
+
+  @override
+  String get orderSaved => 'تم حفظ الترتيب بنجاح.';
+
+  @override
+  String get couldNotSaveTheOrder => 'تعذر حفظ الترتيب حالياً.';
+
+  @override
+  String get couldNotLoadTheCategories2 => 'تعذر تحميل التصنيفات.';
+
+  @override
+  String get couldNotLoadTheCategoryProducts => 'تعذر تحميل منتجات التصنيف.';
+
+  @override
+  String get searchForAProductInThe => 'ابحث عن منتج داخل التصنيف...';
+
+  @override
+  String get pinned => 'مثبتة';
+
+  @override
+  String get otherProducts => 'باقي المنتجات';
+
+  @override
+  String get resetOrder => 'إعادة تعيين الترتيب';
+
+  @override
+  String get noPinnedProducts => 'لا توجد منتجات مثبتة.';
+
+  @override
+  String get noUnpinnedProducts => 'لا توجد منتجات غير مثبتة.';
+
+  @override
+  String get savingOrder => 'جاري حفظ الترتيب...';
+
+  @override
+  String get productOrderSaved => 'تم حفظ ترتيب المنتجات بنجاح.';
+
+  @override
+  String get allManualOrderingForThisCategory =>
+      'سيتم حذف كل ترتيب يدوي لهذا التصنيف. متابعة؟';
+
+  @override
+  String get resetting => 'جاري إعادة التعيين...';
+
+  @override
+  String get orderReset => 'تمت إعادة التعيين بنجاح.';
+
+  @override
+  String get couldNotResetTheOrder => 'تعذر إعادة التعيين حالياً.';
+
+  @override
+  String syp2(Object value, Object value2) {
+    return '$value ل.س • $value2';
+  }
+
+  @override
+  String get approved => 'تمت الموافقة';
+
+  @override
+  String get trash => 'المحذوفات';
+
+  @override
+  String onProduct(Object value) {
+    return 'على منتج: $value';
+  }
+
+  @override
+  String get approve => 'موافقة';
+
+  @override
+  String get unapprove => 'إلغاء الموافقة';
+
+  @override
+  String get noReviews => 'لا يوجد تقييمات';
+
+  @override
+  String get noReviewsAwaitingModeration => 'لا يوجد تقييمات بانتظار المراجعة';
+
+  @override
+  String get noApprovedReviews => 'لا يوجد تقييمات تمت الموافقة عليها';
+
+  @override
+  String get theTrashIsEmpty => 'سلة المحذوفات فارغة';
+
+  @override
+  String get couldNotLoadTheNotificationSettings =>
+      'تعذّر تحميل إعدادات الإشعارات.';
+
+  @override
+  String get couldNotLoadTheFirebaseSettings => 'تعذّر تحميل إعدادات Firebase.';
+
+  @override
+  String get couldNotSaveTheFirebaseSettings => 'تعذّر حفظ إعدادات Firebase.';
+
+  @override
+  String get couldNotSendTheNotification => 'تعذّر إرسال الإشعار.';
+
+  @override
+  String get couldNotLoadTheCampaignLog => 'تعذّر تحميل سجل الحملات.';
+
+  @override
+  String get theOrderCannotBeApprovedBefore =>
+      'لا يمكن قبول الطلب قبل رفع إيصال الدفع.';
+
+  @override
+  String get youAreNotAllowedToPerform => 'غير مصرح بتنفيذ هذه العملية.';
+
+  @override
+  String get couldNotCompleteTheActionCheck =>
+      'تعذر تنفيذ العملية. تحقق من البيانات ثم أعد المحاولة.';
+
+  @override
+  String get theServiceIsCurrentlyUnavailableTry =>
+      'الخدمة غير متاحة حالياً. حاول لاحقاً.';
+
+  @override
+  String get noCouponsAdded => 'لا توجد كوبونات مضافة.';
+
+  @override
+  String used(Object value, Object value2) {
+    return 'الاستخدام: $value / $value2';
+  }
+
+  @override
+  String expires(Object value) {
+    return 'ينتهي في: $value';
+  }
+
+  @override
+  String off(Object value) {
+    return 'خصم $value%';
+  }
+
+  @override
+  String fixedDiscount(Object value) {
+    return 'خصم ثابت $value';
+  }
+
+  @override
+  String productDiscount(Object value) {
+    return 'خصم منتج $value';
+  }
+
+  @override
+  String get deleteCoupon => 'حذف الكوبون';
+
+  @override
+  String deleteTheCoupon(Object value) {
+    return 'هل أنت متأكد من حذف الكوبون \"$value\"؟';
+  }
+
+  @override
+  String get editCoupon => 'تعديل كوبون';
+
+  @override
+  String get addCoupon => 'إضافة كوبون';
+
+  @override
+  String get couponCode => 'رمز الكوبون';
+
+  @override
+  String get msgRequired => 'مطلوب';
+
+  @override
+  String get discountType => 'نوع الخصم';
+
+  @override
+  String get percentage => 'نسبة مئوية';
+
+  @override
+  String get fixedCartDiscount => 'خصم ثابت للسلة';
+
+  @override
+  String get fixedProductDiscount => 'خصم ثابت للمنتج';
+
+  @override
+  String get discountValue => 'قيمة الخصم';
+
+  @override
+  String get minimumOrderAmount => 'أقل قيمة للطلب';
+
+  @override
+  String get usageLimit => 'حد الاستخدام';
+
+  @override
+  String get leaveEmptyForUnlimited => 'اتركه فارغاً، لعدد غير محدود';
+
+  @override
+  String get expiryDate => 'تاريخ الانتهاء';
+
+  @override
+  String get none => 'لا يوجد';
+
+  @override
+  String get individualUseOnly => 'استخدام فردي فقط';
+
+  @override
+  String get excludeDiscountedProducts => 'استبعاد المنتجات المخفضة';
+
+  @override
+  String get descriptionOptional => 'وصف (اختياري)';
+
+  @override
+  String get theAdminSessionHasEndedPlease =>
+      'انتهت جلسة الإدارة. يرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get couldNotReachTheServerCheck2 =>
+      'تعذر الاتصال بالخادم حالياً. تحقق من الشبكة ثم أعد المحاولة.';
+
+  @override
+  String get couldNotLoadTheCourierReports =>
+      'تعذر تحميل تقارير المندوبين حالياً.';
+
+  @override
+  String get chooseDay => 'اختر اليوم';
+
+  @override
+  String get loadingTheCourierLocation => 'جاري تحميل موقع المندوب...';
+
+  @override
+  String get courierLocation => 'موقع المندوب';
+
+  @override
+  String get noLocationRecordedForThisCourier =>
+      'لا يوجد موقع مسجل للمندوب بعد.';
+
+  @override
+  String courierLocation2(Object value) {
+    return 'موقع المندوب: $value';
+  }
+
+  @override
+  String get locationIsOutOfDate => 'الموقع قديم';
+
+  @override
+  String lastUpdate(Object value) {
+    return 'آخر تحديث: $value';
+  }
+
+  @override
+  String minutesAgo(Object value) {
+    return 'منذ $value دقيقة';
+  }
+
+  @override
+  String coordinates(Object value, Object value2) {
+    return 'الإحداثيات: $value, $value2';
+  }
+
+  @override
+  String accuracyM(Object value) {
+    return 'الدقة: ±$value م';
+  }
+
+  @override
+  String get startNavigation => 'بدء الملاحة';
+
+  @override
+  String get openMap => 'فتح الخريطة';
+
+  @override
+  String get refreshNow => 'تحديث الآن';
+
+  @override
+  String get settleCourierAccount => 'تسديد حساب المندوب';
+
+  @override
+  String settleAllUncollectedCodAmountsFor(Object value, Object value2) {
+    return 'هل أنت متأكد من تسديد كافّة المبالغ غير المحصلة (COD) للمندوب $value؟\\nإجمالي المبلغ غير المسدد: $value2';
+  }
+
+  @override
+  String get confirmSettlement => 'تأكيد التسديد';
+
+  @override
+  String settled(Object total) {
+    return 'تم تسديد مبلغ $total بنجاح.';
+  }
+
+  @override
+  String settlementFailed(Object value) {
+    return 'حدث خطأ أثناء التسديد: $value';
+  }
+
+  @override
+  String get courierPerformanceDetails => 'تفاصيل أداء المندوبين';
+
+  @override
+  String get noCourierDataForTheCurrent =>
+      'لا توجد بيانات للمندوبين ضمن الفلاتر الحالية.';
+
+  @override
+  String get reportFilters => 'فلاتر التقرير';
+
+  @override
+  String day(Object dateText) {
+    return 'اليوم: $dateText';
+  }
+
+  @override
+  String get couldNotLoadTheCourierList => 'تعذر تحميل قائمة المندوبين';
+
+  @override
+  String get courier => 'المندوب';
+
+  @override
+  String get allCouriers => 'كل المندوبين';
+
+  @override
+  String get couriers => 'عدد المندوبين';
+
+  @override
+  String get assignments => 'إسنادات';
+
+  @override
+  String get accepted => 'قبول';
+
+  @override
+  String get rejected => 'رفض';
+
+  @override
+  String get delivered => 'تسليم';
+
+  @override
+  String get failedReturned => 'فشل/مرتجع';
+
+  @override
+  String get codCollected => 'COD محصل';
+
+  @override
+  String get averageDeliveryMinutes => 'متوسط دقيقة التسليم';
+
+  @override
+  String courier2(Object value) {
+    return 'مندوب #$value';
+  }
+
+  @override
+  String get available => 'متوفر';
+
+  @override
+  String get unavailable => 'غير متوفر';
+
+  @override
+  String active2(Object value) {
+    return 'نشط: $value';
+  }
+
+  @override
+  String assigned(Object value) {
+    return 'إسناد: $value';
+  }
+
+  @override
+  String accepted2(Object value) {
+    return 'قبول: $value';
+  }
+
+  @override
+  String delivered2(Object value) {
+    return 'تسليم: $value';
+  }
+
+  @override
+  String failedReturned2(Object value) {
+    return 'فشل/مرتجع: $value';
+  }
+
+  @override
+  String averageMin(Object value) {
+    return 'متوسط: $value دقيقة';
+  }
+
+  @override
+  String get settleAccount => 'تسديد الحساب';
+
+  @override
+  String get findCourier => 'إيجاد المندوب';
+
+  @override
+  String get noDeliveriesRecordedInTheSelected =>
+      'لا توجد عمليات تسليم مسجلة ضمن المدة المحددة.';
+
+  @override
+  String order(Object value) {
+    return 'طلب #$value';
+  }
+
+  @override
+  String startDelivered(Object value, Object value2) {
+    return 'بدء: $value\\nتسليم: $value2';
+  }
+
+  @override
+  String min(Object value) {
+    return '$value د';
+  }
+
+  @override
+  String get adminSignIn => 'تسجيل دخول الإدارة';
+
+  @override
+  String get enterYourEmailOrUsername => 'الرجاء إدخال البريد أو اسم المستخدم';
+
+  @override
+  String get enterThePassword => 'أدخل كلمة المرور';
+
+  @override
+  String get signIn => 'دخول';
+
+  @override
+  String get theBrowserCouldNotReachThe2 =>
+      'تعذر الاتصال بالخادم من المتصفح. غالبًا يوجد خطأ CORS/OPTIONS على السيرفر.';
+
+  @override
+  String get couldNotReachTheServerCheck3 =>
+      'تعذر الاتصال بالخادم. تحقق من الشبكة ثم حاول مرة أخرى.';
+
+  @override
+  String get firebaseSettings => 'إعدادات Firebase';
+
+  @override
+  String fcmSettingsWarning(Object configWarning) {
+    return 'تحذير إعدادات FCM: $configWarning';
+  }
+
+  @override
+  String activeProjectServiceAccount(Object value, Object value2) {
+    return 'Project فعّال: $value | Service Account: $value2';
+  }
+
+  @override
+  String get enableSendingThroughFcm => 'تفعيل الإرسال عبر FCM';
+
+  @override
+  String get whenOffNotificationsAreOnlySaved =>
+      'عند الإيقاف سيتم حفظ الإشعار داخل التطبيق فقط';
+
+  @override
+  String get exampleLeximegastore25c4d => 'مثال: leximegastore-25c4d';
+
+  @override
+  String get serverPathToTheFirebaseKey =>
+      'المسار البرمجي لملف مفاتيح Firebase';
+
+  @override
+  String get defaultImageUrlOptional => 'رابط صورة افتراضية (اختياري)';
+
+  @override
+  String get defaultOpenMode => 'وضع الفتح الافتراضي';
+
+  @override
+  String get homePage => 'الصفحة الرئيسية';
+
+  @override
+  String get notificationsPage => 'صفحة الإشعارات';
+
+  @override
+  String get insideTheApp => 'داخل التطبيق';
+
+  @override
+  String get externalLink => 'رابط خارجي';
+
+  @override
+  String get productPage => 'صفحة منتج';
+
+  @override
+  String get categoryPage => 'صفحة قسم';
+
+  @override
+  String get offersPage => 'صفحة العروض';
+
+  @override
+  String get notificationLifetimeSeconds => 'مدة حياة الإشعار (ثانية)';
+
+  @override
+  String get saving2 => 'جارٍ الحفظ...';
+
+  @override
+  String get saveFirebaseSettings => 'حفظ إعدادات Firebase';
+
+  @override
+  String get sendNotificationOffer => 'إرسال إشعار / عرض';
+
+  @override
+  String get targeting => 'الاستهداف';
+
+  @override
+  String get allCustomers => 'كل العملاء';
+
+  @override
+  String get allManagers => 'كل المدراء';
+
+  @override
+  String get specificUserUserId => 'مستخدم محدد (User ID)';
+
+  @override
+  String get specificDeviceDeviceId => 'جهاز محدد (Device ID)';
+
+  @override
+  String get audience => 'الجمهور';
+
+  @override
+  String get customers => 'عملاء';
+
+  @override
+  String get management => 'إدارة';
+
+  @override
+  String get enterAValidUserId => 'أدخل User ID صالح';
+
+  @override
+  String get enterTheDeviceId => 'أدخل Device ID';
+
+  @override
+  String get messageType => 'نوع الرسالة';
+
+  @override
+  String get manualAlert => 'تنبيه يدوي';
+
+  @override
+  String get title => 'العنوان';
+
+  @override
+  String get theTitleIsRequired => 'العنوان مطلوب';
+
+  @override
+  String get notificationText => 'نص الإشعار';
+
+  @override
+  String get theNotificationTextIsRequired => 'نص الإشعار مطلوب';
+
+  @override
+  String get openMethod => 'طريقة الفتح';
+
+  @override
+  String get productEnterId => 'منتج (ضع ID)';
+
+  @override
+  String get categoryChooseOrPasteItsLink => 'قسم (اختر أو الصق رابطه)';
+
+  @override
+  String get offers2 => 'العروض';
+
+  @override
+  String get identifierId => 'المعرّف (ID)';
+
+  @override
+  String get orPasteTheCategoryLinkNumber => 'أو الصق رابط القسم / رقمه';
+
+  @override
+  String get internalExternalLink => 'الرابط الداخلي/الخارجي';
+
+  @override
+  String get example123 => 'مثال: 123';
+
+  @override
+  String get exampleHttpsLeximegaStoreSC =>
+      'مثال: https://leximega.store/s/c/33';
+
+  @override
+  String get exampleDealsOrHttps => 'مثال: /deals أو https://...';
+
+  @override
+  String get imageUrlToShowInThe =>
+      'رابط الصورة التي ستظهر في الإشعار (اختياري)';
+
+  @override
+  String get sendPushThroughFirebase => 'إرسال Push عبر Firebase';
+
+  @override
+  String get pleaseWait => 'الرجاء الانتظار...';
+
+  @override
+  String get sending => 'جارٍ الإرسال...';
+
+  @override
+  String get sendNow => 'إرسال الآن';
+
+  @override
+  String get lastSendResult => 'آخر نتيجة إرسال';
+
+  @override
+  String savedToTheNotificationInbox(Object stored) {
+    return 'تم الحفظ داخل صندوق الإشعارات: $stored';
+  }
+
+  @override
+  String targetDevicesPush(Object targeted) {
+    return 'الأجهزة المستهدفة (Push): $targeted';
+  }
+
+  @override
+  String sent(Object success) {
+    return 'نجح الإرسال: $success';
+  }
+
+  @override
+  String failed2(Object failed) {
+    return 'فشل الإرسال: $failed';
+  }
+
+  @override
+  String providerStatus(Object status) {
+    return 'حالة المزوّد: $status';
+  }
+
+  @override
+  String details2(Object value) {
+    return 'تفاصيل: $value';
+  }
+
+  @override
+  String get noCampaignsYet => 'لا يوجد سجل حملات حتى الآن.';
+
+  @override
+  String get recentCampaigns => 'سجل آخر الحملات';
+
+  @override
+  String time(Object date) {
+    return 'الوقت: $date';
+  }
+
+  @override
+  String targetedSentFailed(Object targeted, Object success, Object failed) {
+    return 'المستهدف: $targeted | نجح: $success | فشل: $failed';
+  }
+
+  @override
+  String get firebaseSettingsSaved => 'تم حفظ إعدادات Firebase بنجاح';
+
+  @override
+  String get couldNotLoadTheCategoriesYou =>
+      'تعذر تحميل الأقسام. يمكنك لصق رابط القسم أو رقمه.';
+
+  @override
+  String get chooseACategory2 => 'اختر القسم';
+
+  @override
+  String get chooseACategoryFromTheList =>
+      'اختر قسماً من القائمة أو الصق رابطاً صحيحاً للقسم';
+
+  @override
+  String get forAProductEnterAValid =>
+      'عند اختيار منتج يجب إدخال رقم ID صحيح أكبر من الصفر';
+
+  @override
+  String get forAnExternalLinkEnterA =>
+      'عند اختيار رابط خارجي يجب إدخال رابط يبدأ بـ http:// أو https://';
+
+  @override
+  String get confirmBulkSend => 'تأكيد الإرسال الجماعي';
+
+  @override
+  String get thisNotificationWillBeSentTo =>
+      'سيتم إرسال هذا الإشعار لعدد كبير من المستخدمين. هل تريد المتابعة؟';
+
+  @override
+  String get yesSend => 'نعم، إرسال';
+
+  @override
+  String get notificationSentAndCampaignRecorded =>
+      'تم إرسال الإشعار وتسجيل الحملة';
+
+  @override
+  String get couldNotSaveTheNotificationSettings =>
+      'تعذر حفظ إعدادات الإشعارات حالياً.';
+
+  @override
+  String get notificationSettingsSaved => 'تم حفظ إعدادات الإشعارات بنجاح.';
+
+  @override
+  String get couldNotLoadTheNotificationSettings2 =>
+      'تعذر تحميل إعدادات الإشعارات';
+
+  @override
+  String get anUnexpectedErrorOccurredWhileLoading =>
+      'حدث خطأ غير متوقع أثناء تحميل الإعدادات.';
+
+  @override
+  String get whenANewOrderArrivesIts =>
+      'عند ورود أي طلب جديد، سيتم إرسال تفاصيل الطلب كاملة تلقائياً إلى هذه الإيميلات.';
+
+  @override
+  String get managementEmails => 'إيميلات الإدارة';
+
+  @override
+  String get accountingEmails => 'إيميلات المحاسبة';
+
+  @override
+  String get youCanEnterSeveralAddressesOne =>
+      'يمكن إدخال أكثر من بريد (كل سطر بريد، أو مفصولة بفاصلة).';
+
+  @override
+  String get saveSettings => 'حفظ الإعدادات';
+
+  @override
+  String get sendTestEmail => 'إرسال بريد تجريبي';
+
+  @override
+  String get theTestEmailWasSentTo =>
+      'تم إرسال بريد الاختبار إلى العناوين المحددة.';
+
+  @override
+  String recipients(Object serverMessage, Object value) {
+    return '$serverMessage\\nالمستلمون: $value';
+  }
+
+  @override
+  String get couldNotSendTheTestEmail => 'تعذر إرسال بريد الاختبار حالياً.';
+
+  @override
+  String get theMailProviderCheckFailedSmtp =>
+      'فشل التحقق من مزود البريد (SMTP/OAuth). أعد ربط البريد من إعدادات WP Mail SMTP ثم أعد المحاولة.';
+
+  @override
+  String couldNotLoadTheOrder(Object e) {
+    return 'تعذر تحميل الطلب: $e';
+  }
+
+  @override
+  String get orderSummary => 'ملخص الطلب';
+
+  @override
+  String get date2 => 'التاريخ';
+
+  @override
+  String get numberOfProducts => 'عدد المنتجات';
+
+  @override
+  String get customerDetails => 'بيانات العميل';
+
+  @override
+  String products3(Object value) {
+    return 'المنتجات ($value)';
+  }
+
+  @override
+  String get customerNote => 'ملاحظة العميل';
+
+  @override
+  String get paymentProofShamCash => 'إثبات الدفع (شام كاش)';
+
+  @override
+  String get noPaymentReceiptUploadedYet => 'لم يتم رفع إيصال الدفع بعد.';
+
+  @override
+  String get sendAMessageByEmail => 'إرسال رسالة عبر البريد';
+
+  @override
+  String get sendOrderDetailsOnWhatsapp => 'إرسال تفاصيل الطلب عبر واتساب';
+
+  @override
+  String get deliveryLocation => 'موقع التسليم';
+
+  @override
+  String get area => 'المنطقة';
+
+  @override
+  String get building => 'البناء';
+
+  @override
+  String get notes => 'ملاحظات';
+
+  @override
+  String get coordinates2 => 'الإحداثيات';
+
+  @override
+  String get go => 'الانتقال';
+
+  @override
+  String get assignADeliveryCourier => 'إسناد مندوب التوصيل';
+
+  @override
+  String get couldNotLoadTheCurrentAssignment =>
+      'تعذر تحميل بيانات الإسناد الحالية.';
+
+  @override
+  String get notAssigned => 'غير مسند';
+
+  @override
+  String get deliveryStatus => 'حالة التوصيل';
+
+  @override
+  String get assignedAt => 'وقت الإسناد';
+
+  @override
+  String get changeCourier => 'تغيير المندوب';
+
+  @override
+  String get assignToAnAvailableCourier => 'إسناد لمندوب متوفر';
+
+  @override
+  String get unassignOrder => 'إلغاء إسناد الطلب';
+
+  @override
+  String get unassignThisOrderFromTheCurrent =>
+      'هل تريد إلغاء إسناد هذا الطلب من المندوب الحالي؟';
+
+  @override
+  String get noCouriersAreAvailableRightNow =>
+      'لا يوجد مندوبون متوفرون حالياً.';
+
+  @override
+  String activeOrders(Object value) {
+    return 'طلبات فعالة: $value';
+  }
+
+  @override
+  String get orderUnassigned => 'تم إلغاء الإسناد بنجاح.';
+
+  @override
+  String get orderAssigned => 'تم إسناد الطلب بنجاح.';
+
+  @override
+  String couldNotUpdateTheAssignment(Object e) {
+    return 'تعذر تحديث الإسناد: $e';
+  }
+
+  @override
+  String get couldNotOpenTheMapOn => 'تعذر فتح الخريطة على هذا الجهاز.';
+
+  @override
+  String get messageTheCustomer => 'إرسال رسالة للعميل';
+
+  @override
+  String get messageText => 'نص الرسالة';
+
+  @override
+  String get alsoSaveItAsANote => 'حفظها أيضًا كملاحظة للعميل';
+
+  @override
+  String get writeTheMessageText => 'يرجى كتابة نص الرسالة.';
+
+  @override
+  String get messageSent => 'تم إرسال الرسالة بنجاح.';
+
+  @override
+  String couldNotSendTheMessage(Object e) {
+    return 'فشل إرسال الرسالة: $e';
+  }
+
+  @override
+  String get theCustomerPhoneNumberIsNot =>
+      'رقم هاتف العميل غير صالح لإرسال واتساب.';
+
+  @override
+  String get couldNotOpenWhatsappOnThis => 'تعذر فتح واتساب على هذا الجهاز.';
+
+  @override
+  String productCode(Object value) {
+    return 'رمز المنتج: $value';
+  }
+
+  @override
+  String quantity2(Object value, Object unitPriceLabel) {
+    return 'الكمية: $value × $unitPriceLabel';
+  }
+
+  @override
+  String get confirmPayment => 'تأكيد الدفع';
+
+  @override
+  String get paymentConfirmedFromTheControlPanel =>
+      'تم تأكيد الدفع من لوحة التحكم';
+
+  @override
+  String get rejectOrder => 'رفض الطلب';
+
+  @override
+  String get orderRejectedFromTheControlPanel => 'تم رفض الطلب من لوحة التحكم';
+
+  @override
+  String get deliverOrderCompleted => 'تسليم الطلب (مكتمل)';
+
+  @override
+  String get orderDelivered => 'تم توصيل الطلب بنجاح';
+
+  @override
+  String get controlPanel => 'لوحة التحكم';
+
+  @override
+  String get adminPage => 'صفحة الإدارة';
+
+  @override
+  String welcome2(Object value) {
+    return 'مرحبًا$value';
+  }
+
+  @override
+  String get aLiveViewOfStoreAnd => 'هذه نظرة فورية على أداء المتجر والطلبات.';
+
+  @override
+  String get todaySSales => 'مبيعات اليوم';
+
+  @override
+  String get todaySOrders => 'طلبات اليوم';
+
+  @override
+  String get allOrders => 'كل الطلبات';
+
+  @override
+  String get storePerformanceIntelligence => 'أداء المتجر (الذكاء)';
+
+  @override
+  String get totalSessions => 'إجمالي الجلسات';
+
+  @override
+  String get statusIndicators => 'مؤشرات الحالة';
+
+  @override
+  String get quickActions => 'إجراءات سريعة';
+
+  @override
+  String get manageOrders => 'إدارة الطلبات';
+
+  @override
+  String get reviewStatusesAndConfirmPayments =>
+      'مراجعة الحالات وتأكيد المدفوعات.';
+
+  @override
+  String get courierReports => 'تقارير المندوبين';
+
+  @override
+  String get trackAssignedOrdersDailyDeliveriesAnd =>
+      'متابعة عدد الطلبات المسندة، التسليمات اليومية، ومتوسط زمن التسليم.';
+
+  @override
+  String get flashOffers2 => 'عروض الفلاش';
+
+  @override
+  String get scheduleTemporaryDiscountsAndCountdowns =>
+      'جدولة الخصومات المؤقتة والعد التنازلي.';
+
+  @override
+  String get sectionOrder => 'ترتيب الأقسام';
+
+  @override
+  String get controlWhichHomePageSectionsShow =>
+      'التحكم في ظهور وترتيب أقسام الصفحة الرئيسية.';
+
+  @override
+  String get advertisingBanners => 'بانرات إعلانية';
+
+  @override
+  String get manageTheImageBannersOnThe =>
+      'إدارة بانرات الصور الإعلانية في الصفحة الرئيسية.';
+
+  @override
+  String get productCategories => 'تصنيفات المنتجات';
+
+  @override
+  String get manageCategoriesAndOrderTheProducts =>
+      'إدارة التصنيفات وترتيب المنتجات داخلها.';
+
+  @override
+  String get reviewModeration => 'مراجعة التقييمات';
+
+  @override
+  String get approveOrDeleteCustomerReviews =>
+      'الموافقة على تقييمات العملاء أو حذفها.';
+
+  @override
+  String get sendAManualNotification => 'إرسال إشعار يدوي';
+
+  @override
+  String get sendTargetedOrGeneralAlertsTo =>
+      'إرسال تنبيهات مخصصة أو عامة للمستخدمين.';
+
+  @override
+  String get citiesAndShipping => 'إدارة المدن والشحن';
+
+  @override
+  String get editShippingPricesAndEnableAreas =>
+      'تعديل أسعار الشحن وتفعيل المناطق.';
+
+  @override
+  String get setTheAddressesThatReceiveNew =>
+      'ضبط بريد استقبال الطلبات الجديدة تلقائياً.';
+
+  @override
+  String get apiConnectionCheck => 'فحص اتصال API';
+
+  @override
+  String get quickDiagnosisOfTheProductsAnd =>
+      'تشخيص سريع لاتصال المنتجات والتصنيفات.';
+
+  @override
+  String get refreshDataNow => 'تحديث البيانات الآن';
+
+  @override
+  String get leaveTheControlPanel => 'الخروج من لوحة التحكم';
+
+  @override
+  String get todaySSummary => 'ملخص اليوم';
+
+  @override
+  String ordersToday(Object todayOrdersCount) {
+    return 'عدد طلبات اليوم: $todayOrdersCount';
+  }
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get noOrders => 'لا توجد طلبات';
+
+  @override
+  String get cancelledFailed => 'ملغي/فشل';
+
+  @override
+  String get noOrdersAwaitingVerification => 'لا توجد طلبات بانتظار التحقق';
+
+  @override
+  String ordersAwaitingVerification(Object value) {
+    return '$value طلب بانتظار التحقق';
+  }
+
+  @override
+  String get confirming => 'جاري التأكيد...';
+
+  @override
+  String get pleaseWait2 => 'يرجى الانتظار';
+
+  @override
+  String get error2 => 'خطأ';
+
+  @override
+  String get rejecting => 'جاري الرفض...';
+
+  @override
+  String get rejected2 => 'تم الرفض';
+
+  @override
+  String get customer => 'العميل';
+
+  @override
+  String get amount2 => 'المبلغ';
+
+  @override
+  String get paymentReceipt => 'إيصال الدفع:';
+
+  @override
+  String note(Object value) {
+    return 'ملاحظة: $value';
+  }
+
+  @override
+  String confirmPaymentForOrder(Object value) {
+    return 'هل أنت متأكد من تأكيد دفع الطلب #$value؟';
+  }
+
+  @override
+  String get noteOptional => 'ملاحظة (اختياري)';
+
+  @override
+  String get rejectPayment => 'رفض الدفع';
+
+  @override
+  String get writeTheRejectionReason => 'يرجى كتابة سبب الرفض:';
+
+  @override
+  String get rejectionReason => 'سبب الرفض *';
+
+  @override
+  String get exampleTheReceiptIsUnreadable => 'مثال: الإيصال غير واضح';
+
+  @override
+  String get writeTheRejectionReasonAtLeast =>
+      'يرجى كتابة سبب الرفض (5 أحرف على الأقل)';
+
+  @override
+  String receiptForOrder(Object orderId) {
+    return 'إيصال الطلب #$orderId';
+  }
+
+  @override
+  String get noShippingAreasAdded => 'لا توجد مناطق شحن مضافة.';
+
+  @override
+  String get deleteArea => 'حذف المنطقة';
+
+  @override
+  String delete(Object value) {
+    return 'هل أنت متأكد من حذف \"$value\"؟';
+  }
+
+  @override
+  String get editArea => 'تعديل منطقة';
+
+  @override
+  String get addArea => 'إضافة منطقة';
+
+  @override
+  String get areaName => 'اسم المنطقة';
+
+  @override
+  String get deliveryPrice => 'سعر التوصيل';
+
+  @override
+  String get sortOrder => 'الترتيب (Sort Order)';
+
+  @override
+  String get dashboard => 'لوحة المعلومات';
+
+  @override
+  String get storeIntelligence => 'ذكاء المتجر';
+
+  @override
+  String get orders => 'الطلبات';
+
+  @override
+  String get store => 'المتجر';
+
+  @override
+  String get homeSections => 'أقسام الرئيسية';
+
+  @override
+  String get quickOffers => 'العروض السريعة';
+
+  @override
+  String get reviews => 'المراجعات';
+
+  @override
+  String get categoryOrder => 'ترتيب التصنيفات';
+
+  @override
+  String get management2 => 'الإدارة';
+
+  @override
+  String get coupons => 'الكوبونات';
+
+  @override
+  String get supportInbox => 'صندوق الدعم';
+
+  @override
+  String get sendNotifications => 'إرسال إشعارات';
+
+  @override
+  String get notificationSettings => 'إعدادات الإشعارات';
+
+  @override
+  String get backToTheStore => 'العودة للمتجر';
+
+  @override
+  String get couldNotLoadTheSupportInbox2 => 'تعذر تحميل صندوق الدعم.';
+
+  @override
+  String get noMatchingTickets => 'لا توجد تذاكر مطابقة حالياً.';
+
+  @override
+  String get searchByTicketNumberPhoneOr =>
+      'بحث برقم التذكرة أو الهاتف أو الموضوع';
+
+  @override
+  String get awaitingCustomer => 'بانتظار العميل';
+
+  @override
+  String get resolved => 'تم الحل';
+
+  @override
+  String get technical => 'تقني';
+
+  @override
+  String get assignment => 'التعيين';
+
+  @override
+  String get assignedToMe => 'مُعيّنة لي';
+
+  @override
+  String get unassigned => 'غير مُعيّنة';
+
+  @override
+  String get applyFilters => 'تطبيق الفلاتر';
+
+  @override
+  String get openTickets => 'تذاكر مفتوحة';
+
+  @override
+  String get slaBreaches => 'تجاوز SLA';
+
+  @override
+  String get averageFirstResponseMin => 'متوسط أول رد (د)';
+
+  @override
+  String get averageRating => 'متوسط التقييم';
+
+  @override
+  String unread(Object value) {
+    return 'غير مقروء: $value';
+  }
+
+  @override
+  String get slaAlert => 'تنبيه SLA';
+
+  @override
+  String get noteSaved => 'تم حفظ الملاحظة.';
+
+  @override
+  String get replySent => 'تم إرسال الرد.';
+
+  @override
+  String get changesSaved => 'تم حفظ التعديلات.';
+
+  @override
+  String get couldNotSaveTheChanges => 'تعذر حفظ التعديلات.';
+
+  @override
+  String get internalNoteSaved => 'تم حفظ الملاحظة الداخلية.';
+
+  @override
+  String get closeThisTicket => 'هل أنت متأكد من إغلاق هذه التذكرة؟';
+
+  @override
+  String get ticketClosed => 'تم إغلاق التذكرة.';
+
+  @override
+  String get couldNotCloseTheTicket => 'تعذر إغلاق التذكرة.';
+
+  @override
+  String get conversation => 'المحادثة';
+
+  @override
+  String get assignStaffMemberUserId => 'تعيين موظف (User ID)';
+
+  @override
+  String get tagsCommaSeparated => 'وسوم (مفصولة بفاصلة)';
+
+  @override
+  String get replyToTheCustomer => 'الرد على العميل';
+
+  @override
+  String get chooseASavedReply => 'اختيار رد جاهز';
+
+  @override
+  String get writeYourReplyHere => 'اكتب ردك هنا...';
+
+  @override
+  String get sendReply => 'إرسال رد';
+
+  @override
+  String get sendAsNote => 'إرسال كـ ملاحظة';
+
+  @override
+  String get internalNotes => 'الملاحظات الداخلية';
+
+  @override
+  String get addAnInternalNoteTheCustomer =>
+      'أضف ملاحظة داخلية غير مرئية للعميل';
+
+  @override
+  String get saveNote => 'حفظ الملاحظة';
+
+  @override
+  String get internalNote => 'ملاحظة داخلية';
+
+  @override
+  String get system => 'النظام';
+
+  @override
+  String get image => 'صورة';
+
+  @override
+  String get orderAssignmentDecision => 'قرار استلام الطلب';
+
+  @override
+  String order2(Object orderId) {
+    return 'طلب #$orderId';
+  }
+
+  @override
+  String get amountToCollect => 'المبلغ للتحصيل';
+
+  @override
+  String get expiresIn => 'ينتهي خلال';
+
+  @override
+  String get timeExpired => 'انتهت المهلة';
+
+  @override
+  String get internalLink => 'رابط داخلي';
+
+  @override
+  String get acceptOrder => 'قبول الطلب';
+
+  @override
+  String pickupTime(Object value) {
+    return 'وقت الاستلام: $value';
+  }
+
+  @override
+  String get theTimeToRespondToThis => 'انتهت مهلة الرد على هذا الإسناد.';
+
+  @override
+  String get orderAccepted => 'تم قبول الطلب بنجاح.';
+
+  @override
+  String get orderRejected => 'تم رفض الطلب بنجاح.';
+
+  @override
+  String couldNotAutomaticallyYouCanRetry(Object action) {
+    return 'تعذر تنفيذ $action تلقائيًا. يمكنك إعادة المحاولة يدويًا.';
+  }
+
+  @override
+  String couldNotCompleteTheRequest2(Object error) {
+    return 'تعذر تنفيذ الطلب: $error';
+  }
+
+  @override
+  String get courierDashboard => 'لوحة مندوب التوصيل';
+
+  @override
+  String assignedOrders(Object value) {
+    return 'الطلبات المسندة ($value)';
+  }
+
+  @override
+  String get checkingLocation => 'جاري التحقق من الموقع...';
+
+  @override
+  String get locationServiceIsOff => 'خدمة الموقع غير مفعلة';
+
+  @override
+  String get locationPermissionRequired => 'صلاحية الموقع مطلوبة';
+
+  @override
+  String get locationPermissionPermanentlyDenied =>
+      'تم رفض صلاحية الموقع دائماً';
+
+  @override
+  String get couldNotCheckTheLocation => 'تعذر التحقق من الموقع';
+
+  @override
+  String get locationIsReady => 'الموقع جاهز';
+
+  @override
+  String get pleaseWaitWhileWeCheckThe =>
+      'يرجى الانتظار حتى ننهي التحقق من صلاحية الموقع.';
+
+  @override
+  String get turnOnLocationServicesToSee =>
+      'يجب تشغيل خدمات الموقع حتى يتم عرض طلبات التوصيل.';
+
+  @override
+  String get courierOrdersCannotBeShownWithout =>
+      'لا يمكن إظهار طلبات المندوب بدون إذن الموقع.';
+
+  @override
+  String get thePermissionWasPermanentlyDeniedOpen =>
+      'تم رفض الإذن نهائياً. افتح إعدادات التطبيق ومنح إذن الموقع.';
+
+  @override
+  String get courierWorkCannotContinueUntilLocation =>
+      'لا يمكن متابعة عمل المندوب قبل تفعيل وإتاحة الموقع.';
+
+  @override
+  String get enableLocation => 'تفعيل الموقع';
+
+  @override
+  String get availability => 'حالة التوفر';
+
+  @override
+  String totalCollected(Object value) {
+    return 'إجمالي المبلغ المحصل: $value';
+  }
+
+  @override
+  String get youAreNowAvailableToReceive => 'أنت متوفر الآن لاستقبال الطلبات.';
+
+  @override
+  String get youAreNowUnavailableAndWill =>
+      'أنت غير متوفر الآن ولن يتم إسناد طلبات جديدة.';
+
+  @override
+  String get switchToUnavailable => 'تحويل إلى غير متوفر';
+
+  @override
+  String get switchToAvailable => 'تحويل إلى متوفر';
+
+  @override
+  String get noOrdersAreAssignedToYou => 'لا توجد طلبات مسندة لك حالياً.';
+
+  @override
+  String customer2(Object value) {
+    return 'العميل: $value';
+  }
+
+  @override
+  String get call => 'اتصال هاتفي';
+
+  @override
+  String get messageOnWhatsapp => 'مراسلة واتساب';
+
+  @override
+  String address(Object value) {
+    return 'العنوان: $value';
+  }
+
+  @override
+  String amountToCollect2(Object value, Object value2) {
+    return 'المطلوب تحصيله: $value $value2';
+  }
+
+  @override
+  String get collectionConfirmedLocked => 'تم تأكيد التحصيل (مقفل).';
+
+  @override
+  String get collectionNotConfirmedYet => 'لم يتم تأكيد التحصيل بعد.';
+
+  @override
+  String get amountCollectedThroughShamCash => 'المبلغ مُحصَّل عبر شام كاش';
+
+  @override
+  String get startDelivery => 'بدء التوصيل';
+
+  @override
+  String get unassign => 'إلغاء الإسناد';
+
+  @override
+  String get confirmPaymentCollection => 'تأكيد تحصيل الدفع';
+
+  @override
+  String get openNavigation => 'فتح الملاحة';
+
+  @override
+  String get thisOrderIsNotCashOn => 'هذا الطلب ليس دفع عند الاستلام.';
+
+  @override
+  String msgRequired2(Object value, Object value2) {
+    return 'المطلوب: $value $value2';
+  }
+
+  @override
+  String get collectedAmount => 'المبلغ المحصّل';
+
+  @override
+  String get enterTheCollectedAmount => 'يرجى إدخال مبلغ التحصيل.';
+
+  @override
+  String get invalidAmountFormat => 'صيغة المبلغ غير صالحة.';
+
+  @override
+  String theEnteredAmountDoesNotMatch(
+    Object expectedText,
+    Object currency,
+    Object submittedText,
+  ) {
+    return 'المبلغ المدخل لا يطابق المطلوب. المطلوب $expectedText $currency، المدخل $submittedText $currency.';
+  }
+
+  @override
+  String get youAreNowAvailable => 'تم تفعيل حالة متوفر.';
+
+  @override
+  String get youAreNowUnavailable => 'تم تفعيل حالة غير متوفر.';
+
+  @override
+  String couldNotUpdateAvailability(Object e) {
+    return 'تعذر تحديث حالة التوفر: $e';
+  }
+
+  @override
+  String couldNotUpdateTheOrderStatus(Object e) {
+    return 'تعذر تحديث حالة الطلب: $e';
+  }
+
+  @override
+  String get unassignThisOrderFromYourselfManagement =>
+      'هل أنت متأكد من رغبتك في إلغاء إسناد هذا الطلب إليك؟ سيتم إشعار الإدارة بذلك.';
+
+  @override
+  String get goBack => 'تراجع';
+
+  @override
+  String get yesUnassign => 'نعم، إلغاء الإسناد';
+
+  @override
+  String couldNotUnassign(Object e) {
+    return 'تعذر إلغاء الإسناد: $e';
+  }
+
+  @override
+  String get couldNotOpenNavigationOnThis => 'تعذر فتح الملاحة على هذا الجهاز.';
+
+  @override
+  String get couldNotConfirmTheCollectionPlease =>
+      'تعذر تأكيد التحصيل. حاول مرة أخرى.';
+
+  @override
+  String amountMismatchRequiredEntered(
+    Object expected,
+    Object currency,
+    Object received,
+  ) {
+    return 'المبلغ غير مطابق. المطلوب $expected $currency، المدخل $received $currency.';
+  }
+
+  @override
+  String get theAmountDoesNotMatchThe =>
+      'المبلغ لا يطابق القيمة المطلوبة. يرجى المراجعة.';
+
+  @override
+  String theAmountDoesNotMatchThe2(Object expected, Object currency) {
+    return 'المبلغ لا يطابق القيمة المطلوبة. المطلوب $expected $currency.';
+  }
+
+  @override
+  String get theAmountDoesNotMatchThe3 => 'المبلغ لا يطابق القيمة المطلوبة.';
+
+  @override
+  String get theDeliveryInterfaceIsNotEnabled =>
+      'واجهة التوصيل غير مفعلة على الخادم حالياً.';
+
+  @override
+  String get yourAccountIsNotAllowedTo =>
+      'حسابك لا يملك صلاحية الوصول إلى لوحة المندوب.';
+
+  @override
+  String get couldNotLoadTheCourierDashboard =>
+      'تعذر تحميل لوحة المندوب حالياً.';
+
+  @override
+  String courierNumber(Object id) {
+    return 'مندوب #$id';
+  }
+
+  @override
+  String get announcementWord => 'إعلان';
+
+  @override
+  String greetingNameSuffix(Object name) {
+    return '، $name';
+  }
+
+  @override
+  String phoneWithValue(Object phone) {
+    return 'الهاتف: $phone';
+  }
 }

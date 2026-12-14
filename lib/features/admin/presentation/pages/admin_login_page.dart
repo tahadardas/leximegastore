@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -91,7 +92,7 @@ class _AdminLoginPageState extends ConsumerState<AdminLoginPage> {
                           ),
                           const SizedBox(height: LexiSpacing.md),
                           Text(
-                            'تسجيل دخول الإدارة',
+                            context.l10n.adminSignIn,
                             style: LexiTypography.h2,
                             textAlign: TextAlign.center,
                           ),
@@ -119,11 +120,11 @@ class _AdminLoginPageState extends ConsumerState<AdminLoginPage> {
                           ],
                           LexiInput(
                             controller: _emailController,
-                            label: 'البريد أو اسم المستخدم أو رقم الهاتف',
+                            label: context.l10n.authIdentifierLabel,
                             prefixIcon: const Icon(Icons.email_outlined),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'الرجاء إدخال البريد أو اسم المستخدم';
+                                return context.l10n.enterYourEmailOrUsername;
                               }
                               return null;
                             },
@@ -131,20 +132,20 @@ class _AdminLoginPageState extends ConsumerState<AdminLoginPage> {
                           const SizedBox(height: LexiSpacing.md),
                           LexiInput(
                             controller: _passwordController,
-                            label: 'كلمة المرور',
-                            hint: 'أدخل كلمة المرور',
+                            label: context.l10n.authPassword,
+                            hint: context.l10n.enterThePassword,
                             obscureText: true,
                             prefixIcon: const Icon(Icons.lock_outline),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'كلمة المرور مطلوبة';
+                                return context.l10n.authPasswordRequired;
                               }
                               return null;
                             },
                           ),
                           const SizedBox(height: LexiSpacing.xl),
                           LexiButton(
-                            label: 'دخول',
+                            label: context.l10n.signIn,
                             isLoading: state.isLoading,
                             isFullWidth: true,
                             onPressed: () {
@@ -173,7 +174,7 @@ class _AdminLoginPageState extends ConsumerState<AdminLoginPage> {
 
   String _readableError(Object? error) {
     if (error == null) {
-      return 'فشل تسجيل الدخول، حاول مرة أخرى.';
+      return context.l10n.authSignInFailed;
     }
 
     if (error is AppException) {
@@ -186,13 +187,13 @@ class _AdminLoginPageState extends ConsumerState<AdminLoginPage> {
         raw.contains('connection error') ||
         raw.contains('connection errored')) {
       if (kIsWeb) {
-        return 'تعذر الاتصال بالخادم من المتصفح. غالبًا يوجد خطأ CORS/OPTIONS على السيرفر.';
+        return context.l10n.theBrowserCouldNotReachThe2;
       }
-      return 'تعذر الاتصال بالخادم. تحقق من الشبكة ثم حاول مرة أخرى.';
+      return context.l10n.couldNotReachTheServerCheck3;
     }
 
     if (raw.contains('SocketException')) {
-      return 'لا يوجد اتصال بالإنترنت.';
+      return context.l10n.errorNoInternet;
     }
 
     return raw

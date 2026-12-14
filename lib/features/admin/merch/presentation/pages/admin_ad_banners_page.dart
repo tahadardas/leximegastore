@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -71,7 +72,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
             heroTag: 'banners_add',
             onPressed: _isSaving ? null : _addBanner,
             icon: const Icon(Icons.add_photo_alternate_outlined),
-            label: const Text('إضافة بانر'),
+            label: Text(context.l10n.addBanner),
           ),
         ],
       ),
@@ -87,7 +88,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                 ref.read(adminAdBannersControllerProvider.notifier).refresh();
               },
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('إعادة المحاولة'),
+              label: Text(context.l10n.retry),
             ),
           );
         },
@@ -135,7 +136,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                         child: FilledButton.icon(
                           onPressed: _isSaving ? null : _addBanner,
                           icon: const Icon(Icons.add_rounded),
-                          label: const Text('إضافة أول بانر'),
+                          label: Text(context.l10n.addTheFirstBanner),
                         ),
                       )
                     : ListView.builder(
@@ -178,29 +179,25 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
     late final IconData heroStatusIcon;
 
     if (!hasHeroSection) {
-      heroStatusText =
-          'لا يوجد قسم hero_banner، لذلك لن تظهر المنتجات المتحركة في الرئيسية.';
+      heroStatusText = context.l10n.thereIsNoHeroBannerSection;
       heroStatusBg = const Color(0xFFFFF4D6);
       heroStatusBorder = const Color(0xFFFFD98A);
       heroStatusTextColor = const Color(0xFF8A5A00);
       heroStatusIcon = Icons.warning_amber_rounded;
     } else if (!heroIsActive) {
-      heroStatusText =
-          'قسم hero_banner متوقف حاليًا. فعّله من الأقسام لعرض المنتجات المتحركة.';
+      heroStatusText = context.l10n.theHeroBannerSectionIsOff;
       heroStatusBg = const Color(0xFFFFF4D6);
       heroStatusBorder = const Color(0xFFFFD98A);
       heroStatusTextColor = const Color(0xFF8A5A00);
       heroStatusIcon = Icons.pause_circle_outline_rounded;
     } else if (heroItemsCount <= 0) {
-      heroStatusText =
-          'قسم hero_banner نشط لكن بدون منتجات. أضف منتجات من زر "المنتجات المتحركة".';
+      heroStatusText = context.l10n.theHeroBannerSectionIsOn;
       heroStatusBg = const Color(0xFFFFF4D6);
       heroStatusBorder = const Color(0xFFFFD98A);
       heroStatusTextColor = const Color(0xFF8A5A00);
       heroStatusIcon = Icons.playlist_add_circle_outlined;
     } else {
-      heroStatusText =
-          'مصدر المنتجات المتحركة في الرئيسية هو hero_banner فقط ($heroItemsCount منتج).';
+      heroStatusText = context.l10n.movingProductsOnTheHomePage(heroItemsCount);
       heroStatusBg = const Color(0xFFEFFAF2);
       heroStatusBorder = const Color(0xFFB8E7C5);
       heroStatusTextColor = const Color(0xFF1E6B35);
@@ -226,7 +223,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: const Color(0xFFFFD98A)),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.visibility_outlined,
@@ -236,7 +233,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'لا توجد بانرات نشطة الآن، لذلك المعاينة تعرض جميع البانرات (بما فيها المتوقفة).',
+                      context.l10n.noBannersAreActiveSoThe,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -277,8 +274,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Text(
-                'معاينة حيّة',
+              Text(
+                context.l10n.livePreview,
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
               const Spacer(),
@@ -295,7 +292,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                 color: const Color(0xFFF3F5FA),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text('لا يوجد عناصر للمعاينة'),
+              child: Text(context.l10n.nothingToPreview),
             )
           else
             BannerCarouselWidget(
@@ -422,7 +419,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                 children: [
                   Text(
                     item.titleAr.trim().isEmpty
-                        ? 'بانر ${index + 1}'
+                        ? context.l10n.banner(index + 1)
                         : item.titleAr.trim(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -432,7 +429,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                   Text(
                     item.subtitleAr.trim().isEmpty
                         ? (item.linkUrl.trim().isEmpty
-                              ? 'بدون رابط'
+                              ? context.l10n.noLink
                               : item.linkUrl.trim())
                         : item.subtitleAr.trim(),
                     maxLines: 1,
@@ -459,7 +456,9 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          item.isActive ? 'نشط' : 'متوقف',
+                          item.isActive
+                              ? context.l10n.active
+                              : context.l10n.inactive,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -621,8 +620,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
   Future<void> _removeBanner(int index) async {
     await LexiAlert.confirm(
       context,
-      title: 'حذف البانر',
-      text: 'هل تريد حذف هذا البانر؟',
+      title: context.l10n.deleteBanner,
+      text: context.l10n.deleteThisBanner,
       onConfirm: () async {
         if (!mounted) return;
         setState(() {
@@ -690,10 +689,10 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Align(
+                      Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
-                          'محرر البانر',
+                          context.l10n.bannerEditor,
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 18,
@@ -705,8 +704,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                         controller: imageController,
                         onChanged: (_) =>
                             setModalState(() => validationError = null),
-                        decoration: const InputDecoration(
-                          labelText: 'رابط الصورة *',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.imageUrl,
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -714,8 +713,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                       TextField(
                         controller: linkController,
                         onChanged: (_) => setModalState(() {}),
-                        decoration: const InputDecoration(
-                          labelText: 'الرابط عند الضغط (اختياري)',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.linkOnTapOptional,
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -723,8 +722,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                       TextField(
                         controller: titleController,
                         onChanged: (_) => setModalState(() {}),
-                        decoration: const InputDecoration(
-                          labelText: 'العنوان (اختياري)',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.titleOptional,
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -732,8 +731,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                       TextField(
                         controller: subtitleController,
                         onChanged: (_) => setModalState(() {}),
-                        decoration: const InputDecoration(
-                          labelText: 'وصف قصير (اختياري)',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.shortDescriptionOptional,
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -744,8 +743,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                             child: TextField(
                               controller: badgeController,
                               onChanged: (_) => setModalState(() {}),
-                              decoration: const InputDecoration(
-                                labelText: 'شارة (Badge)',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.badge,
                                 border: OutlineInputBorder(),
                               ),
                             ),
@@ -755,8 +754,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                             child: TextField(
                               controller: ctaController,
                               onChanged: (_) => setModalState(() {}),
-                              decoration: const InputDecoration(
-                                labelText: 'نص CTA',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.ctaText,
                                 border: OutlineInputBorder(),
                               ),
                             ),
@@ -796,8 +795,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                             child: TextField(
                               controller: textColorController,
                               onChanged: (_) => setModalState(() {}),
-                              decoration: const InputDecoration(
-                                labelText: 'لون النص',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.textColor,
                                 border: OutlineInputBorder(),
                               ),
                             ),
@@ -807,8 +806,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                             child: TextField(
                               controller: badgeColorController,
                               onChanged: (_) => setModalState(() {}),
-                              decoration: const InputDecoration(
-                                labelText: 'لون الشارة',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.badgeColor,
                                 border: OutlineInputBorder(),
                               ),
                             ),
@@ -878,7 +877,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                         value: isActive,
                         onChanged: (v) => setModalState(() => isActive = v),
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('نشط'),
+                        title: Text(context.l10n.active),
                       ),
                       if (validationError != null)
                         Align(
@@ -893,7 +892,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                           Expanded(
                             child: OutlinedButton(
                               onPressed: () => Navigator.pop(sheetContext),
-                              child: const Text('إلغاء'),
+                              child: Text(context.l10n.commonCancel),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -903,8 +902,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                                 final imageUrl = imageController.text.trim();
                                 if (imageUrl.isEmpty) {
                                   setModalState(
-                                    () =>
-                                        validationError = 'رابط الصورة مطلوب.',
+                                    () => validationError =
+                                        context.l10n.theImageUrlIsRequired,
                                   );
                                   return;
                                 }
@@ -947,7 +946,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                                   ),
                                 );
                               },
-                              child: const Text('حفظ'),
+                              child: Text(context.l10n.save),
                             ),
                           ),
                         ],
@@ -984,7 +983,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
     );
 
     setState(() => _isSaving = true);
-    await LexiAlert.loading(context, text: 'جاري حفظ البنرات...');
+    await LexiAlert.loading(context, text: context.l10n.savingBanners);
 
     var saved = false;
     String? errorText;
@@ -1010,19 +1009,19 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
         _items = normalized;
         _didHydrateFromServer = false;
       });
-      await LexiAlert.success(context, text: 'تم حفظ البنرات بنجاح.');
+      await LexiAlert.success(context, text: context.l10n.bannersSaved);
       return;
     }
 
     await LexiAlert.error(
       context,
-      text: errorText ?? 'تعذر حفظ البنرات حاليًا.',
+      text: errorText ?? context.l10n.couldNotSaveTheBannersRight,
     );
   }
 
   String _friendlyError(Object error) {
     if (error is AppException) return error.message;
-    return 'تعذر حفظ البنرات حاليًا.';
+    return context.l10n.couldNotSaveTheBannersRight;
   }
 
   String _normalizeHex(String raw, {String fallback = 'FFFFFFFF'}) {

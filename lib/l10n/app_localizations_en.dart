@@ -2954,4 +2954,2238 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get colorWord => 'Color';
+
+  @override
+  String get receiptVerified => 'Receipt verified';
+
+  @override
+  String get serverJwtSetupErrorCheckJwt =>
+      'Server JWT setup error. Check JWT_AUTH_SECRET_KEY and that the Authorization header is passed through.';
+
+  @override
+  String get thisAccountIsNotAllowedTo =>
+      'This account is not allowed to access the control panel.';
+
+  @override
+  String flashOffer(Object productName) {
+    return 'Flash offer: $productName';
+  }
+
+  @override
+  String get workingOnIt => 'Working on it';
+
+  @override
+  String get creatingAFlashOfferDraft => 'Creating a flash offer draft...';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get theOfferDraftWasCreatedAnd =>
+      'The offer draft was created and awaits approval.';
+
+  @override
+  String get couldNotComplete => 'Could not complete';
+
+  @override
+  String get couldNotCreateTheOfferDraft =>
+      'Could not create the offer draft right now.';
+
+  @override
+  String get pinningTheProductToTheHome =>
+      'Pinning the product to the home page...';
+
+  @override
+  String get theProductWasPinnedToThe =>
+      'The product was pinned to the home page.';
+
+  @override
+  String get couldNotPinTheProductRight =>
+      'Could not pin the product right now.';
+
+  @override
+  String get chooseTheSectionToPinTo => 'Choose the section to pin to';
+
+  @override
+  String get flashOffers => 'Flash offers';
+
+  @override
+  String get trendingProducts => 'Trending products';
+
+  @override
+  String get bestSellers2 => 'Best sellers';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
+  String get opportunities => 'Opportunities';
+
+  @override
+  String get wishlist => 'Wishlist';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get suggestedBundles => 'Suggested bundles';
+
+  @override
+  String get stockAlerts => 'Stock alerts';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get last7Days => 'Last 7 days';
+
+  @override
+  String get last30Days => 'Last 30 days';
+
+  @override
+  String get couldNotLoadThePerformanceIndicators =>
+      'Could not load the performance indicators.';
+
+  @override
+  String get sessions => 'Sessions';
+
+  @override
+  String get productViews => 'Product views';
+
+  @override
+  String get addToCart2 => 'Add to cart';
+
+  @override
+  String get checkoutStarted => 'Checkout started';
+
+  @override
+  String get purchases => 'Purchases';
+
+  @override
+  String get revenue => 'Revenue';
+
+  @override
+  String get last24Hours => 'Last 24 hours';
+
+  @override
+  String get couldNotLoadTrendingProducts =>
+      'Could not load trending products.';
+
+  @override
+  String get noTrendingDataInTheSelected =>
+      'No trending data in the selected period.';
+
+  @override
+  String viewsCartPurchases(Object value, Object value2, Object value3) {
+    return 'Views: $value  •  Cart: $value2  •  Purchases: $value3';
+  }
+
+  @override
+  String score(Object value, Object value2) {
+    return 'Score $value • $value2';
+  }
+
+  @override
+  String get couldNotLoadTheOpportunities =>
+      'Could not load the opportunities.';
+
+  @override
+  String get noCriticalOpportunitiesRightNow =>
+      'No critical opportunities right now.';
+
+  @override
+  String viewsCartPurchases2(Object value, Object value2, Object value3) {
+    return 'Views $value • Cart $value2 • Purchases $value3';
+  }
+
+  @override
+  String conversion(Object conversionPercent, Object value) {
+    return 'Conversion $conversionPercent% • $value';
+  }
+
+  @override
+  String get createFlashOffer => 'Create flash offer';
+
+  @override
+  String get pinToHomePage => 'Pin to home page';
+
+  @override
+  String get couldNotLoadWishlistData => 'Could not load wishlist data.';
+
+  @override
+  String get noWishlistDataYet => 'No wishlist data yet.';
+
+  @override
+  String addedToWishlists(Object value) {
+    return 'Added to wishlists: $value';
+  }
+
+  @override
+  String get couldNotLoadSearchAnalytics => 'Could not load search analytics.';
+
+  @override
+  String get topSearches => 'Top searches';
+
+  @override
+  String get noSearchDataYet => 'No search data yet.';
+
+  @override
+  String times(Object value) {
+    return '$value times';
+  }
+
+  @override
+  String get searchesWithNoResults => 'Searches with no results';
+
+  @override
+  String get noSearchesWithoutResults => 'No searches without results.';
+
+  @override
+  String withoutResultsSearches(Object value, Object value2) {
+    return '$value without results • $value2 searches';
+  }
+
+  @override
+  String get chooseAProductToAnalyzeBundles =>
+      'Choose a product to analyze bundles';
+
+  @override
+  String get couldNotLoadTheSuggestedProducts =>
+      'Could not load the suggested products.';
+
+  @override
+  String get noProductsAvailableForBundleAnalysis =>
+      'No products available for bundle analysis.';
+
+  @override
+  String get couldNotLoadTheSuggestedBundles =>
+      'Could not load the suggested bundles.';
+
+  @override
+  String get chooseAProductFirstToSee =>
+      'Choose a product first to see what is bought with it.';
+
+  @override
+  String get noSuggestedBundlesForThisProduct =>
+      'No suggested bundles for this product in the current period.';
+
+  @override
+  String mainProduct(Object value) {
+    return 'Main product: $value';
+  }
+
+  @override
+  String boughtTogetherTimes(Object value) {
+    return 'Bought together $value times';
+  }
+
+  @override
+  String get couldNotLoadStockAlerts => 'Could not load stock alerts.';
+
+  @override
+  String get outOfStock => 'Out of stock';
+
+  @override
+  String get noProductsAreOutOfStock => 'No products are out of stock.';
+
+  @override
+  String stock(Object value) {
+    return 'Stock: $value';
+  }
+
+  @override
+  String get lowStock => 'Low stock';
+
+  @override
+  String get noProductsAreLowOnStock => 'No products are low on stock.';
+
+  @override
+  String availableMinimum(Object value, Object value2) {
+    return 'Available $value • Minimum $value2';
+  }
+
+  @override
+  String get highDemandLowStock => 'High demand + low stock';
+
+  @override
+  String get noHighDemandLowStockCases =>
+      'No high-demand, low-stock cases right now.';
+
+  @override
+  String msg7dayviewsavailable(Object value, Object value2) {
+    return '7-day views: $value • Available: $value2';
+  }
+
+  @override
+  String get conversionTodayVsTheLast7 =>
+      'Conversion: today vs the last 7 days';
+
+  @override
+  String today7Days(Object value, Object value2) {
+    return 'Today $value% • 7 days $value2%';
+  }
+
+  @override
+  String get conversionRate => 'Conversion rate';
+
+  @override
+  String get addToCartRate => 'Add-to-cart rate';
+
+  @override
+  String get checkoutStartRate => 'Checkout start rate';
+
+  @override
+  String get averageOrderValue => 'Average order value';
+
+  @override
+  String get addBanner => 'Add banner';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get addTheFirstBanner => 'Add the first banner';
+
+  @override
+  String get thereIsNoHeroBannerSection =>
+      'There is no hero_banner section, so moving products will not appear on the home page.';
+
+  @override
+  String get theHeroBannerSectionIsOff =>
+      'The hero_banner section is off. Turn it on in Sections to show the moving products.';
+
+  @override
+  String get theHeroBannerSectionIsOn =>
+      'The hero_banner section is on but has no products. Add them with the \"Moving products\" button.';
+
+  @override
+  String movingProductsOnTheHomePage(Object heroItemsCount) {
+    return 'Moving products on the home page come only from hero_banner ($heroItemsCount products).';
+  }
+
+  @override
+  String get noBannersAreActiveSoThe =>
+      'No banners are active, so the preview shows all of them (including inactive ones).';
+
+  @override
+  String get livePreview => 'Live preview';
+
+  @override
+  String get nothingToPreview => 'Nothing to preview';
+
+  @override
+  String banner(Object value) {
+    return 'Banner $value';
+  }
+
+  @override
+  String get noLink => 'No link';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get inactive => 'Inactive';
+
+  @override
+  String get deleteBanner => 'Delete banner';
+
+  @override
+  String get deleteThisBanner => 'Delete this banner?';
+
+  @override
+  String get bannerEditor => 'Banner editor';
+
+  @override
+  String get imageUrl => 'Image URL *';
+
+  @override
+  String get linkOnTapOptional => 'Link on tap (optional)';
+
+  @override
+  String get titleOptional => 'Title (optional)';
+
+  @override
+  String get shortDescriptionOptional => 'Short description (optional)';
+
+  @override
+  String get badge => 'Badge';
+
+  @override
+  String get ctaText => 'CTA text';
+
+  @override
+  String get textColor => 'Text color';
+
+  @override
+  String get badgeColor => 'Badge color';
+
+  @override
+  String get theImageUrlIsRequired => 'The image URL is required.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get savingBanners => 'Saving banners...';
+
+  @override
+  String get bannersSaved => 'Banners saved.';
+
+  @override
+  String get couldNotSaveTheBannersRight =>
+      'Could not save the banners right now.';
+
+  @override
+  String get confirmSchedule => 'Confirm schedule';
+
+  @override
+  String get chooseProduct => 'Choose product';
+
+  @override
+  String get setPrice => 'Set price';
+
+  @override
+  String syp(Object value) {
+    return 'SYP $value';
+  }
+
+  @override
+  String get schedule => 'Schedule';
+
+  @override
+  String get chooseACategory => 'Choose a category';
+
+  @override
+  String get chooseAProduct => 'Choose a product:';
+
+  @override
+  String error(Object e) {
+    return 'Error: $e';
+  }
+
+  @override
+  String get pleaseChooseAProductFirst => 'Please choose a product first';
+
+  @override
+  String currentPrice(Object value) {
+    return 'Current price: $value';
+  }
+
+  @override
+  String get offerPriceSyp => 'Offer price (SYP)';
+
+  @override
+  String get startTime => 'Start time';
+
+  @override
+  String get endTime => 'End time';
+
+  @override
+  String get pleaseChooseAProduct => 'Please choose a product';
+
+  @override
+  String get sorryThisProductIsCurrentlyOut =>
+      'Sorry, this product is currently out of stock';
+
+  @override
+  String get pleaseSetTheOfferPrice => 'Please set the offer price';
+
+  @override
+  String get enterAValidPriceGreaterThan =>
+      'Enter a valid price greater than zero';
+
+  @override
+  String theOfferPriceMustBeLower2(Object value) {
+    return 'The offer price must be lower than the original price ($value)';
+  }
+
+  @override
+  String get theEndDateMustBeIn => 'The end date must be in the future';
+
+  @override
+  String get theStartDateMustBeBefore2 =>
+      'The start date must be before the end date';
+
+  @override
+  String get attention => 'Attention';
+
+  @override
+  String get theOfferStartTimeIsNow =>
+      'The offer start time is now in the past. Start the offer now?';
+
+  @override
+  String get changeTime => 'Change time';
+
+  @override
+  String get startNow => 'Start now';
+
+  @override
+  String get theEndDateMustBeAfter =>
+      'The end date must be after the new start date';
+
+  @override
+  String get creatingTheOfferOnTheServer =>
+      'Creating the offer on the server...';
+
+  @override
+  String get offerCreated => 'Offer created.';
+
+  @override
+  String get thereAreNoProductsInThis2 =>
+      'There are no products in this category';
+
+  @override
+  String couldNotLoadProducts(Object e) {
+    return 'Could not load products: $e';
+  }
+
+  @override
+  String somethingWentWrong(Object err) {
+    return 'Something went wrong: $err';
+  }
+
+  @override
+  String get ended => 'Ended';
+
+  @override
+  String get scheduled => 'Scheduled';
+
+  @override
+  String get liveNow => 'Live now';
+
+  @override
+  String get activate => 'Activate';
+
+  @override
+  String get starts => 'Starts';
+
+  @override
+  String get ends => 'Ends';
+
+  @override
+  String get offerEnded => 'Offer ended';
+
+  @override
+  String get offerCancelled => 'Offer cancelled';
+
+  @override
+  String get startsIn => 'Starts in:';
+
+  @override
+  String get liveNowEndsIn => 'Live now! Ends in:';
+
+  @override
+  String get cancelOffer => 'Cancel offer?';
+
+  @override
+  String cancelTheOfferOn(Object value) {
+    return 'Cancel the offer on \"$value\"?';
+  }
+
+  @override
+  String get yesCancel => 'Yes, cancel';
+
+  @override
+  String get activateOffer => 'Activate offer?';
+
+  @override
+  String activateTheOfferOnAgain(Object value) {
+    return 'Activate the offer on \"$value\" again?';
+  }
+
+  @override
+  String get yesActivate => 'Yes, activate';
+
+  @override
+  String get thereAreNoOffersYet => 'There are no offers yet';
+
+  @override
+  String get addNewOffer => 'Add new offer';
+
+  @override
+  String sectionItems(Object value) {
+    return 'Section items: $value';
+  }
+
+  @override
+  String get couldNotLoadTheSectionItems => 'Could not load the section items.';
+
+  @override
+  String get searchForAProductToAdd => 'Search for a product to add...';
+
+  @override
+  String get search2 => 'Search';
+
+  @override
+  String get thereAreNoItemsInThis => 'There are no items in this section.';
+
+  @override
+  String get couldNotSearchRightNow => 'Could not search right now.';
+
+  @override
+  String get savingSectionItems => 'Saving section items...';
+
+  @override
+  String get sectionItemsSaved => 'Section items saved.';
+
+  @override
+  String couldNotSaveTheSectionItems(Object e) {
+    return 'Could not save the section items.\n$e';
+  }
+
+  @override
+  String get couldNotLoadTheSections => 'Could not load the sections.';
+
+  @override
+  String get thereAreNoSectionsYet => 'There are no sections yet.';
+
+  @override
+  String items(Object value, Object value2) {
+    return '$value • Items: $value2';
+  }
+
+  @override
+  String get manageItems => 'Manage items';
+
+  @override
+  String get savingSectionOrder => 'Saving section order...';
+
+  @override
+  String get sectionOrderSaved => 'Section order saved.';
+
+  @override
+  String get couldNotSaveTheSectionOrder => 'Could not save the section order.';
+
+  @override
+  String get deleteSection => 'Delete section';
+
+  @override
+  String get permanentlyDeleteThisSection => 'Permanently delete this section?';
+
+  @override
+  String get deleting => 'Deleting...';
+
+  @override
+  String get sectionDeleted => 'Section deleted.';
+
+  @override
+  String get couldNotDeleteTheSection => 'Could not delete the section.';
+
+  @override
+  String get mainBanner => 'Main banner';
+
+  @override
+  String get manual => 'Manual';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get offers => 'Offers';
+
+  @override
+  String get quickDeals => 'Quick deals';
+
+  @override
+  String get productPicks => 'Product picks';
+
+  @override
+  String get horizontalProductSlider => 'Horizontal product slider';
+
+  @override
+  String get navigationCircles => 'Navigation circles';
+
+  @override
+  String get bannerSlider => 'Banner slider';
+
+  @override
+  String get compactGrid => 'Compact grid';
+
+  @override
+  String get invalidBackgroundColorUseAHex =>
+      'Invalid background color. Use a hex value (e.g. #FFFFFF or FFFFFF)';
+
+  @override
+  String get invalidAccentColorUseAHex =>
+      'Invalid accent color. Use a hex value (e.g. #FFFFFF or FFFFFF)';
+
+  @override
+  String get couldNotLoadTheCategories => 'Could not load the categories.';
+
+  @override
+  String get noCategoriesAvailable => 'No categories available.';
+
+  @override
+  String products2(Object value) {
+    return 'Products: $value';
+  }
+
+  @override
+  String get saving => 'Saving...';
+
+  @override
+  String get saveOrder => 'Save order';
+
+  @override
+  String get saveTheCurrentCategoryOrder => 'Save the current category order?';
+
+  @override
+  String get orderSaved => 'Order saved.';
+
+  @override
+  String get couldNotSaveTheOrder => 'Could not save the order.';
+
+  @override
+  String get couldNotLoadTheCategories2 => 'Could not load the categories.';
+
+  @override
+  String get couldNotLoadTheCategoryProducts =>
+      'Could not load the category products.';
+
+  @override
+  String get searchForAProductInThe =>
+      'Search for a product in the category...';
+
+  @override
+  String get pinned => 'Pinned';
+
+  @override
+  String get otherProducts => 'Other products';
+
+  @override
+  String get resetOrder => 'Reset order';
+
+  @override
+  String get noPinnedProducts => 'No pinned products.';
+
+  @override
+  String get noUnpinnedProducts => 'No unpinned products.';
+
+  @override
+  String get savingOrder => 'Saving order...';
+
+  @override
+  String get productOrderSaved => 'Product order saved.';
+
+  @override
+  String get allManualOrderingForThisCategory =>
+      'All manual ordering for this category will be removed. Continue?';
+
+  @override
+  String get resetting => 'Resetting...';
+
+  @override
+  String get orderReset => 'Order reset.';
+
+  @override
+  String get couldNotResetTheOrder => 'Could not reset the order.';
+
+  @override
+  String syp2(Object value, Object value2) {
+    return 'SYP $value • $value2';
+  }
+
+  @override
+  String get approved => 'Approved';
+
+  @override
+  String get trash => 'Trash';
+
+  @override
+  String onProduct(Object value) {
+    return 'On product: $value';
+  }
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get unapprove => 'Unapprove';
+
+  @override
+  String get noReviews => 'No reviews';
+
+  @override
+  String get noReviewsAwaitingModeration => 'No reviews awaiting moderation';
+
+  @override
+  String get noApprovedReviews => 'No approved reviews';
+
+  @override
+  String get theTrashIsEmpty => 'The trash is empty';
+
+  @override
+  String get couldNotLoadTheNotificationSettings =>
+      'Could not load the notification settings.';
+
+  @override
+  String get couldNotLoadTheFirebaseSettings =>
+      'Could not load the Firebase settings.';
+
+  @override
+  String get couldNotSaveTheFirebaseSettings =>
+      'Could not save the Firebase settings.';
+
+  @override
+  String get couldNotSendTheNotification => 'Could not send the notification.';
+
+  @override
+  String get couldNotLoadTheCampaignLog => 'Could not load the campaign log.';
+
+  @override
+  String get theOrderCannotBeApprovedBefore =>
+      'The order cannot be approved before the payment receipt is uploaded.';
+
+  @override
+  String get youAreNotAllowedToPerform =>
+      'You are not allowed to perform this action.';
+
+  @override
+  String get couldNotCompleteTheActionCheck =>
+      'Could not complete the action. Check the details and try again.';
+
+  @override
+  String get theServiceIsCurrentlyUnavailableTry =>
+      'The service is currently unavailable. Try again later.';
+
+  @override
+  String get noCouponsAdded => 'No coupons added.';
+
+  @override
+  String used(Object value, Object value2) {
+    return 'Used: $value / $value2';
+  }
+
+  @override
+  String expires(Object value) {
+    return 'Expires: $value';
+  }
+
+  @override
+  String off(Object value) {
+    return '$value% off';
+  }
+
+  @override
+  String fixedDiscount(Object value) {
+    return 'Fixed discount $value';
+  }
+
+  @override
+  String productDiscount(Object value) {
+    return 'Product discount $value';
+  }
+
+  @override
+  String get deleteCoupon => 'Delete coupon';
+
+  @override
+  String deleteTheCoupon(Object value) {
+    return 'Delete the coupon \"$value\"?';
+  }
+
+  @override
+  String get editCoupon => 'Edit coupon';
+
+  @override
+  String get addCoupon => 'Add coupon';
+
+  @override
+  String get couponCode => 'Coupon code';
+
+  @override
+  String get msgRequired => 'Required';
+
+  @override
+  String get discountType => 'Discount type';
+
+  @override
+  String get percentage => 'Percentage';
+
+  @override
+  String get fixedCartDiscount => 'Fixed cart discount';
+
+  @override
+  String get fixedProductDiscount => 'Fixed product discount';
+
+  @override
+  String get discountValue => 'Discount value';
+
+  @override
+  String get minimumOrderAmount => 'Minimum order amount';
+
+  @override
+  String get usageLimit => 'Usage limit';
+
+  @override
+  String get leaveEmptyForUnlimited => 'Leave empty for unlimited';
+
+  @override
+  String get expiryDate => 'Expiry date';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get individualUseOnly => 'Individual use only';
+
+  @override
+  String get excludeDiscountedProducts => 'Exclude discounted products';
+
+  @override
+  String get descriptionOptional => 'Description (optional)';
+
+  @override
+  String get theAdminSessionHasEndedPlease =>
+      'The admin session has ended. Please sign in again.';
+
+  @override
+  String get couldNotReachTheServerCheck2 =>
+      'Could not reach the server. Check the network and try again.';
+
+  @override
+  String get couldNotLoadTheCourierReports =>
+      'Could not load the courier reports.';
+
+  @override
+  String get chooseDay => 'Choose day';
+
+  @override
+  String get loadingTheCourierLocation => 'Loading the courier location...';
+
+  @override
+  String get courierLocation => 'Courier location';
+
+  @override
+  String get noLocationRecordedForThisCourier =>
+      'No location recorded for this courier yet.';
+
+  @override
+  String courierLocation2(Object value) {
+    return 'Courier location: $value';
+  }
+
+  @override
+  String get locationIsOutOfDate => 'Location is out of date';
+
+  @override
+  String lastUpdate(Object value) {
+    return 'Last update: $value';
+  }
+
+  @override
+  String minutesAgo(Object value) {
+    return '$value minutes ago';
+  }
+
+  @override
+  String coordinates(Object value, Object value2) {
+    return 'Coordinates: $value, $value2';
+  }
+
+  @override
+  String accuracyM(Object value) {
+    return 'Accuracy: ±$value m';
+  }
+
+  @override
+  String get startNavigation => 'Start navigation';
+
+  @override
+  String get openMap => 'Open map';
+
+  @override
+  String get refreshNow => 'Refresh now';
+
+  @override
+  String get settleCourierAccount => 'Settle courier account';
+
+  @override
+  String settleAllUncollectedCodAmountsFor(Object value, Object value2) {
+    return 'Settle all uncollected (COD) amounts for courier $value?\nTotal unsettled: $value2';
+  }
+
+  @override
+  String get confirmSettlement => 'Confirm settlement';
+
+  @override
+  String settled(Object total) {
+    return 'Settled $total.';
+  }
+
+  @override
+  String settlementFailed(Object value) {
+    return 'Settlement failed: $value';
+  }
+
+  @override
+  String get courierPerformanceDetails => 'Courier performance details';
+
+  @override
+  String get noCourierDataForTheCurrent =>
+      'No courier data for the current filters.';
+
+  @override
+  String get reportFilters => 'Report filters';
+
+  @override
+  String day(Object dateText) {
+    return 'Day: $dateText';
+  }
+
+  @override
+  String get couldNotLoadTheCourierList => 'Could not load the courier list';
+
+  @override
+  String get courier => 'Courier';
+
+  @override
+  String get allCouriers => 'All couriers';
+
+  @override
+  String get couriers => 'Couriers';
+
+  @override
+  String get assignments => 'Assignments';
+
+  @override
+  String get accepted => 'Accepted';
+
+  @override
+  String get rejected => 'Rejected';
+
+  @override
+  String get delivered => 'Delivered';
+
+  @override
+  String get failedReturned => 'Failed/Returned';
+
+  @override
+  String get codCollected => 'COD collected';
+
+  @override
+  String get averageDeliveryMinutes => 'Average delivery minutes';
+
+  @override
+  String courier2(Object value) {
+    return 'Courier #$value';
+  }
+
+  @override
+  String get available => 'Available';
+
+  @override
+  String get unavailable => 'Unavailable';
+
+  @override
+  String active2(Object value) {
+    return 'Active: $value';
+  }
+
+  @override
+  String assigned(Object value) {
+    return 'Assigned: $value';
+  }
+
+  @override
+  String accepted2(Object value) {
+    return 'Accepted: $value';
+  }
+
+  @override
+  String delivered2(Object value) {
+    return 'Delivered: $value';
+  }
+
+  @override
+  String failedReturned2(Object value) {
+    return 'Failed/Returned: $value';
+  }
+
+  @override
+  String averageMin(Object value) {
+    return 'Average: $value min';
+  }
+
+  @override
+  String get settleAccount => 'Settle account';
+
+  @override
+  String get findCourier => 'Find courier';
+
+  @override
+  String get noDeliveriesRecordedInTheSelected =>
+      'No deliveries recorded in the selected period.';
+
+  @override
+  String order(Object value) {
+    return 'Order #$value';
+  }
+
+  @override
+  String startDelivered(Object value, Object value2) {
+    return 'Start: $value\nDelivered: $value2';
+  }
+
+  @override
+  String min(Object value) {
+    return '$value min';
+  }
+
+  @override
+  String get adminSignIn => 'Admin sign in';
+
+  @override
+  String get enterYourEmailOrUsername => 'Enter your email or username';
+
+  @override
+  String get enterThePassword => 'Enter the password';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get theBrowserCouldNotReachThe2 =>
+      'The browser could not reach the server. There is likely a CORS/OPTIONS error on the server.';
+
+  @override
+  String get couldNotReachTheServerCheck3 =>
+      'Could not reach the server. Check the network and try again.';
+
+  @override
+  String get firebaseSettings => 'Firebase settings';
+
+  @override
+  String fcmSettingsWarning(Object configWarning) {
+    return 'FCM settings warning: $configWarning';
+  }
+
+  @override
+  String activeProjectServiceAccount(Object value, Object value2) {
+    return 'Active project: $value | Service Account: $value2';
+  }
+
+  @override
+  String get enableSendingThroughFcm => 'Enable sending through FCM';
+
+  @override
+  String get whenOffNotificationsAreOnlySaved =>
+      'When off, notifications are only saved inside the app';
+
+  @override
+  String get exampleLeximegastore25c4d => 'Example: leximegastore-25c4d';
+
+  @override
+  String get serverPathToTheFirebaseKey =>
+      'Server path to the Firebase key file';
+
+  @override
+  String get defaultImageUrlOptional => 'Default image URL (optional)';
+
+  @override
+  String get defaultOpenMode => 'Default open mode';
+
+  @override
+  String get homePage => 'Home page';
+
+  @override
+  String get notificationsPage => 'Notifications page';
+
+  @override
+  String get insideTheApp => 'Inside the app';
+
+  @override
+  String get externalLink => 'External link';
+
+  @override
+  String get productPage => 'Product page';
+
+  @override
+  String get categoryPage => 'Category page';
+
+  @override
+  String get offersPage => 'Offers page';
+
+  @override
+  String get notificationLifetimeSeconds => 'Notification lifetime (seconds)';
+
+  @override
+  String get saving2 => 'Saving...';
+
+  @override
+  String get saveFirebaseSettings => 'Save Firebase settings';
+
+  @override
+  String get sendNotificationOffer => 'Send notification / offer';
+
+  @override
+  String get targeting => 'Targeting';
+
+  @override
+  String get allCustomers => 'All customers';
+
+  @override
+  String get allManagers => 'All managers';
+
+  @override
+  String get specificUserUserId => 'Specific user (User ID)';
+
+  @override
+  String get specificDeviceDeviceId => 'Specific device (Device ID)';
+
+  @override
+  String get audience => 'Audience';
+
+  @override
+  String get customers => 'Customers';
+
+  @override
+  String get management => 'Management';
+
+  @override
+  String get enterAValidUserId => 'Enter a valid User ID';
+
+  @override
+  String get enterTheDeviceId => 'Enter the Device ID';
+
+  @override
+  String get messageType => 'Message type';
+
+  @override
+  String get manualAlert => 'Manual alert';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get theTitleIsRequired => 'The title is required';
+
+  @override
+  String get notificationText => 'Notification text';
+
+  @override
+  String get theNotificationTextIsRequired =>
+      'The notification text is required';
+
+  @override
+  String get openMethod => 'Open method';
+
+  @override
+  String get productEnterId => 'Product (enter ID)';
+
+  @override
+  String get categoryChooseOrPasteItsLink =>
+      'Category (choose or paste its link)';
+
+  @override
+  String get offers2 => 'Offers';
+
+  @override
+  String get identifierId => 'Identifier (ID)';
+
+  @override
+  String get orPasteTheCategoryLinkNumber =>
+      'Or paste the category link / number';
+
+  @override
+  String get internalExternalLink => 'Internal/external link';
+
+  @override
+  String get example123 => 'Example: 123';
+
+  @override
+  String get exampleHttpsLeximegaStoreSC =>
+      'Example: https://leximega.store/s/c/33';
+
+  @override
+  String get exampleDealsOrHttps => 'Example: /deals or https://...';
+
+  @override
+  String get imageUrlToShowInThe =>
+      'Image URL to show in the notification (optional)';
+
+  @override
+  String get sendPushThroughFirebase => 'Send push through Firebase';
+
+  @override
+  String get pleaseWait => 'Please wait...';
+
+  @override
+  String get sending => 'Sending...';
+
+  @override
+  String get sendNow => 'Send now';
+
+  @override
+  String get lastSendResult => 'Last send result';
+
+  @override
+  String savedToTheNotificationInbox(Object stored) {
+    return 'Saved to the notification inbox: $stored';
+  }
+
+  @override
+  String targetDevicesPush(Object targeted) {
+    return 'Target devices (push): $targeted';
+  }
+
+  @override
+  String sent(Object success) {
+    return 'Sent: $success';
+  }
+
+  @override
+  String failed2(Object failed) {
+    return 'Failed: $failed';
+  }
+
+  @override
+  String providerStatus(Object status) {
+    return 'Provider status: $status';
+  }
+
+  @override
+  String details2(Object value) {
+    return 'Details: $value';
+  }
+
+  @override
+  String get noCampaignsYet => 'No campaigns yet.';
+
+  @override
+  String get recentCampaigns => 'Recent campaigns';
+
+  @override
+  String time(Object date) {
+    return 'Time: $date';
+  }
+
+  @override
+  String targetedSentFailed(Object targeted, Object success, Object failed) {
+    return 'Targeted: $targeted | Sent: $success | Failed: $failed';
+  }
+
+  @override
+  String get firebaseSettingsSaved => 'Firebase settings saved';
+
+  @override
+  String get couldNotLoadTheCategoriesYou =>
+      'Could not load the categories. You can paste the category link or number.';
+
+  @override
+  String get chooseACategory2 => 'Choose a category';
+
+  @override
+  String get chooseACategoryFromTheList =>
+      'Choose a category from the list or paste a valid category link';
+
+  @override
+  String get forAProductEnterAValid =>
+      'For a product, enter a valid ID greater than zero';
+
+  @override
+  String get forAnExternalLinkEnterA =>
+      'For an external link, enter a URL starting with http:// or https://';
+
+  @override
+  String get confirmBulkSend => 'Confirm bulk send';
+
+  @override
+  String get thisNotificationWillBeSentTo =>
+      'This notification will be sent to a large number of users. Continue?';
+
+  @override
+  String get yesSend => 'Yes, send';
+
+  @override
+  String get notificationSentAndCampaignRecorded =>
+      'Notification sent and campaign recorded';
+
+  @override
+  String get couldNotSaveTheNotificationSettings =>
+      'Could not save the notification settings right now.';
+
+  @override
+  String get notificationSettingsSaved => 'Notification settings saved.';
+
+  @override
+  String get couldNotLoadTheNotificationSettings2 =>
+      'Could not load the notification settings';
+
+  @override
+  String get anUnexpectedErrorOccurredWhileLoading =>
+      'An unexpected error occurred while loading the settings.';
+
+  @override
+  String get whenANewOrderArrivesIts =>
+      'When a new order arrives, its full details are sent to these email addresses automatically.';
+
+  @override
+  String get managementEmails => 'Management emails';
+
+  @override
+  String get accountingEmails => 'Accounting emails';
+
+  @override
+  String get youCanEnterSeveralAddressesOne =>
+      'You can enter several addresses (one per line, or separated by commas).';
+
+  @override
+  String get saveSettings => 'Save settings';
+
+  @override
+  String get sendTestEmail => 'Send test email';
+
+  @override
+  String get theTestEmailWasSentTo =>
+      'The test email was sent to the addresses.';
+
+  @override
+  String recipients(Object serverMessage, Object value) {
+    return '$serverMessage\nRecipients: $value';
+  }
+
+  @override
+  String get couldNotSendTheTestEmail =>
+      'Could not send the test email right now.';
+
+  @override
+  String get theMailProviderCheckFailedSmtp =>
+      'The mail provider check failed (SMTP/OAuth). Reconnect the mail account in WP Mail SMTP settings and try again.';
+
+  @override
+  String couldNotLoadTheOrder(Object e) {
+    return 'Could not load the order: $e';
+  }
+
+  @override
+  String get orderSummary => 'Order summary';
+
+  @override
+  String get date2 => 'Date';
+
+  @override
+  String get numberOfProducts => 'Number of products';
+
+  @override
+  String get customerDetails => 'Customer details';
+
+  @override
+  String products3(Object value) {
+    return 'Products ($value)';
+  }
+
+  @override
+  String get customerNote => 'Customer note';
+
+  @override
+  String get paymentProofShamCash => 'Payment proof (Sham Cash)';
+
+  @override
+  String get noPaymentReceiptUploadedYet => 'No payment receipt uploaded yet.';
+
+  @override
+  String get sendAMessageByEmail => 'Send a message by email';
+
+  @override
+  String get sendOrderDetailsOnWhatsapp => 'Send order details on WhatsApp';
+
+  @override
+  String get deliveryLocation => 'Delivery location';
+
+  @override
+  String get area => 'Area';
+
+  @override
+  String get building => 'Building';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get coordinates2 => 'Coordinates';
+
+  @override
+  String get go => 'Go';
+
+  @override
+  String get assignADeliveryCourier => 'Assign a delivery courier';
+
+  @override
+  String get couldNotLoadTheCurrentAssignment =>
+      'Could not load the current assignment.';
+
+  @override
+  String get notAssigned => 'Not assigned';
+
+  @override
+  String get deliveryStatus => 'Delivery status';
+
+  @override
+  String get assignedAt => 'Assigned at';
+
+  @override
+  String get changeCourier => 'Change courier';
+
+  @override
+  String get assignToAnAvailableCourier => 'Assign to an available courier';
+
+  @override
+  String get unassignOrder => 'Unassign order';
+
+  @override
+  String get unassignThisOrderFromTheCurrent =>
+      'Unassign this order from the current courier?';
+
+  @override
+  String get noCouriersAreAvailableRightNow =>
+      'No couriers are available right now.';
+
+  @override
+  String activeOrders(Object value) {
+    return 'Active orders: $value';
+  }
+
+  @override
+  String get orderUnassigned => 'Order unassigned.';
+
+  @override
+  String get orderAssigned => 'Order assigned.';
+
+  @override
+  String couldNotUpdateTheAssignment(Object e) {
+    return 'Could not update the assignment: $e';
+  }
+
+  @override
+  String get couldNotOpenTheMapOn => 'Could not open the map on this device.';
+
+  @override
+  String get messageTheCustomer => 'Message the customer';
+
+  @override
+  String get messageText => 'Message text';
+
+  @override
+  String get alsoSaveItAsANote => 'Also save it as a note to the customer';
+
+  @override
+  String get writeTheMessageText => 'Write the message text.';
+
+  @override
+  String get messageSent => 'Message sent.';
+
+  @override
+  String couldNotSendTheMessage(Object e) {
+    return 'Could not send the message: $e';
+  }
+
+  @override
+  String get theCustomerPhoneNumberIsNot =>
+      'The customer phone number is not valid for WhatsApp.';
+
+  @override
+  String get couldNotOpenWhatsappOnThis =>
+      'Could not open WhatsApp on this device.';
+
+  @override
+  String productCode(Object value) {
+    return 'Product code: $value';
+  }
+
+  @override
+  String quantity2(Object value, Object unitPriceLabel) {
+    return 'Quantity: $value × $unitPriceLabel';
+  }
+
+  @override
+  String get confirmPayment => 'Confirm payment';
+
+  @override
+  String get paymentConfirmedFromTheControlPanel =>
+      'Payment confirmed from the control panel';
+
+  @override
+  String get rejectOrder => 'Reject order';
+
+  @override
+  String get orderRejectedFromTheControlPanel =>
+      'Order rejected from the control panel';
+
+  @override
+  String get deliverOrderCompleted => 'Deliver order (completed)';
+
+  @override
+  String get orderDelivered => 'Order delivered';
+
+  @override
+  String get controlPanel => 'Control panel';
+
+  @override
+  String get adminPage => 'Admin page';
+
+  @override
+  String welcome2(Object value) {
+    return 'Welcome$value';
+  }
+
+  @override
+  String get aLiveViewOfStoreAnd =>
+      'A live view of store and order performance.';
+
+  @override
+  String get todaySSales => 'Today\'s sales';
+
+  @override
+  String get todaySOrders => 'Today\'s orders';
+
+  @override
+  String get allOrders => 'All orders';
+
+  @override
+  String get storePerformanceIntelligence => 'Store performance (intelligence)';
+
+  @override
+  String get totalSessions => 'Total sessions';
+
+  @override
+  String get statusIndicators => 'Status indicators';
+
+  @override
+  String get quickActions => 'Quick actions';
+
+  @override
+  String get manageOrders => 'Manage orders';
+
+  @override
+  String get reviewStatusesAndConfirmPayments =>
+      'Review statuses and confirm payments.';
+
+  @override
+  String get courierReports => 'Courier reports';
+
+  @override
+  String get trackAssignedOrdersDailyDeliveriesAnd =>
+      'Track assigned orders, daily deliveries and average delivery time.';
+
+  @override
+  String get flashOffers2 => 'Flash offers';
+
+  @override
+  String get scheduleTemporaryDiscountsAndCountdowns =>
+      'Schedule temporary discounts and countdowns.';
+
+  @override
+  String get sectionOrder => 'Section order';
+
+  @override
+  String get controlWhichHomePageSectionsShow =>
+      'Control which home page sections show and in what order.';
+
+  @override
+  String get advertisingBanners => 'Advertising banners';
+
+  @override
+  String get manageTheImageBannersOnThe =>
+      'Manage the image banners on the home page.';
+
+  @override
+  String get productCategories => 'Product categories';
+
+  @override
+  String get manageCategoriesAndOrderTheProducts =>
+      'Manage categories and order the products in them.';
+
+  @override
+  String get reviewModeration => 'Review moderation';
+
+  @override
+  String get approveOrDeleteCustomerReviews =>
+      'Approve or delete customer reviews.';
+
+  @override
+  String get sendAManualNotification => 'Send a manual notification';
+
+  @override
+  String get sendTargetedOrGeneralAlertsTo =>
+      'Send targeted or general alerts to users.';
+
+  @override
+  String get citiesAndShipping => 'Cities and shipping';
+
+  @override
+  String get editShippingPricesAndEnableAreas =>
+      'Edit shipping prices and enable areas.';
+
+  @override
+  String get setTheAddressesThatReceiveNew =>
+      'Set the addresses that receive new orders automatically.';
+
+  @override
+  String get apiConnectionCheck => 'API connection check';
+
+  @override
+  String get quickDiagnosisOfTheProductsAnd =>
+      'Quick diagnosis of the products and categories connection.';
+
+  @override
+  String get refreshDataNow => 'Refresh data now';
+
+  @override
+  String get leaveTheControlPanel => 'Leave the control panel';
+
+  @override
+  String get todaySSummary => 'Today\'s summary';
+
+  @override
+  String ordersToday(Object todayOrdersCount) {
+    return 'Orders today: $todayOrdersCount';
+  }
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get noOrders => 'No orders';
+
+  @override
+  String get cancelledFailed => 'Cancelled/Failed';
+
+  @override
+  String get noOrdersAwaitingVerification => 'No orders awaiting verification';
+
+  @override
+  String ordersAwaitingVerification(Object value) {
+    return '$value orders awaiting verification';
+  }
+
+  @override
+  String get confirming => 'Confirming...';
+
+  @override
+  String get pleaseWait2 => 'Please wait';
+
+  @override
+  String get error2 => 'Error';
+
+  @override
+  String get rejecting => 'Rejecting...';
+
+  @override
+  String get rejected2 => 'Rejected';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get amount2 => 'Amount';
+
+  @override
+  String get paymentReceipt => 'Payment receipt:';
+
+  @override
+  String note(Object value) {
+    return 'Note: $value';
+  }
+
+  @override
+  String confirmPaymentForOrder(Object value) {
+    return 'Confirm payment for order #$value?';
+  }
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get rejectPayment => 'Reject payment';
+
+  @override
+  String get writeTheRejectionReason => 'Write the rejection reason:';
+
+  @override
+  String get rejectionReason => 'Rejection reason *';
+
+  @override
+  String get exampleTheReceiptIsUnreadable =>
+      'Example: the receipt is unreadable';
+
+  @override
+  String get writeTheRejectionReasonAtLeast =>
+      'Write the rejection reason (at least 5 characters)';
+
+  @override
+  String receiptForOrder(Object orderId) {
+    return 'Receipt for order #$orderId';
+  }
+
+  @override
+  String get noShippingAreasAdded => 'No shipping areas added.';
+
+  @override
+  String get deleteArea => 'Delete area';
+
+  @override
+  String delete(Object value) {
+    return 'Delete \"$value\"?';
+  }
+
+  @override
+  String get editArea => 'Edit area';
+
+  @override
+  String get addArea => 'Add area';
+
+  @override
+  String get areaName => 'Area name';
+
+  @override
+  String get deliveryPrice => 'Delivery price';
+
+  @override
+  String get sortOrder => 'Sort order';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get storeIntelligence => 'Store intelligence';
+
+  @override
+  String get orders => 'Orders';
+
+  @override
+  String get store => 'Store';
+
+  @override
+  String get homeSections => 'Home sections';
+
+  @override
+  String get quickOffers => 'Quick offers';
+
+  @override
+  String get reviews => 'Reviews';
+
+  @override
+  String get categoryOrder => 'Category order';
+
+  @override
+  String get management2 => 'Management';
+
+  @override
+  String get coupons => 'Coupons';
+
+  @override
+  String get supportInbox => 'Support inbox';
+
+  @override
+  String get sendNotifications => 'Send notifications';
+
+  @override
+  String get notificationSettings => 'Notification settings';
+
+  @override
+  String get backToTheStore => 'Back to the store';
+
+  @override
+  String get couldNotLoadTheSupportInbox2 =>
+      'Could not load the support inbox.';
+
+  @override
+  String get noMatchingTickets => 'No matching tickets.';
+
+  @override
+  String get searchByTicketNumberPhoneOr =>
+      'Search by ticket number, phone or subject';
+
+  @override
+  String get awaitingCustomer => 'Awaiting customer';
+
+  @override
+  String get resolved => 'Resolved';
+
+  @override
+  String get technical => 'Technical';
+
+  @override
+  String get assignment => 'Assignment';
+
+  @override
+  String get assignedToMe => 'Assigned to me';
+
+  @override
+  String get unassigned => 'Unassigned';
+
+  @override
+  String get applyFilters => 'Apply filters';
+
+  @override
+  String get openTickets => 'Open tickets';
+
+  @override
+  String get slaBreaches => 'SLA breaches';
+
+  @override
+  String get averageFirstResponseMin => 'Average first response (min)';
+
+  @override
+  String get averageRating => 'Average rating';
+
+  @override
+  String unread(Object value) {
+    return 'Unread: $value';
+  }
+
+  @override
+  String get slaAlert => 'SLA alert';
+
+  @override
+  String get noteSaved => 'Note saved.';
+
+  @override
+  String get replySent => 'Reply sent.';
+
+  @override
+  String get changesSaved => 'Changes saved.';
+
+  @override
+  String get couldNotSaveTheChanges => 'Could not save the changes.';
+
+  @override
+  String get internalNoteSaved => 'Internal note saved.';
+
+  @override
+  String get closeThisTicket => 'Close this ticket?';
+
+  @override
+  String get ticketClosed => 'Ticket closed.';
+
+  @override
+  String get couldNotCloseTheTicket => 'Could not close the ticket.';
+
+  @override
+  String get conversation => 'Conversation';
+
+  @override
+  String get assignStaffMemberUserId => 'Assign staff member (User ID)';
+
+  @override
+  String get tagsCommaSeparated => 'Tags (comma separated)';
+
+  @override
+  String get replyToTheCustomer => 'Reply to the customer';
+
+  @override
+  String get chooseASavedReply => 'Choose a saved reply';
+
+  @override
+  String get writeYourReplyHere => 'Write your reply here...';
+
+  @override
+  String get sendReply => 'Send reply';
+
+  @override
+  String get sendAsNote => 'Send as note';
+
+  @override
+  String get internalNotes => 'Internal notes';
+
+  @override
+  String get addAnInternalNoteTheCustomer =>
+      'Add an internal note the customer cannot see';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get internalNote => 'Internal note';
+
+  @override
+  String get system => 'System';
+
+  @override
+  String get image => 'Image';
+
+  @override
+  String get orderAssignmentDecision => 'Order assignment decision';
+
+  @override
+  String order2(Object orderId) {
+    return 'Order #$orderId';
+  }
+
+  @override
+  String get amountToCollect => 'Amount to collect';
+
+  @override
+  String get expiresIn => 'Expires in';
+
+  @override
+  String get timeExpired => 'Time expired';
+
+  @override
+  String get internalLink => 'Internal link';
+
+  @override
+  String get acceptOrder => 'Accept order';
+
+  @override
+  String pickupTime(Object value) {
+    return 'Pickup time: $value';
+  }
+
+  @override
+  String get theTimeToRespondToThis =>
+      'The time to respond to this assignment has expired.';
+
+  @override
+  String get orderAccepted => 'Order accepted.';
+
+  @override
+  String get orderRejected => 'Order rejected.';
+
+  @override
+  String couldNotAutomaticallyYouCanRetry(Object action) {
+    return 'Could not automatically $action. You can retry manually.';
+  }
+
+  @override
+  String couldNotCompleteTheRequest2(Object error) {
+    return 'Could not complete the request: $error';
+  }
+
+  @override
+  String get courierDashboard => 'Courier dashboard';
+
+  @override
+  String assignedOrders(Object value) {
+    return 'Assigned orders ($value)';
+  }
+
+  @override
+  String get checkingLocation => 'Checking location...';
+
+  @override
+  String get locationServiceIsOff => 'Location service is off';
+
+  @override
+  String get locationPermissionRequired => 'Location permission required';
+
+  @override
+  String get locationPermissionPermanentlyDenied =>
+      'Location permission permanently denied';
+
+  @override
+  String get couldNotCheckTheLocation => 'Could not check the location';
+
+  @override
+  String get locationIsReady => 'Location is ready';
+
+  @override
+  String get pleaseWaitWhileWeCheckThe =>
+      'Please wait while we check the location permission.';
+
+  @override
+  String get turnOnLocationServicesToSee =>
+      'Turn on location services to see delivery orders.';
+
+  @override
+  String get courierOrdersCannotBeShownWithout =>
+      'Courier orders cannot be shown without location permission.';
+
+  @override
+  String get thePermissionWasPermanentlyDeniedOpen =>
+      'The permission was permanently denied. Open the app settings and allow location.';
+
+  @override
+  String get courierWorkCannotContinueUntilLocation =>
+      'Courier work cannot continue until location is enabled and allowed.';
+
+  @override
+  String get enableLocation => 'Enable location';
+
+  @override
+  String get availability => 'Availability';
+
+  @override
+  String totalCollected(Object value) {
+    return 'Total collected: $value';
+  }
+
+  @override
+  String get youAreNowAvailableToReceive =>
+      'You are now available to receive orders.';
+
+  @override
+  String get youAreNowUnavailableAndWill =>
+      'You are now unavailable and will not be assigned new orders.';
+
+  @override
+  String get switchToUnavailable => 'Switch to unavailable';
+
+  @override
+  String get switchToAvailable => 'Switch to available';
+
+  @override
+  String get noOrdersAreAssignedToYou => 'No orders are assigned to you.';
+
+  @override
+  String customer2(Object value) {
+    return 'Customer: $value';
+  }
+
+  @override
+  String get call => 'Call';
+
+  @override
+  String get messageOnWhatsapp => 'Message on WhatsApp';
+
+  @override
+  String address(Object value) {
+    return 'Address: $value';
+  }
+
+  @override
+  String amountToCollect2(Object value, Object value2) {
+    return 'Amount to collect: $value $value2';
+  }
+
+  @override
+  String get collectionConfirmedLocked => 'Collection confirmed (locked).';
+
+  @override
+  String get collectionNotConfirmedYet => 'Collection not confirmed yet.';
+
+  @override
+  String get amountCollectedThroughShamCash =>
+      'Amount collected through Sham Cash';
+
+  @override
+  String get startDelivery => 'Start delivery';
+
+  @override
+  String get unassign => 'Unassign';
+
+  @override
+  String get confirmPaymentCollection => 'Confirm payment collection';
+
+  @override
+  String get openNavigation => 'Open navigation';
+
+  @override
+  String get thisOrderIsNotCashOn => 'This order is not cash on delivery.';
+
+  @override
+  String msgRequired2(Object value, Object value2) {
+    return 'Required: $value $value2';
+  }
+
+  @override
+  String get collectedAmount => 'Collected amount';
+
+  @override
+  String get enterTheCollectedAmount => 'Enter the collected amount.';
+
+  @override
+  String get invalidAmountFormat => 'Invalid amount format.';
+
+  @override
+  String theEnteredAmountDoesNotMatch(
+    Object expectedText,
+    Object currency,
+    Object submittedText,
+  ) {
+    return 'The entered amount does not match. Required $expectedText $currency, entered $submittedText $currency.';
+  }
+
+  @override
+  String get youAreNowAvailable => 'You are now available.';
+
+  @override
+  String get youAreNowUnavailable => 'You are now unavailable.';
+
+  @override
+  String couldNotUpdateAvailability(Object e) {
+    return 'Could not update availability: $e';
+  }
+
+  @override
+  String couldNotUpdateTheOrderStatus(Object e) {
+    return 'Could not update the order status: $e';
+  }
+
+  @override
+  String get unassignThisOrderFromYourselfManagement =>
+      'Unassign this order from yourself? Management will be notified.';
+
+  @override
+  String get goBack => 'Go back';
+
+  @override
+  String get yesUnassign => 'Yes, unassign';
+
+  @override
+  String couldNotUnassign(Object e) {
+    return 'Could not unassign: $e';
+  }
+
+  @override
+  String get couldNotOpenNavigationOnThis =>
+      'Could not open navigation on this device.';
+
+  @override
+  String get couldNotConfirmTheCollectionPlease =>
+      'Could not confirm the collection. Please try again.';
+
+  @override
+  String amountMismatchRequiredEntered(
+    Object expected,
+    Object currency,
+    Object received,
+  ) {
+    return 'Amount mismatch. Required $expected $currency, entered $received $currency.';
+  }
+
+  @override
+  String get theAmountDoesNotMatchThe =>
+      'The amount does not match the required value. Please review.';
+
+  @override
+  String theAmountDoesNotMatchThe2(Object expected, Object currency) {
+    return 'The amount does not match the required value. Required $expected $currency.';
+  }
+
+  @override
+  String get theAmountDoesNotMatchThe3 =>
+      'The amount does not match the required value.';
+
+  @override
+  String get theDeliveryInterfaceIsNotEnabled =>
+      'The delivery interface is not enabled on the server.';
+
+  @override
+  String get yourAccountIsNotAllowedTo =>
+      'Your account is not allowed to access the courier dashboard.';
+
+  @override
+  String get couldNotLoadTheCourierDashboard =>
+      'Could not load the courier dashboard.';
+
+  @override
+  String courierNumber(Object id) {
+    return 'Courier #$id';
+  }
+
+  @override
+  String get announcementWord => 'Announcement';
+
+  @override
+  String greetingNameSuffix(Object name) {
+    return ', $name';
+  }
+
+  @override
+  String phoneWithValue(Object phone) {
+    return 'Phone: $phone';
+  }
 }

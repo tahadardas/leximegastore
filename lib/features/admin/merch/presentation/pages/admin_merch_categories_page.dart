@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,13 +31,13 @@ class _AdminMerchCategoriesPageState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('تعذر تحميل التصنيفات حالياً.'),
+                Text(context.l10n.couldNotLoadTheCategories),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => ref
                       .read(adminMerchCategoriesControllerProvider.notifier)
                       .refresh(),
-                  child: const Text('إعادة المحاولة'),
+                  child: Text(context.l10n.retry),
                 ),
               ],
             ),
@@ -48,7 +49,7 @@ class _AdminMerchCategoriesPageState
           }
 
           if (_items.isEmpty) {
-            return const Center(child: Text('لا توجد تصنيفات متاحة.'));
+            return Center(child: Text(context.l10n.noCategoriesAvailable));
           }
 
           return ReorderableListView.builder(
@@ -76,7 +77,7 @@ class _AdminMerchCategoriesPageState
                     ),
                     child: Text(category.name),
                   ),
-                  subtitle: Text('عدد المنتجات: ${category.count}'),
+                  subtitle: Text(context.l10n.products2(category.count)),
                   trailing: const Icon(Icons.drag_handle),
                 ),
               );
@@ -93,7 +94,7 @@ class _AdminMerchCategoriesPageState
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.save),
-        label: Text(_isSaving ? 'جاري الحفظ...' : 'حفظ'),
+        label: Text(_isSaving ? context.l10n.saving : context.l10n.save),
       ),
     );
   }
@@ -104,16 +105,16 @@ class _AdminMerchCategoriesPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('حفظ الترتيب'),
-        content: const Text('هل تريد حفظ ترتيب التصنيفات الحالي؟'),
+        title: Text(context.l10n.saveOrder),
+        content: Text(context.l10n.saveTheCurrentCategoryOrder),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('تأكيد'),
+            child: Text(context.l10n.commonConfirm),
           ),
         ],
       ),
@@ -132,12 +133,12 @@ class _AdminMerchCategoriesPageState
       setState(() => _items = const []);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('تم حفظ الترتيب بنجاح.')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.orderSaved)));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('تعذر حفظ الترتيب حالياً.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.couldNotSaveTheOrder)),
+      );
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);

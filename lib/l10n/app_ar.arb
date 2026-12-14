@@ -1364,5 +1364,1426 @@
   "guestCustomerName": "عميلنا",
   "invoiceProduct": "المنتج",
   "variationTypeLabel": "نوع",
-  "colorWord": "لون"
+  "colorWord": "لون",
+  "receiptVerified": "تم التحقق من الإيصال",
+  "serverJwtSetupErrorCheckJwt": "خطأ إعداد JWT على السيرفر. تأكد من JWT_AUTH_SECRET_KEY وتمرير Authorization header.",
+  "thisAccountIsNotAllowedTo": "هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم.",
+  "flashOffer": "عرض تجريبي: {productName}",
+  "@flashOffer": {
+    "placeholders": {
+      "productName": {
+        "type": "Object"
+      }
+    }
+  },
+  "workingOnIt": "جاري التنفيذ",
+  "creatingAFlashOfferDraft": "يتم إنشاء مسودة عرض تجريبي...",
+  "done": "تم بنجاح",
+  "theOfferDraftWasCreatedAnd": "تم إنشاء مسودة عرض وبانتظار الاعتماد.",
+  "couldNotComplete": "تعذر التنفيذ",
+  "couldNotCreateTheOfferDraft": "تعذر إنشاء مسودة العرض حالياً.",
+  "pinningTheProductToTheHome": "يتم تثبيت المنتج في الرئيسية...",
+  "theProductWasPinnedToThe": "تم تثبيت المنتج في الرئيسية.",
+  "couldNotPinTheProductRight": "تعذر تثبيت المنتج حالياً.",
+  "chooseTheSectionToPinTo": "اختر القسم المراد التثبيت فيه",
+  "flashOffers": "عروض البرق",
+  "trendingProducts": "المنتجات الرائجة",
+  "bestSellers2": "الأكثر مبيعًا",
+  "overview": "نظرة عامة",
+  "opportunities": "فرص التحسين",
+  "wishlist": "المفضلة",
+  "search": "البحث",
+  "suggestedBundles": "باقات مقترحة",
+  "stockAlerts": "تنبيهات المخزون",
+  "today": "اليوم",
+  "last7Days": "آخر 7 أيام",
+  "last30Days": "آخر 30 يوم",
+  "couldNotLoadThePerformanceIndicators": "تعذر تحميل مؤشرات الأداء.",
+  "sessions": "الجلسات",
+  "productViews": "مشاهدات المنتجات",
+  "addToCart2": "الإضافة للسلة",
+  "checkoutStarted": "بدء الدفع",
+  "purchases": "المشتريات",
+  "revenue": "الإيراد",
+  "last24Hours": "آخر 24 ساعة",
+  "couldNotLoadTrendingProducts": "تعذر تحميل المنتجات الرائجة.",
+  "noTrendingDataInTheSelected": "لا توجد بيانات رائجة في المدى المختار.",
+  "viewsCartPurchases": "المشاهدات: {value}  •  السلة: {value2}  •  المشتريات: {value3}",
+  "@viewsCartPurchases": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      },
+      "value3": {
+        "type": "Object"
+      }
+    }
+  },
+  "score": "النقاط {value} • {value2}",
+  "@score": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotLoadTheOpportunities": "تعذر تحميل فرص التحسين.",
+  "noCriticalOpportunitiesRightNow": "لا توجد فرص حرجة حالياً.",
+  "viewsCartPurchases2": "مشاهدات {value} • سلة {value2} • مشتريات {value3}",
+  "@viewsCartPurchases2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      },
+      "value3": {
+        "type": "Object"
+      }
+    }
+  },
+  "conversion": "تحويل {conversionPercent}% • {value}",
+  "@conversion": {
+    "placeholders": {
+      "conversionPercent": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "createFlashOffer": "إنشاء عرض تجريبي",
+  "pinToHomePage": "تثبيت في الرئيسية",
+  "couldNotLoadWishlistData": "تعذر تحميل بيانات المفضلة.",
+  "noWishlistDataYet": "لا توجد بيانات مفضلة حالياً.",
+  "addedToWishlists": "عدد الإضافات للمفضلة: {value}",
+  "@addedToWishlists": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotLoadSearchAnalytics": "تعذر تحميل تحليلات البحث.",
+  "topSearches": "أكثر عبارات البحث",
+  "noSearchDataYet": "لا توجد بيانات بحث بعد.",
+  "times": "{value} مرة",
+  "@times": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "searchesWithNoResults": "بحث بدون نتائج",
+  "noSearchesWithoutResults": "لا توجد عبارات بدون نتائج.",
+  "withoutResultsSearches": "{value} بدون نتائج • {value2} بحث",
+  "@withoutResultsSearches": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "chooseAProductToAnalyzeBundles": "اختر منتجًا لتحليل الباقات",
+  "couldNotLoadTheSuggestedProducts": "تعذر تحميل المنتجات المقترحة.",
+  "noProductsAvailableForBundleAnalysis": "لا توجد منتجات متاحة لاستخراج الباقات.",
+  "couldNotLoadTheSuggestedBundles": "تعذر تحميل الباقات المقترحة.",
+  "chooseAProductFirstToSee": "اختر منتجًا أولاً لعرض المنتجات المشتراة معه.",
+  "noSuggestedBundlesForThisProduct": "لا توجد باقات مقترحة لهذا المنتج في الفترة الحالية.",
+  "mainProduct": "المنتج الأساسي: {value}",
+  "@mainProduct": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "boughtTogetherTimes": "تم شراؤه معًا {value} مرة",
+  "@boughtTogetherTimes": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotLoadStockAlerts": "تعذر تحميل تنبيهات المخزون.",
+  "outOfStock": "نفاد المخزون",
+  "noProductsAreOutOfStock": "لا توجد منتجات نافدة حالياً.",
+  "stock": "المخزون: {value}",
+  "@stock": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "lowStock": "مخزون منخفض",
+  "noProductsAreLowOnStock": "لا توجد منتجات بمخزون منخفض حالياً.",
+  "availableMinimum": "المتوفر {value} • الحد الأدنى {value2}",
+  "@availableMinimum": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "highDemandLowStock": "طلب مرتفع + مخزون منخفض",
+  "noHighDemandLowStockCases": "لا توجد حالات ضغط مرتفع على مخزون منخفض حالياً.",
+  "msg7dayviewsavailable": "مشاهدات 7 أيام: {value} • المتوفر: {value2}",
+  "@msg7dayviewsavailable": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "conversionTodayVsTheLast7": "مقارنة التحويل: اليوم مقابل آخر 7 أيام",
+  "today7Days": "اليوم {value}% • 7 أيام {value2}%",
+  "@today7Days": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "conversionRate": "معدل التحويل",
+  "addToCartRate": "معدل الإضافة للسلة",
+  "checkoutStartRate": "معدل بدء الدفع",
+  "averageOrderValue": "متوسط قيمة الطلب",
+  "addBanner": "إضافة بانر",
+  "retry": "إعادة المحاولة",
+  "addTheFirstBanner": "إضافة أول بانر",
+  "thereIsNoHeroBannerSection": "لا يوجد قسم hero_banner، لذلك لن تظهر المنتجات المتحركة في الرئيسية.",
+  "theHeroBannerSectionIsOff": "قسم hero_banner متوقف حاليًا. فعّله من الأقسام لعرض المنتجات المتحركة.",
+  "theHeroBannerSectionIsOn": "قسم hero_banner نشط لكن بدون منتجات. أضف منتجات من زر \"المنتجات المتحركة\".",
+  "movingProductsOnTheHomePage": "مصدر المنتجات المتحركة في الرئيسية هو hero_banner فقط ({heroItemsCount} منتج).",
+  "@movingProductsOnTheHomePage": {
+    "placeholders": {
+      "heroItemsCount": {
+        "type": "Object"
+      }
+    }
+  },
+  "noBannersAreActiveSoThe": "لا توجد بانرات نشطة الآن، لذلك المعاينة تعرض جميع البانرات (بما فيها المتوقفة).",
+  "livePreview": "معاينة حيّة",
+  "nothingToPreview": "لا يوجد عناصر للمعاينة",
+  "banner": "بانر {value}",
+  "@banner": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "noLink": "بدون رابط",
+  "active": "نشط",
+  "inactive": "متوقف",
+  "deleteBanner": "حذف البانر",
+  "deleteThisBanner": "هل تريد حذف هذا البانر؟",
+  "bannerEditor": "محرر البانر",
+  "imageUrl": "رابط الصورة *",
+  "linkOnTapOptional": "الرابط عند الضغط (اختياري)",
+  "titleOptional": "العنوان (اختياري)",
+  "shortDescriptionOptional": "وصف قصير (اختياري)",
+  "badge": "شارة (Badge)",
+  "ctaText": "نص CTA",
+  "textColor": "لون النص",
+  "badgeColor": "لون الشارة",
+  "theImageUrlIsRequired": "رابط الصورة مطلوب.",
+  "save": "حفظ",
+  "savingBanners": "جاري حفظ البنرات...",
+  "bannersSaved": "تم حفظ البنرات بنجاح.",
+  "couldNotSaveTheBannersRight": "تعذر حفظ البنرات حاليًا.",
+  "confirmSchedule": "تأكيد الجدولة",
+  "chooseProduct": "اختيار المنتج",
+  "setPrice": "تحديد السعر",
+  "syp": "{value} ل.س",
+  "@syp": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "schedule": "الموعد",
+  "chooseACategory": "اختر التصنيف",
+  "chooseAProduct": "اختر المنتج:",
+  "error": "خطأ: {e}",
+  "@error": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "pleaseChooseAProductFirst": "برجاء اختيار منتج أولاً",
+  "currentPrice": "السعر الحالي: {value}",
+  "@currentPrice": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "offerPriceSyp": "سعر العرض (ل.س)",
+  "startTime": "وقت البدء",
+  "endTime": "وقت الانتهاء",
+  "pleaseChooseAProduct": "برجاء اختيار منتج",
+  "sorryThisProductIsCurrentlyOut": "عذراً، هذا المنتج غير متوفر في المخزن حالياً",
+  "pleaseSetTheOfferPrice": "برجاء تحديد سعر العرض",
+  "enterAValidPriceGreaterThan": "برجاء إدخال سعر صالح أكبر من الصفر",
+  "theOfferPriceMustBeLower2": "يجب أن يكون سعر العرض أقل من السعر الأصلي للمنتج ({value})",
+  "@theOfferPriceMustBeLower2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "theEndDateMustBeIn": "يجب أن يكون تاريخ الانتهاء في المستقبل",
+  "theStartDateMustBeBefore2": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
+  "attention": "تنبيه",
+  "theOfferStartTimeIsNow": "وقت بداية العرض أصبح في الماضي. هل تريد بدء العرض الآن؟",
+  "changeTime": "تعديل الموعد",
+  "startNow": "البدء الآن",
+  "theEndDateMustBeAfter": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء الجديد",
+  "creatingTheOfferOnTheServer": "جاري إنشاء العرض على السيرفر...",
+  "offerCreated": "تم إنشاء العرض بنجاح",
+  "thereAreNoProductsInThis2": "لا يوجد منتجات في هذا التصنيف",
+  "couldNotLoadProducts": "خطأ في تحميل المنتجات: {e}",
+  "@couldNotLoadProducts": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "somethingWentWrong": "حدث خطأ: {err}",
+  "@somethingWentWrong": {
+    "placeholders": {
+      "err": {
+        "type": "Object"
+      }
+    }
+  },
+  "ended": "منتهي",
+  "scheduled": "مجدول",
+  "liveNow": "نشط الآن",
+  "activate": "تفعيل",
+  "starts": "يبدأ",
+  "ends": "ينتهي",
+  "offerEnded": "العرض منتهي",
+  "offerCancelled": "العرض ملغي",
+  "startsIn": "يبدأ بعد:",
+  "liveNowEndsIn": "نشط الآن! ينتهي بعد:",
+  "cancelOffer": "إلغاء العرض؟",
+  "cancelTheOfferOn": "هل أنت متأكد من إلغاء العرض على \"{value}\"؟",
+  "@cancelTheOfferOn": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "yesCancel": "نعم، إلغاء",
+  "activateOffer": "تفعيل العرض؟",
+  "activateTheOfferOnAgain": "هل أنت متأكد من إعادة تفعيل العرض على \"{value}\"؟",
+  "@activateTheOfferOnAgain": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "yesActivate": "نعم، تفعيل",
+  "thereAreNoOffersYet": "لا توجد عروض حالياً",
+  "addNewOffer": "إضافة عرض جديد",
+  "sectionItems": "عناصر القسم: {value}",
+  "@sectionItems": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotLoadTheSectionItems": "تعذر تحميل عناصر القسم.",
+  "searchForAProductToAdd": "ابحث عن منتج لإضافته...",
+  "search2": "بحث",
+  "thereAreNoItemsInThis": "لا توجد عناصر في هذا القسم.",
+  "couldNotSearchRightNow": "تعذر تنفيذ البحث حالياً.",
+  "savingSectionItems": "جاري حفظ عناصر القسم...",
+  "sectionItemsSaved": "تم حفظ عناصر القسم بنجاح.",
+  "couldNotSaveTheSectionItems": "تعذر حفظ عناصر القسم حالياً.\\n{e}",
+  "@couldNotSaveTheSectionItems": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotLoadTheSections": "تعذر تحميل الأقسام حالياً.",
+  "thereAreNoSectionsYet": "لا توجد أقسام حتى الآن.",
+  "items": "{value} • العناصر: {value2}",
+  "@items": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "manageItems": "إدارة العناصر",
+  "savingSectionOrder": "جاري حفظ ترتيب الأقسام...",
+  "sectionOrderSaved": "تم حفظ ترتيب الأقسام بنجاح.",
+  "couldNotSaveTheSectionOrder": "تعذر حفظ ترتيب الأقسام حالياً.",
+  "deleteSection": "حذف القسم",
+  "permanentlyDeleteThisSection": "هل تريد حذف هذا القسم نهائياً؟",
+  "deleting": "جاري الحذف...",
+  "sectionDeleted": "تم حذف القسم بنجاح.",
+  "couldNotDeleteTheSection": "تعذر حذف القسم حالياً.",
+  "mainBanner": "بانر رئيسي",
+  "manual": "يدوي",
+  "category": "تصنيف",
+  "offers": "عروض",
+  "quickDeals": "صفقات سريعة",
+  "productPicks": "اختيارات المنتجات",
+  "horizontalProductSlider": "سلايدر منتجات أفقي",
+  "navigationCircles": "دوائر تنقل",
+  "bannerSlider": "سلايدر بنرات",
+  "compactGrid": "شبكة مختصرة",
+  "invalidBackgroundColorUseAHex": "لون الخلفية غير صالح. يجب أن يكون بصيغة Hex (مثال: #FFFFFF أو FFFFFF)",
+  "invalidAccentColorUseAHex": "لون التمييز غير صالح. يجب أن يكون بصيغة Hex (مثال: #FFFFFF أو FFFFFF)",
+  "couldNotLoadTheCategories": "تعذر تحميل التصنيفات حالياً.",
+  "noCategoriesAvailable": "لا توجد تصنيفات متاحة.",
+  "products2": "عدد المنتجات: {value}",
+  "@products2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "saving": "جاري الحفظ...",
+  "saveOrder": "حفظ الترتيب",
+  "saveTheCurrentCategoryOrder": "هل تريد حفظ ترتيب التصنيفات الحالي؟",
+  "orderSaved": "تم حفظ الترتيب بنجاح.",
+  "couldNotSaveTheOrder": "تعذر حفظ الترتيب حالياً.",
+  "couldNotLoadTheCategories2": "تعذر تحميل التصنيفات.",
+  "couldNotLoadTheCategoryProducts": "تعذر تحميل منتجات التصنيف.",
+  "searchForAProductInThe": "ابحث عن منتج داخل التصنيف...",
+  "pinned": "مثبتة",
+  "otherProducts": "باقي المنتجات",
+  "resetOrder": "إعادة تعيين الترتيب",
+  "noPinnedProducts": "لا توجد منتجات مثبتة.",
+  "noUnpinnedProducts": "لا توجد منتجات غير مثبتة.",
+  "savingOrder": "جاري حفظ الترتيب...",
+  "productOrderSaved": "تم حفظ ترتيب المنتجات بنجاح.",
+  "allManualOrderingForThisCategory": "سيتم حذف كل ترتيب يدوي لهذا التصنيف. متابعة؟",
+  "resetting": "جاري إعادة التعيين...",
+  "orderReset": "تمت إعادة التعيين بنجاح.",
+  "couldNotResetTheOrder": "تعذر إعادة التعيين حالياً.",
+  "syp2": "{value} ل.س • {value2}",
+  "@syp2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "approved": "تمت الموافقة",
+  "trash": "المحذوفات",
+  "onProduct": "على منتج: {value}",
+  "@onProduct": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "approve": "موافقة",
+  "unapprove": "إلغاء الموافقة",
+  "noReviews": "لا يوجد تقييمات",
+  "noReviewsAwaitingModeration": "لا يوجد تقييمات بانتظار المراجعة",
+  "noApprovedReviews": "لا يوجد تقييمات تمت الموافقة عليها",
+  "theTrashIsEmpty": "سلة المحذوفات فارغة",
+  "couldNotLoadTheNotificationSettings": "تعذّر تحميل إعدادات الإشعارات.",
+  "couldNotLoadTheFirebaseSettings": "تعذّر تحميل إعدادات Firebase.",
+  "couldNotSaveTheFirebaseSettings": "تعذّر حفظ إعدادات Firebase.",
+  "couldNotSendTheNotification": "تعذّر إرسال الإشعار.",
+  "couldNotLoadTheCampaignLog": "تعذّر تحميل سجل الحملات.",
+  "theOrderCannotBeApprovedBefore": "لا يمكن قبول الطلب قبل رفع إيصال الدفع.",
+  "youAreNotAllowedToPerform": "غير مصرح بتنفيذ هذه العملية.",
+  "couldNotCompleteTheActionCheck": "تعذر تنفيذ العملية. تحقق من البيانات ثم أعد المحاولة.",
+  "theServiceIsCurrentlyUnavailableTry": "الخدمة غير متاحة حالياً. حاول لاحقاً.",
+  "noCouponsAdded": "لا توجد كوبونات مضافة.",
+  "used": "الاستخدام: {value} / {value2}",
+  "@used": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "expires": "ينتهي في: {value}",
+  "@expires": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "off": "خصم {value}%",
+  "@off": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "fixedDiscount": "خصم ثابت {value}",
+  "@fixedDiscount": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "productDiscount": "خصم منتج {value}",
+  "@productDiscount": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "deleteCoupon": "حذف الكوبون",
+  "deleteTheCoupon": "هل أنت متأكد من حذف الكوبون \"{value}\"؟",
+  "@deleteTheCoupon": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "editCoupon": "تعديل كوبون",
+  "addCoupon": "إضافة كوبون",
+  "couponCode": "رمز الكوبون",
+  "msgRequired": "مطلوب",
+  "discountType": "نوع الخصم",
+  "percentage": "نسبة مئوية",
+  "fixedCartDiscount": "خصم ثابت للسلة",
+  "fixedProductDiscount": "خصم ثابت للمنتج",
+  "discountValue": "قيمة الخصم",
+  "minimumOrderAmount": "أقل قيمة للطلب",
+  "usageLimit": "حد الاستخدام",
+  "leaveEmptyForUnlimited": "اتركه فارغاً، لعدد غير محدود",
+  "expiryDate": "تاريخ الانتهاء",
+  "none": "لا يوجد",
+  "individualUseOnly": "استخدام فردي فقط",
+  "excludeDiscountedProducts": "استبعاد المنتجات المخفضة",
+  "descriptionOptional": "وصف (اختياري)",
+  "theAdminSessionHasEndedPlease": "انتهت جلسة الإدارة. يرجى تسجيل الدخول مرة أخرى.",
+  "couldNotReachTheServerCheck2": "تعذر الاتصال بالخادم حالياً. تحقق من الشبكة ثم أعد المحاولة.",
+  "couldNotLoadTheCourierReports": "تعذر تحميل تقارير المندوبين حالياً.",
+  "chooseDay": "اختر اليوم",
+  "loadingTheCourierLocation": "جاري تحميل موقع المندوب...",
+  "courierLocation": "موقع المندوب",
+  "noLocationRecordedForThisCourier": "لا يوجد موقع مسجل للمندوب بعد.",
+  "courierLocation2": "موقع المندوب: {value}",
+  "@courierLocation2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "locationIsOutOfDate": "الموقع قديم",
+  "lastUpdate": "آخر تحديث: {value}",
+  "@lastUpdate": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "minutesAgo": "منذ {value} دقيقة",
+  "@minutesAgo": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "coordinates": "الإحداثيات: {value}, {value2}",
+  "@coordinates": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "accuracyM": "الدقة: ±{value} م",
+  "@accuracyM": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "startNavigation": "بدء الملاحة",
+  "openMap": "فتح الخريطة",
+  "refreshNow": "تحديث الآن",
+  "settleCourierAccount": "تسديد حساب المندوب",
+  "settleAllUncollectedCodAmountsFor": "هل أنت متأكد من تسديد كافّة المبالغ غير المحصلة (COD) للمندوب {value}؟\\nإجمالي المبلغ غير المسدد: {value2}",
+  "@settleAllUncollectedCodAmountsFor": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "confirmSettlement": "تأكيد التسديد",
+  "settled": "تم تسديد مبلغ {total} بنجاح.",
+  "@settled": {
+    "placeholders": {
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "settlementFailed": "حدث خطأ أثناء التسديد: {value}",
+  "@settlementFailed": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "courierPerformanceDetails": "تفاصيل أداء المندوبين",
+  "noCourierDataForTheCurrent": "لا توجد بيانات للمندوبين ضمن الفلاتر الحالية.",
+  "reportFilters": "فلاتر التقرير",
+  "day": "اليوم: {dateText}",
+  "@day": {
+    "placeholders": {
+      "dateText": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotLoadTheCourierList": "تعذر تحميل قائمة المندوبين",
+  "courier": "المندوب",
+  "allCouriers": "كل المندوبين",
+  "couriers": "عدد المندوبين",
+  "assignments": "إسنادات",
+  "accepted": "قبول",
+  "rejected": "رفض",
+  "delivered": "تسليم",
+  "failedReturned": "فشل/مرتجع",
+  "codCollected": "COD محصل",
+  "averageDeliveryMinutes": "متوسط دقيقة التسليم",
+  "courier2": "مندوب #{value}",
+  "@courier2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "available": "متوفر",
+  "unavailable": "غير متوفر",
+  "active2": "نشط: {value}",
+  "@active2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "assigned": "إسناد: {value}",
+  "@assigned": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "accepted2": "قبول: {value}",
+  "@accepted2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "delivered2": "تسليم: {value}",
+  "@delivered2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "failedReturned2": "فشل/مرتجع: {value}",
+  "@failedReturned2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "averageMin": "متوسط: {value} دقيقة",
+  "@averageMin": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "settleAccount": "تسديد الحساب",
+  "findCourier": "إيجاد المندوب",
+  "noDeliveriesRecordedInTheSelected": "لا توجد عمليات تسليم مسجلة ضمن المدة المحددة.",
+  "order": "طلب #{value}",
+  "@order": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "startDelivered": "بدء: {value}\\nتسليم: {value2}",
+  "@startDelivered": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "min": "{value} د",
+  "@min": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "adminSignIn": "تسجيل دخول الإدارة",
+  "enterYourEmailOrUsername": "الرجاء إدخال البريد أو اسم المستخدم",
+  "enterThePassword": "أدخل كلمة المرور",
+  "signIn": "دخول",
+  "theBrowserCouldNotReachThe2": "تعذر الاتصال بالخادم من المتصفح. غالبًا يوجد خطأ CORS/OPTIONS على السيرفر.",
+  "couldNotReachTheServerCheck3": "تعذر الاتصال بالخادم. تحقق من الشبكة ثم حاول مرة أخرى.",
+  "firebaseSettings": "إعدادات Firebase",
+  "fcmSettingsWarning": "تحذير إعدادات FCM: {configWarning}",
+  "@fcmSettingsWarning": {
+    "placeholders": {
+      "configWarning": {
+        "type": "Object"
+      }
+    }
+  },
+  "activeProjectServiceAccount": "Project فعّال: {value} | Service Account: {value2}",
+  "@activeProjectServiceAccount": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "enableSendingThroughFcm": "تفعيل الإرسال عبر FCM",
+  "whenOffNotificationsAreOnlySaved": "عند الإيقاف سيتم حفظ الإشعار داخل التطبيق فقط",
+  "exampleLeximegastore25c4d": "مثال: leximegastore-25c4d",
+  "serverPathToTheFirebaseKey": "المسار البرمجي لملف مفاتيح Firebase",
+  "defaultImageUrlOptional": "رابط صورة افتراضية (اختياري)",
+  "defaultOpenMode": "وضع الفتح الافتراضي",
+  "homePage": "الصفحة الرئيسية",
+  "notificationsPage": "صفحة الإشعارات",
+  "insideTheApp": "داخل التطبيق",
+  "externalLink": "رابط خارجي",
+  "productPage": "صفحة منتج",
+  "categoryPage": "صفحة قسم",
+  "offersPage": "صفحة العروض",
+  "notificationLifetimeSeconds": "مدة حياة الإشعار (ثانية)",
+  "saving2": "جارٍ الحفظ...",
+  "saveFirebaseSettings": "حفظ إعدادات Firebase",
+  "sendNotificationOffer": "إرسال إشعار / عرض",
+  "targeting": "الاستهداف",
+  "allCustomers": "كل العملاء",
+  "allManagers": "كل المدراء",
+  "specificUserUserId": "مستخدم محدد (User ID)",
+  "specificDeviceDeviceId": "جهاز محدد (Device ID)",
+  "audience": "الجمهور",
+  "customers": "عملاء",
+  "management": "إدارة",
+  "enterAValidUserId": "أدخل User ID صالح",
+  "enterTheDeviceId": "أدخل Device ID",
+  "messageType": "نوع الرسالة",
+  "manualAlert": "تنبيه يدوي",
+  "title": "العنوان",
+  "theTitleIsRequired": "العنوان مطلوب",
+  "notificationText": "نص الإشعار",
+  "theNotificationTextIsRequired": "نص الإشعار مطلوب",
+  "openMethod": "طريقة الفتح",
+  "productEnterId": "منتج (ضع ID)",
+  "categoryChooseOrPasteItsLink": "قسم (اختر أو الصق رابطه)",
+  "offers2": "العروض",
+  "identifierId": "المعرّف (ID)",
+  "orPasteTheCategoryLinkNumber": "أو الصق رابط القسم / رقمه",
+  "internalExternalLink": "الرابط الداخلي/الخارجي",
+  "example123": "مثال: 123",
+  "exampleHttpsLeximegaStoreSC": "مثال: https://leximega.store/s/c/33",
+  "exampleDealsOrHttps": "مثال: /deals أو https://...",
+  "imageUrlToShowInThe": "رابط الصورة التي ستظهر في الإشعار (اختياري)",
+  "sendPushThroughFirebase": "إرسال Push عبر Firebase",
+  "pleaseWait": "الرجاء الانتظار...",
+  "sending": "جارٍ الإرسال...",
+  "sendNow": "إرسال الآن",
+  "lastSendResult": "آخر نتيجة إرسال",
+  "savedToTheNotificationInbox": "تم الحفظ داخل صندوق الإشعارات: {stored}",
+  "@savedToTheNotificationInbox": {
+    "placeholders": {
+      "stored": {
+        "type": "Object"
+      }
+    }
+  },
+  "targetDevicesPush": "الأجهزة المستهدفة (Push): {targeted}",
+  "@targetDevicesPush": {
+    "placeholders": {
+      "targeted": {
+        "type": "Object"
+      }
+    }
+  },
+  "sent": "نجح الإرسال: {success}",
+  "@sent": {
+    "placeholders": {
+      "success": {
+        "type": "Object"
+      }
+    }
+  },
+  "failed2": "فشل الإرسال: {failed}",
+  "@failed2": {
+    "placeholders": {
+      "failed": {
+        "type": "Object"
+      }
+    }
+  },
+  "providerStatus": "حالة المزوّد: {status}",
+  "@providerStatus": {
+    "placeholders": {
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "details2": "تفاصيل: {value}",
+  "@details2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "noCampaignsYet": "لا يوجد سجل حملات حتى الآن.",
+  "recentCampaigns": "سجل آخر الحملات",
+  "time": "الوقت: {date}",
+  "@time": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "targetedSentFailed": "المستهدف: {targeted} | نجح: {success} | فشل: {failed}",
+  "@targetedSentFailed": {
+    "placeholders": {
+      "targeted": {
+        "type": "Object"
+      },
+      "success": {
+        "type": "Object"
+      },
+      "failed": {
+        "type": "Object"
+      }
+    }
+  },
+  "firebaseSettingsSaved": "تم حفظ إعدادات Firebase بنجاح",
+  "couldNotLoadTheCategoriesYou": "تعذر تحميل الأقسام. يمكنك لصق رابط القسم أو رقمه.",
+  "chooseACategory2": "اختر القسم",
+  "chooseACategoryFromTheList": "اختر قسماً من القائمة أو الصق رابطاً صحيحاً للقسم",
+  "forAProductEnterAValid": "عند اختيار منتج يجب إدخال رقم ID صحيح أكبر من الصفر",
+  "forAnExternalLinkEnterA": "عند اختيار رابط خارجي يجب إدخال رابط يبدأ بـ http:// أو https://",
+  "confirmBulkSend": "تأكيد الإرسال الجماعي",
+  "thisNotificationWillBeSentTo": "سيتم إرسال هذا الإشعار لعدد كبير من المستخدمين. هل تريد المتابعة؟",
+  "yesSend": "نعم، إرسال",
+  "notificationSentAndCampaignRecorded": "تم إرسال الإشعار وتسجيل الحملة",
+  "couldNotSaveTheNotificationSettings": "تعذر حفظ إعدادات الإشعارات حالياً.",
+  "notificationSettingsSaved": "تم حفظ إعدادات الإشعارات بنجاح.",
+  "couldNotLoadTheNotificationSettings2": "تعذر تحميل إعدادات الإشعارات",
+  "anUnexpectedErrorOccurredWhileLoading": "حدث خطأ غير متوقع أثناء تحميل الإعدادات.",
+  "whenANewOrderArrivesIts": "عند ورود أي طلب جديد، سيتم إرسال تفاصيل الطلب كاملة تلقائياً إلى هذه الإيميلات.",
+  "managementEmails": "إيميلات الإدارة",
+  "accountingEmails": "إيميلات المحاسبة",
+  "youCanEnterSeveralAddressesOne": "يمكن إدخال أكثر من بريد (كل سطر بريد، أو مفصولة بفاصلة).",
+  "saveSettings": "حفظ الإعدادات",
+  "sendTestEmail": "إرسال بريد تجريبي",
+  "theTestEmailWasSentTo": "تم إرسال بريد الاختبار إلى العناوين المحددة.",
+  "recipients": "{serverMessage}\\nالمستلمون: {value}",
+  "@recipients": {
+    "placeholders": {
+      "serverMessage": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotSendTheTestEmail": "تعذر إرسال بريد الاختبار حالياً.",
+  "theMailProviderCheckFailedSmtp": "فشل التحقق من مزود البريد (SMTP/OAuth). أعد ربط البريد من إعدادات WP Mail SMTP ثم أعد المحاولة.",
+  "couldNotLoadTheOrder": "تعذر تحميل الطلب: {e}",
+  "@couldNotLoadTheOrder": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "orderSummary": "ملخص الطلب",
+  "date2": "التاريخ",
+  "numberOfProducts": "عدد المنتجات",
+  "customerDetails": "بيانات العميل",
+  "products3": "المنتجات ({value})",
+  "@products3": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "customerNote": "ملاحظة العميل",
+  "paymentProofShamCash": "إثبات الدفع (شام كاش)",
+  "noPaymentReceiptUploadedYet": "لم يتم رفع إيصال الدفع بعد.",
+  "sendAMessageByEmail": "إرسال رسالة عبر البريد",
+  "sendOrderDetailsOnWhatsapp": "إرسال تفاصيل الطلب عبر واتساب",
+  "deliveryLocation": "موقع التسليم",
+  "area": "المنطقة",
+  "building": "البناء",
+  "notes": "ملاحظات",
+  "coordinates2": "الإحداثيات",
+  "go": "الانتقال",
+  "assignADeliveryCourier": "إسناد مندوب التوصيل",
+  "couldNotLoadTheCurrentAssignment": "تعذر تحميل بيانات الإسناد الحالية.",
+  "notAssigned": "غير مسند",
+  "deliveryStatus": "حالة التوصيل",
+  "assignedAt": "وقت الإسناد",
+  "changeCourier": "تغيير المندوب",
+  "assignToAnAvailableCourier": "إسناد لمندوب متوفر",
+  "unassignOrder": "إلغاء إسناد الطلب",
+  "unassignThisOrderFromTheCurrent": "هل تريد إلغاء إسناد هذا الطلب من المندوب الحالي؟",
+  "noCouriersAreAvailableRightNow": "لا يوجد مندوبون متوفرون حالياً.",
+  "activeOrders": "طلبات فعالة: {value}",
+  "@activeOrders": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "orderUnassigned": "تم إلغاء الإسناد بنجاح.",
+  "orderAssigned": "تم إسناد الطلب بنجاح.",
+  "couldNotUpdateTheAssignment": "تعذر تحديث الإسناد: {e}",
+  "@couldNotUpdateTheAssignment": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotOpenTheMapOn": "تعذر فتح الخريطة على هذا الجهاز.",
+  "messageTheCustomer": "إرسال رسالة للعميل",
+  "messageText": "نص الرسالة",
+  "alsoSaveItAsANote": "حفظها أيضًا كملاحظة للعميل",
+  "writeTheMessageText": "يرجى كتابة نص الرسالة.",
+  "messageSent": "تم إرسال الرسالة بنجاح.",
+  "couldNotSendTheMessage": "فشل إرسال الرسالة: {e}",
+  "@couldNotSendTheMessage": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "theCustomerPhoneNumberIsNot": "رقم هاتف العميل غير صالح لإرسال واتساب.",
+  "couldNotOpenWhatsappOnThis": "تعذر فتح واتساب على هذا الجهاز.",
+  "productCode": "رمز المنتج: {value}",
+  "@productCode": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "quantity2": "الكمية: {value} × {unitPriceLabel}",
+  "@quantity2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "unitPriceLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "confirmPayment": "تأكيد الدفع",
+  "paymentConfirmedFromTheControlPanel": "تم تأكيد الدفع من لوحة التحكم",
+  "rejectOrder": "رفض الطلب",
+  "orderRejectedFromTheControlPanel": "تم رفض الطلب من لوحة التحكم",
+  "deliverOrderCompleted": "تسليم الطلب (مكتمل)",
+  "orderDelivered": "تم توصيل الطلب بنجاح",
+  "controlPanel": "لوحة التحكم",
+  "adminPage": "صفحة الإدارة",
+  "welcome2": "مرحبًا{value}",
+  "@welcome2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "aLiveViewOfStoreAnd": "هذه نظرة فورية على أداء المتجر والطلبات.",
+  "todaySSales": "مبيعات اليوم",
+  "todaySOrders": "طلبات اليوم",
+  "allOrders": "كل الطلبات",
+  "storePerformanceIntelligence": "أداء المتجر (الذكاء)",
+  "totalSessions": "إجمالي الجلسات",
+  "statusIndicators": "مؤشرات الحالة",
+  "quickActions": "إجراءات سريعة",
+  "manageOrders": "إدارة الطلبات",
+  "reviewStatusesAndConfirmPayments": "مراجعة الحالات وتأكيد المدفوعات.",
+  "courierReports": "تقارير المندوبين",
+  "trackAssignedOrdersDailyDeliveriesAnd": "متابعة عدد الطلبات المسندة، التسليمات اليومية، ومتوسط زمن التسليم.",
+  "flashOffers2": "عروض الفلاش",
+  "scheduleTemporaryDiscountsAndCountdowns": "جدولة الخصومات المؤقتة والعد التنازلي.",
+  "sectionOrder": "ترتيب الأقسام",
+  "controlWhichHomePageSectionsShow": "التحكم في ظهور وترتيب أقسام الصفحة الرئيسية.",
+  "advertisingBanners": "بانرات إعلانية",
+  "manageTheImageBannersOnThe": "إدارة بانرات الصور الإعلانية في الصفحة الرئيسية.",
+  "productCategories": "تصنيفات المنتجات",
+  "manageCategoriesAndOrderTheProducts": "إدارة التصنيفات وترتيب المنتجات داخلها.",
+  "reviewModeration": "مراجعة التقييمات",
+  "approveOrDeleteCustomerReviews": "الموافقة على تقييمات العملاء أو حذفها.",
+  "sendAManualNotification": "إرسال إشعار يدوي",
+  "sendTargetedOrGeneralAlertsTo": "إرسال تنبيهات مخصصة أو عامة للمستخدمين.",
+  "citiesAndShipping": "إدارة المدن والشحن",
+  "editShippingPricesAndEnableAreas": "تعديل أسعار الشحن وتفعيل المناطق.",
+  "setTheAddressesThatReceiveNew": "ضبط بريد استقبال الطلبات الجديدة تلقائياً.",
+  "apiConnectionCheck": "فحص اتصال API",
+  "quickDiagnosisOfTheProductsAnd": "تشخيص سريع لاتصال المنتجات والتصنيفات.",
+  "refreshDataNow": "تحديث البيانات الآن",
+  "leaveTheControlPanel": "الخروج من لوحة التحكم",
+  "todaySSummary": "ملخص اليوم",
+  "ordersToday": "عدد طلبات اليوم: {todayOrdersCount}",
+  "@ordersToday": {
+    "placeholders": {
+      "todayOrdersCount": {
+        "type": "Object"
+      }
+    }
+  },
+  "all": "الكل",
+  "noOrders": "لا توجد طلبات",
+  "cancelledFailed": "ملغي/فشل",
+  "noOrdersAwaitingVerification": "لا توجد طلبات بانتظار التحقق",
+  "ordersAwaitingVerification": "{value} طلب بانتظار التحقق",
+  "@ordersAwaitingVerification": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "confirming": "جاري التأكيد...",
+  "pleaseWait2": "يرجى الانتظار",
+  "error2": "خطأ",
+  "rejecting": "جاري الرفض...",
+  "rejected2": "تم الرفض",
+  "customer": "العميل",
+  "amount2": "المبلغ",
+  "paymentReceipt": "إيصال الدفع:",
+  "note": "ملاحظة: {value}",
+  "@note": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "confirmPaymentForOrder": "هل أنت متأكد من تأكيد دفع الطلب #{value}؟",
+  "@confirmPaymentForOrder": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "noteOptional": "ملاحظة (اختياري)",
+  "rejectPayment": "رفض الدفع",
+  "writeTheRejectionReason": "يرجى كتابة سبب الرفض:",
+  "rejectionReason": "سبب الرفض *",
+  "exampleTheReceiptIsUnreadable": "مثال: الإيصال غير واضح",
+  "writeTheRejectionReasonAtLeast": "يرجى كتابة سبب الرفض (5 أحرف على الأقل)",
+  "receiptForOrder": "إيصال الطلب #{orderId}",
+  "@receiptForOrder": {
+    "placeholders": {
+      "orderId": {
+        "type": "Object"
+      }
+    }
+  },
+  "noShippingAreasAdded": "لا توجد مناطق شحن مضافة.",
+  "deleteArea": "حذف المنطقة",
+  "delete": "هل أنت متأكد من حذف \"{value}\"؟",
+  "@delete": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "editArea": "تعديل منطقة",
+  "addArea": "إضافة منطقة",
+  "areaName": "اسم المنطقة",
+  "deliveryPrice": "سعر التوصيل",
+  "sortOrder": "الترتيب (Sort Order)",
+  "dashboard": "لوحة المعلومات",
+  "storeIntelligence": "ذكاء المتجر",
+  "orders": "الطلبات",
+  "store": "المتجر",
+  "homeSections": "أقسام الرئيسية",
+  "quickOffers": "العروض السريعة",
+  "reviews": "المراجعات",
+  "categoryOrder": "ترتيب التصنيفات",
+  "management2": "الإدارة",
+  "coupons": "الكوبونات",
+  "supportInbox": "صندوق الدعم",
+  "sendNotifications": "إرسال إشعارات",
+  "notificationSettings": "إعدادات الإشعارات",
+  "backToTheStore": "العودة للمتجر",
+  "couldNotLoadTheSupportInbox2": "تعذر تحميل صندوق الدعم.",
+  "noMatchingTickets": "لا توجد تذاكر مطابقة حالياً.",
+  "searchByTicketNumberPhoneOr": "بحث برقم التذكرة أو الهاتف أو الموضوع",
+  "awaitingCustomer": "بانتظار العميل",
+  "resolved": "تم الحل",
+  "technical": "تقني",
+  "assignment": "التعيين",
+  "assignedToMe": "مُعيّنة لي",
+  "unassigned": "غير مُعيّنة",
+  "applyFilters": "تطبيق الفلاتر",
+  "openTickets": "تذاكر مفتوحة",
+  "slaBreaches": "تجاوز SLA",
+  "averageFirstResponseMin": "متوسط أول رد (د)",
+  "averageRating": "متوسط التقييم",
+  "unread": "غير مقروء: {value}",
+  "@unread": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "slaAlert": "تنبيه SLA",
+  "noteSaved": "تم حفظ الملاحظة.",
+  "replySent": "تم إرسال الرد.",
+  "changesSaved": "تم حفظ التعديلات.",
+  "couldNotSaveTheChanges": "تعذر حفظ التعديلات.",
+  "internalNoteSaved": "تم حفظ الملاحظة الداخلية.",
+  "closeThisTicket": "هل أنت متأكد من إغلاق هذه التذكرة؟",
+  "ticketClosed": "تم إغلاق التذكرة.",
+  "couldNotCloseTheTicket": "تعذر إغلاق التذكرة.",
+  "conversation": "المحادثة",
+  "assignStaffMemberUserId": "تعيين موظف (User ID)",
+  "tagsCommaSeparated": "وسوم (مفصولة بفاصلة)",
+  "replyToTheCustomer": "الرد على العميل",
+  "chooseASavedReply": "اختيار رد جاهز",
+  "writeYourReplyHere": "اكتب ردك هنا...",
+  "sendReply": "إرسال رد",
+  "sendAsNote": "إرسال كـ ملاحظة",
+  "internalNotes": "الملاحظات الداخلية",
+  "addAnInternalNoteTheCustomer": "أضف ملاحظة داخلية غير مرئية للعميل",
+  "saveNote": "حفظ الملاحظة",
+  "internalNote": "ملاحظة داخلية",
+  "system": "النظام",
+  "image": "صورة",
+  "orderAssignmentDecision": "قرار استلام الطلب",
+  "order2": "طلب #{orderId}",
+  "@order2": {
+    "placeholders": {
+      "orderId": {
+        "type": "Object"
+      }
+    }
+  },
+  "amountToCollect": "المبلغ للتحصيل",
+  "expiresIn": "ينتهي خلال",
+  "timeExpired": "انتهت المهلة",
+  "internalLink": "رابط داخلي",
+  "acceptOrder": "قبول الطلب",
+  "pickupTime": "وقت الاستلام: {value}",
+  "@pickupTime": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "theTimeToRespondToThis": "انتهت مهلة الرد على هذا الإسناد.",
+  "orderAccepted": "تم قبول الطلب بنجاح.",
+  "orderRejected": "تم رفض الطلب بنجاح.",
+  "couldNotAutomaticallyYouCanRetry": "تعذر تنفيذ {action} تلقائيًا. يمكنك إعادة المحاولة يدويًا.",
+  "@couldNotAutomaticallyYouCanRetry": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotCompleteTheRequest2": "تعذر تنفيذ الطلب: {error}",
+  "@couldNotCompleteTheRequest2": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "courierDashboard": "لوحة مندوب التوصيل",
+  "assignedOrders": "الطلبات المسندة ({value})",
+  "@assignedOrders": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "checkingLocation": "جاري التحقق من الموقع...",
+  "locationServiceIsOff": "خدمة الموقع غير مفعلة",
+  "locationPermissionRequired": "صلاحية الموقع مطلوبة",
+  "locationPermissionPermanentlyDenied": "تم رفض صلاحية الموقع دائماً",
+  "couldNotCheckTheLocation": "تعذر التحقق من الموقع",
+  "locationIsReady": "الموقع جاهز",
+  "pleaseWaitWhileWeCheckThe": "يرجى الانتظار حتى ننهي التحقق من صلاحية الموقع.",
+  "turnOnLocationServicesToSee": "يجب تشغيل خدمات الموقع حتى يتم عرض طلبات التوصيل.",
+  "courierOrdersCannotBeShownWithout": "لا يمكن إظهار طلبات المندوب بدون إذن الموقع.",
+  "thePermissionWasPermanentlyDeniedOpen": "تم رفض الإذن نهائياً. افتح إعدادات التطبيق ومنح إذن الموقع.",
+  "courierWorkCannotContinueUntilLocation": "لا يمكن متابعة عمل المندوب قبل تفعيل وإتاحة الموقع.",
+  "enableLocation": "تفعيل الموقع",
+  "availability": "حالة التوفر",
+  "totalCollected": "إجمالي المبلغ المحصل: {value}",
+  "@totalCollected": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "youAreNowAvailableToReceive": "أنت متوفر الآن لاستقبال الطلبات.",
+  "youAreNowUnavailableAndWill": "أنت غير متوفر الآن ولن يتم إسناد طلبات جديدة.",
+  "switchToUnavailable": "تحويل إلى غير متوفر",
+  "switchToAvailable": "تحويل إلى متوفر",
+  "noOrdersAreAssignedToYou": "لا توجد طلبات مسندة لك حالياً.",
+  "customer2": "العميل: {value}",
+  "@customer2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "call": "اتصال هاتفي",
+  "messageOnWhatsapp": "مراسلة واتساب",
+  "address": "العنوان: {value}",
+  "@address": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "amountToCollect2": "المطلوب تحصيله: {value} {value2}",
+  "@amountToCollect2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "collectionConfirmedLocked": "تم تأكيد التحصيل (مقفل).",
+  "collectionNotConfirmedYet": "لم يتم تأكيد التحصيل بعد.",
+  "amountCollectedThroughShamCash": "المبلغ مُحصَّل عبر شام كاش",
+  "startDelivery": "بدء التوصيل",
+  "unassign": "إلغاء الإسناد",
+  "confirmPaymentCollection": "تأكيد تحصيل الدفع",
+  "openNavigation": "فتح الملاحة",
+  "thisOrderIsNotCashOn": "هذا الطلب ليس دفع عند الاستلام.",
+  "msgRequired2": "المطلوب: {value} {value2}",
+  "@msgRequired2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "value2": {
+        "type": "Object"
+      }
+    }
+  },
+  "collectedAmount": "المبلغ المحصّل",
+  "enterTheCollectedAmount": "يرجى إدخال مبلغ التحصيل.",
+  "invalidAmountFormat": "صيغة المبلغ غير صالحة.",
+  "theEnteredAmountDoesNotMatch": "المبلغ المدخل لا يطابق المطلوب. المطلوب {expectedText} {currency}، المدخل {submittedText} {currency}.",
+  "@theEnteredAmountDoesNotMatch": {
+    "placeholders": {
+      "expectedText": {
+        "type": "Object"
+      },
+      "currency": {
+        "type": "Object"
+      },
+      "submittedText": {
+        "type": "Object"
+      }
+    }
+  },
+  "youAreNowAvailable": "تم تفعيل حالة متوفر.",
+  "youAreNowUnavailable": "تم تفعيل حالة غير متوفر.",
+  "couldNotUpdateAvailability": "تعذر تحديث حالة التوفر: {e}",
+  "@couldNotUpdateAvailability": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotUpdateTheOrderStatus": "تعذر تحديث حالة الطلب: {e}",
+  "@couldNotUpdateTheOrderStatus": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "unassignThisOrderFromYourselfManagement": "هل أنت متأكد من رغبتك في إلغاء إسناد هذا الطلب إليك؟ سيتم إشعار الإدارة بذلك.",
+  "goBack": "تراجع",
+  "yesUnassign": "نعم، إلغاء الإسناد",
+  "couldNotUnassign": "تعذر إلغاء الإسناد: {e}",
+  "@couldNotUnassign": {
+    "placeholders": {
+      "e": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotOpenNavigationOnThis": "تعذر فتح الملاحة على هذا الجهاز.",
+  "couldNotConfirmTheCollectionPlease": "تعذر تأكيد التحصيل. حاول مرة أخرى.",
+  "amountMismatchRequiredEntered": "المبلغ غير مطابق. المطلوب {expected} {currency}، المدخل {received} {currency}.",
+  "@amountMismatchRequiredEntered": {
+    "placeholders": {
+      "expected": {
+        "type": "Object"
+      },
+      "currency": {
+        "type": "Object"
+      },
+      "received": {
+        "type": "Object"
+      }
+    }
+  },
+  "theAmountDoesNotMatchThe": "المبلغ لا يطابق القيمة المطلوبة. يرجى المراجعة.",
+  "theAmountDoesNotMatchThe2": "المبلغ لا يطابق القيمة المطلوبة. المطلوب {expected} {currency}.",
+  "@theAmountDoesNotMatchThe2": {
+    "placeholders": {
+      "expected": {
+        "type": "Object"
+      },
+      "currency": {
+        "type": "Object"
+      }
+    }
+  },
+  "theAmountDoesNotMatchThe3": "المبلغ لا يطابق القيمة المطلوبة.",
+  "theDeliveryInterfaceIsNotEnabled": "واجهة التوصيل غير مفعلة على الخادم حالياً.",
+  "yourAccountIsNotAllowedTo": "حسابك لا يملك صلاحية الوصول إلى لوحة المندوب.",
+  "couldNotLoadTheCourierDashboard": "تعذر تحميل لوحة المندوب حالياً.",
+  "courierNumber": "مندوب #{id}",
+  "@courierNumber": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "announcementWord": "إعلان",
+  "greetingNameSuffix": "، {name}",
+  "@greetingNameSuffix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "phoneWithValue": "الهاتف: {phone}",
+  "@phoneWithValue": {
+    "placeholders": {
+      "phone": {
+        "type": "Object"
+      }
+    }
+  }
 }

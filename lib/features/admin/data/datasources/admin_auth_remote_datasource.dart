@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -70,7 +71,7 @@ class AdminAuthRemoteDatasourceImpl implements AdminAuthRemoteDatasource {
       final map = extractMap(response.data);
       final token = (map['token'] ?? '').toString();
       if (token.isEmpty) {
-        throw const FormatException('فشل تسجيل الدخول: لم يتم استلام التوكن.');
+        throw FormatException(appL10n.signInFailedNoTokenWas);
       }
       return token;
     } on DioException catch (e) {
