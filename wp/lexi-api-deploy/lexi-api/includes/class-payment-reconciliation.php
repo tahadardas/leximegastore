@@ -95,6 +95,7 @@ class Lexi_Payment_Reconciliation
     {
         global $wpdb;
 
+        Lexi_Payment_Repository::ensure_tables();
         foreach (Lexi_Payment_Repository::all('events', 'status', 'received') as $event) {
             self::process_event((int) $event['id']);
         }

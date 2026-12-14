@@ -20,7 +20,7 @@
 ## Payments + Ledger
 
 - Order-level summary + append-only ledger transactions.
-- Canonical method IDs: `cod`, `shamcash`.
+- Canonical method IDs: `cod`, `sham_cash`, `sham_cash_electronic`.
 
 ## Courier Assignments
 

@@ -17,6 +17,15 @@ class Lexi_Payment_Repository
         return $wpdb->prefix . 'lexi_payment_' . $name;
     }
 
+    /** File-copy deploys run no activation hook, so create on first use. */
+    public static function ensure_tables(): void
+    {
+        if ('1' !== (string) get_option('lexi_payment_tables_version', '')) {
+            self::create_tables();
+            update_option('lexi_payment_tables_version', '1');
+        }
+    }
+
     public static function create_tables(): void
     {
         global $wpdb;

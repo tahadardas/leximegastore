@@ -94,6 +94,7 @@ class Lexi_ShamCash_Payments
         if (Lexi_Payment_Guard::is_verified($order)) {
             return new WP_Error('payment_already_completed', 'This order is already paid.');
         }
+        Lexi_Payment_Repository::ensure_tables();
         $attempts = Lexi_Payment_Repository::all('attempts', 'order_id', (int) $order->get_id());
         foreach ($attempts as $attempt) {
             if (in_array($attempt['state'], self::OPEN, true)) {
