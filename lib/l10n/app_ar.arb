@@ -1110,5 +1110,8 @@
     "lockEnableBiometric": "تفعيل البصمة",
     "lockBiometricQuestion": "هل تريد فتح التطبيق بالبصمة بدلًا من رمز PIN في كل مرة؟",
     "commonLaterAlt": "لاحقًا",
-    "orderStatusDeliveredUnpaid": "تم التسليم - غير مسدد"
+    "orderStatusDeliveredUnpaid": "تم التسليم - غير مسدد",
+  "checkoutUnknownAction": "استلمنا طلبك رقم {orderId} لكن هذا الإصدار لا يدعم خطوة الدفع التالية. راجع طلباتي أو حدّث التطبيق.",
+  "@checkoutUnknownAction": {"placeholders": {"orderId": {"type": "String"}}},
+  "checkoutPreviousUnresolved": "لم يصلنا رد على محاولتك السابقة. راجع طلباتي أولاً، ثم اضغط مرة أخرى إن أردت إرسال طلب جديد."
 }

@@ -689,6 +689,8 @@ class Lexi_Plugin
                 continue;
             }
 
+            // Trashing does not restock by itself.
+            wc_maybe_increase_stock_levels((int) $order->get_id());
             $order->delete(false);
         }
     }

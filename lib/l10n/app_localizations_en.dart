@@ -2410,4 +2410,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderStatusDeliveredUnpaid => 'Delivered - unpaid';
+
+  @override
+  String checkoutUnknownAction(String orderId) {
+    return 'We received order $orderId, but this app version cannot complete the next payment step. Check My Orders or update the app.';
+  }
+
+  @override
+  String get checkoutPreviousUnresolved =>
+      'Your previous attempt got no reply. Check My Orders first, then press again if you want to send a new order.';
 }

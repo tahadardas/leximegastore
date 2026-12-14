@@ -39,6 +39,24 @@ class RetryPolicy {
     return status >= 500 && status < 600;
   }
 
+  /// Whether a rejected POST may be sent again on another route.
+  ///
+  /// Money-moving requests are repeated only when they carry an idempotency
+  /// key the server enforces.
+  bool canReplayMutation(RequestOptions request) {
+    if (!_financialRoute.hasMatch(_canonicalRoute(request).toLowerCase())) {
+      return true;
+    }
+
+    final data = request.data;
+    return data is Map &&
+        (data['idempotency_key']?.toString().trim().isNotEmpty ?? false);
+  }
+
+  static final RegExp _financialRoute = RegExp(
+    r'/checkout/|/payments/|refund|collect-cod',
+  );
+
   Duration backoffForAttempt(int attemptNumber) {
     if (attemptNumber <= 1) {
       return const Duration(seconds: 1);

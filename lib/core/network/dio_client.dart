@@ -128,6 +128,10 @@ Map<String, dynamic> extractMap(dynamic json) {
 /// Configured Dio HTTP client for the Lexi API.
 class DioClient {
   static const String _allowHostFallbackExtraKey = 'allowHostFallback';
+  static const Set<String> _approvedHosts = {
+    'leximega.store',
+    'www.leximega.store',
+  };
 
   late final ApiClient _apiClient;
   final SecureStore secureStore;
@@ -305,22 +309,14 @@ class DioClient {
               options: resolvedOptions,
               cancelToken: cancelToken,
             );
-          } on DioException catch (_) {
-            // Try host fallback below.
+          } on DioException catch (fallbackError) {
+            // A lost reply or a real business answer must reach the caller,
+            // not the first route's rejection.
+            if (fallbackError.response == null ||
+                !_shouldTryWpFallbackByError(fallbackError)) {
+              rethrow;
+            }
           }
-        }
-
-        final hostFallbackResponse = await _tryAlternateHostFallbackPost(
-          originalError: e,
-          normalizedPath: normalizedPath,
-          fallbackPath: fallbackPath,
-          queryParameters: queryParameters,
-          options: resolvedOptions,
-          cancelToken: cancelToken,
-          data: data,
-        );
-        if (hostFallbackResponse != null) {
-          return hostFallbackResponse;
         }
       }
       rethrow;
@@ -582,7 +578,8 @@ class DioClient {
     if (error.response == null) {
       return false;
     }
-    return _shouldTryWpFallbackByError(error);
+    return retryPolicy.canReplayMutation(error.requestOptions) &&
+        _shouldTryWpFallbackByError(error);
   }
 
   bool _shouldTryWpFallbackByError(DioException error) {
@@ -719,12 +716,11 @@ class DioClient {
 
     final baseUri = Uri.parse(Endpoints.baseUrl);
     final currentHost = baseUri.host.toLowerCase();
-    final hosts = <String>[];
-    if (currentHost.startsWith('www.')) {
-      hosts.add(currentHost.substring(4));
-    } else {
-      hosts.add('www.$currentHost');
+    // Only the store's own hosts may ever receive the request and its token.
+    if (!_approvedHosts.contains(currentHost)) {
+      return null;
     }
+    final hosts = _approvedHosts.where((host) => host != currentHost);
 
     final candidatePaths = <String>{
       normalizedPath,
@@ -744,78 +740,6 @@ class DioClient {
         try {
           return await _dio.get(
             altUrl,
-            queryParameters: queryParameters,
-            options: (options ?? Options()).copyWith(extra: mergedExtra),
-            cancelToken: cancelToken,
-          );
-        } on DioException {
-          continue;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  Future<Response?> _tryAlternateHostFallbackPost({
-    required DioException originalError,
-    required String normalizedPath,
-    required String? fallbackPath,
-    required Map<String, dynamic>? queryParameters,
-    required Options? options,
-    required CancelToken? cancelToken,
-    required dynamic data,
-  }) async {
-    if (!_allowHostFallback(
-      options: options,
-      request: originalError.requestOptions,
-      error: originalError,
-    )) {
-      return null;
-    }
-
-    if (kIsWeb &&
-        _requiresAuthForFallback(options, originalError.requestOptions)) {
-      return null;
-    }
-
-    final attempted =
-        (options?.extra?['host_fallback_attempted'] as bool?) == true ||
-        (originalError.requestOptions.extra['host_fallback_attempted']
-                as bool?) ==
-            true;
-    if (attempted) {
-      return null;
-    }
-
-    final baseUri = Uri.parse(Endpoints.baseUrl);
-    final currentHost = baseUri.host.toLowerCase();
-    final hosts = <String>[];
-    if (currentHost.startsWith('www.')) {
-      hosts.add(currentHost.substring(4));
-    } else {
-      hosts.add('www.$currentHost');
-    }
-
-    final candidatePaths = <String>{
-      normalizedPath,
-      if (fallbackPath != null && fallbackPath.isNotEmpty) fallbackPath,
-    };
-
-    for (final host in hosts) {
-      for (final candidatePath in candidatePaths) {
-        final altUrl = '${baseUri.scheme}://$host$candidatePath';
-        final mergedExtra = <String, dynamic>{
-          ...?options?.extra,
-          'host_fallback_attempted': true,
-          'host_fallback_from': currentHost,
-          'host_fallback_to': host,
-        };
-
-        try {
-          return await _dio.post(
-            altUrl,
-            data: data,
             queryParameters: queryParameters,
             options: (options ?? Options()).copyWith(extra: mergedExtra),
             cancelToken: cancelToken,

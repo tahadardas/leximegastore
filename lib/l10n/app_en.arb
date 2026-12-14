@@ -1110,5 +1110,8 @@
     "lockEnableBiometric": "Enable fingerprint",
     "lockBiometricQuestion": "Do you want to unlock the app with your fingerprint instead of entering your PIN every time?",
     "commonLaterAlt": "Later",
-    "orderStatusDeliveredUnpaid": "Delivered - unpaid"
+    "orderStatusDeliveredUnpaid": "Delivered - unpaid",
+  "checkoutUnknownAction": "We received order {orderId}, but this app version cannot complete the next payment step. Check My Orders or update the app.",
+  "@checkoutUnknownAction": {"placeholders": {"orderId": {"type": "String"}}},
+  "checkoutPreviousUnresolved": "Your previous attempt got no reply. Check My Orders first, then press again if you want to send a new order."
 }

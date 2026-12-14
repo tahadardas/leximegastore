@@ -12,6 +12,9 @@ import '../../../../core/utils/text_normalizer.dart';
 import '../../../../features/cart/presentation/controllers/cart_controller.dart';
 import '../../../../features/orders/data/realtime/orders_realtime_service.dart';
 import '../../../../features/payment/domain/entities/payment_method.dart';
+import '../../../../l10n/l10n_global.dart';
+import '../../data/checkout_attempt_store.dart';
+import '../../domain/checkout_next_action.dart';
 
 class CheckoutBillingData {
   final String firstName;
@@ -134,6 +137,7 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
   }) async {
     await ref.read(submitLocksProvider).runCheckoutSubmit<void>(() async {
       state = state.copyWith(isProcessing: true, error: null);
+      final attempts = ref.read(checkoutAttemptStoreProvider);
 
       try {
         final cart = ref.read(cartControllerProvider).valueOrNull;
@@ -156,7 +160,8 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
         );
         final payloadDeliveryLocation = deliveryLocation ?? fallbackDelivery;
 
-        final payload = <String, dynamic>{
+        // What is being bought: identifies a retry of this same checkout.
+        final identity = <String, dynamic>{
           'customer': {
             'name': customerName,
             'phone': billing.phone.trim(),
@@ -167,7 +172,6 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
             'street': billing.address1.trim(),
             'notes': billing.note?.trim() ?? '',
           },
-          'delivery_location': payloadDeliveryLocation.toJson(),
           'items': cart.items
               .map(
                 (e) => {
@@ -178,15 +182,29 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
               )
               .toList(),
           'payment_method': paymentMethod,
+          if (cart.appliedCoupon != null) 'coupon': cart.appliedCoupon!.code,
+        };
+
+        final attempt = await attempts.begin(identity);
+        if (attempt.replacesUnresolved) {
+          await attempts.acknowledgeUnresolved();
+          throw FormatException(appL10n.checkoutPreviousUnresolved);
+        }
+
+        final payload = <String, dynamic>{
+          ...identity,
+          'delivery_location': payloadDeliveryLocation.toJson(),
           if (deviceToken != null && deviceToken.isNotEmpty)
             'device_token': deviceToken,
-          if (cart.appliedCoupon != null) 'coupon': cart.appliedCoupon!.code,
+          'idempotency_key': attempt.key,
+          'checkout_session': attempt.session,
         };
 
         if (kDebugMode) {
           debugPrint('[Checkout] create-order request prepared');
         }
 
+        await attempts.markSent();
         final response = await client.post(
           Endpoints.checkoutCreateOrder(),
           data: payload,
@@ -199,18 +217,23 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
         final orderId = (data['order_id'] ?? '').toString().trim();
         final total = parseDouble(data['total']);
         final currency = (data['currency'] ?? 'SYP').toString();
-        final actionType = (nextAction['type'] ?? 'done')
-            .toString()
-            .trim()
-            .toLowerCase();
-
         if (orderId.isEmpty) {
           throw const FormatException('لم يتم إنشاء الطلب.');
+        }
+
+        final action = CheckoutActionType.parse(nextAction['type']);
+        if (action == null || !action.completesPurchase) {
+          // Keep the cart and the attempt: pressing again returns this same
+          // order instead of creating another one.
+          throw FormatException(appL10n.checkoutUnknownAction(orderId));
         }
 
         // The order already exists on the server at this point. Nothing below
         // may surface an error, otherwise the customer retries and creates a
         // duplicate order.
+        try {
+          await attempts.clear();
+        } catch (_) {}
         try {
           ref
               .read(aiTrackerProvider)
@@ -226,32 +249,26 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
 
         state = state.copyWith(isProcessing: false, error: null);
 
-        if (actionType == 'done' ||
-            actionType == 'cod' ||
-            actionType == 'none') {
+        if (action == CheckoutActionType.done) {
           onCodSuccess(orderId);
           return;
         }
 
-        if (actionType == 'upload_proof' || actionType.contains('sham')) {
-          onShamCash(
-            orderId: orderId,
-            total: total,
-            currency: currency,
-            phone: billing.phone.trim(),
-            accountName: nextAction['account_name']?.toString(),
-            qrValue: nextAction['qr_value']?.toString(),
-            barcodeValue: nextAction['barcode_value']?.toString(),
-            instructionsAr: nextAction['instructions_ar']?.toString(),
-            uploadEndpoint:
-                nextAction['upload_url']?.toString() ??
-                nextAction['upload_endpoint']?.toString(),
-          );
-          return;
-        }
-
-        onCodSuccess(orderId);
+        onShamCash(
+          orderId: orderId,
+          total: total,
+          currency: currency,
+          phone: billing.phone.trim(),
+          accountName: nextAction['account_name']?.toString(),
+          qrValue: nextAction['qr_value']?.toString(),
+          barcodeValue: nextAction['barcode_value']?.toString(),
+          instructionsAr: nextAction['instructions_ar']?.toString(),
+          uploadEndpoint:
+              nextAction['upload_url']?.toString() ??
+              nextAction['upload_endpoint']?.toString(),
+        );
       } on DioException catch (e) {
+        await _recordFailure(attempts, e);
         state = state.copyWith(
           isProcessing: false,
           error: _friendlyDioError(e),
@@ -265,6 +282,26 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
         );
       }
     });
+  }
+
+  Future<void> _recordFailure(
+    CheckoutAttemptStore attempts,
+    DioException e,
+  ) async {
+    final status = e.response?.statusCode;
+    // No reply or a server crash: the order may exist, keep it unresolved.
+    if (status == null || status >= 500) {
+      return;
+    }
+
+    final payload = extractMap(e.response?.data);
+    final code = (extractMap(payload['error'])['code'] ?? payload['code'])
+        ?.toString();
+    if (code == 'idempotency_conflict') {
+      await attempts.clear();
+    } else if (code != 'checkout_in_progress') {
+      await attempts.markRejected();
+    }
   }
 
   String _friendlyDioError(DioException e) {

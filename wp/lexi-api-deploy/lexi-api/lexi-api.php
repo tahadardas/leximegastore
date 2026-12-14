@@ -22,7 +22,7 @@ define('LEXI_API_VERSION', '1.3.32');
 define('LEXI_API_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LEXI_API_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LEXI_API_NAMESPACE', 'lexi/v1');
-define('LEXI_API_DB_VERSION', '1.3.9');
+define('LEXI_API_DB_VERSION', '1.4.0');
 
 /* ── Autoloader ────────────────────────────────────────────── */
 spl_autoload_register(function (string $class_name): void {
@@ -72,6 +72,7 @@ function lexi_api_get_required_files()
 		'includes/class-order-events.php',
 		'includes/class-courier-locations.php',
 		'includes/class-order-flow.php',
+		'includes/class-checkout-idempotency.php',
 		'includes/class-share-links.php',
 		'includes/class-android-app-links.php',
 		'includes/class-ios-app-links.php',
@@ -168,6 +169,7 @@ function lexi_api_activate()
 	Lexi_Intel::create_tables();
 	Lexi_AI_Core::instance()->create_tables();
 	Lexi_Auth_Tokens::create_table();
+	Lexi_Checkout_Idempotency::create_table();
 	Lexi_Delivery_Audit::create_table();
 	Lexi_Order_Events::create_table();
 	Lexi_Courier_Locations::create_table();
@@ -619,6 +621,7 @@ function lexi_api_init()
 				Lexi_Order_Events::create_table();
 				Lexi_Courier_Locations::create_table();
 				Lexi_Auth_Tokens::create_table();
+				Lexi_Checkout_Idempotency::create_table();
 				update_option('lexi_api_db_version', LEXI_API_DB_VERSION);
 				delete_transient('lexi_db_upgrade_lock');
 			} catch (Throwable $e) {

@@ -4447,6 +4447,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delivered - unpaid'**
   String get orderStatusDeliveredUnpaid;
+
+  /// No description provided for @checkoutUnknownAction.
+  ///
+  /// In en, this message translates to:
+  /// **'We received order {orderId}, but this app version cannot complete the next payment step. Check My Orders or update the app.'**
+  String checkoutUnknownAction(String orderId);
+
+  /// No description provided for @checkoutPreviousUnresolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your previous attempt got no reply. Check My Orders first, then press again if you want to send a new order.'**
+  String get checkoutPreviousUnresolved;
 }
 
 class _AppLocalizationsDelegate

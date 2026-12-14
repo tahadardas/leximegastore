@@ -2367,4 +2367,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orderStatusDeliveredUnpaid => 'تم التسليم - غير مسدد';
+
+  @override
+  String checkoutUnknownAction(String orderId) {
+    return 'استلمنا طلبك رقم $orderId لكن هذا الإصدار لا يدعم خطوة الدفع التالية. راجع طلباتي أو حدّث التطبيق.';
+  }
+
+  @override
+  String get checkoutPreviousUnresolved =>
+      'لم يصلنا رد على محاولتك السابقة. راجع طلباتي أولاً، ثم اضغط مرة أخرى إن أردت إرسال طلب جديد.';
 }
