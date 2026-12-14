@@ -496,6 +496,10 @@ class Order {
       return PaymentMethod.cod;
     }
 
+    if (normalized == 'sham_cash_electronic') {
+      return PaymentMethod.shamCashElectronic;
+    }
+
     if (normalized == 'shamcash' ||
         normalized == 'sham_cash' ||
         normalized == 'sham-cash') {

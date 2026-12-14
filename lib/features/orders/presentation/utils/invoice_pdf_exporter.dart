@@ -732,6 +732,8 @@ abstract class InvoicePdfExporter {
         return appL10n.cashOnDelivery;
       case PaymentMethod.shamCash:
         return appL10n.shamCash;
+      case PaymentMethod.shamCashElectronic:
+        return appL10n.electronicMethod;
       case null:
         return appL10n.notSpecified;
     }

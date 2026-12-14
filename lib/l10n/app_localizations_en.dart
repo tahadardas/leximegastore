@@ -5188,4 +5188,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String phoneWithValue(Object phone) {
     return 'Phone: $phone';
   }
+
+  @override
+  String get electronicMethod => 'Sham Cash online payment';
+
+  @override
+  String get electronicTitle => 'Online payment';
+
+  @override
+  String get electronicPaid => 'Payment confirmed';
+
+  @override
+  String get electronicPending => 'Waiting for payment confirmation';
+
+  @override
+  String get electronicFailed => 'The payment did not complete';
+
+  @override
+  String get electronicExpired => 'The payment link expired';
+
+  @override
+  String get electronicNoDetails =>
+      'No pending payment details for this order. Check My Orders.';
+
+  @override
+  String get electronicCannotOpen =>
+      'Could not open the payment page on this device.';
+
+  @override
+  String get electronicStatusError =>
+      'Could not check the payment. Do not pay again until the result is known.';
+
+  @override
+  String get electronicOpenPage => 'Open payment page';
+
+  @override
+  String get electronicRetry => 'Try the payment again';
+
+  @override
+  String get electronicCheck => 'Check status';
+
+  @override
+  String electronicResume(Object order) {
+    return 'You have an unfinished payment for order #$order';
+  }
+
+  @override
+  String electronicOrder(Object order) {
+    return 'Order #$order';
+  }
+
+  @override
+  String electronicReference(Object reference) {
+    return 'Payment reference: $reference';
+  }
+
+  @override
+  String electronicAdminState(Object state) {
+    return 'State: $state';
+  }
+
+  @override
+  String electronicAdminAmounts(Object amount, Object refunded) {
+    return 'Amount: $amount • Refunded: $refunded';
+  }
+
+  @override
+  String get electronicRefund => 'Refund';
+
+  @override
+  String get electronicRefundAmount => 'Refund amount';
+
+  @override
+  String get electronicRefundReason => 'Refund reason';
+
+  @override
+  String get electronicRefundConfirm => 'Confirm refund';
+
+  @override
+  String get electronicRefundMissing => 'Enter a valid amount and a reason.';
+
+  @override
+  String get electronicRefundUnknown =>
+      'The refund was not confirmed. Check the payment state before trying again.';
+
+  @override
+  String get electronicClose => 'Close';
 }

@@ -1,3 +1,4 @@
+import '../../../payment/data/electronic_payment.dart';
 import '../../../../l10n/l10n_global.dart';
 import 'dart:async';
 
@@ -601,6 +602,13 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
           AppRouteNames.orderSuccess,
           pathParameters: {'id': orderId},
           queryParameters: {if (phone.isNotEmpty) 'phone': phone},
+        );
+      },
+      onElectronicPayment: (orderId) {
+        _clearDraft();
+        context.pushNamedIfNotCurrent(
+          AppRouteNames.shamCashElectronicPayment,
+          queryParameters: {'order': orderId},
         );
       },
       onShamCash:
@@ -1325,6 +1333,18 @@ class _PaymentStep extends ConsumerWidget {
           isSelected: state.selectedPaymentMethod == PaymentMethod.shamCash,
           onTap: () => controller.setPaymentMethod(PaymentMethod.shamCash),
         ),
+        if (ref.watch(electronicPaymentAvailableProvider).valueOrNull ??
+            false) ...[
+          const SizedBox(height: LexiSpacing.sm),
+          _PaymentMethodCard(
+            label: context.l10n.electronicMethod,
+            icon: Icons.account_balance_wallet_outlined,
+            isSelected:
+                state.selectedPaymentMethod == PaymentMethod.shamCashElectronic,
+            onTap: () =>
+                controller.setPaymentMethod(PaymentMethod.shamCashElectronic),
+          ),
+        ],
         const SizedBox(height: LexiSpacing.lg),
         LexiCard(
           child: Column(

@@ -2785,5 +2785,67 @@
         "type": "Object"
       }
     }
-  }
+  },
+  "electronicMethod": "Sham Cash online payment",
+  "electronicTitle": "Online payment",
+  "electronicPaid": "Payment confirmed",
+  "electronicPending": "Waiting for payment confirmation",
+  "electronicFailed": "The payment did not complete",
+  "electronicExpired": "The payment link expired",
+  "electronicNoDetails": "No pending payment details for this order. Check My Orders.",
+  "electronicCannotOpen": "Could not open the payment page on this device.",
+  "electronicStatusError": "Could not check the payment. Do not pay again until the result is known.",
+  "electronicOpenPage": "Open payment page",
+  "electronicRetry": "Try the payment again",
+  "electronicCheck": "Check status",
+  "electronicResume": "You have an unfinished payment for order #{order}",
+  "@electronicResume": {
+    "placeholders": {
+      "order": {
+        "type": "Object"
+      }
+    }
+  },
+  "electronicOrder": "Order #{order}",
+  "@electronicOrder": {
+    "placeholders": {
+      "order": {
+        "type": "Object"
+      }
+    }
+  },
+  "electronicReference": "Payment reference: {reference}",
+  "@electronicReference": {
+    "placeholders": {
+      "reference": {
+        "type": "Object"
+      }
+    }
+  },
+  "electronicAdminState": "State: {state}",
+  "@electronicAdminState": {
+    "placeholders": {
+      "state": {
+        "type": "Object"
+      }
+    }
+  },
+  "electronicAdminAmounts": "Amount: {amount} • Refunded: {refunded}",
+  "@electronicAdminAmounts": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      },
+      "refunded": {
+        "type": "Object"
+      }
+    }
+  },
+  "electronicRefund": "Refund",
+  "electronicRefundAmount": "Refund amount",
+  "electronicRefundReason": "Refund reason",
+  "electronicRefundConfirm": "Confirm refund",
+  "electronicRefundMissing": "Enter a valid amount and a reason.",
+  "electronicRefundUnknown": "The refund was not confirmed. Check the payment state before trying again.",
+  "electronicClose": "Close"
 }

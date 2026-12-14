@@ -5104,4 +5104,89 @@ class AppLocalizationsAr extends AppLocalizations {
   String phoneWithValue(Object phone) {
     return 'الهاتف: $phone';
   }
+
+  @override
+  String get electronicMethod => 'شام كاش - دفع إلكتروني';
+
+  @override
+  String get electronicTitle => 'الدفع الإلكتروني';
+
+  @override
+  String get electronicPaid => 'تم تأكيد الدفع';
+
+  @override
+  String get electronicPending => 'بانتظار تأكيد الدفع';
+
+  @override
+  String get electronicFailed => 'لم تكتمل عملية الدفع';
+
+  @override
+  String get electronicExpired => 'انتهت صلاحية رابط الدفع';
+
+  @override
+  String get electronicNoDetails =>
+      'لا توجد تفاصيل دفع معلقة لهذا الطلب. راجع صفحة طلباتي.';
+
+  @override
+  String get electronicCannotOpen => 'تعذر فتح صفحة الدفع على هذا الجهاز.';
+
+  @override
+  String get electronicStatusError =>
+      'تعذر التحقق من حالة الدفع. لا تدفع مرة أخرى قبل معرفة النتيجة.';
+
+  @override
+  String get electronicOpenPage => 'فتح صفحة الدفع';
+
+  @override
+  String get electronicRetry => 'إعادة محاولة الدفع';
+
+  @override
+  String get electronicCheck => 'تحديث الحالة';
+
+  @override
+  String electronicResume(Object order) {
+    return 'لديك دفعة لم تكتمل للطلب #$order';
+  }
+
+  @override
+  String electronicOrder(Object order) {
+    return 'طلب رقم #$order';
+  }
+
+  @override
+  String electronicReference(Object reference) {
+    return 'رقم عملية الدفع: $reference';
+  }
+
+  @override
+  String electronicAdminState(Object state) {
+    return 'الحالة: $state';
+  }
+
+  @override
+  String electronicAdminAmounts(Object amount, Object refunded) {
+    return 'المبلغ: $amount • المسترد: $refunded';
+  }
+
+  @override
+  String get electronicRefund => 'استرداد مبلغ';
+
+  @override
+  String get electronicRefundAmount => 'المبلغ المسترد';
+
+  @override
+  String get electronicRefundReason => 'سبب الاسترداد';
+
+  @override
+  String get electronicRefundConfirm => 'تأكيد الاسترداد';
+
+  @override
+  String get electronicRefundMissing => 'أدخل مبلغاً صحيحاً وسبب الاسترداد.';
+
+  @override
+  String get electronicRefundUnknown =>
+      'لم يتأكد الاسترداد. راجع حالة العملية قبل أي محاولة جديدة.';
+
+  @override
+  String get electronicClose => 'إغلاق';
 }

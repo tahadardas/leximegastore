@@ -136,6 +136,7 @@ class AppRoutePaths {
   static const ordersDetails = '/orders/details';
   static const pendingShamCash = '/orders/incomplete-shamcash';
   static const shamCashPayment = '/payment/sham-cash';
+  static const shamCashElectronicPayment = '/payment/sham-cash-online';
 
   static const adminDashboard = '/admin/dashboard';
   static const adminOrders = '/admin/orders';
@@ -256,6 +257,7 @@ class AppRouteNames {
   static const orderDetails = 'orderDetails';
   static const profileUpdate = 'profileUpdate';
   static const shamCashPayment = 'shamCashPayment';
+  static const shamCashElectronicPayment = 'shamCashElectronicPayment';
   static const legalHub = 'legalHub';
   static const legalConsent = 'legalConsent';
   static const privacyPolicy = 'privacyPolicy';

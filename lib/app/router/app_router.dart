@@ -1,3 +1,4 @@
+import '../../features/payment/presentation/pages/sham_cash_electronic_payment_page.dart';
 import '../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -895,6 +896,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _fadeSlidePage(
           state,
           const ProfileUpdatePage(),
+          fallbackRouteName: AppRouteNames.home,
+        ),
+      ),
+      GoRoute(
+        name: AppRouteNames.shamCashElectronicPayment,
+        path: AppRoutePaths.shamCashElectronicPayment,
+        pageBuilder: (context, state) => _fadeSlidePage(
+          state,
+          ShamCashElectronicPaymentPage(
+            orderId: state.uri.queryParameters['order'] ?? '',
+          ),
           fallbackRouteName: AppRouteNames.home,
         ),
       ),

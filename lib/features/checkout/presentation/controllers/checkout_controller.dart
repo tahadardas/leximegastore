@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../payment/data/electronic_payment.dart';
 import '../../../../config/constants/endpoints.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/notifications/device_token_store.dart';
@@ -122,6 +123,7 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
     CheckoutDeliveryLocationData? deliveryLocation,
     required int shippingCityId,
     required void Function(String orderId) onCodSuccess,
+    required void Function(String orderId) onElectronicPayment,
     required void Function({
       required String orderId,
       required double total,
@@ -146,10 +148,13 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
         }
 
         final client = ref.read(dioClientProvider);
-        final paymentMethod =
-            state.selectedPaymentMethod == PaymentMethod.shamCash
-            ? 'sham_cash'
-            : 'cod';
+        final paymentMethod = switch (state.selectedPaymentMethod) {
+          PaymentMethod.cod => 'cod',
+          PaymentMethod.shamCash => 'sham_cash',
+          PaymentMethod.shamCashElectronic => 'sham_cash_electronic',
+        };
+        final electronic =
+            state.selectedPaymentMethod == PaymentMethod.shamCashElectronic;
         final deviceToken = await ref.read(deviceTokenStoreProvider).getToken();
         final customerName = '${billing.firstName} ${billing.lastName}'.trim();
         final fallbackDelivery = CheckoutDeliveryLocationData(
@@ -197,6 +202,7 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
           if (deviceToken != null && deviceToken.isNotEmpty)
             'device_token': deviceToken,
           'idempotency_key': attempt.key,
+          if (electronic) 'client_capabilities': ['open_payment_url'],
           'checkout_session': attempt.session,
         };
 
@@ -222,10 +228,30 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
         }
 
         final action = CheckoutActionType.parse(nextAction['type']);
-        if (action == null || !action.completesPurchase) {
+        final paymentToken = nextAction['payment_token']?.toString() ?? '';
+        final awaitsPayment =
+            electronic &&
+            paymentToken.isNotEmpty &&
+            (action == CheckoutActionType.openPaymentUrl ||
+                action == CheckoutActionType.paymentPending);
+        if (action == null || (!action.completesPurchase && !awaitsPayment)) {
           // Keep the cart and the attempt: pressing again returns this same
           // order instead of creating another one.
           throw FormatException(appL10n.checkoutUnknownAction(orderId));
+        }
+
+        // Saved first: the app must be able to return to this payment even if
+        // it is closed while the customer is paying.
+        if (awaitsPayment) {
+          await ref
+              .read(pendingElectronicPaymentStoreProvider)
+              .save(
+                PendingElectronicPayment(
+                  orderId: orderId,
+                  paymentId: parseInt(nextAction['payment_id']),
+                  token: paymentToken,
+                ),
+              );
         }
 
         // The order already exists on the server at this point. Nothing below
@@ -252,6 +278,11 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
         } catch (_) {}
 
         state = state.copyWith(isProcessing: false, error: null);
+
+        if (awaitsPayment) {
+          onElectronicPayment(orderId);
+          return;
+        }
 
         if (action == CheckoutActionType.done) {
           onCodSuccess(orderId);

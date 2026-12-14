@@ -2785,5 +2785,67 @@
         "type": "Object"
       }
     }
-  }
+  },
+  "electronicMethod": "شام كاش - دفع إلكتروني",
+  "electronicTitle": "الدفع الإلكتروني",
+  "electronicPaid": "تم تأكيد الدفع",
+  "electronicPending": "بانتظار تأكيد الدفع",
+  "electronicFailed": "لم تكتمل عملية الدفع",
+  "electronicExpired": "انتهت صلاحية رابط الدفع",
+  "electronicNoDetails": "لا توجد تفاصيل دفع معلقة لهذا الطلب. راجع صفحة طلباتي.",
+  "electronicCannotOpen": "تعذر فتح صفحة الدفع على هذا الجهاز.",
+  "electronicStatusError": "تعذر التحقق من حالة الدفع. لا تدفع مرة أخرى قبل معرفة النتيجة.",
+  "electronicOpenPage": "فتح صفحة الدفع",
+  "electronicRetry": "إعادة محاولة الدفع",
+  "electronicCheck": "تحديث الحالة",
+  "electronicResume": "لديك دفعة لم تكتمل للطلب #{order}",
+  "@electronicResume": {
+    "placeholders": {
+      "order": {
+        "type": "Object"
+      }
+    }
+  },
+  "electronicOrder": "طلب رقم #{order}",
+  "@electronicOrder": {
+    "placeholders": {
+      "order": {
+        "type": "Object"
+      }
+    }
+  },
+  "electronicReference": "رقم عملية الدفع: {reference}",
+  "@electronicReference": {
+    "placeholders": {
+      "reference": {
+        "type": "Object"
+      }
+    }
+  },
+  "electronicAdminState": "الحالة: {state}",
+  "@electronicAdminState": {
+    "placeholders": {
+      "state": {
+        "type": "Object"
+      }
+    }
+  },
+  "electronicAdminAmounts": "المبلغ: {amount} • المسترد: {refunded}",
+  "@electronicAdminAmounts": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      },
+      "refunded": {
+        "type": "Object"
+      }
+    }
+  },
+  "electronicRefund": "استرداد مبلغ",
+  "electronicRefundAmount": "المبلغ المسترد",
+  "electronicRefundReason": "سبب الاسترداد",
+  "electronicRefundConfirm": "تأكيد الاسترداد",
+  "electronicRefundMissing": "أدخل مبلغاً صحيحاً وسبب الاسترداد.",
+  "electronicRefundUnknown": "لم يتأكد الاسترداد. راجع حالة العملية قبل أي محاولة جديدة.",
+  "electronicClose": "إغلاق"
 }

@@ -9195,6 +9195,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone: {phone}'**
   String phoneWithValue(Object phone);
+
+  /// No description provided for @electronicMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Sham Cash online payment'**
+  String get electronicMethod;
+
+  /// No description provided for @electronicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment'**
+  String get electronicTitle;
+
+  /// No description provided for @electronicPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed'**
+  String get electronicPaid;
+
+  /// No description provided for @electronicPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment confirmation'**
+  String get electronicPending;
+
+  /// No description provided for @electronicFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment did not complete'**
+  String get electronicFailed;
+
+  /// No description provided for @electronicExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment link expired'**
+  String get electronicExpired;
+
+  /// No description provided for @electronicNoDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending payment details for this order. Check My Orders.'**
+  String get electronicNoDetails;
+
+  /// No description provided for @electronicCannotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the payment page on this device.'**
+  String get electronicCannotOpen;
+
+  /// No description provided for @electronicStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the payment. Do not pay again until the result is known.'**
+  String get electronicStatusError;
+
+  /// No description provided for @electronicOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open payment page'**
+  String get electronicOpenPage;
+
+  /// No description provided for @electronicRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the payment again'**
+  String get electronicRetry;
+
+  /// No description provided for @electronicCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check status'**
+  String get electronicCheck;
+
+  /// No description provided for @electronicResume.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an unfinished payment for order #{order}'**
+  String electronicResume(Object order);
+
+  /// No description provided for @electronicOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{order}'**
+  String electronicOrder(Object order);
+
+  /// No description provided for @electronicReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reference: {reference}'**
+  String electronicReference(Object reference);
+
+  /// No description provided for @electronicAdminState.
+  ///
+  /// In en, this message translates to:
+  /// **'State: {state}'**
+  String electronicAdminState(Object state);
+
+  /// No description provided for @electronicAdminAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: {amount} • Refunded: {refunded}'**
+  String electronicAdminAmounts(Object amount, Object refunded);
+
+  /// No description provided for @electronicRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get electronicRefund;
+
+  /// No description provided for @electronicRefundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund amount'**
+  String get electronicRefundAmount;
+
+  /// No description provided for @electronicRefundReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund reason'**
+  String get electronicRefundReason;
+
+  /// No description provided for @electronicRefundConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm refund'**
+  String get electronicRefundConfirm;
+
+  /// No description provided for @electronicRefundMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount and a reason.'**
+  String get electronicRefundMissing;
+
+  /// No description provided for @electronicRefundUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The refund was not confirmed. Check the payment state before trying again.'**
+  String get electronicRefundUnknown;
+
+  /// No description provided for @electronicClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get electronicClose;
 }
 
 class _AppLocalizationsDelegate

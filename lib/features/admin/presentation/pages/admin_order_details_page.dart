@@ -1,3 +1,4 @@
+import '../widgets/electronic_payment_card.dart';
 import '../../../../l10n/l10n_global.dart';
 import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -154,6 +155,8 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: LexiSpacing.lg),
+                if (currentOrder.paymentMethod == 'sham_cash_electronic')
+                  ElectronicPaymentCard(orderId: currentOrder.id),
                 if (currentOrder.paymentMethod == 'sham_cash' ||
                     currentOrder.paymentMethod == 'sham-cash' ||
                     currentOrder.paymentMethod == 'shamcash') ...[

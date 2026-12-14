@@ -83,6 +83,10 @@ abstract class Endpoints {
   // Payments
   static String shamCashConfig() => '$lexiV1/payments/shamcash/config';
   static String shamCashProofUpload() => '$lexiV1/payments/shamcash/proof';
+  static String shamCashElectronicCreate() =>
+      '$lexiV1/payments/shamcash/electronic/create';
+  static String shamCashElectronicStatus(int paymentId) =>
+      '$lexiV1/payments/shamcash/electronic/status/$paymentId';
 
   // Coupons
   static String couponsValidate() => '$lexiV1/coupons/validate';
@@ -129,6 +133,10 @@ abstract class Endpoints {
   static String adminNotificationCampaigns() =>
       '$lexiV1/admin/notifications/campaigns';
   static String adminMe() => '$lexiV1/admin/me';
+  static String adminShamCashElectronicHistory(int orderId) =>
+      '$lexiV1/admin/payments/shamcash/electronic/$orderId';
+  static String adminShamCashElectronicRefund() =>
+      '$lexiV1/admin/payments/shamcash/electronic/refund';
   static String adminShamCashPending() => '$lexiV1/admin/shamcash/pending';
   static String adminShamCashOrder(int id) =>
       '$lexiV1/admin/shamcash/orders/$id';

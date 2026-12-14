@@ -1875,6 +1875,8 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
         return context.l10n.cashOnDelivery;
       case PaymentMethod.shamCash:
         return context.l10n.shamCash;
+      case PaymentMethod.shamCashElectronic:
+        return context.l10n.electronicMethod;
       case null:
         return context.l10n.notSpecified;
     }

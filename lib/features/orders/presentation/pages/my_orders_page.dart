@@ -3,6 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/app_routes.dart';
+import '../../../payment/data/electronic_payment.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../l10n/l10n.dart';
@@ -63,7 +65,22 @@ class _MyOrdersPageState extends ConsumerState<MyOrdersPage> {
       body: RefreshIndicator(
         onRefresh: () =>
             ref.read(myOrdersControllerProvider.notifier).refresh(),
-        child: _buildBody(context, state),
+        child: Column(
+          children: [
+            for (final pending
+                in ref.watch(pendingElectronicPaymentsProvider).valueOrNull ??
+                    const <PendingElectronicPayment>[])
+              ListTile(
+                leading: const Icon(Icons.hourglass_top),
+                title: Text(context.l10n.electronicResume(pending.orderId)),
+                onTap: () => context.pushNamed(
+                  AppRouteNames.shamCashElectronicPayment,
+                  queryParameters: {'order': pending.orderId},
+                ),
+              ),
+            Expanded(child: _buildBody(context, state)),
+          ],
+        ),
       ),
     );
   }
