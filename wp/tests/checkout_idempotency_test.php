@@ -11,6 +11,9 @@ require $includes . 'class-order-flow.php';
 require $includes . 'class-proof-access.php';
 require $includes . 'class-checkout-idempotency.php';
 require $includes . 'class-routes-checkout.php';
+foreach (array('payment-guard', 'payment-repository', 'shamcash-client', 'shamcash-payments', 'routes-shamcash') as $class) {
+    require $includes . "class-{$class}.php";
+}
 
 lexi_add_product(array('id' => 1, 'stock' => 10));
 lexi_add_product(array('id' => 2, 'type' => 'variable'));
@@ -116,5 +119,38 @@ $count = order_count();
 checkout(payload(array($line(1)), null));
 checkout(payload(array($line(1)), null));
 lexi_check($count + 2 === order_count(), 'legacy identical orders are not merged');
+
+// Electronic payment is refused until a verified provider exists.
+$electronic = payload(array($line(1)), 'key-electronic-aaaaaaa');
+$electronic['payment_method'] = 'sham_cash_electronic';
+$electronic['client_capabilities'] = array('open_payment_url');
+$count = order_count();
+$refused = checkout($electronic);
+lexi_check(503 === $refused->get_status() && 'payment_not_available' === code($refused), 'blocked without a provider');
+lexi_check($count === order_count(), 'no order for an unavailable method');
+
+// With a provider in place: one unpaid order, one bill, same answer on replay.
+require __DIR__ . '/support/fake_shamcash.php';
+$fake = new Fake_ShamCash();
+Lexi_ShamCash_Payments::set_provider($fake);
+Lexi_Payment_Repository::create_tables();
+update_option(Lexi_ShamCash_Payments::OPTION_ENABLED, 'yes');
+
+$old_app = $electronic;
+unset($old_app['client_capabilities']);
+$old_app['idempotency_key'] = 'key-oldapp-aaaaaaaaaaa';
+lexi_check('payment_not_available' === code(checkout($old_app)), 'old app builds are refused');
+
+$count = order_count();
+$stock_before = stock(1);
+$created = checkout($electronic);
+$action = $created->get_data()['data']['next_action'];
+lexi_check(201 === $created->get_status() && 'open_payment_url' === $action['type'], 'returns the payment page');
+lexi_check($action['payment_id'] > 0 && '' !== $action['payment_token'], 'returns how to follow the payment');
+lexi_check('pending' === $created->get_data()['data']['status'], 'order is unpaid');
+lexi_check($stock_before - 1 === stock(1), 'stock is held');
+$again = checkout($electronic);
+lexi_check($created->get_data()['data']['order_id'] === $again->get_data()['data']['order_id'], 'replay keeps the order');
+lexi_check($count + 1 === order_count() && 1 === count($fake->bills), 'one order and one bill');
 
 echo "checkout_idempotency_test: OK ({$GLOBALS['lexi_test_checks']} checks)\n";

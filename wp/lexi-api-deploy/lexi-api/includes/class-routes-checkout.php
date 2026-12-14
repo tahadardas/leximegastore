@@ -102,6 +102,7 @@ class Lexi_Routes_Checkout
                     return self::finish_resumed_order($attempt, $previous, $body);
                 }
                 // Half-built order that was never acknowledged to the customer.
+                wc_maybe_increase_stock_levels((int) $previous->get_id());
                 $previous->delete(false);
             }
         }
@@ -130,6 +131,10 @@ class Lexi_Routes_Checkout
     /** Anything past "pending" was accepted and may already have moved stock. */
     private static function is_committed_order(WC_Order $order): bool
     {
+        // Electronic orders stay "pending" until paid; a bill makes them real.
+        if ((int) $order->get_meta(Lexi_ShamCash_Payments::META_ATTEMPT) > 0) {
+            return true;
+        }
         return !in_array((string) $order->get_status(), array('pending', 'auto-draft', 'checkout-draft', 'trash'), true);
     }
 
@@ -179,6 +184,9 @@ class Lexi_Routes_Checkout
 
     private static function order_method(WC_Order $order): string
     {
+        if (Lexi_Order_Flow::is_electronic_order($order)) {
+            return Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC;
+        }
         return Lexi_Order_Flow::is_shamcash_order($order) ? Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH : 'cod';
     }
 
@@ -204,7 +212,9 @@ class Lexi_Routes_Checkout
         $next_action = array('type' => 'done');
         $public_status = (string) $order->get_status();
 
-        if ('cod' !== $method) {
+        if (Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC === $method) {
+            $next_action = self::electronic_next_action($order);
+        } elseif ('cod' !== $method) {
             $public_status = 'pending-verification';
             $next_action = array(
                 'type' => 'upload_proof',
@@ -229,6 +239,38 @@ class Lexi_Routes_Checkout
             'next_action' => $next_action,
             'delivery_location' => self::delivery_location_response_payload($delivery_location),
         );
+    }
+
+    /**
+     * Open (or find) the bill for an electronic order. The order stays valid if
+     * the provider cannot be reached: the app can resume from its status.
+     *
+     * @return array<string,mixed>
+     */
+    private static function electronic_next_action(WC_Order $order): array
+    {
+        $attempt = Lexi_ShamCash_Payments::start_attempt($order);
+        $action = array(
+            'type' => 'payment_pending',
+            'payment_id' => 0,
+            'payment_url' => '',
+            'expires_at' => 0,
+            'payment_token' => Lexi_Proof_Access::order_token($order),
+        );
+        if (is_wp_error($attempt)) {
+            self::log_error('[CHECKOUT] Electronic payment not started: ' . $attempt->get_error_code());
+            return $action;
+        }
+
+        $payload = Lexi_Routes_ShamCash::payload($attempt);
+        $action['payment_id'] = $payload['payment_id'];
+        $action['payment_url'] = $payload['payment_url'];
+        $action['expires_at'] = $payload['expires_at'];
+        if ('' !== $payload['payment_url']) {
+            $action['type'] = 'open_payment_url';
+        }
+
+        return $action;
     }
 
     /**
@@ -284,6 +326,19 @@ class Lexi_Routes_Checkout
                     'طريقة الدفع شام كاش غير متاحة حالياً لأن إعداداتها غير مكتملة.',
                     503
                 );
+            }
+        }
+
+        $electronic = Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC === $method;
+        if ($electronic) {
+            // Old app builds cannot open a hosted payment page.
+            $capabilities = (array) ($body['client_capabilities'] ?? array());
+            $currency = function_exists('get_woocommerce_currency') ? (string) get_woocommerce_currency() : '';
+            if (
+                !in_array('open_payment_url', $capabilities, true)
+                || !Lexi_ShamCash_Payments::is_available($currency)
+            ) {
+                return Lexi_Security::error('payment_not_available', 'الدفع الإلكتروني غير متاح حالياً.', 503);
             }
         }
 
@@ -399,6 +454,9 @@ class Lexi_Routes_Checkout
             if ('cod' === $method) {
                 $order->set_payment_method('cod');
                 $order->set_payment_method_title('الدفع عند الاستلام');
+            } elseif ($electronic) {
+                $order->set_payment_method(Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC);
+                $order->set_payment_method_title('شام كاش (دفع إلكتروني)');
             } else {
                 $order->set_payment_method(Lexi_Order_Flow::canonical_shamcash_payment_id());
                 $order->set_payment_method_title('شام كاش');
@@ -478,6 +536,11 @@ class Lexi_Routes_Checkout
             if ('cod' === $method) {
                 $order->update_status('processing', 'طلب جديد - الدفع عند الاستلام.');
                 Lexi_Notifications::notify_admin_new_cod_order($order);
+            } elseif ($electronic) {
+                // Unpaid: hold the stock, announce nothing until money arrives.
+                $order->update_status('pending', 'بانتظار الدفع الإلكتروني.');
+                wc_maybe_reduce_stock_levels((int) $order->get_id());
+                wc_release_stock_for_order($order);
             } else {
                 $order->update_status(
                     Lexi_Order_Flow::pending_verification_storage_status(),
@@ -887,7 +950,12 @@ class Lexi_Routes_Checkout
     private static function normalize_payment_method(string $raw): string
     {
         $value = Lexi_Order_Flow::normalize_payment_method($raw);
-        if (in_array($value, array('cod', Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH), true)) {
+        $accepted = array(
+            'cod',
+            Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH,
+            Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC,
+        );
+        if (in_array($value, $accepted, true)) {
             return $value;
         }
 

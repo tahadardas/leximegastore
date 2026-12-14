@@ -249,7 +249,7 @@ function add_filter(...$args): void
 }
 function is_wp_error($thing): bool
 {
-    return false;
+    return $thing instanceof WP_Error;
 }
 
 class WC_Logger
@@ -279,4 +279,19 @@ function lexi_check(bool $condition, string $message): void
 function get_post($id)
 {
     return null;
+}
+
+class WP_Error
+{
+    public function __construct(private string $code = '', private string $message = '')
+    {
+    }
+    public function get_error_code(): string
+    {
+        return $this->code;
+    }
+    public function get_error_message(): string
+    {
+        return $this->message;
+    }
 }

@@ -1548,6 +1548,13 @@ class Lexi_Routes_Public
             'qr_value' => $configured ? $qr_value : '',
             'barcode_value' => $configured ? $barcode_value : '',
             'instructions_ar' => self::normalize_text(get_option('lexi_shamcash_instructions_ar', '')),
+            'electronic' => array(
+                'enabled' => Lexi_ShamCash_Payments::is_available(
+                    function_exists('get_woocommerce_currency') ? (string) get_woocommerce_currency() : ''
+                ),
+                'method' => Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC,
+                'requires_capability' => 'open_payment_url',
+            ),
         ));
     }
 

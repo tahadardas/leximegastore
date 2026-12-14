@@ -142,6 +142,7 @@ class Lexi_Plugin
         add_action('lexi_ai_daily_aggregation', array($this, 'ai_daily_aggregation'));
 
         Lexi_Payment_Guard::register();
+        Lexi_Payment_Reconciliation::register();
         Lexi_Localization::register();
         add_action('lexi_translations_updated', array(__CLASS__, 'invalidate_translated_content'));
         if (is_admin()) {
@@ -1005,6 +1006,7 @@ class Lexi_Plugin
         if (class_exists('Lexi_Routes_Checkout')) {
             Lexi_Routes_Checkout::register();
         }
+        Lexi_Routes_ShamCash::register();
         if (class_exists('Lexi_Routes_Orders')) {
             Lexi_Routes_Orders::register();
         }

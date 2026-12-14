@@ -73,6 +73,25 @@ class Lexi_Settings
                     </label>
                 </p>
 
+                <h2>الدفع الإلكتروني (شام كاش)</h2>
+                <p>
+                    <label>
+                        <input type="checkbox" name="lexi_shamcash_electronic_enabled" value="yes"
+                            <?php checked(get_option('lexi_shamcash_electronic_enabled', 'no'), 'yes'); ?> />
+                        إتاحة الدفع الإلكتروني للعملاء (لا يؤثر على متابعة المدفوعات القائمة)
+                    </label>
+                </p>
+                <?php if (!empty(Lexi_ShamCash_Payments::problems())): ?>
+                    <div class="notice notice-warning inline">
+                        <p>الدفع الإلكتروني غير متاح:</p>
+                        <ul>
+                            <?php foreach (Lexi_ShamCash_Payments::problems() as $problem): ?>
+                                <li><code><?php echo esc_html($problem); ?></code></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
                 <h2>إعدادات الدفع (شام كاش)</h2>
                 <table class="form-table">
                     <tr>
@@ -138,6 +157,10 @@ class Lexi_Settings
             isset($data['lexi_bilingual_content_enabled']) ? 'yes' : 'no'
         );
         do_action('lexi_translations_updated', 'settings', 0);
+        update_option(
+            Lexi_ShamCash_Payments::OPTION_ENABLED,
+            isset($data['lexi_shamcash_electronic_enabled']) ? 'yes' : 'no'
+        );
 
         $enabled = isset($data['lexi_shamcash_enabled']) ? 'yes' : 'no';
         update_option('lexi_shamcash_enabled', $enabled);

@@ -170,6 +170,13 @@ class WC_Order
         $this->meta[$key] = $value;
     }
     public array $notes = array();
+    public int $payments_completed = 0;
+    public function payment_complete(string $txn = ''): void
+    {
+        $this->payments_completed++;
+        $this->props['date_paid'] = time();
+        $this->props['status'] = 'processing';
+    }
     public function add_order_note(string $note, ...$rest): void
     {
         $this->notes[] = $note;
@@ -202,6 +209,10 @@ class WC_Order
     }
 }
 
+function get_woocommerce_currency(): string
+{
+    return 'SYP';
+}
 function wc_create_order(): WC_Order
 {
     static $next = 1000;
