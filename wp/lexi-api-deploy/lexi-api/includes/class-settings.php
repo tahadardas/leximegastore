@@ -64,6 +64,15 @@ class Lexi_Settings
             <form method="post" action="">
                 <?php wp_nonce_field('lexi_save_settings', 'lexi_settings_nonce'); ?>
                 
+                <h2>المحتوى ثنائي اللغة</h2>
+                <p>
+                    <label>
+                        <input type="checkbox" name="lexi_bilingual_content_enabled" value="yes"
+                            <?php checked(get_option('lexi_bilingual_content_enabled', 'no'), 'yes'); ?> />
+                        عرض المحتوى الإنجليزي للتطبيق عند اختيار اللغة الإنجليزية
+                    </label>
+                </p>
+
                 <h2>إعدادات الدفع (شام كاش)</h2>
                 <table class="form-table">
                     <tr>
@@ -124,6 +133,12 @@ class Lexi_Settings
 
     private static function save_settings($data): void
     {
+        update_option(
+            'lexi_bilingual_content_enabled',
+            isset($data['lexi_bilingual_content_enabled']) ? 'yes' : 'no'
+        );
+        do_action('lexi_translations_updated', 'settings', 0);
+
         $enabled = isset($data['lexi_shamcash_enabled']) ? 'yes' : 'no';
         update_option('lexi_shamcash_enabled', $enabled);
 

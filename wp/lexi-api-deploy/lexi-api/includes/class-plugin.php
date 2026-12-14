@@ -142,6 +142,10 @@ class Lexi_Plugin
         add_action('lexi_ai_daily_aggregation', array($this, 'ai_daily_aggregation'));
 
         Lexi_Payment_Guard::register();
+        Lexi_Localization::register();
+        if (is_admin()) {
+            add_action('admin_init', array('Lexi_Translation_Admin', 'register'));
+        }
         add_action('rest_api_init', array('Lexi_Proof_Access', 'register_routes'));
 
         add_filter('cron_schedules', array(__CLASS__, 'register_cron_schedules'));

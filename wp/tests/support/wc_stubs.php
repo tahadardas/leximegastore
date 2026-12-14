@@ -25,6 +25,22 @@ class WC_Product
     {
         return $this->p['status'];
     }
+    public function get_name(): string
+    {
+        return $this->p['name'] ?? '';
+    }
+    public function get_description(): string
+    {
+        return $this->p['description'] ?? '';
+    }
+    public function get_short_description(): string
+    {
+        return $this->p['short_description'] ?? '';
+    }
+    public function get_meta(string $key)
+    {
+        return $this->p['meta'][$key] ?? '';
+    }
     public function is_type(string $type): bool
     {
         return $this->p['type'] === $type;
