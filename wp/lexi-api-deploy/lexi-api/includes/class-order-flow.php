@@ -12,6 +12,8 @@ class Lexi_Order_Flow
     public const PAYMENT_METHOD_COD = 'cod';
     public const PAYMENT_METHOD_SHAMCASH = 'sham_cash';
     public const PAYMENT_METHOD_SHAMCASH_LEGACY = 'shamcash';
+    /** Provider-verified ShamCash; never enters the proof-based workflow. */
+    public const PAYMENT_METHOD_SHAMCASH_ELECTRONIC = 'sham_cash_electronic';
 
     public const STATUS_PENDING_VERIFICATION = 'pending-verification';
     public const STATUS_PENDING_VERIFICATION_LEGACY = 'pending-verificat';
@@ -66,7 +68,7 @@ class Lexi_Order_Flow
         // after an order is edited or migrated. Prefer a recognized native
         // value so a COD order can never be mistaken for ShamCash.
         $native = self::normalize_payment_method((string) $order->get_payment_method());
-        if (in_array($native, array(self::PAYMENT_METHOD_COD, self::PAYMENT_METHOD_SHAMCASH), true)) {
+        if (in_array($native, array(self::PAYMENT_METHOD_COD, self::PAYMENT_METHOD_SHAMCASH, self::PAYMENT_METHOD_SHAMCASH_ELECTRONIC), true)) {
             return $native;
         }
 
@@ -81,6 +83,11 @@ class Lexi_Order_Flow
     public static function is_shamcash_order(WC_Order $order): bool
     {
         return self::resolve_order_payment_method($order) === self::PAYMENT_METHOD_SHAMCASH;
+    }
+
+    public static function is_electronic_order(WC_Order $order): bool
+    {
+        return self::resolve_order_payment_method($order) === self::PAYMENT_METHOD_SHAMCASH_ELECTRONIC;
     }
 
     public static function is_cod_order(WC_Order $order): bool

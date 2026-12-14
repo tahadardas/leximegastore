@@ -141,6 +141,9 @@ class Lexi_Plugin
         add_action('lexi_ai_hourly_aggregation', array($this, 'ai_hourly_aggregation'));
         add_action('lexi_ai_daily_aggregation', array($this, 'ai_daily_aggregation'));
 
+        Lexi_Payment_Guard::register();
+        add_action('rest_api_init', array('Lexi_Proof_Access', 'register_routes'));
+
         add_filter('cron_schedules', array(__CLASS__, 'register_cron_schedules'));
         add_action(self::HOOK_DAILY_SHAMCASH_CLEANUP, array($this, 'cleanup_old_shamcash_orders'));
         add_action(self::HOOK_ASSIGNMENT_TTL_CLEANUP, array($this, 'cleanup_expired_assignments'));
@@ -665,34 +668,60 @@ class Lexi_Plugin
         Lexi_AI_Core::instance()->daily_aggregation();
     }
 
+    private const EXPIRY_BATCH = 50;
+    private const EXPIRY_MAX_BATCHES = 10;
+
     /**
-     * Delete incomplete ShamCash orders older than 3 days.
+     * Expire abandoned proof-based ShamCash orders older than 3 days.
+     *
+     * Orders are cancelled (which restocks them), never deleted: financial
+     * records are kept. Anything that may involve money is left for staff.
      */
     public function cleanup_old_shamcash_orders(): void
     {
-        $orders = wc_get_orders(array(
-            'status' => array(
-                'pending',
-                'on-hold',
-                Lexi_Order_Flow::STATUS_PENDING_VERIFICATION,
-                Lexi_Order_Flow::STATUS_PENDING_VERIFICATION_LEGACY,
-            ),
-            'date_created' => '<' . gmdate('Y-m-d H:i:s', time() - (3 * DAY_IN_SECONDS)),
-            'limit' => -1,
-        ));
+        $offset = 0;
+        for ($batch = 0; $batch < self::EXPIRY_MAX_BATCHES; $batch++) {
+            $orders = wc_get_orders(array(
+                'status' => array(
+                    'pending',
+                    'on-hold',
+                    Lexi_Order_Flow::STATUS_PENDING_VERIFICATION,
+                    Lexi_Order_Flow::STATUS_PENDING_VERIFICATION_LEGACY,
+                ),
+                'payment_method' => Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH,
+                'date_created' => '<' . (time() - (3 * DAY_IN_SECONDS)),
+                'orderby' => 'ID',
+                'order' => 'ASC',
+                'limit' => self::EXPIRY_BATCH,
+                'offset' => $offset,
+            ));
 
-        foreach ($orders as $order) {
-            if (!$order instanceof WC_Order) {
-                continue;
-            }
-            if (!Lexi_Order_Flow::is_shamcash_order($order)) {
-                continue;
+            foreach ($orders as $order) {
+                if (!$order instanceof WC_Order || !self::is_abandoned_shamcash_order($order)) {
+                    $offset++;
+                    continue;
+                }
+
+                $order->update_status('cancelled', 'انتهت مهلة رفع إيصال شام كاش.');
+                // A cancelled order leaves the query; a failed save does not.
+                if ('cancelled' !== $order->get_status()) {
+                    $offset++;
+                }
             }
 
-            // Trashing does not restock by itself.
-            wc_maybe_increase_stock_levels((int) $order->get_id());
-            $order->delete(false);
+            if (count($orders) < self::EXPIRY_BATCH) {
+                return;
+            }
         }
+    }
+
+    public static function is_abandoned_shamcash_order(WC_Order $order): bool
+    {
+        return Lexi_Order_Flow::is_shamcash_order($order)
+            && '' === Lexi_Order_Flow::resolve_shamcash_proof_url($order)
+            && '' === (string) $order->get_meta(Lexi_Payment_Guard::META_STATE)
+            && '' === (string) $order->get_transaction_id()
+            && !$order->get_date_paid();
     }
 
     /**

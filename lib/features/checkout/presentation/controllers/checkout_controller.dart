@@ -232,6 +232,10 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
         // may surface an error, otherwise the customer retries and creates a
         // duplicate order.
         try {
+          final proofToken = nextAction['proof_token']?.toString() ?? '';
+          if (proofToken.isNotEmpty) {
+            await attempts.saveProofToken(orderId, proofToken);
+          }
           await attempts.clear();
         } catch (_) {}
         try {

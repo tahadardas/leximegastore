@@ -620,6 +620,11 @@ class Lexi_Routes_Admin
             return Lexi_Security::error('invalid_status', 'حالة الطلب غير صالحة.', 422);
         }
 
+        $locked = Lexi_Payment_Guard::deny($order, $new_status_for_write);
+        if (null !== $locked) {
+            return $locked;
+        }
+
         $old_status = $order->get_status();
         $order->set_status($new_status_for_write, 'تحديث من لوحة التحكم.');
         if ('' !== $note) {
@@ -1325,6 +1330,13 @@ class Lexi_Routes_Admin
         $ttl_seconds = $ttl_input > 0 ? $ttl_input : self::ASSIGNMENT_TTL_DEFAULT_SECONDS;
         $ttl_seconds = min(self::ASSIGNMENT_TTL_MAX_SECONDS, max(self::ASSIGNMENT_TTL_MIN_SECONDS, $ttl_seconds));
         $previous_courier_id = (int) $order->get_meta(self::META_ASSIGNED_AGENT);
+
+        if (!$unassign) {
+            $locked = Lexi_Payment_Guard::deny($order, Lexi_Payment_Guard::FULFIL);
+            if (null !== $locked) {
+                return $locked;
+            }
+        }
 
         if ($unassign) {
             $had_assignment = (int) $order->get_meta(self::META_ASSIGNED_AGENT) > 0;

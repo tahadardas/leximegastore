@@ -337,6 +337,11 @@ class Lexi_Routes_Orders
         $order->update_meta_data('_lexi_customer_confirmed_received_at', $confirmed_at);
         $order->add_order_note('أكد العميل استلام الطلب من التطبيق.');
 
+        $locked = Lexi_Payment_Guard::deny($order, 'completed');
+        if (null !== $locked) {
+            return $locked;
+        }
+
         if ('completed' !== $status) {
             $order->set_status('completed', 'تم تأكيد استلام الطلب من العميل.');
         }
@@ -387,6 +392,11 @@ class Lexi_Routes_Orders
         $status = self::normalize_public_status((string) $order->get_status());
         if (self::is_terminal_customer_decision_status($status) || !self::can_customer_decide_receipt($status)) {
             return Lexi_Security::error('invalid_order_transition', 'لا يمكن رفض هذا الطلب بحالته الحالية.', 422);
+        }
+
+        $locked = Lexi_Payment_Guard::deny($order, 'cancelled');
+        if (null !== $locked) {
+            return $locked;
         }
 
         $refused_at = (string) current_time('mysql');
@@ -1351,10 +1361,16 @@ class Lexi_Routes_Orders
             );
         }
 
-        if (!self::is_phone_match($order, $phone)) {
-            return Lexi_Security::error('phone_mismatch', 'بيانات الطلب غير صحيحة.', 403);
+        $denied = Lexi_Proof_Access::authorize(
+            $order,
+            sanitize_text_field((string) $request->get_param('proof_token')),
+            self::is_phone_match($order, $phone)
+        );
+        if (null !== $denied) {
+            return $denied;
         }
 
+        // Electronic orders are not ShamCash "proof" orders and stop here.
         if (!Lexi_Order_Flow::is_shamcash_order($order)) {
             return Lexi_Security::error('invalid_payment_method', 'هذا الطلب لا يقبل رفع إيصال شام كاش.', 422);
         }
@@ -1413,44 +1429,21 @@ class Lexi_Routes_Orders
         require_once ABSPATH . 'wp-admin/includes/media.php';
 
         $upload_started_at = microtime(true);
-        $upload = wp_handle_upload($file, array(
-            'test_form' => false,
-            'mimes' => $validation['mimes'],
-        ));
+        $upload = Lexi_Proof_Access::store($file, (string) $validation['ext'], (array) $validation['mimes']);
         if (function_exists('lexi_api_log_upload_timing')) {
             lexi_api_log_upload_timing('/lexi/v1/payments/shamcash/proof', 'wp_handle_upload', $upload_started_at);
         }
-        if (isset($upload['error'])) {
+        if (isset($upload['error']) || empty($upload['file'])) {
             return Lexi_Security::error('upload_failed', 'تعذر رفع صورة الإيصال حالياً.', 500);
         }
 
-        $attachment = array(
-            'post_mime_type' => (string) ($upload['type'] ?? $validation['mime']),
-            'post_title' => sprintf('إثبات دفع - طلب #%d', $order_id),
-            'post_content' => '',
-            'post_status' => 'inherit',
-        );
-
-        $attach_id = wp_insert_attachment($attachment, $upload['file'], $order_id);
-        if (is_wp_error($attach_id)) {
-            return Lexi_Security::error('attach_failed', 'تعذر حفظ صورة الإيصال.', 500);
-        }
-
-        $metadata_started_at = microtime(true);
-        $metadata = wp_generate_attachment_metadata($attach_id, $upload['file']);
-        if (function_exists('lexi_api_log_upload_timing')) {
-            lexi_api_log_upload_timing('/lexi/v1/payments/shamcash/proof', 'wp_generate_attachment_metadata', $metadata_started_at);
-        }
-        $update_metadata_started_at = microtime(true);
-        wp_update_attachment_metadata($attach_id, $metadata);
-        if (function_exists('lexi_api_log_upload_timing')) {
-            lexi_api_log_upload_timing('/lexi/v1/payments/shamcash/proof', 'wp_update_attachment_metadata', $update_metadata_started_at);
-        }
+        // Not a media attachment: the media library and its REST API are public.
+        $proof_file = basename((string) $upload['file']);
 
         $uploaded_at = (string) current_time('mysql');
-        $proof_url = (string) $upload['url'];
+        $proof_url = Lexi_Proof_Access::proof_url($order_id, $proof_file);
 
-        $order->update_meta_data('_lexi_shamcash_proof_attachment_id', (int) $attach_id);
+        $order->update_meta_data(Lexi_Proof_Access::META_FILE, $proof_file);
         $order->update_meta_data('_lexi_shamcash_proof_url', $proof_url);
         $order->update_meta_data('_lexi_shamcash_proof_uploaded_at', $uploaded_at);
         if ('' !== $note) {
@@ -1458,7 +1451,6 @@ class Lexi_Routes_Orders
         }
 
         // Backward compatibility keys.
-        $order->update_meta_data('_lexi_payment_proof_id', (int) $attach_id);
         $order->update_meta_data('_lexi_payment_proof_url', $proof_url);
         $order->update_meta_data('_lexi_payment_proof_date', $uploaded_at);
         if ('' !== $note) {
@@ -1500,7 +1492,7 @@ class Lexi_Routes_Orders
             'status' => 'pending-verification',
             'message_ar' => 'تم إرسال الإيصال وبانتظار التحقق',
             'payment_proof' => array(
-                'attachment_id' => (int) $attach_id,
+                'attachment_id' => 0,
                 'image_url' => $proof_url,
                 'uploaded_at' => $uploaded_at,
             ),

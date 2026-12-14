@@ -27,6 +27,7 @@ class CheckoutAttemptStore {
 
   static const _sessionKey = 'lexi.checkout.session';
   static const _attemptKey = 'lexi.checkout.attempt';
+  static const _proofTokenPrefix = 'lexi.checkout.proof.';
 
   /// After this an identical cart is a new purchase, not a retry.
   static const attemptLifetime = Duration(hours: 24);
@@ -77,6 +78,17 @@ class CheckoutAttemptStore {
   Future<void> clear() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_attemptKey);
+  }
+
+  /// Lets this device upload the payment proof for an order it created.
+  Future<void> saveProofToken(String orderId, String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('$_proofTokenPrefix$orderId', token);
+  }
+
+  Future<String?> proofToken(String orderId) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('$_proofTokenPrefix$orderId');
   }
 
   Future<void> _setUnresolved(bool value) async {

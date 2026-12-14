@@ -45,6 +45,7 @@ abstract final class EndpointAuthPolicy {
   static const List<String> _optionalAuthRoutePrefixes = <String>[
     '/lexi/v1/checkout/guest',
     '/lexi/v1/checkout/create-order',
+    '/lexi/v1/payments/shamcash/proof',
   ];
 
   static String _canonicalRoute(String rawPath) {

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../../features/checkout/data/checkout_attempt_store.dart';
 import '../../../../app/theme/lexi_theme.dart';
 import '../../../../config/constants/endpoints.dart';
 import '../../../../core/locks/submit_locks.dart';
@@ -210,11 +211,16 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
                   ? widget.uploadEndpoint!.trim()
                   : Endpoints.shamCashProofUpload();
 
+              final proofToken = await ref
+                  .read(checkoutAttemptStoreProvider)
+                  .proofToken(widget.orderId);
+
               await client.post(
                 uploadPath,
                 data: FormData.fromMap({
                   'order_id': widget.orderId,
                   'phone': phone,
+                  'proof_token': ?proofToken,
                   'proof_image': multipart,
                 }),
                 options: Options(

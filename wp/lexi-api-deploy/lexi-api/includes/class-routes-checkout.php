@@ -187,6 +187,9 @@ class Lexi_Routes_Checkout
         $token_data = self::issue_attach_token($order);
         $order->save();
         $attach_payload = self::build_attach_payload($order, $token_data);
+        if ('upload_proof' === ($data['next_action']['type'] ?? '')) {
+            $data['next_action']['proof_token'] = Lexi_Proof_Access::order_token($order);
+        }
         $data['next_action']['attach_device'] = $attach_payload;
         $data['attach_device'] = $attach_payload;
 
@@ -433,6 +436,10 @@ class Lexi_Routes_Checkout
             self::save_delivery_location_meta($order, $delivery_location);
 
             $order->update_meta_data('_lexi_source', 'flutter_app');
+            // Only clients that send an idempotency key know about the token.
+            if ('' !== trim((string) ($body['idempotency_key'] ?? ''))) {
+                $order->update_meta_data(Lexi_Proof_Access::META_TOKEN_REQUIRED, 'yes');
+            }
             $order->update_meta_data('_lexi_created_at', current_time('mysql'));
             if (Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH === $method) {
                 $order->update_meta_data('_lexi_decision', 'pending');

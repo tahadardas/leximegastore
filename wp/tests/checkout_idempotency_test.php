@@ -8,6 +8,7 @@ require __DIR__ . '/support/wc_stubs.php';
 $includes = __DIR__ . '/../lexi-api-deploy/lexi-api/includes/';
 require $includes . 'class-security.php';
 require $includes . 'class-order-flow.php';
+require $includes . 'class-proof-access.php';
 require $includes . 'class-checkout-idempotency.php';
 require $includes . 'class-routes-checkout.php';
 

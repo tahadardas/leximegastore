@@ -694,6 +694,11 @@ class Lexi_Routes_Notifications
             }
         } else {
             $new_status = $decision === 'approve' ? 'processing' : 'cancelled';
+            $locked = Lexi_Payment_Guard::deny($order, $new_status);
+            if (null !== $locked) {
+                return $locked;
+            }
+
             $message = $decision === 'approve'
                 ? 'تم قبول الطلب بنجاح.'
                 : 'تم رفض الطلب.';

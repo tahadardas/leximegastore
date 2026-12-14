@@ -406,6 +406,11 @@ class Lexi_Routes_Delivery
             return Lexi_Security::error('missing_status', 'حالة الطلب الجديدة مطلوبة.', 422);
         }
 
+        $locked = Lexi_Payment_Guard::deny($order, 'delivered' === $status ? 'completed' : $status);
+        if (null !== $locked) {
+            return $locked;
+        }
+
         if ('out-for-delivery' === $status || 'out_for_delivery' === $status) {
             $order->update_meta_data(self::META_DELIVERY_STATE, 'out_for_delivery');
             $order->set_status(Lexi_Order_Flow::STATUS_OUT_FOR_DELIVERY, 'تم تحديث الحالة بواسطة المندوب: خرج للتسليم.');
@@ -758,6 +763,11 @@ class Lexi_Routes_Delivery
         }
         if ($accepted_by === $courier_id) {
             return self::assignment_action_success($order, 'Assignment was already accepted by you.', true);
+        }
+
+        $locked = Lexi_Payment_Guard::deny($order, Lexi_Payment_Guard::FULFIL);
+        if (null !== $locked) {
+            return $locked;
         }
 
         $lock_added = add_post_meta($order_id, self::META_ASSIGNMENT_ACCEPT_LOCK, (string) $courier_id, true);

@@ -72,6 +72,8 @@ function lexi_api_get_required_files()
 		'includes/class-order-events.php',
 		'includes/class-courier-locations.php',
 		'includes/class-order-flow.php',
+		'includes/class-payment-guard.php',
+		'includes/class-proof-access.php',
 		'includes/class-checkout-idempotency.php',
 		'includes/class-share-links.php',
 		'includes/class-android-app-links.php',

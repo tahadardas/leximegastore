@@ -153,6 +153,11 @@ class WC_Order
     {
         $this->meta[$key] = $value;
     }
+    public array $notes = array();
+    public function add_order_note(string $note, ...$rest): void
+    {
+        $this->notes[] = $note;
+    }
     public function save(): void
     {
     }
@@ -253,4 +258,20 @@ class Lexi_Notifications
     {
         self::$admin_cod++;
     }
+}
+
+function wc_get_orders(array $args): array
+{
+    $found = array();
+    foreach ($GLOBALS['lexi_test_orders'] as $order) {
+        if (isset($args['status']) && !in_array($order->get_status(), (array) $args['status'], true)) {
+            continue;
+        }
+        if (isset($args['payment_method']) && $order->get_payment_method() !== $args['payment_method']) {
+            continue;
+        }
+        $found[] = $order;
+    }
+    $limit = (int) ($args['limit'] ?? -1);
+    return array_slice($found, (int) ($args['offset'] ?? 0), $limit > 0 ? $limit : null);
 }
