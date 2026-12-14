@@ -168,7 +168,7 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
         raw.contains('connection error') ||
         raw.contains('connection errored')) {
       if (kIsWeb) {
-        return 'تعذر الاتصال بالخادم من المتصفح. تحقق من إعدادات CORS.';
+        return context.l10n.theBrowserCouldNotReachThe;
       }
       return context.l10n.authServerUnreachable;
     }

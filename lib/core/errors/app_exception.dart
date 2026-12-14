@@ -1,3 +1,5 @@
+import '../../l10n/l10n_global.dart';
+
 /// Base exception for the application.
 sealed class AppException implements Exception {
   final String message;
@@ -23,23 +25,24 @@ class CacheException extends AppException {
 
 /// User is not authenticated or token expired.
 class UnauthorizedException extends AppException {
-  const UnauthorizedException({
-    super.message = 'غير مصرح بالوصول',
-    super.statusCode = 401,
-  });
+  UnauthorizedException({String? message, super.statusCode = 401})
+    : super(message: message ?? appL10n.unauthorizedAccess);
 }
 
 /// No internet connection.
 class NetworkException extends AppException {
-  const NetworkException({super.message = 'لا يوجد اتصال بالإنترنت'});
+  NetworkException({String? message})
+    : super(message: message ?? appL10n.noInternetConnection);
 }
 
 /// Request timed out.
 class TimeoutException extends AppException {
-  const TimeoutException({super.message = 'انتهت مهلة الاتصال'});
+  TimeoutException({String? message})
+    : super(message: message ?? appL10n.theConnectionTimedOut);
 }
 
 /// Generic unexpected error.
 class UnknownException extends AppException {
-  const UnknownException({super.message = 'حدث خطأ غير متوقع', super.data});
+  UnknownException({String? message, super.data})
+    : super(message: message ?? appL10n.errorUnexpectedShort);
 }

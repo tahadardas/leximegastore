@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -226,7 +227,7 @@ class OrderRemoteDatasourceImpl implements OrderRemoteDatasource {
             .trim();
 
     if (invoiceUrl.isEmpty) {
-      throw const FormatException('رابط الفاتورة غير متوفر.');
+      throw FormatException(appL10n.theInvoiceLinkIsNotAvailable);
     }
 
     InvoiceDocument buildDocument(dynamic content) {

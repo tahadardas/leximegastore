@@ -9,6 +9,10 @@
 /// ```json
 /// { "success": false, "error": { "code": "...", "message": "...", "status": 401 } }
 /// ```
+library;
+
+import '../../l10n/l10n_global.dart';
+
 class ApiResponse<T> {
   final bool success;
   final T? data;
@@ -53,7 +57,7 @@ class ApiError {
   factory ApiError.fromJson(Map<String, dynamic> json) {
     return ApiError(
       code: json['code'] as String? ?? 'UNKNOWN',
-      message: json['message'] as String? ?? 'خطأ غير معروف',
+      message: json['message'] as String? ?? appL10n.unknownError,
       status: json['status'] as int?,
     );
   }

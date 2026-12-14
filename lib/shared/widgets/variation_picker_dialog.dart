@@ -1,3 +1,4 @@
+import '../../l10n/l10n_global.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -318,7 +319,7 @@ String _variationLabel(ProductVariationOption option) {
       ? option.color.trim()
       : option.label.trim();
   if (base.isEmpty) {
-    return 'لون';
+    return appL10n.colorWord;
   }
 
   final lower = base.toLowerCase();

@@ -245,13 +245,13 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                   // Determine unit label
                   String unitLabel = '';
                   if (item.unitType == 'carton' || item.unitType == 'كارتونة') {
-                    unitLabel = 'كارتونة';
+                    unitLabel = context.l10n.carton;
                     if ((item.piecesCount ?? 0) > 0) {
-                      unitLabel += ' (${item.piecesCount} قطعة)';
+                      unitLabel += context.l10n.pieces(item.piecesCount!);
                     }
                   } else if (item.unitType == 'piece' ||
                       item.unitType == 'قطعة') {
-                    unitLabel = 'قطعة';
+                    unitLabel = context.l10n.piece;
                   }
 
                   return Padding(

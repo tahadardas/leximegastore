@@ -72,6 +72,7 @@ Future<void> showCreateSupportTicketSheet({
       final api = ref.read(supportApiProvider);
       final store = ref.read(supportTicketStoreProvider);
 
+      final openStatusLabel = context.l10n.open;
       final data = await api.createTicket(
         name: nameController.text.trim(),
         phone: phoneController.text.trim(),
@@ -93,7 +94,8 @@ Future<void> showCreateSupportTicketSheet({
       final ticketNumber = (data['ticket_number'] ?? '').toString();
       final token = (data['chat_token'] ?? '').toString();
       final status = (data['status'] ?? 'open').toString();
-      final statusLabelAr = (data['status_label_ar'] ?? 'مفتوحة').toString();
+      final statusLabelAr = (data['status_label_ar'] ?? openStatusLabel)
+          .toString();
 
       if (ticketId <= 0 || token.trim().isEmpty) {
         throw AppFailure(appL10n.ticketCreateFailed);

@@ -236,7 +236,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
         _lastMessageId = sent.id > _lastMessageId ? sent.id : _lastMessageId;
         _ticket = _ticket?.copyWith(
           status: 'pending_admin',
-          statusLabelAr: 'بانتظار الدعم',
+          statusLabelAr: context.l10n.awaitingSupport,
           updatedAt: DateTime.now().toIso8601String(),
           lastMessageAt: DateTime.now().toIso8601String(),
         );
@@ -247,7 +247,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
           .updateTicketStatus(
             ticketId: widget.ticketId,
             status: 'pending_admin',
-            statusLabelAr: 'بانتظار الدعم',
+            statusLabelAr: context.l10n.awaitingSupport,
           );
 
       _scrollToBottom();
@@ -343,7 +343,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
           .updateTicketStatus(
             ticketId: widget.ticketId,
             status: 'closed',
-            statusLabelAr: 'مغلقة',
+            statusLabelAr: context.l10n.closed,
           );
       await _loadDetails(silent: true);
 

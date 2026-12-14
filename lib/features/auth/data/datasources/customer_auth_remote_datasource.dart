@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -77,7 +78,7 @@ class CustomerAuthRemoteDatasourceImpl implements CustomerAuthRemoteDatasource {
           .toString()
           .trim();
       if (token.isEmpty) {
-        throw const FormatException('فشل تسجيل الدخول: لم يتم استلام التوكن.');
+        throw FormatException(appL10n.signInFailedNoTokenWas);
       }
       return token;
     } on DioException catch (e) {
@@ -194,7 +195,7 @@ class CustomerAuthRemoteDatasourceImpl implements CustomerAuthRemoteDatasource {
     if (lastError != null) {
       throw DioExceptionMapper.fromDioException(lastError);
     }
-    throw const FormatException('تعذر رفع الصورة حالياً.');
+    throw FormatException(appL10n.couldNotUploadTheImageRight);
   }
 
   @override
@@ -347,7 +348,7 @@ class CustomerAuthRemoteDatasourceImpl implements CustomerAuthRemoteDatasource {
     if (lastError != null) {
       throw DioExceptionMapper.fromDioException(lastError);
     }
-    throw const FormatException('تعذر تنفيذ الطلب.');
+    throw FormatException(appL10n.couldNotCompleteTheRequest);
   }
 
   Future<Response<dynamic>> _postWithFallback(
@@ -371,7 +372,7 @@ class CustomerAuthRemoteDatasourceImpl implements CustomerAuthRemoteDatasource {
     if (lastError != null) {
       throw DioExceptionMapper.fromDioException(lastError);
     }
-    throw const FormatException('تعذر تنفيذ الطلب.');
+    throw FormatException(appL10n.couldNotCompleteTheRequest);
   }
 
   bool _canTryFallbackPath(DioException e) {

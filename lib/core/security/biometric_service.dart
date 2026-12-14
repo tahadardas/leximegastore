@@ -1,3 +1,4 @@
+import '../../l10n/l10n_global.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
@@ -42,7 +43,7 @@ class BiometricService {
 
   /// Full typed result with explicit error-code mapping.
   Future<BiometricAuthResult> authenticateWithResult({
-    String localizedReason = 'يرجى تأكيد هويتك لفتح التطبيق',
+    String? localizedReason,
   }) async {
     if (kIsWeb) return BiometricAuthResult.notAvailable;
 
@@ -51,7 +52,8 @@ class BiometricService {
       if (!available) return BiometricAuthResult.notAvailable;
 
       final passed = await _auth.authenticate(
-        localizedReason: localizedReason,
+        localizedReason:
+            localizedReason ?? appL10n.confirmYourIdentityToOpenThe,
         options: const AuthenticationOptions(
           biometricOnly: true,
           stickyAuth: true,

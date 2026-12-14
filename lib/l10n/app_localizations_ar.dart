@@ -2376,4 +2376,528 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get checkoutPreviousUnresolved =>
       'لم يصلنا رد على محاولتك السابقة. راجع طلباتي أولاً، ثم اضغط مرة أخرى إن أردت إرسال طلب جديد.';
+
+  @override
+  String get categoryProducts => 'منتجات التصنيف';
+
+  @override
+  String get brandProducts => 'منتجات العلامة التجارية';
+
+  @override
+  String products(Object brandName) {
+    return 'منتجات $brandName';
+  }
+
+  @override
+  String get shamCash => 'شام كاش';
+
+  @override
+  String get typeTheOrderNumberHere => 'اكتب رقم الطلب هنا...';
+
+  @override
+  String get anUnexpectedErrorOccurredPleaseTry =>
+      'حدث خطأ غير متوقع. حاول مرة أخرى.';
+
+  @override
+  String get unauthorizedAccess => 'غير مصرح بالوصول';
+
+  @override
+  String get noInternetConnection => 'لا يوجد اتصال بالإنترنت';
+
+  @override
+  String get theConnectionTimedOut => 'انتهت مهلة الاتصال';
+
+  @override
+  String get unknownError => 'خطأ غير معروف';
+
+  @override
+  String get invalidSecurityCertificate => 'شهادة الأمان غير صالحة';
+
+  @override
+  String get theRequestWasCancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get aServerErrorOccurredPleaseTry => 'حدث خطأ بالخادم. حاول لاحقاً.';
+
+  @override
+  String get theServerJwtSetupIsIncorrect =>
+      'إعداد JWT غير صحيح على السيرفر. تأكد من wp-config.php وتمرير Authorization header.';
+
+  @override
+  String get theConnectionWasRefusedByThe =>
+      'تم رفض الاتصال من مزود الحماية. جرّب تبديل الشبكة أو تعطيل Private DNS.';
+
+  @override
+  String get youDoNotHavePermissionTo => 'ليس لديك صلاحية للوصول';
+
+  @override
+  String get resourceNotFound => 'المورد غير موجود';
+
+  @override
+  String get tooManyRequestsPleaseTryAgain =>
+      'عدد كبير من الطلبات، حاول لاحقًا';
+
+  @override
+  String get confirmYourIdentityToOpenThe => 'يرجى تأكيد هويتك لفتح التطبيق';
+
+  @override
+  String get accountDeletionIsCurrentlyUnavailableOn =>
+      'حذف الحساب غير متاح من الخادم حالياً. يرجى التواصل مع الدعم.';
+
+  @override
+  String get currentLocation => 'الموقع الحالي';
+
+  @override
+  String get pleaseTurnOnLocationServicesOn =>
+      'يرجى تفعيل خدمات الموقع على جهازك.';
+
+  @override
+  String get locationPermissionIsPermanentlyDeniedOpen =>
+      'تم رفض صلاحية الموقع بشكل دائم. افتح الإعدادات.';
+
+  @override
+  String get locationPermissionWasDenied => 'تم رفض صلاحية الموقع.';
+
+  @override
+  String get timedOutWhileGettingYourGps =>
+      'انتهت المهلة أثناء تحديد موقعك عبر GPS.';
+
+  @override
+  String get couldNotReadYourCurrentLocation => 'تعذر قراءة موقعك الحالي الآن.';
+
+  @override
+  String currentLocation2(Object lat, Object lng) {
+    return 'الموقع الحالي ($lat, $lng)';
+  }
+
+  @override
+  String get youMustSignInToDelete => 'يلزم تسجيل الدخول لحذف الحساب.';
+
+  @override
+  String get notAvailable => 'غير متوفر';
+
+  @override
+  String get signInFailedNoTokenWas =>
+      'فشل تسجيل الدخول: لم يتم استلام التوكن.';
+
+  @override
+  String get couldNotUploadTheImageRight => 'تعذر رفع الصورة حالياً.';
+
+  @override
+  String get couldNotCompleteTheRequest => 'تعذر تنفيذ الطلب.';
+
+  @override
+  String get theBrowserCouldNotReachThe =>
+      'تعذر الاتصال بالخادم من المتصفح. تحقق من إعدادات CORS.';
+
+  @override
+  String get shopByBrand => 'تصفح بالعلامة التجارية';
+
+  @override
+  String get couldNotReadTheCouponData =>
+      'تعذر قراءة بيانات كود الحسم من الخادم.';
+
+  @override
+  String get couldNotApplyTheCouponRight => 'تعذر تطبيق كود الحسم حالياً.';
+
+  @override
+  String get couponAppliedSuccessfully => 'تم تطبيق كود الحسم بنجاح.';
+
+  @override
+  String get invalidCouponCode => 'كود الحسم غير صالح.';
+
+  @override
+  String get shopByCategory => 'تسوق حسب التصنيف';
+
+  @override
+  String get yourCartIsEmpty => 'السلة فارغة.';
+
+  @override
+  String get theOrderWasNotCreated => 'لم يتم إنشاء الطلب.';
+
+  @override
+  String get couldNotCompleteTheOrderPlease =>
+      'تعذر إتمام عملية الطلب. حاول مرة أخرى.';
+
+  @override
+  String get aServerErrorOccurredPleaseTry2 =>
+      'حدث خطأ في الخادم. حاول مرة أخرى.';
+
+  @override
+  String get theInformationEnteredIsInvalidOr =>
+      'البيانات المدخلة غير صحيحة أو ناقصة.';
+
+  @override
+  String get pleaseSignInAgain => 'يرجى تسجيل الدخول مجددًا.';
+
+  @override
+  String get details => 'البيانات';
+
+  @override
+  String get allProducts => 'كل المنتجات';
+
+  @override
+  String get sale => 'خصم';
+
+  @override
+  String get bestSellers => 'أفضل المبيعات';
+
+  @override
+  String get onlineExclusive => 'حصري أونلاين';
+
+  @override
+  String get weeklyDeals => 'العروض الأسبوعية';
+
+  @override
+  String get clearance => 'عروض التصفية';
+
+  @override
+  String get refurbished => 'منتجات مجددة';
+
+  @override
+  String get discoverOurTopPicks => 'اكتشف أفضل اختياراتنا';
+
+  @override
+  String get noProductsInThisTabRight => 'لا توجد منتجات في هذا التبويب حالياً';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get theInvoiceLinkIsNotAvailable => 'رابط الفاتورة غير متوفر.';
+
+  @override
+  String get failed => 'فاشل';
+
+  @override
+  String get invalidOrderId => 'معرف الطلب غير صالح.';
+
+  @override
+  String get unsupportedInvoiceFormat => 'صيغة الفاتورة غير مدعومة';
+
+  @override
+  String invoice(Object value) {
+    return 'فاتورة $value';
+  }
+
+  @override
+  String invoice2(Object value) {
+    return 'فاتورة #$value';
+  }
+
+  @override
+  String status(Object value) {
+    return 'الحالة: $value';
+  }
+
+  @override
+  String date(Object createdAt) {
+    return 'التاريخ: $createdAt';
+  }
+
+  @override
+  String total(Object value) {
+    return 'الإجمالي: $value';
+  }
+
+  @override
+  String get verifyInvoice => 'التحقق من الفاتورة';
+
+  @override
+  String get scanTheQrCodeToVerify => 'امسح رمز QR للتحقق';
+
+  @override
+  String get finalInvoice => 'فاتورة نهائية';
+
+  @override
+  String get proformaInvoice => 'فاتورة مبدئية';
+
+  @override
+  String get cashOnDelivery => 'عند الاستلام';
+
+  @override
+  String get notSpecified => 'غير محدد';
+
+  @override
+  String get carton => 'كارتونة';
+
+  @override
+  String pieces(Object value) {
+    return ' ($value قطعة)';
+  }
+
+  @override
+  String get piece => 'قطعة';
+
+  @override
+  String get incompleteShamCashOrders => 'طلبات شام كاش غير المكتملة';
+
+  @override
+  String orderNumber(Object value) {
+    return 'رقم الطلب: #$value';
+  }
+
+  @override
+  String amount(Object amountDisplay) {
+    return 'المبلغ: $amountDisplay';
+  }
+
+  @override
+  String get noIncompleteShamCashOrders => 'لا يوجد طلبات شام كاش غير مكتملة';
+
+  @override
+  String get allYourShamCashOrdersHave =>
+      'جميع طلباتك المرفوعة عبر شام كاش تم إرفاق الإيصال بها.';
+
+  @override
+  String get pdfExportIsAvailableOnlyFor =>
+      'تصدير PDF متاح فقط للطلبات المكتملة أو قيد المعالجة.';
+
+  @override
+  String get invoiceDetails => 'بيانات الفاتورة';
+
+  @override
+  String get orderNumber2 => 'رقم الطلب';
+
+  @override
+  String get status2 => 'الحالة';
+
+  @override
+  String get thereAreNoProductsInThis => 'لا توجد منتجات ضمن هذه الفاتورة.';
+
+  @override
+  String get orderedProducts => 'المنتجات المطلوبة';
+
+  @override
+  String get unitPrice => 'سعر الوحدة';
+
+  @override
+  String get quantity => 'الكمية';
+
+  @override
+  String get totals => 'الإجماليات';
+
+  @override
+  String get finalTotal => 'الإجمالي النهائي:';
+
+  @override
+  String get thisInvoiceIsIssuedByLexi =>
+      'هذه الفاتورة من متجر Lexi Mega Store وهي ليست بحاجة إلى توقيع لأنها موقعة إلكترونياً';
+
+  @override
+  String get couldNotSubmitTheReviewRight =>
+      'تعذر إرسال التقييم حالياً. حاول لاحقاً.';
+
+  @override
+  String get option => 'خيار';
+
+  @override
+  String get toConfirmTypeTheWordAnd =>
+      'للتأكيد، اكتب كلمة \"حذف\" ثم اضغط حذف الحساب. لن يتم تسجيل أي نجاح ما لم يؤكد الخادم العملية.';
+
+  @override
+  String get type => 'اكتب حذف';
+
+  @override
+  String welcome(Object value) {
+    return 'مرحباً $value';
+  }
+
+  @override
+  String get signInToSaveYourDetails =>
+      'سجّل الدخول لحفظ بياناتك واستخدامها مباشرة عند إتمام الطلب.';
+
+  @override
+  String get youCanManageYourOrdersAnd =>
+      'يمكنك إدارة طلباتك وبياناتك من هذه الصفحة.';
+
+  @override
+  String get youDoNotHavePermissionTo2 =>
+      'ليست لديك صلاحية لإضافة عرض سريع. يرجى تسجيل الدخول كمدير.';
+
+  @override
+  String get couldNotReachTheServerCheck =>
+      'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
+
+  @override
+  String get theServerConnectionTimedOutCheck =>
+      'انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
+
+  @override
+  String get couldNotSaveTheQuickOffer =>
+      'تعذر حفظ العرض السريع. حاول مرة أخرى.';
+
+  @override
+  String get theSelectedProductDoesNotExist =>
+      'المنتج المحدد غير موجود في المتجر.';
+
+  @override
+  String get invalidPriceTheOfferPriceMust =>
+      'السعر المدخل غير صالح. تأكد من أن سعر العرض أقل من السعر الأصلي وأكبر من الصفر.';
+
+  @override
+  String get invalidDatesTheStartDateMust =>
+      'التواريخ المدخلة غير صالحة. تأكد من أن تاريخ البدء قبل تاريخ الانتهاء.';
+
+  @override
+  String get couldNotCreateTheQuickOffer =>
+      'تعذر إنشاء العرض السريع بسبب خطأ في الخادم. حاول مرة أخرى.';
+
+  @override
+  String get thereIsAConflictingOrDuplicate =>
+      'يوجد عرض متعارض أو مكرر لهذا المنتج.';
+
+  @override
+  String get quickOfferNotFound => 'العرض السريع غير موجود.';
+
+  @override
+  String get aCancelledOfferCannotBeActivated => 'لا يمكن تفعيل عرض ملغي.';
+
+  @override
+  String get anExpiredOfferCannotBeActivated =>
+      'لا يمكن تفعيل عرض منتهي الصلاحية.';
+
+  @override
+  String get noChangesWereMadeToThe => 'لم يتم إجراء أي تغييرات على العرض.';
+
+  @override
+  String get couldNotUpdateTheQuickOffer =>
+      'تعذر تحديث العرض السريع. حاول مرة أخرى.';
+
+  @override
+  String get couldNotDeleteTheQuickOffer =>
+      'تعذر حذف العرض السريع. حاول مرة أخرى.';
+
+  @override
+  String get unexpectedResponseFromTheServerPlease =>
+      'استجابة غير متوقعة من الخادم. حاول مرة أخرى.';
+
+  @override
+  String get theOfferDataIsIncorrectCheck =>
+      'بيانات العرض غير صحيحة. تحقق من السعر والتاريخ والمنتج.';
+
+  @override
+  String get theQuickOffersRouteIsNot =>
+      'مسار العروض السريعة غير متاح على الخادم.';
+
+  @override
+  String get aServerErrorOccurredWhileSaving =>
+      'حدث خطأ في الخادم أثناء حفظ العرض. يرجى مراجعة سجلات الخادم.';
+
+  @override
+  String get theSelectedProductIsInvalidChoose =>
+      'المنتج المحدد غير صالح. يرجى اختيار منتج صحيح.';
+
+  @override
+  String get theProductNameCannotBeEmpty =>
+      'اسم المنتج لا يمكن أن يكون فارغاً.';
+
+  @override
+  String get theOriginalPriceMustBeGreater =>
+      'السعر الأصلي يجب أن يكون أكبر من الصفر.';
+
+  @override
+  String get theOfferPriceMustBeGreater =>
+      'سعر العرض يجب أن يكون أكبر من الصفر.';
+
+  @override
+  String get theOfferPriceMustBeLower =>
+      'سعر العرض يجب أن يكون أقل من السعر الأصلي.';
+
+  @override
+  String get theDiscountTypeMustBeFixed =>
+      'نوع الخصم يجب أن يكون \"fixed\" أو \"percentage\".';
+
+  @override
+  String get theStartDateMustBeBefore =>
+      'تاريخ البدء يجب أن يكون قبل تاريخ الانتهاء.';
+
+  @override
+  String get invalidStockRange => 'نطاق المخزون غير صالح.';
+
+  @override
+  String get h => 'س';
+
+  @override
+  String get m => 'د';
+
+  @override
+  String get freeShipping => 'الشحن المجاني';
+
+  @override
+  String addToGetFreeShipping(Object amount) {
+    return 'أضف $amount لتحصل على شحن مجاني.';
+  }
+
+  @override
+  String get greatYourOrderNowQualifiesFor =>
+      'رائع! طلبك أصبح مؤهلاً للشحن المجاني.';
+
+  @override
+  String get couldNotLoadTheSupportInbox => 'تعذر جلب صندوق الدعم.';
+
+  @override
+  String get couldNotLoadTheTicketDetails => 'تعذر جلب تفاصيل التذكرة.';
+
+  @override
+  String get couldNotSendTheReply => 'تعذر إرسال الرد.';
+
+  @override
+  String get couldNotSaveTheNote => 'تعذر حفظ الملاحظة.';
+
+  @override
+  String get couldNotAssignTheStaffMember => 'تعذر تعيين الموظف.';
+
+  @override
+  String get couldNotUpdateTheTicket => 'تعذر تحديث التذكرة.';
+
+  @override
+  String get couldNotLoadTheSavedReplies => 'تعذر جلب الردود الجاهزة.';
+
+  @override
+  String get couldNotSaveTheSavedReplies => 'تعذر حفظ الردود الجاهزة.';
+
+  @override
+  String get couldNotLoadTheSupportStatistics => 'تعذر تحميل إحصائيات الدعم.';
+
+  @override
+  String get normal => 'عادي';
+
+  @override
+  String get general => 'عام';
+
+  @override
+  String get awaitingSupport => 'بانتظار الدعم';
+
+  @override
+  String get closed => 'مغلقة';
+
+  @override
+  String get open => 'مفتوحة';
+
+  @override
+  String product(Object productId) {
+    return 'منتج #$productId';
+  }
+
+  @override
+  String get couldNotLoadTheImage => 'تعذر تحميل الصورة';
+
+  @override
+  String get commonDeleteWord => 'حذف';
+
+  @override
+  String get guestCustomerName => 'عميلنا';
+
+  @override
+  String get invoiceProduct => 'المنتج';
+
+  @override
+  String get variationTypeLabel => 'نوع';
+
+  @override
+  String get colorWord => 'لون';
 }

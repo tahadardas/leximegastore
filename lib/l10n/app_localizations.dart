@@ -4459,6 +4459,912 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your previous attempt got no reply. Check My Orders first, then press again if you want to send a new order.'**
   String get checkoutPreviousUnresolved;
+
+  /// No description provided for @categoryProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Category products'**
+  String get categoryProducts;
+
+  /// No description provided for @brandProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand products'**
+  String get brandProducts;
+
+  /// No description provided for @products.
+  ///
+  /// In en, this message translates to:
+  /// **'{brandName} products'**
+  String products(Object brandName);
+
+  /// No description provided for @shamCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Sham Cash'**
+  String get shamCash;
+
+  /// No description provided for @typeTheOrderNumberHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the order number here...'**
+  String get typeTheOrderNumberHere;
+
+  /// No description provided for @anUnexpectedErrorOccurredPleaseTry.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred. Please try again.'**
+  String get anUnexpectedErrorOccurredPleaseTry;
+
+  /// No description provided for @unauthorizedAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Unauthorized access'**
+  String get unauthorizedAccess;
+
+  /// No description provided for @noInternetConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get noInternetConnection;
+
+  /// No description provided for @theConnectionTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection timed out'**
+  String get theConnectionTimedOut;
+
+  /// No description provided for @unknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error'**
+  String get unknownError;
+
+  /// No description provided for @invalidSecurityCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid security certificate'**
+  String get invalidSecurityCertificate;
+
+  /// No description provided for @theRequestWasCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was cancelled'**
+  String get theRequestWasCancelled;
+
+  /// No description provided for @aServerErrorOccurredPleaseTry.
+  ///
+  /// In en, this message translates to:
+  /// **'A server error occurred. Please try again later.'**
+  String get aServerErrorOccurredPleaseTry;
+
+  /// No description provided for @theServerJwtSetupIsIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'The server JWT setup is incorrect. Check wp-config.php and that the Authorization header is passed through.'**
+  String get theServerJwtSetupIsIncorrect;
+
+  /// No description provided for @theConnectionWasRefusedByThe.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was refused by the protection provider. Try another network or turn off Private DNS.'**
+  String get theConnectionWasRefusedByThe;
+
+  /// No description provided for @youDoNotHavePermissionTo.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to access this'**
+  String get youDoNotHavePermissionTo;
+
+  /// No description provided for @resourceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource not found'**
+  String get resourceNotFound;
+
+  /// No description provided for @tooManyRequestsPleaseTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests, please try again later'**
+  String get tooManyRequestsPleaseTryAgain;
+
+  /// No description provided for @confirmYourIdentityToOpenThe.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your identity to open the app'**
+  String get confirmYourIdentityToOpenThe;
+
+  /// No description provided for @accountDeletionIsCurrentlyUnavailableOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion is currently unavailable on the server. Please contact support.'**
+  String get accountDeletionIsCurrentlyUnavailableOn;
+
+  /// No description provided for @currentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get currentLocation;
+
+  /// No description provided for @pleaseTurnOnLocationServicesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Please turn on location services on your device.'**
+  String get pleaseTurnOnLocationServicesOn;
+
+  /// No description provided for @locationPermissionIsPermanentlyDeniedOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is permanently denied. Open Settings.'**
+  String get locationPermissionIsPermanentlyDeniedOpen;
+
+  /// No description provided for @locationPermissionWasDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was denied.'**
+  String get locationPermissionWasDenied;
+
+  /// No description provided for @timedOutWhileGettingYourGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out while getting your GPS location.'**
+  String get timedOutWhileGettingYourGps;
+
+  /// No description provided for @couldNotReadYourCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read your current location right now.'**
+  String get couldNotReadYourCurrentLocation;
+
+  /// No description provided for @currentLocation2.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location ({lat}, {lng})'**
+  String currentLocation2(Object lat, Object lng);
+
+  /// No description provided for @youMustSignInToDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'You must sign in to delete your account.'**
+  String get youMustSignInToDelete;
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get notAvailable;
+
+  /// No description provided for @signInFailedNoTokenWas.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in failed: no token was received.'**
+  String get signInFailedNoTokenWas;
+
+  /// No description provided for @couldNotUploadTheImageRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the image right now.'**
+  String get couldNotUploadTheImageRight;
+
+  /// No description provided for @couldNotCompleteTheRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the request.'**
+  String get couldNotCompleteTheRequest;
+
+  /// No description provided for @theBrowserCouldNotReachThe.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not reach the server. Check the CORS settings.'**
+  String get theBrowserCouldNotReachThe;
+
+  /// No description provided for @shopByBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop by brand'**
+  String get shopByBrand;
+
+  /// No description provided for @couldNotReadTheCouponData.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the coupon data from the server.'**
+  String get couldNotReadTheCouponData;
+
+  /// No description provided for @couldNotApplyTheCouponRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not apply the coupon right now.'**
+  String get couldNotApplyTheCouponRight;
+
+  /// No description provided for @couponAppliedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon applied successfully.'**
+  String get couponAppliedSuccessfully;
+
+  /// No description provided for @invalidCouponCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid coupon code.'**
+  String get invalidCouponCode;
+
+  /// No description provided for @shopByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop by category'**
+  String get shopByCategory;
+
+  /// No description provided for @yourCartIsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty.'**
+  String get yourCartIsEmpty;
+
+  /// No description provided for @theOrderWasNotCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'The order was not created.'**
+  String get theOrderWasNotCreated;
+
+  /// No description provided for @couldNotCompleteTheOrderPlease.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the order. Please try again.'**
+  String get couldNotCompleteTheOrderPlease;
+
+  /// No description provided for @aServerErrorOccurredPleaseTry2.
+  ///
+  /// In en, this message translates to:
+  /// **'A server error occurred. Please try again.'**
+  String get aServerErrorOccurredPleaseTry2;
+
+  /// No description provided for @theInformationEnteredIsInvalidOr.
+  ///
+  /// In en, this message translates to:
+  /// **'The information entered is invalid or incomplete.'**
+  String get theInformationEnteredIsInvalidOr;
+
+  /// No description provided for @pleaseSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again.'**
+  String get pleaseSignInAgain;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @allProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get allProducts;
+
+  /// No description provided for @sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get sale;
+
+  /// No description provided for @bestSellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Best sellers'**
+  String get bestSellers;
+
+  /// No description provided for @onlineExclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Online exclusive'**
+  String get onlineExclusive;
+
+  /// No description provided for @weeklyDeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly deals'**
+  String get weeklyDeals;
+
+  /// No description provided for @clearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearance'**
+  String get clearance;
+
+  /// No description provided for @refurbished.
+  ///
+  /// In en, this message translates to:
+  /// **'Refurbished'**
+  String get refurbished;
+
+  /// No description provided for @discoverOurTopPicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover our top picks'**
+  String get discoverOurTopPicks;
+
+  /// No description provided for @noProductsInThisTabRight.
+  ///
+  /// In en, this message translates to:
+  /// **'No products in this tab right now'**
+  String get noProductsInThisTabRight;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @theInvoiceLinkIsNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The invoice link is not available.'**
+  String get theInvoiceLinkIsNotAvailable;
+
+  /// No description provided for @failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get failed;
+
+  /// No description provided for @invalidOrderId.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid order ID.'**
+  String get invalidOrderId;
+
+  /// No description provided for @unsupportedInvoiceFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported invoice format'**
+  String get unsupportedInvoiceFormat;
+
+  /// No description provided for @invoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice {value}'**
+  String invoice(Object value);
+
+  /// No description provided for @invoice2.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice #{value}'**
+  String invoice2(Object value);
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {value}'**
+  String status(Object value);
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {createdAt}'**
+  String date(Object createdAt);
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {value}'**
+  String total(Object value);
+
+  /// No description provided for @verifyInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify invoice'**
+  String get verifyInvoice;
+
+  /// No description provided for @scanTheQrCodeToVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code to verify'**
+  String get scanTheQrCodeToVerify;
+
+  /// No description provided for @finalInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Final invoice'**
+  String get finalInvoice;
+
+  /// No description provided for @proformaInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Proforma invoice'**
+  String get proformaInvoice;
+
+  /// No description provided for @cashOnDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery'**
+  String get cashOnDelivery;
+
+  /// No description provided for @notSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not specified'**
+  String get notSpecified;
+
+  /// No description provided for @carton.
+  ///
+  /// In en, this message translates to:
+  /// **'Carton'**
+  String get carton;
+
+  /// No description provided for @pieces.
+  ///
+  /// In en, this message translates to:
+  /// **' ({value} pieces)'**
+  String pieces(Object value);
+
+  /// No description provided for @piece.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece'**
+  String get piece;
+
+  /// No description provided for @incompleteShamCashOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete Sham Cash orders'**
+  String get incompleteShamCashOrders;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order number: #{value}'**
+  String orderNumber(Object value);
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount: {amountDisplay}'**
+  String amount(Object amountDisplay);
+
+  /// No description provided for @noIncompleteShamCashOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No incomplete Sham Cash orders'**
+  String get noIncompleteShamCashOrders;
+
+  /// No description provided for @allYourShamCashOrdersHave.
+  ///
+  /// In en, this message translates to:
+  /// **'All your Sham Cash orders have a receipt attached.'**
+  String get allYourShamCashOrdersHave;
+
+  /// No description provided for @pdfExportIsAvailableOnlyFor.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF export is available only for completed or processing orders.'**
+  String get pdfExportIsAvailableOnlyFor;
+
+  /// No description provided for @invoiceDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice details'**
+  String get invoiceDetails;
+
+  /// No description provided for @orderNumber2.
+  ///
+  /// In en, this message translates to:
+  /// **'Order number'**
+  String get orderNumber2;
+
+  /// No description provided for @status2.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status2;
+
+  /// No description provided for @thereAreNoProductsInThis.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no products in this invoice.'**
+  String get thereAreNoProductsInThis;
+
+  /// No description provided for @orderedProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered products'**
+  String get orderedProducts;
+
+  /// No description provided for @unitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get unitPrice;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @totals.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals'**
+  String get totals;
+
+  /// No description provided for @finalTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Final total:'**
+  String get finalTotal;
+
+  /// No description provided for @thisInvoiceIsIssuedByLexi.
+  ///
+  /// In en, this message translates to:
+  /// **'This invoice is issued by Lexi Mega Store and needs no signature because it is electronically signed'**
+  String get thisInvoiceIsIssuedByLexi;
+
+  /// No description provided for @couldNotSubmitTheReviewRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not submit the review right now. Please try again later.'**
+  String get couldNotSubmitTheReviewRight;
+
+  /// No description provided for @option.
+  ///
+  /// In en, this message translates to:
+  /// **'Option'**
+  String get option;
+
+  /// No description provided for @toConfirmTypeTheWordAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, type the word \"Delete\" and then press Delete account. Nothing is reported as successful unless the server confirms it.'**
+  String get toConfirmTypeTheWordAnd;
+
+  /// No description provided for @type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type Delete'**
+  String get type;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome {value}'**
+  String welcome(Object value);
+
+  /// No description provided for @signInToSaveYourDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save your details and use them at checkout.'**
+  String get signInToSaveYourDetails;
+
+  /// No description provided for @youCanManageYourOrdersAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'You can manage your orders and details from this page.'**
+  String get youCanManageYourOrdersAnd;
+
+  /// No description provided for @youDoNotHavePermissionTo2.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to add a quick offer. Please sign in as a manager.'**
+  String get youDoNotHavePermissionTo2;
+
+  /// No description provided for @couldNotReachTheServerCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your internet connection and try again.'**
+  String get couldNotReachTheServerCheck;
+
+  /// No description provided for @theServerConnectionTimedOutCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'The server connection timed out. Check your internet connection and try again.'**
+  String get theServerConnectionTimedOutCheck;
+
+  /// No description provided for @couldNotSaveTheQuickOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the quick offer. Please try again.'**
+  String get couldNotSaveTheQuickOffer;
+
+  /// No description provided for @theSelectedProductDoesNotExist.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected product does not exist in the store.'**
+  String get theSelectedProductDoesNotExist;
+
+  /// No description provided for @invalidPriceTheOfferPriceMust.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid price. The offer price must be lower than the original price and greater than zero.'**
+  String get invalidPriceTheOfferPriceMust;
+
+  /// No description provided for @invalidDatesTheStartDateMust.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid dates. The start date must be before the end date.'**
+  String get invalidDatesTheStartDateMust;
+
+  /// No description provided for @couldNotCreateTheQuickOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the quick offer because of a server error. Please try again.'**
+  String get couldNotCreateTheQuickOffer;
+
+  /// No description provided for @thereIsAConflictingOrDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a conflicting or duplicate offer for this product.'**
+  String get thereIsAConflictingOrDuplicate;
+
+  /// No description provided for @quickOfferNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick offer not found.'**
+  String get quickOfferNotFound;
+
+  /// No description provided for @aCancelledOfferCannotBeActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'A cancelled offer cannot be activated.'**
+  String get aCancelledOfferCannotBeActivated;
+
+  /// No description provided for @anExpiredOfferCannotBeActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'An expired offer cannot be activated.'**
+  String get anExpiredOfferCannotBeActivated;
+
+  /// No description provided for @noChangesWereMadeToThe.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes were made to the offer.'**
+  String get noChangesWereMadeToThe;
+
+  /// No description provided for @couldNotUpdateTheQuickOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the quick offer. Please try again.'**
+  String get couldNotUpdateTheQuickOffer;
+
+  /// No description provided for @couldNotDeleteTheQuickOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the quick offer. Please try again.'**
+  String get couldNotDeleteTheQuickOffer;
+
+  /// No description provided for @unexpectedResponseFromTheServerPlease.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected response from the server. Please try again.'**
+  String get unexpectedResponseFromTheServerPlease;
+
+  /// No description provided for @theOfferDataIsIncorrectCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'The offer data is incorrect. Check the price, date and product.'**
+  String get theOfferDataIsIncorrectCheck;
+
+  /// No description provided for @theQuickOffersRouteIsNot.
+  ///
+  /// In en, this message translates to:
+  /// **'The quick offers route is not available on the server.'**
+  String get theQuickOffersRouteIsNot;
+
+  /// No description provided for @aServerErrorOccurredWhileSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'A server error occurred while saving the offer. Please check the server logs.'**
+  String get aServerErrorOccurredWhileSaving;
+
+  /// No description provided for @theSelectedProductIsInvalidChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected product is invalid. Choose a valid product.'**
+  String get theSelectedProductIsInvalidChoose;
+
+  /// No description provided for @theProductNameCannotBeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The product name cannot be empty.'**
+  String get theProductNameCannotBeEmpty;
+
+  /// No description provided for @theOriginalPriceMustBeGreater.
+  ///
+  /// In en, this message translates to:
+  /// **'The original price must be greater than zero.'**
+  String get theOriginalPriceMustBeGreater;
+
+  /// No description provided for @theOfferPriceMustBeGreater.
+  ///
+  /// In en, this message translates to:
+  /// **'The offer price must be greater than zero.'**
+  String get theOfferPriceMustBeGreater;
+
+  /// No description provided for @theOfferPriceMustBeLower.
+  ///
+  /// In en, this message translates to:
+  /// **'The offer price must be lower than the original price.'**
+  String get theOfferPriceMustBeLower;
+
+  /// No description provided for @theDiscountTypeMustBeFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount type must be \"fixed\" or \"percentage\".'**
+  String get theDiscountTypeMustBeFixed;
+
+  /// No description provided for @theStartDateMustBeBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The start date must be before the end date.'**
+  String get theStartDateMustBeBefore;
+
+  /// No description provided for @invalidStockRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid stock range.'**
+  String get invalidStockRange;
+
+  /// No description provided for @h.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get h;
+
+  /// No description provided for @m.
+  ///
+  /// In en, this message translates to:
+  /// **'m'**
+  String get m;
+
+  /// No description provided for @freeShipping.
+  ///
+  /// In en, this message translates to:
+  /// **'Free shipping'**
+  String get freeShipping;
+
+  /// No description provided for @addToGetFreeShipping.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount} to get free shipping.'**
+  String addToGetFreeShipping(Object amount);
+
+  /// No description provided for @greatYourOrderNowQualifiesFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Great! Your order now qualifies for free shipping.'**
+  String get greatYourOrderNowQualifiesFor;
+
+  /// No description provided for @couldNotLoadTheSupportInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the support inbox.'**
+  String get couldNotLoadTheSupportInbox;
+
+  /// No description provided for @couldNotLoadTheTicketDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the ticket details.'**
+  String get couldNotLoadTheTicketDetails;
+
+  /// No description provided for @couldNotSendTheReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the reply.'**
+  String get couldNotSendTheReply;
+
+  /// No description provided for @couldNotSaveTheNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the note.'**
+  String get couldNotSaveTheNote;
+
+  /// No description provided for @couldNotAssignTheStaffMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not assign the staff member.'**
+  String get couldNotAssignTheStaffMember;
+
+  /// No description provided for @couldNotUpdateTheTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the ticket.'**
+  String get couldNotUpdateTheTicket;
+
+  /// No description provided for @couldNotLoadTheSavedReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the saved replies.'**
+  String get couldNotLoadTheSavedReplies;
+
+  /// No description provided for @couldNotSaveTheSavedReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the saved replies.'**
+  String get couldNotSaveTheSavedReplies;
+
+  /// No description provided for @couldNotLoadTheSupportStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the support statistics.'**
+  String get couldNotLoadTheSupportStatistics;
+
+  /// No description provided for @normal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get normal;
+
+  /// No description provided for @general.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get general;
+
+  /// No description provided for @awaitingSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting support'**
+  String get awaitingSupport;
+
+  /// No description provided for @closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get closed;
+
+  /// No description provided for @open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get open;
+
+  /// No description provided for @product.
+  ///
+  /// In en, this message translates to:
+  /// **'Product #{productId}'**
+  String product(Object productId);
+
+  /// No description provided for @couldNotLoadTheImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the image'**
+  String get couldNotLoadTheImage;
+
+  /// No description provided for @commonDeleteWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDeleteWord;
+
+  /// No description provided for @guestCustomerName.
+  ///
+  /// In en, this message translates to:
+  /// **'valued customer'**
+  String get guestCustomerName;
+
+  /// No description provided for @invoiceProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get invoiceProduct;
+
+  /// No description provided for @variationTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get variationTypeLabel;
+
+  /// No description provided for @colorWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get colorWord;
 }
 
 class _AppLocalizationsDelegate

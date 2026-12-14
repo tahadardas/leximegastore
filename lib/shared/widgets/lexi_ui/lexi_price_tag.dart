@@ -5,7 +5,7 @@ import 'package:lexi_mega_store/design_system/lexi_typography.dart';
 
 class LexiPriceTag extends StatelessWidget {
   final double price;
-  final String currency;
+  final String? currency;
   final TextStyle? style;
   final bool showCurrency;
   final int decimalDigits;
@@ -13,7 +13,7 @@ class LexiPriceTag extends StatelessWidget {
   const LexiPriceTag({
     super.key,
     required this.price,
-    this.currency = CurrencyFormatter.sypSymbol,
+    this.currency,
     this.style,
     this.showCurrency = true,
     this.decimalDigits = 0,
@@ -36,7 +36,7 @@ class LexiPriceTag extends StatelessWidget {
           ),
           if (showCurrency)
             TextSpan(
-              text: currency,
+              text: currency ?? CurrencyFormatter.sypSymbol,
               style: (style ?? LexiTypography.priceMd).copyWith(
                 fontSize: (style?.fontSize ?? 16) * 0.7,
                 fontWeight: FontWeight.normal,

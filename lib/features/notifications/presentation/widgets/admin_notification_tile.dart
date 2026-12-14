@@ -140,7 +140,7 @@ class _AdminNotificationTileState extends State<AdminNotificationTile> {
                     child: OutlinedButton.icon(
                       onPressed: () => _handleDecision('reject'),
                       icon: const Icon(Icons.close, size: 16),
-                      label: const Text('رفض'),
+                      label: Text(context.l10n.reject),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: LexiColors.error,
                         side: const BorderSide(color: LexiColors.error),
@@ -156,7 +156,7 @@ class _AdminNotificationTileState extends State<AdminNotificationTile> {
                     child: ElevatedButton.icon(
                       onPressed: () => _handleDecision('approve'),
                       icon: const Icon(Icons.check, size: 16),
-                      label: const Text('قبول'),
+                      label: Text(context.l10n.accept),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: LexiColors.success,
                         foregroundColor: Colors.white,

@@ -1,3 +1,4 @@
+import '../../l10n/l10n_global.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'arabic_error_mapper.dart';
 
@@ -17,7 +18,7 @@ class GlobalErrorNotifier extends Notifier<GlobalErrorState> {
   void pushError(Object error, {String? fallback}) {
     final message = ArabicErrorMapper.map(
       error,
-      fallback: fallback ?? 'حدث خطأ غير متوقع.',
+      fallback: fallback ?? appL10n.errorUnexpected,
     );
     state = GlobalErrorState(message: message, timestamp: DateTime.now());
   }

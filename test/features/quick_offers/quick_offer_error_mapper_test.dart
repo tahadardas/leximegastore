@@ -62,19 +62,19 @@ void main() {
 
     group('AppException types', () {
       test('UnauthorizedException returns permission message', () {
-        final error = const UnauthorizedException();
+        final error = UnauthorizedException();
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('صلاحية'));
       });
 
       test('NetworkException returns connection message', () {
-        final error = const NetworkException();
+        final error = NetworkException();
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('الاتصال'));
       });
 
       test('TimeoutException returns timeout message', () {
-        final error = const TimeoutException();
+        final error = TimeoutException();
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('مهلة'));
       });

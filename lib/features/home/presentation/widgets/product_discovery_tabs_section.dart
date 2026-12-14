@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../design_system/lexi_tokens.dart';
@@ -105,7 +106,7 @@ class _ProductDiscoveryTabsSectionState
     final activeTab = tabs[_activeTabIndex];
     final title = widget.section.titleAr.isNotEmpty
         ? widget.section.titleAr
-        : 'اكتشف أفضل اختياراتنا';
+        : context.l10n.discoverOurTopPicks;
     final subtitle = widget.section.subtitleAr;
     final productRailHeight = ProductCard.resolveProductCardExtent(
       viewportWidth: MediaQuery.sizeOf(context).width,
@@ -269,7 +270,7 @@ class _ProductDiscoveryTabsSectionState
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'لا توجد منتجات في هذا التبويب حالياً',
+                    context.l10n.noProductsInThisTabRight,
                     style: LexiTypography.body.copyWith(
                       color: LexiColors.neutral600,
                     ),

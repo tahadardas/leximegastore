@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -240,13 +241,13 @@ class _LexiImageState extends State<LexiImage> {
       color: LexiColors.neutral100,
       alignment: Alignment.center,
       padding: const EdgeInsets.all(8),
-      child: const Column(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.broken_image_outlined, color: LexiColors.neutral500),
           SizedBox(height: 4),
           Text(
-            'تعذر تحميل الصورة',
+            context.l10n.couldNotLoadTheImage,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'Cairo',

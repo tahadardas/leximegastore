@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,7 +59,7 @@ class _PendingShamCashOrdersPageState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: LexiColors.lightGray,
-      appBar: const LexiAppBar(title: 'طلبات شام كاش غير المكتملة'),
+      appBar: LexiAppBar(title: context.l10n.incompleteShamCashOrders),
       body: _isLoading
           ? const Center(
               child: CircularProgressIndicator(color: LexiColors.primary),
@@ -100,13 +101,13 @@ class _PendingShamCashOrdersPageState
               ),
             ),
             title: Text(
-              'رقم الطلب: #${order.orderId}',
+              context.l10n.orderNumber(order.orderId),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             subtitle: Padding(
               padding: const EdgeInsets.only(top: LexiSpacing.xs),
               child: Text(
-                'المبلغ: $amountDisplay',
+                context.l10n.amount(amountDisplay),
                 style: const TextStyle(
                   color: LexiColors.black,
                   fontWeight: FontWeight.w600,
@@ -134,8 +135,8 @@ class _PendingShamCashOrdersPageState
               color: LexiColors.outline,
             ),
             const SizedBox(height: LexiSpacing.lg),
-            const Text(
-              'لا يوجد طلبات شام كاش غير مكتملة',
+            Text(
+              context.l10n.noIncompleteShamCashOrders,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -144,8 +145,8 @@ class _PendingShamCashOrdersPageState
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: LexiSpacing.sm),
-            const Text(
-              'جميع طلباتك المرفوعة عبر شام كاش تم إرفاق الإيصال بها.',
+            Text(
+              context.l10n.allYourShamCashOrdersHave,
               style: TextStyle(color: LexiColors.secondaryText),
               textAlign: TextAlign.center,
             ),

@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -83,7 +84,7 @@ class HomeSectionsRemoteDatasource {
         return [
           HomeSectionModel(
             id: 0,
-            titleAr: 'كل المنتجات',
+            titleAr: appL10n.allProducts,
             type: 'fallback_all_products',
             sortOrder: 0,
             termId: null,
@@ -109,7 +110,7 @@ class HomeSectionsRemoteDatasource {
         return [
           HomeSectionModel(
             id: 0,
-            titleAr: 'كل المنتجات',
+            titleAr: appL10n.allProducts,
             type: 'fallback_all_products',
             sortOrder: 0,
             termId: null,
@@ -282,7 +283,7 @@ class HomeSectionsRemoteDatasource {
     return [
       HomeSectionModel(
         id: 0,
-        titleAr: 'كل المنتجات',
+        titleAr: appL10n.allProducts,
         type: 'fallback_all_products',
         sortOrder: 0,
         termId: null,

@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -880,7 +881,12 @@ class _CheckoutStepper extends StatelessWidget {
 
   const _CheckoutStepper({required this.currentStep});
 
-  static const _steps = ['السلة', 'المدينة', 'البيانات', 'الدفع'];
+  static List<String> get _steps => [
+    appL10n.navCart,
+    appL10n.authCity,
+    appL10n.details,
+    appL10n.ticketCatPayment,
+  ];
 
   @override
   Widget build(BuildContext context) {

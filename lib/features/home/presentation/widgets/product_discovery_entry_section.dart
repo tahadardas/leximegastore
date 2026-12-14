@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -17,11 +18,11 @@ class ProductDiscoveryEntrySection extends StatelessWidget {
     required this.onTabTap,
   });
 
-  static const fallbackDiscoveryTabs = <HomeDiscoveryTabEntity>[
+  static List<HomeDiscoveryTabEntity> get fallbackDiscoveryTabs => [
     HomeDiscoveryTabEntity(
       id: 1,
       key: 'new_arrivals',
-      titleAr: 'وصل حديثاً',
+      titleAr: appL10n.homeNewArrivals,
       source: 'auto_new_arrivals',
       iconKey: 'new_arrivals',
       sortOrder: 1,
@@ -29,7 +30,7 @@ class ProductDiscoveryEntrySection extends StatelessWidget {
     HomeDiscoveryTabEntity(
       id: 2,
       key: 'best_sellers',
-      titleAr: 'أفضل المبيعات',
+      titleAr: appL10n.bestSellers,
       source: 'manual_products',
       iconKey: 'best_sellers',
       sortOrder: 2,
@@ -37,7 +38,7 @@ class ProductDiscoveryEntrySection extends StatelessWidget {
     HomeDiscoveryTabEntity(
       id: 3,
       key: 'trending',
-      titleAr: 'الرائج الآن',
+      titleAr: appL10n.badgeTrendingNow,
       source: 'manual_products',
       iconKey: 'trending',
       sortOrder: 3,
@@ -45,7 +46,7 @@ class ProductDiscoveryEntrySection extends StatelessWidget {
     HomeDiscoveryTabEntity(
       id: 4,
       key: 'exclusive_online',
-      titleAr: 'حصري أونلاين',
+      titleAr: appL10n.onlineExclusive,
       source: 'manual_products',
       iconKey: 'exclusive_online',
       sortOrder: 4,
@@ -53,7 +54,7 @@ class ProductDiscoveryEntrySection extends StatelessWidget {
     HomeDiscoveryTabEntity(
       id: 5,
       key: 'weekly_offers',
-      titleAr: 'العروض الأسبوعية',
+      titleAr: appL10n.weeklyDeals,
       source: 'manual_products',
       iconKey: 'weekly_offers',
       sortOrder: 5,
@@ -61,7 +62,7 @@ class ProductDiscoveryEntrySection extends StatelessWidget {
     HomeDiscoveryTabEntity(
       id: 6,
       key: 'clearance',
-      titleAr: 'عروض التصفية',
+      titleAr: appL10n.clearance,
       source: 'manual_products',
       iconKey: 'clearance',
       sortOrder: 6,
@@ -69,16 +70,16 @@ class ProductDiscoveryEntrySection extends StatelessWidget {
     HomeDiscoveryTabEntity(
       id: 7,
       key: 'refurbished',
-      titleAr: 'منتجات مجددة',
+      titleAr: appL10n.refurbished,
       source: 'manual_products',
       iconKey: 'refurbished',
       sortOrder: 7,
     ),
   ];
 
-  static const fallbackSection = HomeSectionEntity(
+  static HomeSectionEntity get fallbackSection => HomeSectionEntity(
     id: 100,
-    titleAr: 'اكتشف أفضل اختياراتنا',
+    titleAr: appL10n.discoverOurTopPicks,
     subtitleAr: '',
     type: 'product_discovery_tabs',
     layout: 'circle_navigation_tabs',

@@ -1,3 +1,4 @@
+import '../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/utils/currency_formatter.dart';
@@ -92,7 +93,7 @@ class SearchProductTile extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          'خصم',
+                          context.l10n.sale,
                           style: LexiTypography.caption.copyWith(
                             color: LexiColors.brandWhite,
                             fontWeight: FontWeight.w900,
@@ -240,7 +241,7 @@ class SearchProductTile extends StatelessWidget {
                         if (!inStock) ...[
                           const SizedBox(width: 8),
                           Text(
-                            'غير متوفر',
+                            context.l10n.notAvailable,
                             style: LexiTypography.bodySm.copyWith(
                               color: LexiColors.error,
                               fontWeight: FontWeight.w800,

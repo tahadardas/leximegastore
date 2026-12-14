@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import '../../../../core/localization/content_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
@@ -301,49 +302,49 @@ class QuickOffersRepository {
     if (productId <= 0) {
       throw QuickOfferValidationException(
         'productId',
-        'المنتج المحدد غير صالح. يرجى اختيار منتج صحيح.',
+        appL10n.theSelectedProductIsInvalidChoose,
       );
     }
     if (productName.trim().isEmpty) {
       throw QuickOfferValidationException(
         'productName',
-        'اسم المنتج لا يمكن أن يكون فارغاً.',
+        appL10n.theProductNameCannotBeEmpty,
       );
     }
     if (regularPrice <= 0) {
       throw QuickOfferValidationException(
         'regularPrice',
-        'السعر الأصلي يجب أن يكون أكبر من الصفر.',
+        appL10n.theOriginalPriceMustBeGreater,
       );
     }
     if (salePrice <= 0) {
       throw QuickOfferValidationException(
         'salePrice',
-        'سعر العرض يجب أن يكون أكبر من الصفر.',
+        appL10n.theOfferPriceMustBeGreater,
       );
     }
     if (salePrice >= regularPrice) {
       throw QuickOfferValidationException(
         'salePrice',
-        'سعر العرض يجب أن يكون أقل من السعر الأصلي.',
+        appL10n.theOfferPriceMustBeLower,
       );
     }
     if (discountType != 'fixed' && discountType != 'percentage') {
       throw QuickOfferValidationException(
         'discountType',
-        'نوع الخصم يجب أن يكون "fixed" أو "percentage".',
+        appL10n.theDiscountTypeMustBeFixed,
       );
     }
     if (!startsAt.isBefore(endsAt)) {
       throw QuickOfferValidationException(
         'dates',
-        'تاريخ البدء يجب أن يكون قبل تاريخ الانتهاء.',
+        appL10n.theStartDateMustBeBefore,
       );
     }
     if (stockScope != 'all' && stockScope != 'in_stock_only') {
       throw QuickOfferValidationException(
         'stockScope',
-        'نطاق المخزون غير صالح.',
+        appL10n.invalidStockRange,
       );
     }
   }

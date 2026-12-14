@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
@@ -46,7 +47,7 @@ final _invoiceOrderProvider = FutureProvider.family.autoDispose<Order, String>((
 ) {
   final parsedId = int.tryParse(orderId.trim());
   if (parsedId == null || parsedId <= 0) {
-    throw const FormatException('معرف الطلب غير صالح.');
+    throw FormatException(appL10n.invalidOrderId);
   }
 
   final repo = ref.watch(orderRepositoryProvider);
@@ -264,7 +265,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
       return _buildModernInvoice(order);
     }
 
-    return const Center(child: Text('صيغة الفاتورة غير مدعومة'));
+    return Center(child: Text(context.l10n.unsupportedInvoiceFormat));
   }
 
   Order? _tryBuildOrderFromInvoiceData(String rawData) {
@@ -1570,7 +1571,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
   Future<Order> _loadOrderForPdf() {
     final parsedId = int.tryParse(widget.orderId.trim());
     if (parsedId == null || parsedId <= 0) {
-      throw const FormatException('معرف الطلب غير صالح.');
+      throw FormatException(context.l10n.invalidOrderId);
     }
 
     return ref.read(orderRepositoryProvider).myOrderDetails(parsedId);
@@ -1724,7 +1725,9 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
   }
 
   Future<Uint8List> _buildEmergencyPdfBytes(Order order) async {
-    final pdf = pw.Document(title: 'فاتورة ${_displayOrderNumber(order)}');
+    final pdf = pw.Document(
+      title: context.l10n.invoice(_displayOrderNumber(order)),
+    );
     final createdAt = DateFormat(
       'yyyy-MM-dd HH:mm',
     ).format(order.date.toLocal());
@@ -1742,17 +1745,19 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
               style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 8),
-            pw.Text('فاتورة #${_displayOrderNumber(order)}'),
-            pw.Text('الحالة: ${order.status}'),
-            pw.Text('التاريخ: $createdAt'),
+            pw.Text(context.l10n.invoice2(_displayOrderNumber(order))),
+            pw.Text(context.l10n.status(order.status)),
+            pw.Text(context.l10n.date(createdAt)),
             pw.SizedBox(height: 10),
             pw.Text(
-              'الإجمالي: ${_money(order.total, currency: _currencyCode(order))}',
+              context.l10n.total(
+                _money(order.total, currency: _currencyCode(order)),
+              ),
             ),
             if (verificationUrl.isNotEmpty) ...[
               pw.SizedBox(height: 12),
               pw.Text(
-                'التحقق من الفاتورة',
+                context.l10n.verifyInvoice,
                 style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
               ),
               pw.SizedBox(height: 8),
@@ -1764,7 +1769,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
               ),
               pw.SizedBox(height: 4),
               pw.Text(
-                'امسح رمز QR للتحقق',
+                context.l10n.scanTheQrCodeToVerify,
                 style: const pw.TextStyle(
                   fontSize: 9,
                   color: PdfColors.grey700,
@@ -1798,17 +1803,17 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
   String _invoiceTypeLabel(Order order) {
     final normalizedType = widget.type.trim().toLowerCase();
     if (normalizedType == 'final') {
-      return 'فاتورة نهائية';
+      return context.l10n.finalInvoice;
     }
     if (normalizedType == 'provisional' || normalizedType == 'proforma') {
-      return 'فاتورة مبدئية';
+      return context.l10n.proformaInvoice;
     }
 
     final status = order.status.trim().toLowerCase();
     if (status == 'processing' || status == 'completed') {
-      return 'فاتورة نهائية';
+      return context.l10n.finalInvoice;
     }
-    return 'فاتورة مبدئية';
+    return context.l10n.proformaInvoice;
   }
 
   _InvoiceStatusMeta _statusMeta(String rawStatus) {
@@ -1816,28 +1821,49 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
     switch (status) {
       case 'completed':
       case 'delivered':
-        return const _InvoiceStatusMeta('مكتمل', LexiColors.success);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusCompleted,
+          LexiColors.success,
+        );
       case 'processing':
-        return const _InvoiceStatusMeta('قيد المعالجة', LexiColors.info);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusProcessing,
+          LexiColors.info,
+        );
       case 'out-for-delivery':
-        return const _InvoiceStatusMeta('خرج للتسليم', LexiColors.info);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusOutForDelivery,
+          LexiColors.info,
+        );
       case 'pending-verification':
       case 'on-hold':
-        return const _InvoiceStatusMeta(
-          'بانتظار التحقق من الدفع',
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusAwaitingPayment,
           LexiColors.warning,
         );
       case 'pending':
-        return const _InvoiceStatusMeta('قيد الانتظار', LexiColors.warning);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusPending,
+          LexiColors.warning,
+        );
       case 'cancelled':
-        return const _InvoiceStatusMeta('ملغي', LexiColors.error);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusCancelled,
+          LexiColors.error,
+        );
       case 'failed':
-        return const _InvoiceStatusMeta('فشل', LexiColors.error);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusFailed,
+          LexiColors.error,
+        );
       case 'refunded':
-        return const _InvoiceStatusMeta('مسترجع', LexiColors.neutral500);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusRefunded,
+          LexiColors.neutral500,
+        );
       default:
         return _InvoiceStatusMeta(
-          status.isEmpty ? 'غير معروف' : status,
+          status.isEmpty ? context.l10n.commonUnknown : status,
           LexiColors.neutral500,
         );
     }
@@ -1846,11 +1872,11 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
   String _paymentLabel(PaymentMethod? method) {
     switch (method) {
       case PaymentMethod.cod:
-        return 'عند الاستلام';
+        return context.l10n.cashOnDelivery;
       case PaymentMethod.shamCash:
-        return 'شام كاش';
+        return context.l10n.shamCash;
       case null:
-        return 'غير محدد';
+        return context.l10n.notSpecified;
     }
   }
 
@@ -1862,10 +1888,10 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
     return currency.toUpperCase();
   }
 
-  String _displayInfo(String raw, {String fallback = 'غير متوفر'}) {
+  String _displayInfo(String raw, {String? fallback}) {
     final normalized = TextNormalizer.normalize(raw).trim();
     if (normalized.isEmpty) {
-      return fallback;
+      return fallback ?? appL10n.notAvailable;
     }
     return normalized;
   }

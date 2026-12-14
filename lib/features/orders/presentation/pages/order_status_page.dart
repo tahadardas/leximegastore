@@ -181,7 +181,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
     if (_isLoading) {
       return Scaffold(
         backgroundColor: LexiColors.background,
-        appBar: const LexiAppBar(title: 'حالة الطلب'),
+        appBar: LexiAppBar(title: context.l10n.orderStatusTitle),
         body: const _OrderStatusSkeleton(),
       );
     }
@@ -189,7 +189,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
     if (_error != null) {
       return Scaffold(
         backgroundColor: LexiColors.background,
-        appBar: const LexiAppBar(title: 'حالة الطلب'),
+        appBar: LexiAppBar(title: context.l10n.orderStatusTitle),
         body: _OrderStatusError(message: _error!, onRetry: () => _refresh()),
       );
     }
@@ -198,7 +198,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
     if (info == null) {
       return Scaffold(
         backgroundColor: LexiColors.background,
-        appBar: const LexiAppBar(title: 'حالة الطلب'),
+        appBar: LexiAppBar(title: context.l10n.orderStatusTitle),
         body: Center(child: Text(context.l10n.trackNoData)),
       );
     }
@@ -208,7 +208,7 @@ class _OrderStatusPageState extends ConsumerState<OrderStatusPage> {
     return Scaffold(
       backgroundColor: LexiColors.background,
       appBar: LexiAppBar(
-        title: 'حالة الطلب',
+        title: context.l10n.orderStatusTitle,
         actions: [
           IconButton(
             tooltip: context.l10n.commonRefresh,

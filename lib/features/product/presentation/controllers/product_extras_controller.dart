@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -131,7 +132,7 @@ class ProductExtrasApi {
     } catch (e) {
       return ArabicErrorMapper.map(
         e,
-        fallback: 'تعذر إرسال التقييم حالياً. حاول لاحقاً.',
+        fallback: appL10n.couldNotSubmitTheReviewRight,
       );
     }
   }

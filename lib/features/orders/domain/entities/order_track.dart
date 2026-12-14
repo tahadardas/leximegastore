@@ -1,3 +1,5 @@
+import '../../../../l10n/l10n_global.dart';
+
 class OrderTrackEvent {
   final String type;
   final String messageAr;
@@ -125,22 +127,22 @@ class OrderTrackInfo {
 
   static String _statusLabelArFallback(String status) {
     if (status == 'pending-verification') {
-      return 'بانتظار التحقق من الدفع';
+      return appL10n.orderStatusAwaitingPayment;
     }
 
     switch (status) {
       case 'pending-verification':
-        return 'بانتظار التحقق';
+        return appL10n.orderStatusAwaitingVerification;
       case 'pending':
-        return 'قيد الانتظار';
+        return appL10n.orderStatusPending;
       case 'processing':
-        return 'قيد المعالجة';
+        return appL10n.orderStatusProcessing;
       case 'completed':
-        return 'مكتمل';
+        return appL10n.orderStatusCompleted;
       case 'cancelled':
-        return 'ملغي';
+        return appL10n.orderStatusCancelled;
       case 'failed':
-        return 'فاشل';
+        return appL10n.failed;
       default:
         return status;
     }

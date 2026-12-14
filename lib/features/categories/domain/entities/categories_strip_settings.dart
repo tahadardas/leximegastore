@@ -1,3 +1,5 @@
+import '../../../../l10n/l10n_global.dart';
+
 class CategoriesStripSettings {
   final bool enabled;
   final bool autoScrollEnabled;
@@ -36,7 +38,7 @@ class CategoriesStripSettings {
           json['circle_background_color'] as String? ?? 'FFF8FAFC',
       textColor: json['text_color'] as String? ?? 'FF111827',
       accentColor: json['accent_color'] as String? ?? 'FFFFC107',
-      titleAr: json['title_ar'] as String? ?? 'تسوق حسب التصنيف',
+      titleAr: json['title_ar'] as String? ?? appL10n.shopByCategory,
     );
   }
 }

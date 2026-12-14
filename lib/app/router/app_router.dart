@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -536,7 +537,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           return _fadeSlidePage(
             state,
             ProductsListingPage(
-              title: title.isEmpty ? 'جميع المنتجات' : title,
+              title: title.isEmpty ? context.l10n.homeAllProducts : title,
               filterType: ProductsListingFilterType.home,
               initialSort: sort.isEmpty ? 'newest' : sort,
             ),
@@ -587,7 +588,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
           final title =
               (state.uri.queryParameters['title'] ?? '').trim().isEmpty
-              ? 'منتجات التصنيف'
+              ? context.l10n.categoryProducts
               : state.uri.queryParameters['title']!;
           final sort = (state.uri.queryParameters['sort'] ?? '').trim();
           final search = (state.uri.queryParameters['search'] ?? '').trim();
@@ -612,8 +613,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final title =
               (state.uri.queryParameters['title'] ?? '').trim().isEmpty
               ? (brandName.isEmpty
-                    ? 'منتجات العلامة التجارية'
-                    : 'منتجات $brandName')
+                    ? context.l10n.brandProducts
+                    : context.l10n.products(brandName))
               : state.uri.queryParameters['title']!;
           final sort = (state.uri.queryParameters['sort'] ?? '').trim();
           final search = (state.uri.queryParameters['search'] ?? '').trim();
@@ -637,7 +638,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
           final title =
               (state.uri.queryParameters['title'] ?? '').trim().isEmpty
-              ? 'وصل حديثاً'
+              ? context.l10n.homeNewArrivals
               : state.uri.queryParameters['title']!;
           final key = (state.uri.queryParameters['key'] ?? '').trim();
           return _fadeSlidePage(

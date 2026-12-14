@@ -142,7 +142,7 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
       try {
         final cart = ref.read(cartControllerProvider).valueOrNull;
         if (cart == null || cart.items.isEmpty) {
-          throw const FormatException('السلة فارغة.');
+          throw FormatException(appL10n.yourCartIsEmpty);
         }
 
         final client = ref.read(dioClientProvider);
@@ -218,7 +218,7 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
         final total = parseDouble(data['total']);
         final currency = (data['currency'] ?? 'SYP').toString();
         if (orderId.isEmpty) {
-          throw const FormatException('لم يتم إنشاء الطلب.');
+          throw FormatException(appL10n.theOrderWasNotCreated);
         }
 
         final action = CheckoutActionType.parse(nextAction['type']);
@@ -282,7 +282,7 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
       } catch (_) {
         state = state.copyWith(
           isProcessing: false,
-          error: 'تعذر إتمام عملية الطلب. حاول مرة أخرى.',
+          error: appL10n.couldNotCompleteTheOrderPlease,
         );
       }
     });
@@ -327,15 +327,15 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
 
   String _fallbackForStatus(int code) {
     if (code >= 500) {
-      return 'حدث خطأ في الخادم. حاول مرة أخرى.';
+      return appL10n.aServerErrorOccurredPleaseTry2;
     }
     if (code == 422) {
-      return 'البيانات المدخلة غير صحيحة أو ناقصة.';
+      return appL10n.theInformationEnteredIsInvalidOr;
     }
     if (code == 401 || code == 403) {
-      return 'يرجى تسجيل الدخول مجددًا.';
+      return appL10n.pleaseSignInAgain;
     }
-    return 'تعذر إتمام عملية الطلب. حاول مرة أخرى.';
+    return appL10n.couldNotCompleteTheOrderPlease;
   }
 
   String? _safeUserMessage(String message) {

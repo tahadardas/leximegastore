@@ -1,3 +1,5 @@
+import '../../../../l10n/l10n_global.dart';
+
 class ShippingSettings {
   static const double fallbackFreeShippingThreshold = 2500;
 
@@ -20,13 +22,13 @@ class ShippingSettings {
   });
 
   factory ShippingSettings.fallback() {
-    return const ShippingSettings(
+    return ShippingSettings(
       freeShippingEnabled: true,
       freeShippingThreshold: fallbackFreeShippingThreshold,
       freeShippingBasis: 'subtotal_after_discount',
-      bannerTitleAr: 'الشحن المجاني',
-      bannerMissingTemplateAr: 'أضف {amount} لتحصل على شحن مجاني.',
-      bannerSuccessMessageAr: 'رائع! طلبك أصبح مؤهلاً للشحن المجاني.',
+      bannerTitleAr: appL10n.freeShipping,
+      bannerMissingTemplateAr: appL10n.addToGetFreeShipping('{amount}'),
+      bannerSuccessMessageAr: appL10n.greatYourOrderNowQualifiesFor,
       updatedAt: 0,
     );
   }
@@ -40,14 +42,15 @@ class ShippingSettings {
       ),
       freeShippingBasis:
           (json['free_shipping_basis'] ?? 'subtotal_after_discount').toString(),
-      bannerTitleAr: (json['banner_title_ar'] ?? 'الشحن المجاني').toString(),
+      bannerTitleAr: (json['banner_title_ar'] ?? appL10n.freeShipping)
+          .toString(),
       bannerMissingTemplateAr:
           (json['banner_missing_template_ar'] ??
-                  'أضف {amount} لتحصل على شحن مجاني.')
+                  appL10n.addToGetFreeShipping('{amount}'))
               .toString(),
       bannerSuccessMessageAr:
           (json['banner_success_message_ar'] ??
-                  'رائع! طلبك أصبح مؤهلاً للشحن المجاني.')
+                  appL10n.greatYourOrderNowQualifiesFor)
               .toString(),
       updatedAt: (json['updated_at'] is num)
           ? (json['updated_at'] as num).toInt()

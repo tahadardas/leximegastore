@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -1985,7 +1986,7 @@ String _extractColorName(ProductVariationOption option) {
       ? option.color.trim()
       : option.label.trim();
   if (base.isEmpty) {
-    return 'لون';
+    return appL10n.colorWord;
   }
 
   final lower = base.toLowerCase();
@@ -2093,7 +2094,7 @@ String _variationDropdownLabel(ProductVariationOption option) {
   }
 
   final colorName = _extractColorName(option).trim();
-  return colorName.isEmpty ? 'خيار' : colorName;
+  return colorName.isEmpty ? appL10n.option : colorName;
 }
 
 class _VariationAttributePart {
@@ -2251,7 +2252,9 @@ class _ReviewTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  review.author.isEmpty ? 'عميل' : review.author,
+                  review.author.isEmpty
+                      ? context.l10n.commonCustomer
+                      : review.author,
                   style: LexiTypography.title,
                 ),
               ),

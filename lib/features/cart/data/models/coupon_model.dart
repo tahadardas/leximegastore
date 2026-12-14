@@ -1,3 +1,5 @@
+import '../../../../l10n/l10n_global.dart';
+
 class CouponModel {
   final String code;
   final bool isValid;
@@ -29,7 +31,9 @@ class CouponModel {
       discountType: _asString(source['discount_type'], fallback: 'fixed_cart'),
       message: message.isNotEmpty
           ? message
-          : (isValid ? 'تم تطبيق كود الحسم بنجاح.' : 'كود الحسم غير صالح.'),
+          : (isValid
+                ? appL10n.couponAppliedSuccessfully
+                : appL10n.invalidCouponCode),
       description: _asNullableString(source['description']),
     );
   }

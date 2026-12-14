@@ -311,8 +311,8 @@ class _CountdownTimer extends StatelessWidget {
     final secs = d.inSeconds.remainder(60);
     if (hours > 0) {
       final isArabic = appL10n.localeName == 'ar';
-      final hourUnit = isArabic ? 'س' : 'h';
-      final minUnit = isArabic ? 'د' : 'm';
+      final hourUnit = isArabic ? appL10n.h : 'h';
+      final minUnit = isArabic ? appL10n.m : 'm';
       return '$hours$hourUnit ${mins.toString().padLeft(2, '0')}$minUnit';
     }
     return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';

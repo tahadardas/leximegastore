@@ -284,7 +284,8 @@ class _DeleteAccountConfirmDialogState
     extends State<_DeleteAccountConfirmDialog> {
   final TextEditingController _controller = TextEditingController();
 
-  bool get _canConfirm => _controller.text.trim() == 'حذف';
+  bool get _canConfirm =>
+      _controller.text.trim() == context.l10n.commonDeleteWord;
 
   @override
   void initState() {
@@ -313,15 +314,13 @@ class _DeleteAccountConfirmDialogState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'للتأكيد، اكتب كلمة "حذف" ثم اضغط حذف الحساب. لن يتم تسجيل أي نجاح ما لم يؤكد الخادم العملية.',
-          ),
+          Text(context.l10n.toConfirmTypeTheWordAnd),
           const SizedBox(height: LexiSpacing.s12),
           TextField(
             controller: _controller,
             textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(
-              labelText: 'اكتب حذف',
+            decoration: InputDecoration(
+              labelText: context.l10n.type,
               border: OutlineInputBorder(),
             ),
           ),
@@ -496,8 +495,12 @@ class _ProfileHeader extends StatelessWidget {
                 children: [
                   Text(
                     !isLoggedIn
-                        ? 'مرحباً بك في Lexi Mega Store'
-                        : 'مرحباً ${displayName?.trim().isNotEmpty == true ? displayName : 'عميلنا'}',
+                        ? context.l10n.loginWelcomeTitle
+                        : context.l10n.welcome(
+                            displayName?.trim().isNotEmpty == true
+                                ? displayName!
+                                : context.l10n.guestCustomerName,
+                          ),
                     style: LexiTypography.labelLg.copyWith(
                       color: LexiColors.brandWhite,
                     ),
@@ -507,10 +510,10 @@ class _ProfileHeader extends StatelessWidget {
                   const SizedBox(height: LexiSpacing.s4),
                   Text(
                     !isLoggedIn
-                        ? 'سجّل الدخول لحفظ بياناتك واستخدامها مباشرة عند إتمام الطلب.'
+                        ? context.l10n.signInToSaveYourDetails
                         : (subTitle?.trim().isNotEmpty == true
                               ? subTitle!.trim()
-                              : 'يمكنك إدارة طلباتك وبياناتك من هذه الصفحة.'),
+                              : context.l10n.youCanManageYourOrdersAnd),
                     style: LexiTypography.bodySm.copyWith(
                       color: LexiColors.brandWhite.withValues(alpha: 0.86),
                     ),

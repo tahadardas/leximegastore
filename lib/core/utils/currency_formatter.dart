@@ -1,8 +1,9 @@
+import '../../l10n/l10n_global.dart';
 import 'package:intl/intl.dart';
 
 /// Unified money formatting for Lexi app prices.
 abstract class CurrencyFormatter {
-  static const String sypSymbol = 'ل.س';
+  static String get sypSymbol => appL10n.currencySymbol;
 
   static final Map<int, NumberFormat> _formatCache = {};
 
@@ -10,7 +11,7 @@ abstract class CurrencyFormatter {
     num? value, {
     int decimalDigits = 0,
     bool withSymbol = true,
-    String symbol = sypSymbol,
+    String? symbol,
   }) {
     final amount = value ?? 0;
     final formatter = _formatCache.putIfAbsent(
@@ -26,18 +27,18 @@ abstract class CurrencyFormatter {
     if (!withSymbol) {
       return number;
     }
-    return '$number $symbol';
+    return '$number ${symbol ?? sypSymbol}';
   }
 
   static String formatAmountOrUnavailable(
     num? value, {
     int decimalDigits = 0,
     bool withSymbol = true,
-    String symbol = sypSymbol,
-    String unavailableText = 'غير متوفر',
+    String? symbol,
+    String? unavailableText,
   }) {
     if (value == null || value <= 0) {
-      return unavailableText;
+      return unavailableText ?? appL10n.notAvailable;
     }
     return formatAmount(
       value,

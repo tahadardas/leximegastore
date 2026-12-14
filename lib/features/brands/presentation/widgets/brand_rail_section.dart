@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -149,10 +150,7 @@ class _BrandRailSectionState extends State<BrandRailSection>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const HomeSectionHeader(
-          title: 'تصفح بالعلامة التجارية',
-          showViewAll: false,
-        ),
+        HomeSectionHeader(title: context.l10n.shopByBrand, showViewAll: false),
         const SizedBox(height: 8),
         MouseRegion(
           onEnter: (_) => _isHoveredOrTouched = true,

@@ -1,12 +1,14 @@
+import '../../../../l10n/l10n_global.dart';
+
 enum PaymentMethod { cod, shamCash }
 
 extension PaymentMethodX on PaymentMethod {
   String get label {
     switch (this) {
       case PaymentMethod.cod:
-        return 'الدفع عند الاستلام';
+        return appL10n.checkoutCod;
       case PaymentMethod.shamCash:
-        return 'شام كاش';
+        return appL10n.shamCash;
     }
   }
 }

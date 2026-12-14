@@ -2419,4 +2419,539 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkoutPreviousUnresolved =>
       'Your previous attempt got no reply. Check My Orders first, then press again if you want to send a new order.';
+
+  @override
+  String get categoryProducts => 'Category products';
+
+  @override
+  String get brandProducts => 'Brand products';
+
+  @override
+  String products(Object brandName) {
+    return '$brandName products';
+  }
+
+  @override
+  String get shamCash => 'Sham Cash';
+
+  @override
+  String get typeTheOrderNumberHere => 'Type the order number here...';
+
+  @override
+  String get anUnexpectedErrorOccurredPleaseTry =>
+      'An unexpected error occurred. Please try again.';
+
+  @override
+  String get unauthorizedAccess => 'Unauthorized access';
+
+  @override
+  String get noInternetConnection => 'No internet connection';
+
+  @override
+  String get theConnectionTimedOut => 'The connection timed out';
+
+  @override
+  String get unknownError => 'Unknown error';
+
+  @override
+  String get invalidSecurityCertificate => 'Invalid security certificate';
+
+  @override
+  String get theRequestWasCancelled => 'The request was cancelled';
+
+  @override
+  String get aServerErrorOccurredPleaseTry =>
+      'A server error occurred. Please try again later.';
+
+  @override
+  String get theServerJwtSetupIsIncorrect =>
+      'The server JWT setup is incorrect. Check wp-config.php and that the Authorization header is passed through.';
+
+  @override
+  String get theConnectionWasRefusedByThe =>
+      'The connection was refused by the protection provider. Try another network or turn off Private DNS.';
+
+  @override
+  String get youDoNotHavePermissionTo =>
+      'You do not have permission to access this';
+
+  @override
+  String get resourceNotFound => 'Resource not found';
+
+  @override
+  String get tooManyRequestsPleaseTryAgain =>
+      'Too many requests, please try again later';
+
+  @override
+  String get confirmYourIdentityToOpenThe =>
+      'Confirm your identity to open the app';
+
+  @override
+  String get accountDeletionIsCurrentlyUnavailableOn =>
+      'Account deletion is currently unavailable on the server. Please contact support.';
+
+  @override
+  String get currentLocation => 'Current location';
+
+  @override
+  String get pleaseTurnOnLocationServicesOn =>
+      'Please turn on location services on your device.';
+
+  @override
+  String get locationPermissionIsPermanentlyDeniedOpen =>
+      'Location permission is permanently denied. Open Settings.';
+
+  @override
+  String get locationPermissionWasDenied => 'Location permission was denied.';
+
+  @override
+  String get timedOutWhileGettingYourGps =>
+      'Timed out while getting your GPS location.';
+
+  @override
+  String get couldNotReadYourCurrentLocation =>
+      'Could not read your current location right now.';
+
+  @override
+  String currentLocation2(Object lat, Object lng) {
+    return 'Current location ($lat, $lng)';
+  }
+
+  @override
+  String get youMustSignInToDelete =>
+      'You must sign in to delete your account.';
+
+  @override
+  String get notAvailable => 'Not available';
+
+  @override
+  String get signInFailedNoTokenWas => 'Sign in failed: no token was received.';
+
+  @override
+  String get couldNotUploadTheImageRight =>
+      'Could not upload the image right now.';
+
+  @override
+  String get couldNotCompleteTheRequest => 'Could not complete the request.';
+
+  @override
+  String get theBrowserCouldNotReachThe =>
+      'The browser could not reach the server. Check the CORS settings.';
+
+  @override
+  String get shopByBrand => 'Shop by brand';
+
+  @override
+  String get couldNotReadTheCouponData =>
+      'Could not read the coupon data from the server.';
+
+  @override
+  String get couldNotApplyTheCouponRight =>
+      'Could not apply the coupon right now.';
+
+  @override
+  String get couponAppliedSuccessfully => 'Coupon applied successfully.';
+
+  @override
+  String get invalidCouponCode => 'Invalid coupon code.';
+
+  @override
+  String get shopByCategory => 'Shop by category';
+
+  @override
+  String get yourCartIsEmpty => 'Your cart is empty.';
+
+  @override
+  String get theOrderWasNotCreated => 'The order was not created.';
+
+  @override
+  String get couldNotCompleteTheOrderPlease =>
+      'Could not complete the order. Please try again.';
+
+  @override
+  String get aServerErrorOccurredPleaseTry2 =>
+      'A server error occurred. Please try again.';
+
+  @override
+  String get theInformationEnteredIsInvalidOr =>
+      'The information entered is invalid or incomplete.';
+
+  @override
+  String get pleaseSignInAgain => 'Please sign in again.';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get allProducts => 'All products';
+
+  @override
+  String get sale => 'Sale';
+
+  @override
+  String get bestSellers => 'Best sellers';
+
+  @override
+  String get onlineExclusive => 'Online exclusive';
+
+  @override
+  String get weeklyDeals => 'Weekly deals';
+
+  @override
+  String get clearance => 'Clearance';
+
+  @override
+  String get refurbished => 'Refurbished';
+
+  @override
+  String get discoverOurTopPicks => 'Discover our top picks';
+
+  @override
+  String get noProductsInThisTabRight => 'No products in this tab right now';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get theInvoiceLinkIsNotAvailable =>
+      'The invoice link is not available.';
+
+  @override
+  String get failed => 'Failed';
+
+  @override
+  String get invalidOrderId => 'Invalid order ID.';
+
+  @override
+  String get unsupportedInvoiceFormat => 'Unsupported invoice format';
+
+  @override
+  String invoice(Object value) {
+    return 'Invoice $value';
+  }
+
+  @override
+  String invoice2(Object value) {
+    return 'Invoice #$value';
+  }
+
+  @override
+  String status(Object value) {
+    return 'Status: $value';
+  }
+
+  @override
+  String date(Object createdAt) {
+    return 'Date: $createdAt';
+  }
+
+  @override
+  String total(Object value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get verifyInvoice => 'Verify invoice';
+
+  @override
+  String get scanTheQrCodeToVerify => 'Scan the QR code to verify';
+
+  @override
+  String get finalInvoice => 'Final invoice';
+
+  @override
+  String get proformaInvoice => 'Proforma invoice';
+
+  @override
+  String get cashOnDelivery => 'Cash on delivery';
+
+  @override
+  String get notSpecified => 'Not specified';
+
+  @override
+  String get carton => 'Carton';
+
+  @override
+  String pieces(Object value) {
+    return ' ($value pieces)';
+  }
+
+  @override
+  String get piece => 'Piece';
+
+  @override
+  String get incompleteShamCashOrders => 'Incomplete Sham Cash orders';
+
+  @override
+  String orderNumber(Object value) {
+    return 'Order number: #$value';
+  }
+
+  @override
+  String amount(Object amountDisplay) {
+    return 'Amount: $amountDisplay';
+  }
+
+  @override
+  String get noIncompleteShamCashOrders => 'No incomplete Sham Cash orders';
+
+  @override
+  String get allYourShamCashOrdersHave =>
+      'All your Sham Cash orders have a receipt attached.';
+
+  @override
+  String get pdfExportIsAvailableOnlyFor =>
+      'PDF export is available only for completed or processing orders.';
+
+  @override
+  String get invoiceDetails => 'Invoice details';
+
+  @override
+  String get orderNumber2 => 'Order number';
+
+  @override
+  String get status2 => 'Status';
+
+  @override
+  String get thereAreNoProductsInThis =>
+      'There are no products in this invoice.';
+
+  @override
+  String get orderedProducts => 'Ordered products';
+
+  @override
+  String get unitPrice => 'Unit price';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get totals => 'Totals';
+
+  @override
+  String get finalTotal => 'Final total:';
+
+  @override
+  String get thisInvoiceIsIssuedByLexi =>
+      'This invoice is issued by Lexi Mega Store and needs no signature because it is electronically signed';
+
+  @override
+  String get couldNotSubmitTheReviewRight =>
+      'Could not submit the review right now. Please try again later.';
+
+  @override
+  String get option => 'Option';
+
+  @override
+  String get toConfirmTypeTheWordAnd =>
+      'To confirm, type the word \"Delete\" and then press Delete account. Nothing is reported as successful unless the server confirms it.';
+
+  @override
+  String get type => 'Type Delete';
+
+  @override
+  String welcome(Object value) {
+    return 'Welcome $value';
+  }
+
+  @override
+  String get signInToSaveYourDetails =>
+      'Sign in to save your details and use them at checkout.';
+
+  @override
+  String get youCanManageYourOrdersAnd =>
+      'You can manage your orders and details from this page.';
+
+  @override
+  String get youDoNotHavePermissionTo2 =>
+      'You do not have permission to add a quick offer. Please sign in as a manager.';
+
+  @override
+  String get couldNotReachTheServerCheck =>
+      'Could not reach the server. Check your internet connection and try again.';
+
+  @override
+  String get theServerConnectionTimedOutCheck =>
+      'The server connection timed out. Check your internet connection and try again.';
+
+  @override
+  String get couldNotSaveTheQuickOffer =>
+      'Could not save the quick offer. Please try again.';
+
+  @override
+  String get theSelectedProductDoesNotExist =>
+      'The selected product does not exist in the store.';
+
+  @override
+  String get invalidPriceTheOfferPriceMust =>
+      'Invalid price. The offer price must be lower than the original price and greater than zero.';
+
+  @override
+  String get invalidDatesTheStartDateMust =>
+      'Invalid dates. The start date must be before the end date.';
+
+  @override
+  String get couldNotCreateTheQuickOffer =>
+      'Could not create the quick offer because of a server error. Please try again.';
+
+  @override
+  String get thereIsAConflictingOrDuplicate =>
+      'There is a conflicting or duplicate offer for this product.';
+
+  @override
+  String get quickOfferNotFound => 'Quick offer not found.';
+
+  @override
+  String get aCancelledOfferCannotBeActivated =>
+      'A cancelled offer cannot be activated.';
+
+  @override
+  String get anExpiredOfferCannotBeActivated =>
+      'An expired offer cannot be activated.';
+
+  @override
+  String get noChangesWereMadeToThe => 'No changes were made to the offer.';
+
+  @override
+  String get couldNotUpdateTheQuickOffer =>
+      'Could not update the quick offer. Please try again.';
+
+  @override
+  String get couldNotDeleteTheQuickOffer =>
+      'Could not delete the quick offer. Please try again.';
+
+  @override
+  String get unexpectedResponseFromTheServerPlease =>
+      'Unexpected response from the server. Please try again.';
+
+  @override
+  String get theOfferDataIsIncorrectCheck =>
+      'The offer data is incorrect. Check the price, date and product.';
+
+  @override
+  String get theQuickOffersRouteIsNot =>
+      'The quick offers route is not available on the server.';
+
+  @override
+  String get aServerErrorOccurredWhileSaving =>
+      'A server error occurred while saving the offer. Please check the server logs.';
+
+  @override
+  String get theSelectedProductIsInvalidChoose =>
+      'The selected product is invalid. Choose a valid product.';
+
+  @override
+  String get theProductNameCannotBeEmpty => 'The product name cannot be empty.';
+
+  @override
+  String get theOriginalPriceMustBeGreater =>
+      'The original price must be greater than zero.';
+
+  @override
+  String get theOfferPriceMustBeGreater =>
+      'The offer price must be greater than zero.';
+
+  @override
+  String get theOfferPriceMustBeLower =>
+      'The offer price must be lower than the original price.';
+
+  @override
+  String get theDiscountTypeMustBeFixed =>
+      'The discount type must be \"fixed\" or \"percentage\".';
+
+  @override
+  String get theStartDateMustBeBefore =>
+      'The start date must be before the end date.';
+
+  @override
+  String get invalidStockRange => 'Invalid stock range.';
+
+  @override
+  String get h => 'h';
+
+  @override
+  String get m => 'm';
+
+  @override
+  String get freeShipping => 'Free shipping';
+
+  @override
+  String addToGetFreeShipping(Object amount) {
+    return 'Add $amount to get free shipping.';
+  }
+
+  @override
+  String get greatYourOrderNowQualifiesFor =>
+      'Great! Your order now qualifies for free shipping.';
+
+  @override
+  String get couldNotLoadTheSupportInbox => 'Could not load the support inbox.';
+
+  @override
+  String get couldNotLoadTheTicketDetails =>
+      'Could not load the ticket details.';
+
+  @override
+  String get couldNotSendTheReply => 'Could not send the reply.';
+
+  @override
+  String get couldNotSaveTheNote => 'Could not save the note.';
+
+  @override
+  String get couldNotAssignTheStaffMember =>
+      'Could not assign the staff member.';
+
+  @override
+  String get couldNotUpdateTheTicket => 'Could not update the ticket.';
+
+  @override
+  String get couldNotLoadTheSavedReplies => 'Could not load the saved replies.';
+
+  @override
+  String get couldNotSaveTheSavedReplies => 'Could not save the saved replies.';
+
+  @override
+  String get couldNotLoadTheSupportStatistics =>
+      'Could not load the support statistics.';
+
+  @override
+  String get normal => 'Normal';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get awaitingSupport => 'Awaiting support';
+
+  @override
+  String get closed => 'Closed';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String product(Object productId) {
+    return 'Product #$productId';
+  }
+
+  @override
+  String get couldNotLoadTheImage => 'Could not load the image';
+
+  @override
+  String get commonDeleteWord => 'Delete';
+
+  @override
+  String get guestCustomerName => 'valued customer';
+
+  @override
+  String get invoiceProduct => 'Product';
+
+  @override
+  String get variationTypeLabel => 'Type';
+
+  @override
+  String get colorWord => 'Color';
 }

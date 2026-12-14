@@ -365,7 +365,7 @@ class SupportApi {
             : 1,
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر جلب صندوق الدعم.');
+      throw _mapError(e, fallback: appL10n.couldNotLoadTheSupportInbox);
     }
   }
 
@@ -392,7 +392,7 @@ class SupportApi {
         attachments: attachments,
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر جلب تفاصيل التذكرة.');
+      throw _mapError(e, fallback: appL10n.couldNotLoadTheTicketDetails);
     }
   }
 
@@ -407,7 +407,7 @@ class SupportApi {
         data: {'message': message, 'as_note': asNote},
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر إرسال الرد.');
+      throw _mapError(e, fallback: appL10n.couldNotSendTheReply);
     }
   }
 
@@ -418,7 +418,7 @@ class SupportApi {
         data: {'note': note},
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر حفظ الملاحظة.');
+      throw _mapError(e, fallback: appL10n.couldNotSaveTheNote);
     }
   }
 
@@ -432,7 +432,7 @@ class SupportApi {
         data: {'assigned_user_id': assignedUserId},
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر تعيين الموظف.');
+      throw _mapError(e, fallback: appL10n.couldNotAssignTheStaffMember);
     }
   }
 
@@ -454,7 +454,7 @@ class SupportApi {
         },
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر تحديث التذكرة.');
+      throw _mapError(e, fallback: appL10n.couldNotUpdateTheTicket);
     }
   }
 
@@ -464,7 +464,7 @@ class SupportApi {
       final data = extractMap(response.data);
       return extractList(data['items']).map((e) => e.toString()).toList();
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر جلب الردود الجاهزة.');
+      throw _mapError(e, fallback: appL10n.couldNotLoadTheSavedReplies);
     }
   }
 
@@ -477,7 +477,7 @@ class SupportApi {
       final data = extractMap(response.data);
       return extractList(data['items']).map((e) => e.toString()).toList();
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر حفظ الردود الجاهزة.');
+      throw _mapError(e, fallback: appL10n.couldNotSaveTheSavedReplies);
     }
   }
 
@@ -489,7 +489,7 @@ class SupportApi {
       );
       return extractMap(response.data);
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر تحميل إحصائيات الدعم.');
+      throw _mapError(e, fallback: appL10n.couldNotLoadTheSupportStatistics);
     }
   }
 

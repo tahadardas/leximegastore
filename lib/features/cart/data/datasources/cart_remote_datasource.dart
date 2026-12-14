@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'package:dio/dio.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -55,8 +56,8 @@ class CartRemoteDatasource {
 
       final payload = extractMap(raw);
       if (payload.isEmpty) {
-        throw const ServerException(
-          message: 'تعذر قراءة بيانات كود الحسم من الخادم.',
+        throw ServerException(
+          message: appL10n.couldNotReadTheCouponData,
           statusCode: 500,
         );
       }
@@ -68,7 +69,7 @@ class CartRemoteDatasource {
       rethrow;
     } catch (e) {
       throw UnknownException(
-        message: 'تعذر تطبيق كود الحسم حالياً. حاول مرة أخرى.',
+        message: appL10n.cartCouponError,
         data: e.toString(),
       );
     }
@@ -79,7 +80,7 @@ class CartRemoteDatasource {
     if (message.isNotEmpty) {
       return message;
     }
-    return 'تعذر تطبيق كود الحسم حالياً.';
+    return appL10n.couldNotApplyTheCouponRight;
   }
 
   int? _extractErrorStatus(Map<String, dynamic> error) {

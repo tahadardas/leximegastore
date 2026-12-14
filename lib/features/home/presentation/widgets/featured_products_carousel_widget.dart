@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 
@@ -104,7 +105,7 @@ class FeaturedProductsCarouselWidget extends StatelessWidget {
                     ? null
                     : () => onBrandTap!(product),
                 discountPercent: product.discountPercentage,
-                badgeText: product.hasDiscount ? 'خصم' : null,
+                badgeText: product.hasDiscount ? context.l10n.sale : null,
                 isWishlisted: wishlistIds.contains(product.id),
                 canAddToCart: product.inStock && product.effectivePrice > 0,
                 cartQty: cQty,
