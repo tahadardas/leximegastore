@@ -355,7 +355,7 @@ class Lexi_AI_Routes
                 $prices = Lexi_Merch::resolve_product_prices($product);
                 $products[] = [
                     'id' => $item->product_id,
-                    'name' => $product->get_name(),
+                    'name' => Lexi_Localization::product_name($product),
                     'sku' => $product->get_sku(),
                     'price' => (float) ($prices['price'] ?? 0.0),
                     'views' => (int) $item->views,
@@ -402,7 +402,7 @@ class Lexi_AI_Routes
 
                 $products[] = [
                     'id' => $item->product_id,
-                    'name' => $product->get_name(),
+                    'name' => Lexi_Localization::product_name($product),
                     'sku' => $product->get_sku(),
                     'price' => (float) ($prices['price'] ?? 0.0),
                     'views' => (int) $item->views,
@@ -439,7 +439,7 @@ class Lexi_AI_Routes
                 $prices = Lexi_Merch::resolve_product_prices($product);
                 $products[] = [
                     'id' => $item->product_id,
-                    'name' => $product->get_name(),
+                    'name' => Lexi_Localization::product_name($product),
                     'sku' => $product->get_sku(),
                     'price' => (float) ($prices['price'] ?? 0.0),
                     'wishlist_add' => (int) $item->wishlist_add,
@@ -509,7 +509,7 @@ class Lexi_AI_Routes
                 $prices = Lexi_Merch::resolve_product_prices($product);
                 $formatted_top[] = [
                     'id' => (int) $item->product_id,
-                    'name' => $product->get_name(),
+                    'name' => Lexi_Localization::product_name($product),
                     'sku' => $product->get_sku(),
                     'price' => (float) ($prices['price'] ?? 0.0),
                     'wishlist_add' => (int) $item->wishlist_add,
@@ -552,13 +552,13 @@ class Lexi_AI_Routes
 
         $categories = wp_get_post_terms($product->get_id(), 'product_cat');
         $category_names = array_map(function ($t) {
-            return $t->name;
+            return Lexi_Localization::term_name($t);
         }, $categories);
 
         $full = Lexi_Merch::format_product_for_api($product);
         $payload = array_merge($full, [
             'id' => $product->get_id(),
-            'name' => $product->get_name(),
+            'name' => Lexi_Localization::product_name($product),
             'slug' => $product->get_slug(),
             'price' => (float) ($prices['price'] ?? 0.0),
             'regular_price' => (float) ($prices['regular_price'] ?? 0.0),

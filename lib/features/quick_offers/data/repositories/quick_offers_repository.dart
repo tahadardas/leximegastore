@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 
@@ -6,6 +7,7 @@ import '../datasources/quick_offers_remote_datasource.dart';
 import '../models/quick_offer_model.dart';
 
 final quickOffersRepositoryProvider = Provider<QuickOffersRepository>((ref) {
+  ref.watch(contentLanguageProvider);
   return QuickOffersRepository(
     ref.watch(quickOffersRemoteDatasourceProvider),
     ref.watch(cacheStoreProvider),

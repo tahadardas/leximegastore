@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/cache/cache_store.dart';
@@ -20,6 +21,7 @@ final productRemoteDatasourceProvider = Provider<ProductRemoteDatasource>((
 
 // ?"??"? Repository ?"??"?
 final productRepositoryProvider = Provider<ProductRepository>((ref) {
+  ref.watch(contentLanguageProvider);
   return ProductRepositoryImpl(
     datasource: ref.watch(productRemoteDatasourceProvider),
   );

@@ -1,3 +1,4 @@
+import '../localization/content_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:logger/logger.dart';
@@ -156,8 +157,15 @@ class CacheStore {
 
   Future<void> delete(String key) async {
     await init();
-    await _box!.delete(key);
-    _logger.d('[CacheStore] Deleted key=$key');
+    // Invalidate every language variant of the entry.
+    final base = key.endsWith(ContentLanguage.englishCacheSuffix)
+        ? key.substring(
+            0,
+            key.length - ContentLanguage.englishCacheSuffix.length,
+          )
+        : key;
+    await _box!.deleteAll([base, '$base${ContentLanguage.englishCacheSuffix}']);
+    _logger.d('[CacheStore] Deleted key=$base');
   }
 
   Future<void> deleteByPrefix(String prefix) async {

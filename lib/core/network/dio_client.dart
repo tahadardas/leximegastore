@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/constants/endpoints.dart';
+import '../localization/content_language.dart';
 import '../storage/secure_store.dart';
 import 'api_response.dart';
 import 'api_client.dart';
@@ -194,6 +195,10 @@ class DioClient {
     CancelToken? cancelToken,
   }) async {
     final basePath = _normalizeBasePath(path);
+    final language = ContentLanguage.queryFor(basePath);
+    if (language.isNotEmpty) {
+      queryParameters = <String, dynamic>{...?queryParameters, ...language};
+    }
     final resolvedOptions = _withAuthPolicy(
       method: 'GET',
       rawPath: basePath,
@@ -214,13 +219,27 @@ class DioClient {
         : normalizedPath;
     final secondaryPath = preferRawWpJsonOnWeb ? normalizedPath : fallbackPath;
 
+    final requestLanguage = ContentLanguage.cacheSuffix;
+    void dropIfLanguageChanged(Response<dynamic> response) {
+      // A reply in the previous language must not reach caches or screens.
+      if (requestLanguage != ContentLanguage.cacheSuffix &&
+          _isLocalizedPath(basePath)) {
+        throw DioException(
+          requestOptions: response.requestOptions,
+          type: DioExceptionType.cancel,
+        );
+      }
+    }
+
     try {
-      return await _dio.get(
+      final response = await _dio.get(
         primaryPath,
         queryParameters: queryParameters,
         options: resolvedOptions,
         cancelToken: cancelToken,
       );
+      dropIfLanguageChanged(response);
+      return response;
     } on DioException catch (e) {
       if (_shouldTryWpFallbackGet(e)) {
         if (secondaryPath != null && secondaryPath != primaryPath) {
@@ -498,6 +517,8 @@ class DioClient {
       throw DioExceptionMapper.fromDioException(e);
     }
   }
+
+  bool _isLocalizedPath(String path) => ContentLanguage.isLocalized(path);
 
   String _normalizeBasePath(String path) {
     final trimmed = path.trim();

@@ -63,6 +63,8 @@ class Lexi_Merch
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             title_ar VARCHAR(120) NOT NULL,
             subtitle_ar VARCHAR(180) NOT NULL DEFAULT '',
+            title_en VARCHAR(120) NOT NULL DEFAULT '',
+            subtitle_en VARCHAR(180) NOT NULL DEFAULT '',
             type VARCHAR(30) NOT NULL,
             layout VARCHAR(30) NOT NULL DEFAULT '',
             show_view_all TINYINT(1) NOT NULL DEFAULT 0,
@@ -111,6 +113,15 @@ class Lexi_Merch
         dbDelta($sql_home_sections);
         dbDelta($sql_home_section_items);
         dbDelta($sql_search_history);
+    }
+
+    /** The plugin is updated by copying files, so add columns on first write. */
+    public static function ensure_translation_columns(): void
+    {
+        if ('yes' !== get_option('lexi_merch_i18n_columns', '')) {
+            self::create_tables();
+            update_option('lexi_merch_i18n_columns', 'yes');
+        }
     }
 
     public static function category_product_order_table(): string
@@ -553,7 +564,7 @@ class Lexi_Merch
 
     private static function categories_strip_cache_key(): string
     {
-        return self::TRANSIENT_CATEGORIES_STRIP . '_' . (string) get_option('lexi_categories_strip_version', 1);
+        return self::TRANSIENT_CATEGORIES_STRIP . '_' . (string) get_option('lexi_categories_strip_version', 1) . Lexi_Localization::cache_suffix();
     }
 
     public static function invalidate_home_cache(): void
@@ -1618,7 +1629,7 @@ class Lexi_Merch
 
             $out[] = array(
                 'id' => (int) $term->term_id,
-                'name' => isset($term->name) ? self::normalize_text($term->name) : '',
+                'name' => isset($term->name) ? self::normalize_text(Lexi_Localization::term_name($term)) : '',
                 'slug' => isset($term->slug) ? (string) $term->slug : '',
             );
         }
@@ -1763,20 +1774,33 @@ class Lexi_Merch
             }
 
             $options = array();
+            $option_labels = array();
+            $attribute_name = (string) $attribute->get_name();
             if ($attribute->is_taxonomy()) {
-                $taxonomy = $attribute->get_name();
-                $terms = wc_get_product_terms($product->get_id(), $taxonomy, array('fields' => 'names'));
-                if (is_array($terms)) {
-                    $options = array_values(array_map(array(__CLASS__, 'normalize_text'), $terms));
+                $terms = wc_get_product_terms($product->get_id(), $attribute_name, array('fields' => 'all'));
+                foreach (is_array($terms) ? $terms : array() as $term) {
+                    $options[] = self::normalize_text($term->name);
+                    $option_labels[] = self::normalize_text(Lexi_Localization::term_name($term));
                 }
             } else {
-                $options = array_values(array_map(array(__CLASS__, 'normalize_text'), $attribute->get_options()));
+                foreach ($attribute->get_options() as $option) {
+                    $options[] = self::normalize_text($option);
+                    $option_labels[] = self::normalize_text(
+                        Lexi_Localization::local_option_label($product, $attribute_name, (string) $option)
+                    );
+                }
             }
 
             $attributes[] = array(
-                'name' => self::normalize_text(wc_attribute_label($attribute->get_name())),
-                'slug' => (string) $attribute->get_name(),
+                'name' => self::normalize_text(Lexi_Localization::attribute_label(
+                    $product,
+                    $attribute_name,
+                    (string) wc_attribute_label($attribute_name)
+                )),
+                'slug' => $attribute_name,
+                // Canonical values used for selection; show option_labels.
                 'options' => $options,
+                'option_labels' => $option_labels,
                 'visible' => (bool) $attribute->get_visible(),
                 'variation' => (bool) $attribute->get_variation(),
             );
@@ -1818,9 +1842,11 @@ class Lexi_Merch
                 'thumb' => $sizes['thumb'],
                 'medium' => $sizes['medium'],
                 'large' => $sizes['large'],
-                'alt' => self::normalize_text(
-                    get_post_meta($img_id, '_wp_attachment_image_alt', true) ?: $product->get_name()
-                ),
+                'alt' => self::normalize_text(Lexi_Localization::pick(
+                    (string) (get_post_meta($img_id, '_wp_attachment_image_alt', true) ?: $product->get_name()),
+                    $product->get_meta(Lexi_Localization::META_IMAGE_ALT)
+                        ?: $product->get_meta(Lexi_Localization::META_NAME)
+                )),
             );
 
             $card_url = isset($sizes['medium']) && is_string($sizes['medium'])
@@ -1911,13 +1937,15 @@ class Lexi_Merch
         $payload = array(
             // Stable contract core
             'id' => (int) $product->get_id(),
-            'name' => self::normalize_text($product->get_name()),
+            'name' => self::normalize_text(Lexi_Localization::product_name($product)),
             'slug' => (string) $product->get_slug(),
             'type' => (string) $product->get_type(),
             'status' => (string) $product->get_status(),
             'sku' => (string) $product->get_sku(),
-            'description' => self::normalize_text(wp_strip_all_tags((string) $product->get_description())),
-            'short_description' => self::normalize_text(wp_strip_all_tags((string) $product->get_short_description())),
+            'description' => self::normalize_text(wp_strip_all_tags(Lexi_Localization::product_description($product))),
+            'short_description' => self::normalize_text(wp_strip_all_tags(Lexi_Localization::product_short_description($product))),
+            'content_locale' => Lexi_Localization::current(),
+            'translation_status' => Lexi_Localization::translation_status($product),
             'price' => $price,
             'regular_price' => $regular_price,
             'sale_price' => $sale_price,
@@ -2111,8 +2139,8 @@ class Lexi_Merch
             }
         }
 
-        $short_description = self::normalize_text(wp_strip_all_tags((string) $product->get_short_description()));
-        $description = self::normalize_text(wp_strip_all_tags((string) $product->get_description()));
+        $short_description = self::normalize_text(wp_strip_all_tags(Lexi_Localization::product_short_description($product)));
+        $description = self::normalize_text(wp_strip_all_tags(Lexi_Localization::product_description($product)));
 
         if (function_exists('mb_substr') && mb_strlen($description) > 320) {
             $description = (string) mb_substr($description, 0, 320);
@@ -2122,7 +2150,8 @@ class Lexi_Merch
 
         $payload = array(
             'id' => (int) $product->get_id(),
-            'name' => self::normalize_text($product->get_name()),
+            'name' => self::normalize_text(Lexi_Localization::product_name($product)),
+            'content_locale' => Lexi_Localization::current(),
             'slug' => (string) $product->get_slug(),
             'type' => (string) $product->get_type(),
             'status' => (string) $product->get_status(),
@@ -2188,6 +2217,7 @@ class Lexi_Merch
             $raw_attributes = $variation->get_attributes();
             $label_parts = array();
             $color_value = '';
+            $color_display = '';
 
             foreach ($raw_attributes as $attr_key => $attr_value) {
                 $value = trim((string) $attr_value);
@@ -2196,24 +2226,34 @@ class Lexi_Merch
                 }
 
                 // If this is a taxonomy attribute (starts with pa_), we need to get the term name.
+                $display = '';
                 if (taxonomy_exists($attr_key)) {
                     $term = get_term_by('slug', $value, $attr_key);
                     if ($term && !is_wp_error($term)) {
                         $value = $term->name;
+                        $display = Lexi_Localization::term_name($term);
                     }
+                }
+                if ('' === $display) {
+                    $display = Lexi_Localization::local_option_label($product, (string) $attr_key, $value);
                 }
 
                 // Get the human-readable attribute label (e.g., "pa_color" -> "Color")
-                $attr_label = wc_attribute_label($attr_key, $variation);
+                $attr_label = Lexi_Localization::attribute_label(
+                    $product,
+                    (string) $attr_key,
+                    (string) wc_attribute_label($attr_key, $variation)
+                );
 
                 if (false !== stripos((string) $attr_key, 'color') || false !== stripos((string) $attr_key, 'لون')) {
                     $color_value = $value;
+                    $color_display = $display;
                 }
 
-                if ('' !== $attr_label && '' !== $value) {
-                    $label_parts[] = $attr_label . ': ' . $value;
-                } else if ('' !== $value) {
-                    $label_parts[] = $value;
+                if ('' !== $attr_label && '' !== $display) {
+                    $label_parts[] = $attr_label . ': ' . $display;
+                } else if ('' !== $display) {
+                    $label_parts[] = $display;
                 }
             }
 
@@ -2260,7 +2300,7 @@ class Lexi_Merch
                 'id' => (int) $variation->get_id(),
                 'label' => $label,
                 'color' => $color_value,
-                'color_label' => $color_value,
+                'color_label' => $color_display,
                 'price' => $price,
                 'regular_price' => $regular_price,
                 'sale_price' => $sale_price,
@@ -2286,7 +2326,8 @@ class Lexi_Merch
         $where = $only_active ? 'WHERE is_active = 1' : '';
 
         $rows = $wpdb->get_results(
-            "SELECT id, title_ar, subtitle_ar, type, layout, show_view_all, view_all_url, icon, background_color, accent_color, term_id, sort_order, is_active, created_at, updated_at
+            // All columns: title_en may not exist until the upgrade has run.
+            "SELECT *
              FROM {$table}
              {$where}
              ORDER BY sort_order ASC, id ASC",
@@ -2307,6 +2348,8 @@ class Lexi_Merch
                 'id' => (int) ($row['id'] ?? 0),
                 'title_ar' => self::normalize_text($row['title_ar'] ?? ''),
                 'subtitle_ar' => self::normalize_text($row['subtitle_ar'] ?? ''),
+                'title_en' => self::normalize_text($row['title_en'] ?? ''),
+                'subtitle_en' => self::normalize_text($row['subtitle_en'] ?? ''),
                 'type' => self::normalize_section_type((string) ($row['type'] ?? 'manual_products')),
                 'layout' => sanitize_key((string) ($row['layout'] ?? '')),
                 'show_view_all' => ((int) ($row['show_view_all'] ?? 0)) === 1,
@@ -2456,6 +2499,8 @@ class Lexi_Merch
      */
     public static function save_home_ad_banners(array $items)
     {
+        $items = self::keep_banner_translations($items);
+
         $normalized_items = array();
         foreach ($items as $index => $item) {
             if (!is_array($item)) {
@@ -2500,6 +2545,29 @@ class Lexi_Merch
      * @param array<string, mixed> $item
      * @return array<string, mixed>
      */
+    /** Editors that do not know the English fields must not erase them. */
+    private static function keep_banner_translations(array $items): array
+    {
+        $existing = array();
+        foreach (self::get_home_ad_banners(false) as $banner) {
+            $existing[(string) ($banner['id'] ?? '')] = $banner;
+        }
+
+        foreach ($items as $index => $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $old = $existing[(string) ($item['id'] ?? '')] ?? array();
+            foreach (array('title_en', 'subtitle_en', 'badge_en', 'cta_text_en', 'image_url_en') as $key) {
+                if (!array_key_exists($key, $item) && !empty($old[$key])) {
+                    $items[$index][$key] = $old[$key];
+                }
+            }
+        }
+
+        return $items;
+    }
+
     private static function normalize_home_ad_banner_row(array $item, int $fallback_sort_order = 0): array
     {
         $id = '';
@@ -2528,6 +2596,11 @@ class Lexi_Merch
             'link_url' => $link_url,
             'title_ar' => self::normalize_text($item['title_ar'] ?? ''),
             'subtitle_ar' => self::normalize_text($item['subtitle_ar'] ?? ''),
+            'title_en' => self::normalize_text($item['title_en'] ?? ''),
+            'subtitle_en' => self::normalize_text($item['subtitle_en'] ?? ''),
+            'badge_en' => self::normalize_text($item['badge_en'] ?? ''),
+            'cta_text_en' => self::normalize_text($item['cta_text_en'] ?? ''),
+            'image_url_en' => self::normalize_image_url((string) ($item['image_url_en'] ?? '')),
             'badge' => self::normalize_text($item['badge'] ?? ''),
             'is_active' => self::bool_int($item['is_active'] ?? true) === 1,
             'sort_order' => $sort_order,
@@ -3037,6 +3110,7 @@ class Lexi_Merch
     public static function invalidate_shipping_cache(): void
     {
         delete_transient('lexi_shipping_cities_v1');
+        delete_transient('lexi_shipping_cities_v1_en');
         self::delete_transients_with_prefixes(array(
             '_transient_lexi_shipping_rate_v1_',
             '_transient_timeout_lexi_shipping_rate_v1_',
@@ -3345,6 +3419,7 @@ class Lexi_Merch
                 'id' => (int) ($item['id'] ?? 0),
                 'key' => (string) ($item['key'] ?? ''),
                 'title_ar' => (string) ($item['title_ar'] ?? ''),
+                'title_en' => (string) ($item['title_en'] ?? ''),
                 'source' => (string) ($item['source'] ?? 'manual_products'),
                 'icon_key' => (string) ($item['icon_key'] ?? ''),
                 'icon_url' => (string) ($item['icon_url'] ?? ''),
@@ -3446,6 +3521,7 @@ class Lexi_Merch
                 'id' => (int) $tab['id'],
                 'key' => sanitize_key($tab['key']),
                 'title_ar' => self::normalize_text($tab['title_ar']),
+                'title_en' => self::normalize_text($tab['title_en'] ?? ''),
                 'source' => sanitize_key($tab['source']),
                 'icon_key' => sanitize_key($tab['icon_key'] ?? ''),
                 'icon_url' => esc_url_raw($tab['icon_url'] ?? ''),
@@ -3490,6 +3566,7 @@ class Lexi_Merch
     public static function invalidate_brands_cache($term_id = 0): void
     {
         delete_transient('lexi_public_brands_cache');
+        delete_transient('lexi_public_brands_cache_en');
 
         self::delete_transients_with_prefixes(array(
             '_transient_lexi_public_brands',

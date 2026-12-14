@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/home_ad_banner_entity.dart';
@@ -6,6 +7,7 @@ import '../../domain/repositories/home_sections_repository.dart';
 import '../datasources/home_sections_remote_datasource.dart';
 
 final homeSectionsRepositoryProvider = Provider<HomeSectionsRepository>((ref) {
+  ref.watch(contentLanguageProvider);
   return HomeSectionsRepositoryImpl(
     ref.watch(homeSectionsRemoteDatasourceProvider),
   );

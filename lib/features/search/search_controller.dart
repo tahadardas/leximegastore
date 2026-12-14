@@ -1,3 +1,4 @@
+import '../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -114,7 +115,8 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
       return;
     }
 
-    final cacheKey = normalizeSearchQueryKey(query);
+    final cacheKey =
+        '${normalizeSearchQueryKey(query)}${ContentLanguage.cacheSuffix}';
     final cached = _suggestionCache[cacheKey];
     if (cached != null) {
       state = state.copyWith(

@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +13,7 @@ final shippingRemoteDatasourceProvider = Provider<ShippingRemoteDatasource>((
   ref,
 ) {
   final dio = ref.watch(dioClientProvider);
+  ref.watch(contentLanguageProvider);
   return ShippingRemoteDatasourceImpl(
     dioClient: dio,
     cacheStore: ref.watch(cacheStoreProvider),

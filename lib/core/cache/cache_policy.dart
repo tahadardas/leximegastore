@@ -1,3 +1,5 @@
+import '../localization/content_language.dart';
+
 enum CacheKey {
   homeCategories,
   homeDeals,
@@ -30,10 +32,11 @@ abstract final class CachePolicy {
 
   static String key(CacheKey key, {String? suffix}) {
     final base = key.name;
+    final language = ContentLanguage.cacheSuffix;
     if (suffix == null || suffix.trim().isEmpty) {
-      return base;
+      return '$base$language';
     }
-    return '$base:${suffix.trim()}';
+    return '$base:${suffix.trim()}$language';
   }
 
   static bool isFresh(CacheKey key, DateTime savedAt) {

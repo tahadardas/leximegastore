@@ -1658,6 +1658,7 @@ class Lexi_Routes_Admin
 
         $payload = array(
             'name' => sanitize_text_field((string) $body['name']),
+            'name_en' => sanitize_text_field((string) ($body['name_en'] ?? '')),
             'price' => (float) $body['price'],
             'is_active' => isset($body['is_active']) ? self::coerce_bool($body['is_active']) : 1,
             'sort_order' => isset($body['sort_order']) ? absint($body['sort_order']) : 0,
@@ -1700,6 +1701,9 @@ class Lexi_Routes_Admin
         }
         if (isset($body['is_active'])) {
             $payload['is_active'] = self::coerce_bool($body['is_active']);
+        }
+        if (isset($body['name_en'])) {
+            $payload['name_en'] = sanitize_text_field((string) $body['name_en']);
         }
         if (isset($body['sort_order'])) {
             $payload['sort_order'] = absint($body['sort_order']);

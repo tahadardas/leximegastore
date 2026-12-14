@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -10,6 +11,7 @@ import '../../../../core/network/dio_client.dart';
 import '../models/brand_model.dart';
 
 final brandsRemoteDataSourceProvider = Provider<BrandsRemoteDataSource>((ref) {
+  ref.watch(contentLanguageProvider);
   return BrandsRemoteDataSource(client: ref.watch(dioClientProvider));
 });
 
@@ -24,6 +26,7 @@ class BrandsRemoteDataSource {
   Future<void> clearCache() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_cacheKey);
+    await prefs.remove('$_cacheKey${ContentLanguage.englishCacheSuffix}');
     await prefs.remove(_versionKey);
   }
 
@@ -156,7 +159,7 @@ class BrandsRemoteDataSource {
   Future<List<BrandModel>?> _readCachedBrands() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_cacheKey);
+      final raw = prefs.getString('$_cacheKey${ContentLanguage.cacheSuffix}');
       if (raw == null || raw.trim().isEmpty) {
         return null;
       }
@@ -178,6 +181,6 @@ class BrandsRemoteDataSource {
     final encoded = jsonEncode(
       brands.map((brand) => brand.toJson()).toList(growable: false),
     );
-    await prefs.setString(_cacheKey, encoded);
+    await prefs.setString('$_cacheKey${ContentLanguage.cacheSuffix}', encoded);
   }
 }

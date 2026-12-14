@@ -78,7 +78,12 @@ class Lexi_Localization
 
     public static function begin_request($response, $handler, $request)
     {
-        if ($request instanceof WP_REST_Request && 0 === strpos((string) $request->get_route(), '/' . LEXI_API_NAMESPACE . '/')) {
+        if (!$request instanceof WP_REST_Request) {
+            return $response;
+        }
+        $route = (string) $request->get_route();
+        // Admin screens edit what they read, so they always get the Arabic source.
+        if (0 === strpos($route, '/' . LEXI_API_NAMESPACE . '/') && false === strpos($route, '/admin/')) {
             self::set_current(self::resolve($request));
         }
         return $response;

@@ -1,3 +1,4 @@
+import '../../core/localization/content_language.dart';
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
@@ -13,6 +14,7 @@ import '../product/domain/entities/product_mapper.dart';
 import 'search_query_normalizer.dart';
 
 final searchApiProvider = Provider<SearchApi>((ref) {
+  ref.watch(contentLanguageProvider);
   return SearchApi(ref.watch(dioClientProvider));
 });
 
@@ -405,6 +407,7 @@ class SearchApi {
         : (inStock ? 'instock' : 'outofstock');
     final normalizedCategory = ((categoryId ?? 0) > 0) ? categoryId : 0;
     return [
+      ContentLanguage.cacheSuffix,
       normalizedQuery,
       normalizedMinPrice,
       normalizedMaxPrice,

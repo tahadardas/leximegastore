@@ -666,6 +666,13 @@ class Lexi_Routes_Merch
             $data['subtitle_ar'] = trim(sanitize_text_field(self::normalize_text($body['subtitle_ar'])));
             $format[] = '%s';
         }
+        foreach (array('title_en', 'subtitle_en') as $translated) {
+            if (array_key_exists($translated, $body)) {
+                Lexi_Merch::ensure_translation_columns();
+                $data[$translated] = trim(sanitize_text_field(self::normalize_text($body[$translated])));
+                $format[] = '%s';
+            }
+        }
         if (array_key_exists('type', $body)) {
             $data['type'] = Lexi_Merch::normalize_section_type((string) $body['type']);
             $format[] = '%s';
@@ -1009,7 +1016,7 @@ class Lexi_Routes_Merch
         $table = Lexi_Merch::home_sections_table();
         $row = $wpdb->get_row(
             $wpdb->prepare(
-                "SELECT id, title_ar, subtitle_ar, type, layout, show_view_all, view_all_url, icon, background_color, accent_color, term_id, sort_order, is_active, created_at, updated_at FROM {$table} WHERE id = %d",
+                "SELECT * FROM {$table} WHERE id = %d",
                 $id
             ),
             ARRAY_A
@@ -1039,6 +1046,8 @@ class Lexi_Routes_Merch
             'id' => (int) ($row['id'] ?? 0),
             'title_ar' => self::normalize_text($row['title_ar'] ?? ''),
             'subtitle_ar' => self::normalize_text($row['subtitle_ar'] ?? ''),
+            'title_en' => self::normalize_text($row['title_en'] ?? ''),
+            'subtitle_en' => self::normalize_text($row['subtitle_en'] ?? ''),
             'type' => Lexi_Merch::normalize_section_type((string) ($row['type'] ?? 'manual_products')),
             'layout' => sanitize_key((string) ($row['layout'] ?? '')),
             'show_view_all' => ((int) ($row['show_view_all'] ?? 0)) === 1,
@@ -1720,6 +1729,9 @@ class Lexi_Routes_Merch
         $tab = $tabs[$found_index];
         if (isset($body['key'])) {
             $tab['key'] = sanitize_key($body['key']);
+        }
+        if (isset($body['title_en'])) {
+            $tab['title_en'] = sanitize_text_field($body['title_en']);
         }
         if (isset($body['title_ar'])) {
             $tab['title_ar'] = sanitize_text_field($body['title_ar']);

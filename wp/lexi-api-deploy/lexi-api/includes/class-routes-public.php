@@ -428,7 +428,7 @@ class Lexi_Routes_Public
         if ('flash_deals' === $sort) {
             $cache_fingerprint['flash_deals_token'] = Lexi_Merch::flash_deals_cache_token();
         }
-        $cache_key = 'lexi_products_list_v5_options_' . md5(wp_json_encode($cache_fingerprint));
+        $cache_key = 'lexi_products_list_v5_options_' . md5(wp_json_encode($cache_fingerprint)) . Lexi_Localization::cache_suffix();
         $cached = get_transient($cache_key);
         if (is_array($cached)) {
             self::log_route_success($route_for_logs, $trace_id, array(
@@ -511,7 +511,7 @@ class Lexi_Routes_Public
                 ));
             }
 
-            $cache_key = 'lexi_search_suggest_' . md5(strtolower($query) . '|' . $limit);
+            $cache_key = 'lexi_search_suggest_' . md5(strtolower($query) . '|' . $limit) . Lexi_Localization::cache_suffix();
             $cached = get_transient($cache_key);
             if (is_array($cached)) {
                 self::log_route_success('/search/suggest', $trace_id, array('cached' => true));
@@ -553,7 +553,7 @@ class Lexi_Routes_Public
 
                 $products[] = array(
                     'id' => (int) $product->get_id(),
-                    'name' => self::normalize_text($product->get_name()),
+                    'name' => self::normalize_text(Lexi_Localization::product_name($product)),
                     'price' => $prices['price'] ?? null,
                     'sale_price' => isset($prices['sale_price']) ? $prices['sale_price'] : null,
                     'regular_price' => $prices['regular_price'] ?? null,
@@ -566,7 +566,7 @@ class Lexi_Routes_Public
                     'date_on_sale_to' => Lexi_Merch::effective_sale_dates($product)['to'],
                 );
 
-                $product_names[] = self::normalize_text($product->get_name());
+                $product_names[] = self::normalize_text(Lexi_Localization::product_name($product));
             }
 
             $term_args = array(
@@ -600,7 +600,7 @@ class Lexi_Routes_Public
                         }
                     }
 
-                    $name = isset($term->name) ? self::normalize_text($term->name) : '';
+                    $name = isset($term->name) ? self::normalize_text(Lexi_Localization::term_name($term)) : '';
                     $categories[] = array(
                         'id' => $term_id,
                         'name' => $name,
@@ -914,7 +914,7 @@ class Lexi_Routes_Public
 
         try {
             $limit = min(20, max(1, (int) $request->get_param('limit')));
-            $cache_key = 'lexi_search_trending_' . $limit;
+            $cache_key = 'lexi_search_trending_' . $limit . Lexi_Localization::cache_suffix();
             $cached = get_transient($cache_key);
             if (is_array($cached)) {
                 self::log_route_success('/search/trending', $trace_id, array('cached' => true));
@@ -1172,7 +1172,7 @@ class Lexi_Routes_Public
         try {
             $include_empty = Lexi_Merch::bool_int($request->get_param('include_empty')) === 1;
             $view = self::normalize_categories_view($request);
-            $cache_key = 'lexi_categories_list_v2_' . md5(($include_empty ? '1' : '0') . '|' . $view . '|' . (int) get_option('lexi_home_content_version', 1));
+            $cache_key = 'lexi_categories_list_v2_' . md5(($include_empty ? '1' : '0') . '|' . $view . '|' . (int) get_option('lexi_home_content_version', 1)) . Lexi_Localization::cache_suffix();
             $cached = get_transient($cache_key);
             if (is_array($cached)) {
                 self::log_route_success('/categories', $trace_id, array(
@@ -1282,7 +1282,7 @@ class Lexi_Routes_Public
             $content_version = (int) get_option('lexi_home_content_version', 1);
             $cache_key = 'lexi_home_sections_v2_' . md5(
                 $items_limit . '|' . ($include_unpriced ? '1' : '0') . '|' . $content_version . '|' . Lexi_Merch::flash_deals_cache_token()
-            );
+            ) . Lexi_Localization::cache_suffix();
             $cached = get_transient($cache_key);
             if (is_array($cached)) {
                 self::log_route_success('/home/sections', $trace_id, array(
@@ -1307,7 +1307,7 @@ class Lexi_Routes_Public
                         $formatted_tabs[] = array(
                             'id' => (int) $t['id'],
                             'key' => $t['key'],
-                            'title_ar' => $t['title_ar'],
+                            'title_ar' => Lexi_Localization::pick((string) $t['title_ar'], $t['title_en'] ?? ''),
                             'source' => $t['source'],
                             'icon_key' => $t['icon_key'],
                             'icon_url' => $t['icon_url'],
@@ -1321,8 +1321,8 @@ class Lexi_Routes_Public
                     }
                     $data[] = array(
                         'id' => (int) ($section['id'] ?? 0),
-                        'title_ar' => self::normalize_text($section['title_ar'] ?? ''),
-                        'subtitle_ar' => self::normalize_text($section['subtitle_ar'] ?? ''),
+                        'title_ar' => self::normalize_text(Lexi_Localization::pick((string) ($section['title_ar'] ?? ''), $section['title_en'] ?? '')),
+                        'subtitle_ar' => self::normalize_text(Lexi_Localization::pick((string) ($section['subtitle_ar'] ?? ''), $section['subtitle_en'] ?? '')),
                         'type' => 'product_discovery_tabs',
                         'layout' => 'circle_navigation_tabs',
                         'show_view_all' => false,
@@ -1342,8 +1342,8 @@ class Lexi_Routes_Public
 
                 $data[] = array(
                     'id' => (int) ($section['id'] ?? 0),
-                    'title_ar' => self::normalize_text($section['title_ar'] ?? ''),
-                    'subtitle_ar' => self::normalize_text($section['subtitle_ar'] ?? ''),
+                    'title_ar' => self::normalize_text(Lexi_Localization::pick((string) ($section['title_ar'] ?? ''), $section['title_en'] ?? '')),
+                    'subtitle_ar' => self::normalize_text(Lexi_Localization::pick((string) ($section['subtitle_ar'] ?? ''), $section['subtitle_en'] ?? '')),
                     'type' => (string) ($section['type'] ?? 'manual_products'),
                     'layout' => sanitize_key((string) ($section['layout'] ?? '')),
                     'show_view_all' => !empty($section['show_view_all']),
@@ -1420,6 +1420,10 @@ class Lexi_Routes_Public
         try {
             $include_inactive = Lexi_Merch::bool_int($request->get_param('include_inactive')) === 1;
             $items = Lexi_Merch::get_home_ad_banners(!$include_inactive);
+            // Editors (include_inactive) need the stored Arabic values.
+            if (!$include_inactive) {
+                $items = array_map(array(__CLASS__, 'localize_banner'), $items);
+            }
 
             self::log_route_success('/home/ad-banners', $trace_id, array('items' => count($items)));
             $response = Lexi_Security::success($items);
@@ -1430,12 +1434,28 @@ class Lexi_Routes_Public
         }
     }
 
+    private static function localize_banner(array $banner): array
+    {
+        $fields = array(
+            'title_ar' => 'title_en',
+            'subtitle_ar' => 'subtitle_en',
+            'badge' => 'badge_en',
+            'cta_text' => 'cta_text_en',
+            'image_url' => 'image_url_en',
+        );
+        foreach ($fields as $arabic => $english) {
+            $banner[$arabic] = Lexi_Localization::pick((string) ($banner[$arabic] ?? ''), $banner[$english] ?? '');
+        }
+
+        return $banner;
+    }
+
     /**
      * GET /shipping/cities
      */
     public static function get_shipping_cities(WP_REST_Request $request): WP_REST_Response
     {
-        $cache_key = 'lexi_shipping_cities_v1';
+        $cache_key = 'lexi_shipping_cities_v1' . Lexi_Localization::cache_suffix();
         $cached = get_transient($cache_key);
         if (is_array($cached)) {
             return Lexi_Security::success($cached);
@@ -1446,7 +1466,7 @@ class Lexi_Routes_Public
         $cities = array_map(function ($city) {
             return array(
                 'id' => (int) $city['id'],
-                'name' => self::normalize_text($city['name'] ?? ''),
+                'name' => self::normalize_text(Lexi_Localization::pick((string) ($city['name'] ?? ''), $city['name_en'] ?? '')),
                 'price' => (float) $city['price'],
                 'sort_order' => (int) $city['sort_order'],
             );
@@ -1910,7 +1930,7 @@ class Lexi_Routes_Public
             if ($term && !is_wp_error($term)) {
                 $payload['filter_type'] = 'category';
                 $payload['filter_id'] = (int) $term->term_id;
-                $payload['filter_name'] = self::normalize_text($term->name ?? '');
+                $payload['filter_name'] = self::normalize_text(Lexi_Localization::term_name($term));
                 $payload['filter_description'] = self::normalize_text(
                     wp_strip_all_tags((string) ($term->description ?? ''))
                 );
@@ -1972,7 +1992,7 @@ class Lexi_Routes_Public
                 'id' => (int) $term->term_id,
                 'taxonomy' => $taxonomy,
                 'token' => (string) ($term->slug ?? ''),
-                'name' => self::normalize_text($term->name ?? ''),
+                'name' => self::normalize_text(Lexi_Localization::term_name($term)),
                 'description' => self::normalize_text(
                     wp_strip_all_tags((string) ($term->description ?? ''))
                 ),
@@ -2029,7 +2049,7 @@ class Lexi_Routes_Public
                 if ($first && !is_wp_error($first)) {
                     return array(
                         'id' => (int) ($first->term_id ?? 0),
-                        'name' => self::normalize_text($first->name ?? ''),
+                        'name' => self::normalize_text(Lexi_Localization::term_name($first)),
                     );
                 }
             }
@@ -2063,7 +2083,7 @@ class Lexi_Routes_Public
                     if ($first && !is_wp_error($first)) {
                         return array(
                             'id' => (int) ($first->term_id ?? 0),
-                            'name' => self::normalize_text($first->name ?? ''),
+                            'name' => self::normalize_text(Lexi_Localization::term_name($first)),
                         );
                     }
                 }
@@ -2345,10 +2365,13 @@ class Lexi_Routes_Public
             );
         }
 
+        // Order is relevance: exact SKU, Arabic/core matches, then translations.
         $ids = array_values(array_unique(array_map('intval', array_merge(
+            Lexi_Translation_Search::exact_sku_ids($query),
             is_array($search_ids) ? $search_ids : array(),
             is_array($sku_ids) ? $sku_ids : array(),
-            is_array($normalized_title_ids) ? $normalized_title_ids : array()
+            is_array($normalized_title_ids) ? $normalized_title_ids : array(),
+            Lexi_Translation_Search::candidate_ids($query, $limit)
         ))));
 
         if (count($ids) > $limit) {
@@ -2808,10 +2831,10 @@ class Lexi_Routes_Public
 
         return array(
             'id' => $term_id,
-            'name' => isset($term->name) ? self::normalize_text($term->name) : '',
+            'name' => isset($term->name) ? self::normalize_text(Lexi_Localization::term_name($term)) : '',
             'slug' => isset($term->slug) ? (string) $term->slug : '',
             'description' => isset($term->description)
-                ? self::normalize_text(wp_strip_all_tags((string) $term->description))
+                ? self::normalize_text(wp_strip_all_tags(Lexi_Localization::term_description($term)))
                 : '',
             'count' => isset($term->count) ? (int) $term->count : 0,
             'parent' => isset($term->parent) ? (int) $term->parent : 0,
@@ -2823,7 +2846,7 @@ class Lexi_Routes_Public
             'circle_background_color' => $circle_bg_color ?: '',
             'accent_color' => $accent_color ?: '',
             'visible_in_home_strip' => Lexi_Merch::bool_int(get_term_meta($term_id, 'lexi_visible_in_home_strip', true)) === 1,
-            'strip_label_ar' => $strip_label,
+            'strip_label_ar' => Lexi_Localization::pick((string) $strip_label, get_term_meta($term_id, 'lexi_strip_label_en', true)),
             'strip_icon_url' => '' !== $strip_icon ? Lexi_Merch::normalize_image_url($strip_icon) : '',
             'strip_background_color' => $strip_bg,
             'strip_card_background_color' => Lexi_Merch::normalize_argb_hex(get_term_meta($term_id, 'lexi_strip_card_background_color', true), ''),
@@ -2896,7 +2919,7 @@ class Lexi_Routes_Public
         $nocache = Lexi_Merch::bool_int($request->get_param('nocache')) === 1;
 
         if (!$nocache) {
-            $cached = get_transient('lexi_public_brands_cache');
+            $cached = get_transient('lexi_public_brands_cache' . Lexi_Localization::cache_suffix());
             if (is_array($cached)) {
                 return Lexi_Security::success($cached);
             }
@@ -2969,7 +2992,7 @@ class Lexi_Routes_Public
 
             $items[] = array(
                 'id'                 => $term_id,
-                'name'               => self::normalize_text($term->name),
+                'name'               => self::normalize_text(Lexi_Localization::term_name($term)),
                 'slug'               => (string) $term->slug,
                 'logo_url'           => $logo_url,
                 'logo_url_versioned' => $logo_url_versioned,
@@ -2988,7 +3011,7 @@ class Lexi_Routes_Public
             return strcasecmp($a['name'], $b['name']);
         });
 
-        set_transient('lexi_public_brands_cache', $items, 300);
+        set_transient('lexi_public_brands_cache' . Lexi_Localization::cache_suffix(), $items, 300);
 
         $response = Lexi_Security::success($items);
         if ($nocache) {
@@ -3109,7 +3132,7 @@ class Lexi_Routes_Public
         $payload = array(
             'tab' => array(
                 'id' => (int) $target_tab['id'],
-                'title_ar' => self::normalize_text($target_tab['title_ar']),
+                'title_ar' => self::normalize_text(Lexi_Localization::pick((string) $target_tab['title_ar'], $target_tab['title_en'] ?? '')),
                 'key' => sanitize_key($target_tab['key']),
             ),
             'items' => $items,

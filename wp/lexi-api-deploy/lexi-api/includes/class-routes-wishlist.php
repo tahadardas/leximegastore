@@ -127,7 +127,7 @@ class Lexi_Routes_Wishlist
 
         return array(
             'id' => $product->get_id(),
-            'name' => $product->get_name(),
+            'name' => Lexi_Localization::product_name($product),
             'price' => (float) ($prices['price'] ?? 0.0),
             'regular_price' => (float) ($prices['regular_price'] ?? 0.0),
             'sale_price' => isset($prices['sale_price']) ? $prices['sale_price'] : null,

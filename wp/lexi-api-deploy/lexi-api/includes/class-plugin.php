@@ -143,6 +143,7 @@ class Lexi_Plugin
 
         Lexi_Payment_Guard::register();
         Lexi_Localization::register();
+        add_action('lexi_translations_updated', array(__CLASS__, 'invalidate_translated_content'));
         if (is_admin()) {
             add_action('admin_init', array('Lexi_Translation_Admin', 'register'));
         }
@@ -210,6 +211,15 @@ class Lexi_Plugin
         add_action('deleted_term_meta', array($this, 'maybe_invalidate_brand_meta_cache'), 20, 4);
 
         add_action('woocommerce_after_term_ordering', array($this, 'invalidate_category_ordering_cache'), 20);
+    }
+
+    /** Translated text is part of product, category and home payloads. */
+    public static function invalidate_translated_content(): void
+    {
+        Lexi_Merch::invalidate_products_list_cache();
+        Lexi_Merch::invalidate_categories_cache();
+        delete_transient('lexi_public_brands_cache');
+        delete_transient('lexi_public_brands_cache_en');
     }
 
     /**

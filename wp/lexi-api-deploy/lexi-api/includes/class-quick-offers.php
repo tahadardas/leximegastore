@@ -656,7 +656,7 @@ class Lexi_Quick_Offers
 
         $cached = get_transient(self::TRANSIENT_ACTIVE);
         if (is_array($cached)) {
-            return self::filter_public_offers($cached);
+            return self::localize_offers(self::filter_public_offers($cached));
         }
 
         $now = self::now_mysql_utc();
@@ -692,6 +692,23 @@ class Lexi_Quick_Offers
 
         $ttl = self::calculate_quick_offers_cache_ttl($offers);
         set_transient(self::TRANSIENT_ACTIVE, $offers, $ttl);
+
+        return self::localize_offers($offers);
+    }
+
+    /** Stored names are Arabic; translate after the shared cache. */
+    private static function localize_offers(array $offers): array
+    {
+        if (Lexi_Localization::DEFAULT_LANGUAGE === Lexi_Localization::current()) {
+            return $offers;
+        }
+
+        foreach ($offers as $index => $offer) {
+            $product = wc_get_product((int) ($offer['product_id'] ?? 0));
+            if ($product instanceof WC_Product) {
+                $offers[$index]['product_name'] = self::normalize_text(Lexi_Localization::product_name($product));
+            }
+        }
 
         return $offers;
     }
