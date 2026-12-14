@@ -1790,6 +1790,14 @@ class Lexi_Routes_Public
             $args['order'] = 'DESC';
         }
 
+        // Equal dates or prices must not move products between pages.
+        if (isset($args['orderby']) && is_string($args['orderby'])) {
+            $args['orderby'] = array(
+                $args['orderby'] => (string) ($args['order'] ?? 'DESC'),
+                'ID' => 'DESC',
+            );
+        }
+
         $order_map = $category_id > 0 ? Lexi_Merch::get_category_order_map($category_id) : null;
 
         if ($has_brand_filter && '' === $brand_taxonomy) {

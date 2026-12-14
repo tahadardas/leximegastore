@@ -2961,6 +2961,24 @@ class Lexi_Merch
      */
     public static function flash_deals_cache_token(): string
     {
+        // Saving a product bumps the content version, so the scan is only
+        // repeated after a change, at a schedule boundary, or after a minute.
+        $cache_key = 'lexi_flash_token_' . (int) get_option('lexi_home_content_version', 1);
+        $cached = get_transient($cache_key);
+        if (is_array($cached) && time() < (int) ($cached['until'] ?? 0)) {
+            return (string) ($cached['token'] ?? 'none');
+        }
+
+        $until = time() + 60;
+        $token = self::compute_flash_deals_token($until);
+        set_transient($cache_key, array('token' => $token, 'until' => $until), 60);
+
+        return $token;
+    }
+
+    /** @param int $until Lowered to the next start or end of a deal. */
+    private static function compute_flash_deals_token(int &$until): string
+    {
         $query = new WP_Query(array(
             'post_type' => 'product',
             'post_status' => 'publish',
@@ -2996,6 +3014,11 @@ class Lexi_Merch
             }
 
             $state = ($from_ts > 0 && $from_ts > $now_ts) ? 'upcoming' : 'active';
+            foreach (array($from_ts, $to_ts) as $boundary) {
+                if ($boundary > $now_ts) {
+                    $until = min($until, $boundary);
+                }
+            }
             $price = (string) get_post_meta($product_id, '_lexi_flash_deal_price', true);
             $parts[] = implode(':', array($product_id, $state, $from_ts, $to_ts, $price));
         }

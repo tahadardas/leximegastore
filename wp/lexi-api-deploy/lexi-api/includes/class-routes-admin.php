@@ -437,6 +437,18 @@ class Lexi_Routes_Admin
         ));
     }
 
+    /** @param array<string,mixed> $query */
+    private static function count_orders(array $query): int
+    {
+        $result = wc_get_orders(array_merge($query, array(
+            'limit' => 1,
+            'paginate' => true,
+            'return' => 'ids',
+        )));
+
+        return (int) ($result->total ?? 0);
+    }
+
     /**
      * GET /admin/dashboard
      */
@@ -459,29 +471,19 @@ class Lexi_Routes_Admin
             }
         }
 
-        $pending_verification = wc_get_orders(array(
-            'limit' => -1,
+        // Counted by the database, without loading every order id.
+        $pending_verification = self::count_orders(array(
             'status' => array('pending-verification', 'pending-verificat', 'on-hold'),
-            'return' => 'ids',
         ));
-
-        $processing = wc_get_orders(array(
-            'limit' => -1,
-            'status' => 'processing',
-            'return' => 'ids',
-        ));
-
-        $all_orders = wc_get_orders(array(
-            'limit' => -1,
-            'return' => 'ids',
-        ));
+        $processing = self::count_orders(array('status' => 'processing'));
+        $all_orders = self::count_orders(array());
 
         return Lexi_Security::success(array(
             'today_sales' => round($today_sales, 2),
             'today_orders_count' => (int) count($today_orders),
-            'total_orders_count' => (int) count($all_orders),
-            'pending_verification_count' => (int) count($pending_verification),
-            'processing_count' => (int) count($processing),
+            'total_orders_count' => $all_orders,
+            'pending_verification_count' => $pending_verification,
+            'processing_count' => $processing,
         ));
     }
 
@@ -2311,9 +2313,7 @@ class Lexi_Routes_Admin
             return 0;
         }
 
-        $order_ids = wc_get_orders(array(
-            'limit' => -1,
-            'return' => 'ids',
+        return self::count_orders(array(
             'status' => array(
                 'pending',
                 'on-hold',
@@ -2331,8 +2331,6 @@ class Lexi_Routes_Admin
                 ),
             ),
         ));
-
-        return count((array) $order_ids);
     }
 
     private static function coerce_bool($value): int
