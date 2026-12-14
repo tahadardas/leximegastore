@@ -147,6 +147,7 @@ class Lexi_Plugin
         add_action('lexi_translations_updated', array(__CLASS__, 'invalidate_translated_content'));
         if (is_admin()) {
             add_action('admin_init', array('Lexi_Translation_Admin', 'register'));
+            Lexi_ShamCash_Settings::register();
         }
         add_action('rest_api_init', array('Lexi_Proof_Access', 'register_routes'));
 

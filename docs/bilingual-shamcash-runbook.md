@@ -14,7 +14,8 @@ app 2.0.1+11 and plugin), not on `main`. Plugin database version `1.5.0`.
 | Electronic payment engine, routes, Flutter flow, admin refunds | LOCALLY VERIFIED against a fake provider |
 | ShamCash provider client and encryption | LOCALLY VERIFIED against the official API document 1.0.0 |
 | Performance changes | IMPLEMENTED, not measured |
-| Anything on staging | NOT STAGING VERIFIED |
+| `createBill` and `getBillInfo` against ShamCash staging (2026-12-14, `wp/tools/shamcash_check.php` from the server) | STAGING VERIFIED |
+| Payment, webhook, refund and listing on ShamCash staging; the plugin on a test copy of the store | NOT STAGING VERIFIED |
 | Production | NOT APPROVED |
 
 "Locally verified" means PHP tests with stub WordPress/WooCommerce and SQLite,

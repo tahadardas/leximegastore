@@ -82,6 +82,7 @@ function lexi_api_get_required_files()
 		'includes/class-shamcash-crypto.php',
 		'includes/class-shamcash-client.php',
 		'includes/class-shamcash-payments.php',
+		'includes/class-shamcash-settings.php',
 		'includes/class-payment-reconciliation.php',
 		'includes/class-routes-shamcash.php',
 		'includes/class-share-links.php',

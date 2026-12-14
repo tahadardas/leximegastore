@@ -54,7 +54,11 @@ class Lexi_ShamCash_Payments
             return trim((string) constant($key));
         }
         $value = getenv($key);
-        return false === $value ? '' : trim($value);
+        if (false !== $value) {
+            return trim($value);
+        }
+        // What an administrator saved on the plugin's ShamCash screen.
+        return class_exists('Lexi_ShamCash_Settings') ? Lexi_ShamCash_Settings::value($name) : '';
     }
 
     public static function environment(): string
@@ -68,18 +72,18 @@ class Lexi_ShamCash_Payments
     {
         $problems = array();
         if ('' === self::environment()) {
-            $problems[] = 'SHAMCASH_ENV must be staging or production';
+            $problems[] = 'اختر الوضع: تجريبي أو إنتاج، واحفظ';
         }
         foreach (array('BASE_URL', 'CALLBACK_URL', 'REDIRECT_URL') as $name) {
             if (0 !== stripos(self::config($name), 'https://')) {
-                $problems[] = "SHAMCASH_{$name} must be an https URL";
+                $problems[] = "الرابط {$name} يجب أن يبدأ بـ https";
             }
         }
         if ('' === self::config('AGENT_KEY')) {
-            $problems[] = 'SHAMCASH_AGENT_KEY is missing';
+            $problems[] = 'مفتاح الوكيل (Agent Key) غير محفوظ';
         }
         if ('' === Lexi_ShamCash_Crypto::key(self::config('SECRET_KEY'))) {
-            $problems[] = 'SHAMCASH_SECRET_KEY must be the Base64 key ShamCash issued';
+            $problems[] = 'المفتاح السري (Secret Key) غير محفوظ أو غير صحيح';
         }
         return $problems;
     }
@@ -90,17 +94,17 @@ class Lexi_ShamCash_Payments
         $problems = self::config_problems();
         // Old and new pounds differ by 100: never guess which one is expected.
         if (!in_array(self::config('SYP_DIVISOR'), array('1', '100'), true)) {
-            $problems[] = 'SHAMCASH_SYP_DIVISOR must be 1 or 100 (store pounds per ShamCash pound)';
+            $problems[] = 'حدد عملة أسعار المتجر: ليرة جديدة أو قديمة';
         }
         // Staging money is not real: orders paid with it must never ship.
         if ('staging' === self::environment() && 'yes' !== self::config('TEST_SITE')) {
-            $problems[] = 'Staging keys are allowed only on a test copy of the store (SHAMCASH_TEST_SITE=yes)';
+            $problems[] = 'المتجر الحي لا يقبل المفاتيح التجريبية (أموالها غير حقيقية)';
         }
         if ('production' === self::environment() && 'yes' !== self::config('PRODUCTION_APPROVED')) {
-            $problems[] = 'SHAMCASH_PRODUCTION_APPROVED must be yes, after ShamCash approves production';
+            $problems[] = 'أكد موافقة شام كاش على تشغيل الإنتاج';
         }
         if (empty($problems) && !self::provider()->is_ready()) {
-            $problems[] = 'The provider client is not ready';
+            $problems[] = 'تعذر تجهيز الاتصال بشام كاش';
         }
         return $problems;
     }
