@@ -148,8 +148,9 @@ class _ShamCashElectronicPaymentPageState
             textAlign: TextAlign.center,
           ),
           if (payment != null) ...[
+            Text(l10n.electronicBillInfo, textAlign: TextAlign.center),
             Text(
-              CurrencyFormatter.formatAmount(payment.amount),
+              '${CurrencyFormatter.formatAmount(payment.amount)} (${payment.currency})',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall,
             ),

@@ -12,7 +12,7 @@ app 2.0.1+11 and plugin), not on `main`. Plugin database version `1.5.0`.
 | English catalog content, search, language-aware caches | LOCALLY VERIFIED |
 | Flutter screens translated (Arabic and English) | LOCALLY VERIFIED (analyze and tests only; not reviewed on a device) |
 | Electronic payment engine, routes, Flutter flow, admin refunds | LOCALLY VERIFIED against a fake provider |
-| Real ShamCash provider client and encryption | BLOCKED: official contract not retrieved |
+| ShamCash provider client and encryption | LOCALLY VERIFIED; built from the reference SDK, not the official document |
 | Performance changes | IMPLEMENTED, not measured |
 | Anything on staging | NOT STAGING VERIFIED |
 | Production | NOT APPROVED |
@@ -58,7 +58,7 @@ default list is not enough for this change. Every file below must go together,
 otherwise the plugin reports missing files:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\deploy-lexi-api-plugin.ps1 -Files "lexi-api.php,includes/class-ai-routes.php,includes/class-checkout-idempotency.php,includes/class-localization.php,includes/class-merch.php,includes/class-order-flow.php,includes/class-payment-guard.php,includes/class-payment-reconciliation.php,includes/class-payment-repository.php,includes/class-plugin.php,includes/class-proof-access.php,includes/class-quick-offers.php,includes/class-routes-admin.php,includes/class-routes-checkout.php,includes/class-routes-delivery.php,includes/class-routes-merch.php,includes/class-routes-notifications.php,includes/class-routes-orders.php,includes/class-routes-public.php,includes/class-routes-shamcash.php,includes/class-routes-wishlist.php,includes/class-settings.php,includes/class-shamcash-client.php,includes/class-shamcash-payments.php,includes/class-shipping-cities.php,includes/class-translation-admin.php,includes/class-translation-search.php"
+powershell -ExecutionPolicy Bypass -File scripts\deploy-lexi-api-plugin.ps1 -Files "lexi-api.php,includes/class-ai-routes.php,includes/class-checkout-idempotency.php,includes/class-localization.php,includes/class-merch.php,includes/class-order-flow.php,includes/class-payment-guard.php,includes/class-payment-reconciliation.php,includes/class-payment-repository.php,includes/class-plugin.php,includes/class-proof-access.php,includes/class-quick-offers.php,includes/class-routes-admin.php,includes/class-routes-checkout.php,includes/class-routes-delivery.php,includes/class-routes-merch.php,includes/class-routes-notifications.php,includes/class-routes-orders.php,includes/class-routes-public.php,includes/class-routes-shamcash.php,includes/class-routes-wishlist.php,includes/class-settings.php,includes/class-shamcash-crypto.php,includes/class-shamcash-client.php,includes/class-shamcash-payments.php,includes/class-shipping-cities.php,includes/class-translation-admin.php,includes/class-translation-search.php"
 ```
 
 The script installs file by file, so deploy in a quiet hour. Then open any Lexi
@@ -73,18 +73,45 @@ Both default to off (Lexi settings page).
 | `lexi_bilingual_content_enabled` | Server content stays Arabic for every request |
 | `lexi_shamcash_electronic_enabled` | No new electronic payments; webhooks and reconciliation keep running |
 
-## ShamCash configuration (when a provider client exists)
+## ShamCash configuration
 
-Define in `wp-config.php` or the server environment, never in Git or the
-database: `SHAMCASH_ENV` (`staging` or `production`), `SHAMCASH_BASE_URL`,
-`SHAMCASH_AGENT_KEY`, `SHAMCASH_SECRET_KEY`, `SHAMCASH_CALLBACK_URL`
-(`.../wp-json/lexi/v1/payments/shamcash/electronic/webhook`),
-`SHAMCASH_REDIRECT_URL` (`.../payments/shamcash/electronic/return`).
+The official document (https://shamcash.sy/sc-epay-doc.pdf) did not open from
+the development machine. Endpoints, encryption and result codes follow the
+MIT-licensed SDK https://github.com/OkToCode-L-L-C/Sham-Cash-PHP-SDK. Compare
+`class-shamcash-client.php` with the document when you have it.
 
-To unblock: obtain https://shamcash.sy/sc-epay-doc.pdf (the server refused the
-connection when this was built), implement `Lexi_ShamCash_Provider`
-(`class-shamcash-client.php`) from it, confirm the SYP denomination the provider
-expects, test the full lifecycle on staging, then request production approval.
+Define in `wp-config.php`, never in Git or the database:
+
+| Constant | Value |
+| --- | --- |
+| `SHAMCASH_ENV` | `staging` or `production` |
+| `SHAMCASH_BASE_URL` | from the credentials sheet |
+| `SHAMCASH_AGENT_KEY`, `SHAMCASH_SECRET_KEY` | from the credentials sheet |
+| `SHAMCASH_CALLBACK_URL` | `https://SITE/wp-json/lexi/v1/payments/shamcash/electronic/webhook` |
+| `SHAMCASH_REDIRECT_URL` | `https://SITE/wp-json/lexi/v1/payments/shamcash/electronic/return` |
+| `SHAMCASH_SYP_DIVISOR` | `1`: store prices are in new pounds, and ShamCash's terms quote new pounds. Confirm with the `SYP` check below before enabling. |
+| `SHAMCASH_TEST_SITE` | `yes`, only on a test copy. Required with staging keys. |
+| `SHAMCASH_PRODUCTION_APPROVED` | `yes`, only after written approval. Required with production keys. |
+
+Staging money is not real. Never define `SHAMCASH_TEST_SITE` on the live store:
+customers could receive goods for test payments.
+
+### First check: the API itself
+
+No WordPress needed. From a machine that reaches `dev.shamlogix.tech` (it timed
+out from the development machine), with the three values from the credentials
+sheet:
+
+```powershell
+$env:SHAMCASH_BASE_URL = "https://dev.shamlogix.tech/services"
+$env:SHAMCASH_AGENT_KEY = Read-Host "Agent key"
+$env:SHAMCASH_SECRET_KEY = Read-Host "Secret key"
+php wp/tools/shamcash_check.php 1 USD
+```
+
+`createBill OK` and `getBillInfo OK` confirm the address, keys, encryption and
+field names. Repeat with `100 SYP`: the payment page must show 100 new pounds. If
+it shows another amount, do not enable payments.
 
 ## Staging checks
 
@@ -96,6 +123,17 @@ expects, test the full lifecycle on staging, then request production approval.
 - English on, app in English: product list, product page, search, cart.
 - Arabic responses unchanged with the flag on and off.
 - Lexi settings page lists why electronic payment is unavailable.
+- ShamCash on the test copy: pay a bill and see the order complete through the
+  webhook; let one expire (10 minutes); pay with the webhook blocked and see
+  reconciliation complete it; refund part of a bill, then the rest.
+
+## ShamCash terms to act on
+
+- Send the documents of section 3 and get written approval before production.
+- No load tests on production without written approval.
+- Keep payment records and API logs at least five years
+  (`lexi_payment_*` tables; do not clean them up).
+- Tell ShamCash immediately if a key leaks. Do not give keys to third parties.
 
 ## Behaviour changes to tell staff
 

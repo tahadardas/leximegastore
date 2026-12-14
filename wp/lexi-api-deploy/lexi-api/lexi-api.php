@@ -79,6 +79,7 @@ function lexi_api_get_required_files()
 		'includes/class-translation-search.php',
 		'includes/class-checkout-idempotency.php',
 		'includes/class-payment-repository.php',
+		'includes/class-shamcash-crypto.php',
 		'includes/class-shamcash-client.php',
 		'includes/class-shamcash-payments.php',
 		'includes/class-payment-reconciliation.php',

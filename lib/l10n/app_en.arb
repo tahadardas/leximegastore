@@ -2806,6 +2806,7 @@
       }
     }
   },
+  "electronicBillInfo": "Lexi Mega Store — the bill is valid for 10 minutes",
   "electronicOrder": "Order #{order}",
   "@electronicOrder": {
     "placeholders": {

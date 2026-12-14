@@ -20,9 +20,9 @@ class Lexi_Payment_Repository
     /** File-copy deploys run no activation hook, so create on first use. */
     public static function ensure_tables(): void
     {
-        if ('1' !== (string) get_option('lexi_payment_tables_version', '')) {
+        if ('2' !== (string) get_option('lexi_payment_tables_version', '')) {
             self::create_tables();
-            update_option('lexi_payment_tables_version', '1');
+            update_option('lexi_payment_tables_version', '2');
         }
     }
 
@@ -92,6 +92,19 @@ class Lexi_Payment_Repository
             PRIMARY KEY  (id),
             UNIQUE KEY idem (idempotency_key),
             KEY attempt_id (attempt_id)
+        ) {$charset};");
+
+        $api_log = self::table('api_log');
+        dbDelta("CREATE TABLE {$api_log} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            operation varchar(32) NOT NULL,
+            environment varchar(12) NOT NULL,
+            merchant_bill_number varchar(64) NOT NULL DEFAULT '',
+            http_status int(11) NOT NULL DEFAULT 0,
+            result_code int(11) NOT NULL DEFAULT 0,
+            created_at bigint(20) NOT NULL,
+            PRIMARY KEY  (id),
+            KEY bill (merchant_bill_number)
         ) {$charset};");
 
         $ledger = self::table('ledger');

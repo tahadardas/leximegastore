@@ -2806,6 +2806,7 @@
       }
     }
   },
+  "electronicBillInfo": "ليكسي ميغا ستور — صلاحية الفاتورة 10 دقائق",
   "electronicOrder": "طلب رقم #{order}",
   "@electronicOrder": {
     "placeholders": {

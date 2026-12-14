@@ -9,7 +9,7 @@ require __DIR__ . '/support/wc_stubs.php';
 $includes = __DIR__ . '/../lexi-api-deploy/lexi-api/includes/';
 foreach (array(
     'security', 'order-flow', 'payment-guard', 'proof-access', 'payment-repository',
-    'shamcash-client', 'shamcash-payments', 'payment-reconciliation', 'routes-shamcash',
+    'shamcash-crypto', 'shamcash-client', 'shamcash-payments', 'payment-reconciliation', 'routes-shamcash',
 ) as $class) {
     require $includes . "class-{$class}.php";
 }
@@ -34,7 +34,15 @@ function rows(string $name, int $id, string $column = 'attempt_id'): array
 // Disabled and unimplemented by default.
 lexi_check(!Lexi_ShamCash_Payments::is_available('SYP'), 'flag off means unavailable');
 update_option(Lexi_ShamCash_Payments::OPTION_ENABLED, 'yes');
-lexi_check(!Lexi_ShamCash_Payments::is_available('SYP'), 'no verified client means unavailable');
+putenv('SHAMCASH_SYP_DIVISOR=');
+lexi_check(!Lexi_ShamCash_Payments::is_available('SYP'), 'no stated pound unit means unavailable');
+putenv('SHAMCASH_SYP_DIVISOR=1');
+putenv('SHAMCASH_ENV=production');
+lexi_check(!Lexi_ShamCash_Payments::is_available('SYP'), 'production needs its approval');
+putenv('SHAMCASH_ENV=staging');
+putenv('SHAMCASH_TEST_SITE=');
+lexi_check(!Lexi_ShamCash_Payments::is_available('SYP'), 'staging keys never serve a live store');
+putenv('SHAMCASH_TEST_SITE=yes');
 
 $fake = new Fake_ShamCash();
 Lexi_ShamCash_Payments::set_provider($fake);
@@ -82,6 +90,12 @@ Lexi_ShamCash_Payments::refund($attempt, '100', 'r', 'refund-key-000000003', 1);
 $attempt = Lexi_Payment_Repository::find('attempts', 'id', (int) $attempt['id']);
 lexi_check('refund_pending' === $attempt['state'], 'unknown refund stays locked');
 lexi_check(is_wp_error(Lexi_ShamCash_Payments::refund($attempt, '100', 'r', 'refund-key-000000004', 1)), 'no refund while locked');
+// The same key may be asked again: ShamCash answers it with the first result.
+$fake->refund_status = 'succeeded';
+$retried = Lexi_ShamCash_Payments::refund($attempt, '100', 'r', 'refund-key-000000003', 1);
+$attempt = Lexi_Payment_Repository::find('attempts', 'id', (int) $attempt['id']);
+lexi_check('succeeded' === $retried['state'] && 'partially_refunded' === $attempt['state'], 'unknown refund resolved');
+lexi_check(500.0 === (float) $attempt['refunded_amount'], 'refunded once per key');
 
 // A timeout is unknown, never a reason for a second bill.
 $order = paid_order();

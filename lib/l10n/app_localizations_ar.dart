@@ -5149,6 +5149,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get electronicBillInfo => 'ليكسي ميغا ستور — صلاحية الفاتورة 10 دقائق';
+
+  @override
   String electronicOrder(Object order) {
     return 'طلب رقم #$order';
   }

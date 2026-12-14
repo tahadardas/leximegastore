@@ -8,7 +8,7 @@ class Fake_ShamCash implements Lexi_ShamCash_Provider
     public string $refund_status = 'succeeded';
     public int $refund_calls = 0;
 
-    public function is_contract_verified(): bool
+    public function is_ready(): bool
     {
         return true;
     }
@@ -48,7 +48,7 @@ class Fake_ShamCash implements Lexi_ShamCash_Provider
 
 foreach (array(
     'ENV' => 'staging', 'BASE_URL' => 'https://p.example', 'CALLBACK_URL' => 'https://s.example/w',
-    'REDIRECT_URL' => 'https://s.example/r', 'AGENT_KEY' => 'test-agent', 'SECRET_KEY' => 'test-secret',
+    'REDIRECT_URL' => 'https://s.example/r', 'AGENT_KEY' => 'test-agent', 'SECRET_KEY' => base64_encode(str_repeat('k', 32)), 'SYP_DIVISOR' => '1', 'TEST_SITE' => 'yes',
 ) as $name => $value) {
     putenv("SHAMCASH_{$name}={$value}");
 }

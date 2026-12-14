@@ -11,7 +11,7 @@ require $includes . 'class-order-flow.php';
 require $includes . 'class-proof-access.php';
 require $includes . 'class-checkout-idempotency.php';
 require $includes . 'class-routes-checkout.php';
-foreach (array('payment-guard', 'payment-repository', 'shamcash-client', 'shamcash-payments', 'routes-shamcash') as $class) {
+foreach (array('payment-guard', 'payment-repository', 'shamcash-crypto', 'shamcash-client', 'shamcash-payments', 'routes-shamcash') as $class) {
     require $includes . "class-{$class}.php";
 }
 

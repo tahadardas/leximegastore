@@ -295,3 +295,10 @@ class WP_Error
         return $this->message;
     }
 }
+
+if (!function_exists('wp_json_encode')) {
+    function wp_json_encode($data, int $options = 0)
+    {
+        return json_encode($data, $options);
+    }
+}

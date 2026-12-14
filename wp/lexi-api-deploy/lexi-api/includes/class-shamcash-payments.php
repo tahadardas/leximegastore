@@ -9,6 +9,9 @@
 
 defined('ABSPATH') || exit;
 
+// The provider interface and its fallback share one file with the client.
+require_once __DIR__ . '/class-shamcash-client.php';
+
 class Lexi_ShamCash_Payments
 {
     public const PROVIDER = 'shamcash';
@@ -19,14 +22,21 @@ class Lexi_ShamCash_Payments
 
     private const OPEN = array('created', 'pending', 'unknown');
     private const UNPAID = array('created', 'pending', 'unknown', 'failed', 'expired', 'cancelled');
-    private const FALLBACK_EXPIRY = 1800;
 
     private static ?Lexi_ShamCash_Provider $provider = null;
 
     public static function provider(): Lexi_ShamCash_Provider
     {
         if (null === self::$provider) {
-            self::$provider = new Lexi_ShamCash_Unavailable_Client();
+            self::$provider = empty(self::config_problems())
+                ? new Lexi_ShamCash_Client(array(
+                    'environment' => self::environment(),
+                    'base_url' => self::config('BASE_URL'),
+                    'agent_key' => self::config('AGENT_KEY'),
+                    'secret_key' => self::config('SECRET_KEY'),
+                    'syp_divisor' => (int) self::config('SYP_DIVISOR'),
+                ))
+                : new Lexi_ShamCash_Unavailable_Client();
         }
         return self::$provider;
     }
@@ -53,8 +63,8 @@ class Lexi_ShamCash_Payments
         return in_array($env, array('staging', 'production'), true) ? $env : '';
     }
 
-    /** @return string[] Names of the problems, safe to show to an administrator. */
-    public static function problems(): array
+    /** @return string[] What stops the site from talking to ShamCash. */
+    private static function config_problems(): array
     {
         $problems = array();
         if ('' === self::environment()) {
@@ -65,13 +75,32 @@ class Lexi_ShamCash_Payments
                 $problems[] = "SHAMCASH_{$name} must be an https URL";
             }
         }
-        foreach (array('AGENT_KEY', 'SECRET_KEY') as $name) {
-            if ('' === self::config($name)) {
-                $problems[] = "SHAMCASH_{$name} is missing";
-            }
+        if ('' === self::config('AGENT_KEY')) {
+            $problems[] = 'SHAMCASH_AGENT_KEY is missing';
         }
-        if (!self::provider()->is_contract_verified()) {
-            $problems[] = 'The provider client is not implemented (official contract not reviewed)';
+        if ('' === Lexi_ShamCash_Crypto::key(self::config('SECRET_KEY'))) {
+            $problems[] = 'SHAMCASH_SECRET_KEY must be the Base64 key ShamCash issued';
+        }
+        return $problems;
+    }
+
+    /** @return string[] Names of the problems, safe to show to an administrator. */
+    public static function problems(): array
+    {
+        $problems = self::config_problems();
+        // Old and new pounds differ by 100: never guess which one is expected.
+        if (!in_array(self::config('SYP_DIVISOR'), array('1', '100'), true)) {
+            $problems[] = 'SHAMCASH_SYP_DIVISOR must be 1 or 100 (store pounds per ShamCash pound)';
+        }
+        // Staging money is not real: orders paid with it must never ship.
+        if ('staging' === self::environment() && 'yes' !== self::config('TEST_SITE')) {
+            $problems[] = 'Staging keys are allowed only on a test copy of the store (SHAMCASH_TEST_SITE=yes)';
+        }
+        if ('production' === self::environment() && 'yes' !== self::config('PRODUCTION_APPROVED')) {
+            $problems[] = 'SHAMCASH_PRODUCTION_APPROVED must be yes, after ShamCash approves production';
+        }
+        if (empty($problems) && !self::provider()->is_ready()) {
+            $problems[] = 'The provider client is not ready';
         }
         return $problems;
     }
@@ -146,7 +175,7 @@ class Lexi_ShamCash_Payments
             self::move($id, $order, 'pending', array('created'), array(
                 'provider_ref' => (string) $result['provider_ref'],
                 'payment_url' => (string) $result['payment_url'],
-                'expires_at' => (int) ($result['expires_at'] ?: $now + self::FALLBACK_EXPIRY),
+                'expires_at' => (int) $result['expires_at'],
             ));
         }
 
@@ -263,41 +292,57 @@ class Lexi_ShamCash_Payments
         }
 
         $existing = Lexi_Payment_Repository::find('refunds', 'idempotency_key', $key);
+        $retry = false;
         if (null !== $existing) {
             $same = (int) $existing['attempt_id'] === (int) $attempt['id'] && self::units($existing['amount']) === $units;
-            return $same ? $existing : new WP_Error('idempotency_conflict', 'This key was used for another refund.');
+            if (!$same) {
+                return new WP_Error('idempotency_conflict', 'This key was used for another refund.');
+            }
+            // ShamCash returns the first result for a repeated key, so an
+            // unanswered refund can safely be asked again.
+            $retry = 'unknown' === $existing['state'] && 'refund_pending' === $attempt['state'];
+            if (!$retry) {
+                return $existing;
+            }
         }
 
-        if (!self::provider()->is_contract_verified()) {
+        if (!self::provider()->is_ready()) {
             return new WP_Error('payment_not_available', 'Refunds are not available.');
         }
-        $previous = (string) $attempt['state'];
-        if (
-            !in_array($previous, array('paid', 'partially_refunded'), true)
-            || self::units($attempt['refunded_amount']) + $units > self::units($attempt['amount'])
-        ) {
-            return new WP_Error('refund_not_allowed', 'This amount cannot be refunded.');
-        }
-
-        // Claiming the attempt stops a second refund running beside this one.
         $id = (int) $attempt['id'];
-        if (1 !== Lexi_Payment_Repository::update('attempts', $id, array('state' => 'refund_pending', 'updated_at' => time()), array($previous))) {
-            return new WP_Error('refund_in_progress', 'Another refund is in progress.');
-        }
         $order = wc_get_order((int) $attempt['order_id']);
-        $refund_id = Lexi_Payment_Repository::insert('refunds', array(
-            'attempt_id' => $id,
-            'idempotency_key' => $key,
-            'amount' => self::money($units / 10000),
-            'reason' => substr($reason, 0, 255),
-            'requested_by' => $user_id,
-            'state' => 'pending',
-            'created_at' => time(),
-            'updated_at' => time(),
-        ));
-        if ($refund_id <= 0 || !$order instanceof WC_Order) {
-            Lexi_Payment_Repository::update('attempts', $id, array('state' => $previous), array('refund_pending'));
-            return new WP_Error('refund_not_allowed', 'The refund could not be recorded.');
+        if (!$order instanceof WC_Order) {
+            return new WP_Error('refund_not_allowed', 'The order no longer exists.');
+        }
+        if ($retry) {
+            $previous = self::units($attempt['refunded_amount']) > 0 ? 'partially_refunded' : 'paid';
+            $refund_id = (int) $existing['id'];
+        } else {
+            $previous = (string) $attempt['state'];
+            if (
+                !in_array($previous, array('paid', 'partially_refunded'), true)
+                || self::units($attempt['refunded_amount']) + $units > self::units($attempt['amount'])
+            ) {
+                return new WP_Error('refund_not_allowed', 'This amount cannot be refunded.');
+            }
+            // Claiming the attempt stops a second refund running beside this one.
+            if (1 !== Lexi_Payment_Repository::update('attempts', $id, array('state' => 'refund_pending', 'updated_at' => time()), array($previous))) {
+                return new WP_Error('refund_in_progress', 'Another refund is in progress.');
+            }
+            $refund_id = Lexi_Payment_Repository::insert('refunds', array(
+                'attempt_id' => $id,
+                'idempotency_key' => $key,
+                'amount' => self::money($units / 10000),
+                'reason' => substr($reason, 0, 255),
+                'requested_by' => $user_id,
+                'state' => 'pending',
+                'created_at' => time(),
+                'updated_at' => time(),
+            ));
+            if ($refund_id <= 0) {
+                Lexi_Payment_Repository::update('attempts', $id, array('state' => $previous), array('refund_pending'));
+                return new WP_Error('refund_not_allowed', 'The refund could not be recorded.');
+            }
         }
         $order->update_meta_data(Lexi_Payment_Guard::META_STATE, 'refund_pending');
         $order->save();
@@ -320,6 +365,12 @@ class Lexi_ShamCash_Payments
                 'updated_at' => time(),
             ), array('refund_pending'));
             self::ledger($attempt, 'refund', $key, self::money($units / 10000));
+            // The customer is told the outcome, as the terms require.
+            $order->add_order_note(sprintf(
+                'تم استرداد مبلغ %s %s من دفعتك عبر شام كاش.',
+                number_format($units / 10000, 2),
+                (string) $attempt['currency']
+            ), 1);
             $order->update_meta_data(Lexi_Payment_Guard::META_STATE, $state);
             $order->save();
             if (function_exists('wc_create_refund')) {

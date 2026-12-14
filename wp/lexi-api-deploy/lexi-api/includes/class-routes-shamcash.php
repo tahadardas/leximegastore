@@ -80,7 +80,7 @@ class Lexi_Routes_ShamCash
         $event = Lexi_ShamCash_Payments::provider()->parse_webhook($raw, (array) $request->get_headers());
         if (is_wp_error($event)) {
             // 503 while unimplemented, so a real provider would retry later.
-            $status = 'shamcash_contract_unavailable' === $event->get_error_code() ? 503 : 401;
+            $status = 'shamcash_not_configured' === $event->get_error_code() ? 503 : 401;
             return Lexi_Security::error('webhook_rejected', 'Webhook rejected.', $status);
         }
         if (!Lexi_Payment_Reconciliation::record($event)) {
@@ -93,9 +93,14 @@ class Lexi_Routes_ShamCash
     /** Where the hosted page sends the customer back. It proves nothing. */
     public static function handle_return(WP_REST_Request $request): WP_REST_Response
     {
-        return self::no_cache(Lexi_Security::success(array(
-            'message' => 'عد إلى التطبيق للاطلاع على حالة الدفع. / Return to the app to see the payment status.',
-        )));
+        // A person reads this in a browser, so it is a page rather than JSON.
+        header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            . '<body style="font-family:sans-serif;text-align:center;padding:48px 24px">'
+            . '<h2 dir="rtl">عد إلى تطبيق ليكسي للاطلاع على حالة الدفع.</h2>'
+            . '<p>Return to the Lexi app to see the payment status.</p></body>';
+        exit;
     }
 
     public static function refund(WP_REST_Request $request): WP_REST_Response

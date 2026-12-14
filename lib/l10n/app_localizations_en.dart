@@ -5234,6 +5234,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get electronicBillInfo =>
+      'Lexi Mega Store — the bill is valid for 10 minutes';
+
+  @override
   String electronicOrder(Object order) {
     return 'Order #$order';
   }

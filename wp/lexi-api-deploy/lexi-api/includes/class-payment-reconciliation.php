@@ -99,7 +99,7 @@ class Lexi_Payment_Reconciliation
         foreach (Lexi_Payment_Repository::all('events', 'status', 'received') as $event) {
             self::process_event((int) $event['id']);
         }
-        foreach (Lexi_Payment_Repository::due_attempts(time() - 120) as $attempt) {
+        foreach (Lexi_Payment_Repository::due_attempts(time() - Lexi_ShamCash_Client::BILL_LIFETIME) as $attempt) {
             Lexi_ShamCash_Payments::refresh($attempt);
         }
 

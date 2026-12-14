@@ -9274,6 +9274,12 @@ abstract class AppLocalizations {
   /// **'You have an unfinished payment for order #{order}'**
   String electronicResume(Object order);
 
+  /// No description provided for @electronicBillInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Lexi Mega Store — the bill is valid for 10 minutes'**
+  String get electronicBillInfo;
+
   /// No description provided for @electronicOrder.
   ///
   /// In en, this message translates to:
