@@ -79,6 +79,24 @@ class Lexi_Payment_Reconciliation
             return;
         }
 
+        // ShamCash asks to act on the webhook itself and keeps getBillInfo for
+        // missed ones. It names no amount: the bill's amount cannot change.
+        $parts = explode(':', (string) $event['event_uid']);
+        $status = (int) ($parts[1] ?? 0);
+        $txn = (int) ($parts[2] ?? 0);
+        if (3 === $status || (4 === $status && $txn > 0)) {
+            Lexi_ShamCash_Payments::apply_bill($attempt, array(
+                'merchant_bill_number' => (string) $attempt['merchant_bill_number'],
+                'environment' => (string) $event['environment'],
+                'status' => 4 === $status ? 'paid' : 'expired',
+                'amount' => (string) $attempt['amount'],
+                'currency' => (string) $attempt['currency'],
+                'provider_txn_id' => $txn > 0 ? (string) $txn : '',
+            ));
+            self::close_event((int) $event['id'], 'processed', '');
+            return;
+        }
+
         $attempt = Lexi_ShamCash_Payments::refresh($attempt);
         $code = (string) $attempt['error_code'];
         if (in_array($code, array('bill_mismatch', 'amount_mismatch'), true)) {
@@ -103,6 +121,8 @@ class Lexi_Payment_Reconciliation
             Lexi_ShamCash_Payments::refresh($attempt);
         }
 
+        self::daily_check();
+
         $table = Lexi_Payment_Repository::table('attempts');
         $stale = (array) $wpdb->get_results(
             $wpdb->prepare(
@@ -116,6 +136,37 @@ class Lexi_Payment_Reconciliation
         foreach ($stale as $row) {
             self::release((int) $row['order_id']);
         }
+    }
+
+    /**
+     * Compare ShamCash's list of received money with the attempts, once a day,
+     * so that a payment whose webhook and lookup both failed is still found.
+     */
+    public static function daily_check(): void
+    {
+        if (time() - (int) get_option('lexi_shamcash_last_listing', 0) < 86400
+            || !Lexi_ShamCash_Payments::provider()->is_ready()) {
+            return;
+        }
+        $after = 0;
+        for ($page = 0; $page < 20; $page++) {
+            $result = Lexi_ShamCash_Payments::provider()->list_payments(gmdate('Y-m-d', time() - 3 * 86400), $after);
+            if (is_wp_error($result)) {
+                return;
+            }
+            foreach ($result['payments'] as $payment) {
+                $attempt = Lexi_Payment_Repository::find('attempts', 'merchant_bill_number', $payment['merchant_bill_number']);
+                if (null !== $attempt && 'paid' !== $attempt['state']
+                    && $attempt['environment'] === $payment['environment']) {
+                    Lexi_ShamCash_Payments::apply_bill($attempt, $payment);
+                }
+            }
+            if (!$result['has_more'] || $result['last_id'] <= $after) {
+                break;
+            }
+            $after = $result['last_id'];
+        }
+        update_option('lexi_shamcash_last_listing', time());
     }
 
     /** Cancel an order whose every attempt ended without money. */

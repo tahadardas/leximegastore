@@ -5235,7 +5235,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get electronicBillInfo =>
-      'Lexi Mega Store — the bill is valid for 10 minutes';
+      'Lexi Mega Store — the bill is valid for 10 minutes. To open ShamCash directly, use app version 2.2.5 or later';
 
   @override
   String electronicOrder(Object order) {

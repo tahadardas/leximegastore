@@ -2806,7 +2806,7 @@
       }
     }
   },
-  "electronicBillInfo": "Lexi Mega Store — the bill is valid for 10 minutes",
+  "electronicBillInfo": "Lexi Mega Store — the bill is valid for 10 minutes. To open ShamCash directly, use app version 2.2.5 or later",
   "electronicOrder": "Order #{order}",
   "@electronicOrder": {
     "placeholders": {

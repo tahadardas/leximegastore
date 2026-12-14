@@ -90,7 +90,7 @@ $hook = function (array $payload) use ($key) {
     return json_encode(array('encData' => Lexi_ShamCash_Crypto::encrypt(json_encode($payload), $key)));
 };
 $event = $client->parse_webhook($hook(array('billNo' => 'LX5-1', 'statusId' => 4, 'iat' => time(), 'exp' => time() + 60)), array());
-lexi_check('LX5-1:4' === $event['event_uid'] && 'LX5-1' === $event['merchant_bill_number'], 'webhook read');
+lexi_check('LX5-1:4:0' === $event['event_uid'] && 'LX5-1' === $event['merchant_bill_number'], 'webhook read');
 lexi_check(is_wp_error($client->parse_webhook($hook(array('billNo' => 'LX5-1', 'iat' => 1, 'exp' => 2)), array())), 'expired webhook');
 lexi_check(is_wp_error($client->parse_webhook('{"billNo":"LX5-1","statusId":4}', array())), 'unencrypted webhook');
 
@@ -100,5 +100,17 @@ $replies = array(reply(2500, array('tranId' => 90)), reply(1708), null);
 lexi_check('succeeded' === $client->refund($refund)['status'], 'refunded');
 lexi_check('failed' === $client->refund($refund)['status'], 'over the balance');
 lexi_check(is_wp_error($client->refund($refund)), 'no answer is not a failure');
+
+// Listing: payments only.
+$row = array('billNo' => 'LX5-1', 'amount' => 1500, 'currencyId' => 2, 'tranId' => 5, 'tranTypeId' => 1);
+$replies = array(reply(2500, array('list' => array($row, array_merge($row, array('tranTypeId' => 2))), 'hasMore' => false, 'lastReturnedTranId' => 6)));
+$page = $client->list_payments('2026-01-01', 0);
+lexi_check(1 === count($page['payments']) && '150000.0000' === $page['payments'][0]['amount'], 'refunds are not payments');
+lexi_check(false !== strpos($sent[count($sent) - 1]['url'], '/getTransactions'), 'listing endpoint');
+
+// A fully refunded bill keeps no money.
+$replies = array(reply(2500, array_merge($data, array('statusId' => 2))), reply(1703));
+lexi_check('cancelled' === $client->get_bill('LX5-1')['status'], 'refunded status');
+lexi_check('failed' === $client->refund($refund)['status'], 'refund of a missing bill');
 
 echo 'shamcash_client_test: OK (' . $GLOBALS['lexi_test_checks'] . " checks)\n";

@@ -120,16 +120,25 @@ foreach (array($one, $two) as $late) {
 lexi_check(1 === $order->payments_completed, 'two payments complete the order once');
 lexi_check(false !== strpos(implode(' ', $order->notes), 'Second payment'), 'duplicate flagged for refund');
 
-// Webhook events are stored once and processed by asking the provider.
+// Webhook events are stored once and applied without querying the bill.
 $order = paid_order();
 $attempt = Lexi_ShamCash_Payments::start_attempt($order);
-$fake->bills[$attempt['merchant_bill_number']]['status'] = 'paid';
-$event = array('event_uid' => 'e1', 'merchant_bill_number' => $attempt['merchant_bill_number']);
+$event = array('event_uid' => $attempt['merchant_bill_number'] . ':4:901', 'merchant_bill_number' => $attempt['merchant_bill_number']);
 update_option(Lexi_ShamCash_Payments::OPTION_ENABLED, 'no');
 lexi_check(Lexi_Payment_Reconciliation::record($event), 'stored while new payments are off');
 lexi_check(Lexi_Payment_Reconciliation::record($event), 'duplicate acknowledged');
 lexi_check(1 === $order->payments_completed, 'processed once');
-lexi_check('processed' === Lexi_Payment_Repository::find('events', 'event_uid', 'e1')['status'], 'event closed');
+lexi_check('processed' === Lexi_Payment_Repository::find('events', 'event_uid', $event['event_uid'])['status'], 'event closed');
+lexi_check('901' === Lexi_Payment_Repository::find('attempts', 'id', (int) $attempt['id'])['provider_txn_id'], 'transaction id kept');
+
+// The daily listing finds money whose webhook never arrived.
+update_option(Lexi_ShamCash_Payments::OPTION_ENABLED, 'yes');
+$lost = paid_order();
+$missed = Lexi_ShamCash_Payments::start_attempt($lost);
+$fake->bills[$missed['merchant_bill_number']]['status'] = 'paid';
+update_option('lexi_shamcash_last_listing', 0);
+Lexi_Payment_Reconciliation::daily_check();
+lexi_check(1 === $lost->payments_completed, 'found in the listing');
 
 // Status needs the order's token.
 $view = new WP_REST_Request(array('payment_id' => (int) $attempt['id']));

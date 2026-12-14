@@ -2806,7 +2806,7 @@
       }
     }
   },
-  "electronicBillInfo": "ليكسي ميغا ستور — صلاحية الفاتورة 10 دقائق",
+  "electronicBillInfo": "ليكسي ميغا ستور — صلاحية الفاتورة 10 دقائق. لفتح تطبيق شام كاش مباشرة حدّثه إلى 2.2.5 أو أحدث",
   "electronicOrder": "طلب رقم #{order}",
   "@electronicOrder": {
     "placeholders": {

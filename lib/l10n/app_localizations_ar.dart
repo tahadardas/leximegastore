@@ -5149,7 +5149,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get electronicBillInfo => 'ليكسي ميغا ستور — صلاحية الفاتورة 10 دقائق';
+  String get electronicBillInfo =>
+      'ليكسي ميغا ستور — صلاحية الفاتورة 10 دقائق. لفتح تطبيق شام كاش مباشرة حدّثه إلى 2.2.5 أو أحدث';
 
   @override
   String electronicOrder(Object order) {

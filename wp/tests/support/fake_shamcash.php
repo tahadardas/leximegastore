@@ -39,6 +39,11 @@ class Fake_ShamCash implements Lexi_ShamCash_Provider
     {
         return new WP_Error('bad_signature', 'x');
     }
+    public function list_payments(string $from_date, int $after_id)
+    {
+        $payments = array_values(array_filter($this->bills, fn ($b) => 'paid' === $b['status']));
+        return array('payments' => $payments, 'has_more' => false, 'last_id' => 0);
+    }
     public function refund(array $refund)
     {
         $this->refund_calls++;

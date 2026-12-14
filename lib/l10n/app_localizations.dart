@@ -9277,7 +9277,7 @@ abstract class AppLocalizations {
   /// No description provided for @electronicBillInfo.
   ///
   /// In en, this message translates to:
-  /// **'Lexi Mega Store — the bill is valid for 10 minutes'**
+  /// **'Lexi Mega Store — the bill is valid for 10 minutes. To open ShamCash directly, use app version 2.2.5 or later'**
   String get electronicBillInfo;
 
   /// No description provided for @electronicOrder.

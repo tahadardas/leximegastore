@@ -2,10 +2,9 @@
 /**
  * Boundary between the payment engine and the ShamCash e-payment API.
  *
- * Endpoints, envelope, encryption and result codes follow the MIT-licensed
- * reference SDK (https://github.com/OkToCode-L-L-C/Sham-Cash-PHP-SDK).
- * The official document could not be retrieved, so this must be confirmed on
- * ShamCash staging (wp/tools/shamcash_check.php) before production.
+ * Follows ShamCash "Electronic Payment" API document version 1.0.0
+ * (https://shamcash.sy/sc-epay-doc.pdf). Confirm on ShamCash staging
+ * (wp/tools/shamcash_check.php) before production.
  *
  * @package Lexi_API
  */
@@ -35,7 +34,7 @@ interface Lexi_ShamCash_Provider
     public function get_bill(string $merchant_bill_number);
 
     /**
-     * Authenticate a webhook. Its content is only a hint to query the bill.
+     * Authenticate a webhook. The event_uid is "bill:statusId:tranId".
      *
      * @return array{event_uid:string,merchant_bill_number:string}|WP_Error
      */
@@ -46,6 +45,14 @@ interface Lexi_ShamCash_Provider
      * @return array{status:string,provider_ref:string}|WP_Error status is succeeded, failed or unknown.
      */
     public function refund(array $refund);
+
+    /**
+     * One page of money received, for daily reconciliation.
+     *
+     * @return array{payments:array<int,array<string,string>>,has_more:bool,last_id:int}|WP_Error
+     *         Each payment has the shape get_bill() returns.
+     */
+    public function list_payments(string $from_date, int $after_id);
 }
 
 class Lexi_ShamCash_Unavailable_Client implements Lexi_ShamCash_Provider
@@ -80,6 +87,11 @@ class Lexi_ShamCash_Unavailable_Client implements Lexi_ShamCash_Provider
         return self::refuse();
     }
 
+    public function list_payments(string $from_date, int $after_id)
+    {
+        return self::refuse();
+    }
+
     private static function refuse(): WP_Error
     {
         return new WP_Error('shamcash_not_configured', 'ShamCash is not configured.');
@@ -95,9 +107,15 @@ class Lexi_ShamCash_Client implements Lexi_ShamCash_Provider
     private const BILL_NOT_FOUND = 1703;
     private const BILL_EXISTS = 1704;
     /** The provider answered that nothing was done. */
-    private const REJECTIONS = array(1304, 1322, 1701, 1702, 1705, 1706, 1707, 1708);
+    private const REJECTIONS = array(1304, 1322, 1700, 1701, 1702, 1705, 1706, 1707, 1708);
     private const CURRENCIES = array('USD' => 1, 'SYP' => 2);
-    private const STATUSES = array(1 => 'pending', 3 => 'expired', 4 => 'paid');
+    private const STATUSES = array(
+        1 => 'pending',
+        2 => 'cancelled', // fully refunded: nothing was kept
+        3 => 'expired',
+        4 => 'paid',
+        5 => 'paid', // partly refunded
+    );
     private const SKEW = 30;
 
     private array $config;
@@ -187,6 +205,33 @@ class Lexi_ShamCash_Client implements Lexi_ShamCash_Provider
             return $data;
         }
 
+        return $this->bill($data, self::STATUSES[(int) ($data['statusId'] ?? 0)] ?? 'unknown');
+    }
+
+    public function list_payments(string $from_date, int $after_id)
+    {
+        $data = $this->call('getTransactions', array('fromDate' => $from_date, 'afterTranId' => $after_id, 'limit' => 500));
+        if (is_wp_error($data)) {
+            return $data;
+        }
+        $payments = array();
+        foreach ((array) ($data['list'] ?? array()) as $row) {
+            // 1 is a payment, 2 a refund.
+            if (1 === (int) ($row['tranTypeId'] ?? 0)) {
+                $payments[] = $this->bill((array) $row, 'paid');
+            }
+        }
+
+        return array(
+            'payments' => $payments,
+            'has_more' => true === ($data['hasMore'] ?? null),
+            'last_id' => (int) ($data['lastReturnedTranId'] ?? 0),
+        );
+    }
+
+    /** A bill or transaction of the API, with the amount in store units. */
+    private function bill(array $data, string $status): array
+    {
         $currency = (string) array_search((int) ($data['currencyId'] ?? 0), self::CURRENCIES, true);
         $divisor = $this->divisor($currency);
 
@@ -194,7 +239,7 @@ class Lexi_ShamCash_Client implements Lexi_ShamCash_Provider
             'merchant_bill_number' => (string) ($data['billNo'] ?? ''),
             // The reply names none: the configured base URL decides it.
             'environment' => $this->config['environment'],
-            'status' => self::STATUSES[(int) ($data['statusId'] ?? 0)] ?? 'unknown',
+            'status' => $status,
             'amount' => number_format((float) ($data['amount'] ?? 0) * max(1, $divisor), 4, '.', ''),
             'currency' => $currency,
             'provider_txn_id' => (string) ($data['tranId'] ?? ''),
@@ -217,7 +262,7 @@ class Lexi_ShamCash_Client implements Lexi_ShamCash_Provider
         }
 
         return array(
-            'event_uid' => $bill . ':' . (int) ($event['statusId'] ?? 0),
+            'event_uid' => $bill . ':' . (int) ($event['statusId'] ?? 0) . ':' . (int) ($event['tranId'] ?? 0),
             'merchant_bill_number' => $bill,
         );
     }
@@ -234,7 +279,7 @@ class Lexi_ShamCash_Client implements Lexi_ShamCash_Provider
             'idempotencyKey' => (string) $refund['idempotency_key'],
         ));
         if (is_wp_error($data)) {
-            return 'shamcash_rejected' === $data->get_error_code()
+            return in_array($data->get_error_code(), array('shamcash_rejected', 'shamcash_bill_not_found'), true)
                 ? array('status' => 'failed', 'provider_ref' => '')
                 : $data;
         }

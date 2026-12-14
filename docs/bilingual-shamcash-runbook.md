@@ -12,7 +12,7 @@ app 2.0.1+11 and plugin), not on `main`. Plugin database version `1.5.0`.
 | English catalog content, search, language-aware caches | LOCALLY VERIFIED |
 | Flutter screens translated (Arabic and English) | LOCALLY VERIFIED (analyze and tests only; not reviewed on a device) |
 | Electronic payment engine, routes, Flutter flow, admin refunds | LOCALLY VERIFIED against a fake provider |
-| ShamCash provider client and encryption | LOCALLY VERIFIED; built from the reference SDK, not the official document |
+| ShamCash provider client and encryption | LOCALLY VERIFIED against the official API document 1.0.0 |
 | Performance changes | IMPLEMENTED, not measured |
 | Anything on staging | NOT STAGING VERIFIED |
 | Production | NOT APPROVED |
@@ -75,10 +75,10 @@ Both default to off (Lexi settings page).
 
 ## ShamCash configuration
 
-The official document (https://shamcash.sy/sc-epay-doc.pdf) did not open from
-the development machine. Endpoints, encryption and result codes follow the
-MIT-licensed SDK https://github.com/OkToCode-L-L-C/Sham-Cash-PHP-SDK. Compare
-`class-shamcash-client.php` with the document when you have it.
+The client follows ShamCash's API document version 1.0.0 (2026-06-01,
+https://shamcash.sy/sc-epay-doc.pdf). Orders complete from the encrypted webhook.
+`getBillInfo` covers a missed webhook 10 minutes after the bill was made, and a
+daily `getTransactions` check covers the last three days.
 
 Define in `wp-config.php`, never in Git or the database:
 
@@ -126,6 +126,9 @@ it shows another amount, do not enable payments.
 - ShamCash on the test copy: pay a bill and see the order complete through the
   webhook; let one expire (10 minutes); pay with the webhook blocked and see
   reconciliation complete it; refund part of a bill, then the rest.
+
+On the sandbox payment page, the confirmation code `000000` approves a test
+payment.
 
 ## ShamCash terms to act on
 
