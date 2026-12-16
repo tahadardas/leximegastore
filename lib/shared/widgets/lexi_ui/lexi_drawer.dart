@@ -8,6 +8,7 @@ import '../../../core/session/app_session.dart';
 import '../../../design_system/lexi_tokens.dart';
 import '../../../design_system/lexi_typography.dart';
 import '../../../l10n/l10n.dart';
+import '../lexi_home_logo.dart';
 import '../../../core/localization/app_locale_controller.dart';
 import '../../../core/theme/theme_mode_controller.dart';
 
@@ -164,14 +165,7 @@ class _DrawerHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(LexiRadius.sm),
-            child: Image.asset(
-              'assets/images/logo_long.jpg',
-              height: 52,
-              fit: BoxFit.cover,
-            ),
-          ),
+          const Center(child: LexiHomeLogo(height: 72, onDarkSurface: true)),
           const SizedBox(height: LexiSpacing.sm),
           Text(
             userLabel == null

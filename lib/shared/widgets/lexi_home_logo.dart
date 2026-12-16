@@ -8,14 +8,18 @@ import '../../core/theme/theme_mode_controller.dart';
 class LexiHomeLogo extends ConsumerWidget {
   final double height;
 
-  const LexiHomeLogo({super.key, this.height = 56});
+  /// For a surface that is black in both themes (such as the drawer header):
+  /// always use the light lettering.
+  final bool onDarkSurface;
+
+  const LexiHomeLogo({super.key, this.height = 56, this.onDarkSurface = false});
 
   static const String lightAsset = 'assets/images/logo_home_light.png';
   static const String darkAsset = 'assets/images/logo_home_dark.png';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dark = ref.watch(darkModeProvider);
+    final dark = onDarkSurface || ref.watch(darkModeProvider);
     return Image.asset(
       dark ? darkAsset : lightAsset,
       height: height,
