@@ -30,13 +30,39 @@ abstract final class CachePolicy {
     };
   }
 
-  static String key(CacheKey key, {String? suffix}) {
-    final base = key.name;
-    final language = ContentLanguage.cacheSuffix;
+  /// Namespace of every localized catalog entry. Bump it to quarantine all
+  /// entries written by an older layout without touching other stored data.
+  static const String schemaVersion = 'v3';
+  static const String namespace = 'catalog:$schemaVersion';
+
+  /// Cache key for [key] in an explicit [language] (`ar` or `en`), e.g.
+  /// `catalog:v3:en:productDetails:id_41445`.
+  static String key(CacheKey key, {required String language, String? suffix}) {
+    final lang = ContentLanguage.normalize(language);
+    final base = '$namespace:$lang:${key.name}';
     if (suffix == null || suffix.trim().isEmpty) {
-      return '$base$language';
+      return base;
     }
-    return '$base:${suffix.trim()}$language';
+    return '$base:${suffix.trim()}';
+  }
+
+  /// The same entry in every language, for invalidation.
+  static List<String> keysForAllLanguages(CacheKey key, {String? suffix}) =>
+      <String>[
+        for (final language in ContentLanguage.supported)
+          CachePolicy.key(key, language: language, suffix: suffix),
+      ];
+
+  /// Language segment of a namespaced key, or null for a legacy/other key.
+  static String? languageOfKey(String key) {
+    final prefix = '$namespace:';
+    if (!key.startsWith(prefix)) {
+      return null;
+    }
+    final rest = key.substring(prefix.length);
+    final end = rest.indexOf(':');
+    final lang = end < 0 ? rest : rest.substring(0, end);
+    return ContentLanguage.supported.contains(lang) ? lang : null;
   }
 
   static bool isFresh(CacheKey key, DateTime savedAt) {

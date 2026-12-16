@@ -1,3 +1,4 @@
+import '../../../../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,9 +33,13 @@ class AdminMerchCategoriesController
 
   Future<void> saveOrder(List<AdminMerchCategory> items) async {
     await ref.read(adminMerchRepositoryProvider).saveCategoriesOrder(items);
-    await ref
-        .read(cacheStoreProvider)
-        .deleteByPrefix(CachePolicy.key(CacheKey.categoriesList));
+    for (final language in ContentLanguage.supported) {
+      await ref
+          .read(cacheStoreProvider)
+          .deleteByPrefix(
+            CachePolicy.key(CacheKey.categoriesList, language: language),
+          );
+    }
     ref.invalidate(categoriesControllerProvider);
     state = const AsyncLoading();
     state = await AsyncValue.guard(_fetch);

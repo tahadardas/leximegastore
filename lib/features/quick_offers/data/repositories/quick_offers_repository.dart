@@ -3,6 +3,7 @@ import '../../../../core/localization/content_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logger/logger.dart';
 
+import '../../../../core/cache/cache_policy.dart';
 import '../../../../core/cache/cache_store.dart';
 import '../datasources/quick_offers_remote_datasource.dart';
 import '../models/quick_offer_model.dart';
@@ -56,16 +57,25 @@ class QuickOffersRepository {
 
   QuickOffersRepository(this._remote, this._cacheStore);
 
-  static const _activeCacheKey = 'quick_offers_active';
+  /// Active offers are localized, so each language has its own entry.
+  static String _activeKey(ContentRequestContext ctx) => CachePolicy.key(
+    CacheKey.homeDeals,
+    language: ctx.languageCode,
+    suffix: 'quick_offers_active',
+  );
+
   static const _adminCacheKey = 'quick_offers_admin';
 
   /// Returns active offers with stale-tracking.
   /// Uses server version to avoid re-fetching when data hasn't changed.
   Future<CachedDataState<List<QuickOfferModel>>> getActiveQuickOffers({
     bool forceRefresh = false,
+    ContentRequestContext? context,
   }) async {
+    final ctx = context ?? ContentLanguage.capture();
+    final activeKey = _activeKey(ctx);
     if (!forceRefresh) {
-      final cached = await _readCache(_activeCacheKey);
+      final cached = await _readCache(activeKey);
       if (cached != null && cached.fetchedAt.isBefore(DateTime.now())) {
         final nextRefreshPassed =
             cached.nextRefreshAt != null &&
@@ -123,13 +133,18 @@ class QuickOffersRepository {
         forceRefresh: forceRefresh,
       );
       final validated = _filterActiveOffers(result.offers);
-      await _saveCache(
-        _activeCacheKey,
-        validated,
-        result.version,
-        serverTime: result.serverTime,
-        nextRefreshAt: result.nextRefreshAt,
-      );
+      // Only store the answer if the language is still the one it was
+      // requested for; otherwise it could land under the wrong key.
+      if (ctx.isCurrent) {
+        await _saveCache(
+          activeKey,
+          validated,
+          result.version,
+          serverTime: result.serverTime,
+          nextRefreshAt: result.nextRefreshAt,
+          locale: ctx.languageCode,
+        );
+      }
       _logger.d(
         '[QuickOffers] Fetched ${validated.length} active offers from server (version=${result.version})',
       );
@@ -152,7 +167,7 @@ class QuickOffersRepository {
           source: 'server_unavailable',
         );
       }
-      final cached = await _readCache(_activeCacheKey);
+      final cached = await _readCache(activeKey);
       if (cached != null) {
         _logger.d('[QuickOffers] Falling back to stale cache');
         return CachedDataState(
@@ -398,13 +413,23 @@ class QuickOffersRepository {
   }
 
   Future<void> invalidateCache() async {
-    await _cacheStore.delete(_activeCacheKey);
+    await _cacheStore.deleteAll(
+      CachePolicy.keysForAllLanguages(
+        CacheKey.homeDeals,
+        suffix: 'quick_offers_active',
+      ),
+    );
     await _cacheStore.delete(_adminCacheKey);
     _logger.d('[QuickOffers] Hive cache cleared');
   }
 
   Future<void> forceInvalidateActive() async {
-    await _cacheStore.delete(_activeCacheKey);
+    await _cacheStore.deleteAll(
+      CachePolicy.keysForAllLanguages(
+        CacheKey.homeDeals,
+        suffix: 'quick_offers_active',
+      ),
+    );
     _logger.d('[QuickOffers] Active offers cache invalidated');
   }
 
@@ -414,7 +439,7 @@ class QuickOffersRepository {
   }
 
   Future<bool> hasActiveVersionChanged() async {
-    final cached = await _readCache(_activeCacheKey);
+    final cached = await _readCache(_activeKey(ContentLanguage.capture()));
     final server = await _remote.fetchQuickOffersVersion(forceRefresh: true);
     if (cached == null) {
       return true;
@@ -483,6 +508,7 @@ class QuickOffersRepository {
     String version, {
     DateTime? serverTime,
     DateTime? nextRefreshAt,
+    String? locale,
   }) async {
     await _cacheStore.saveJsonWithMeta(
       key,
@@ -491,6 +517,7 @@ class QuickOffersRepository {
         'version': version,
         'next_refresh_at': nextRefreshAt?.toUtc().toIso8601String(),
       },
+      locale: locale,
       savedAt: DateTime.now(),
       version: version,
       serverTime: serverTime,

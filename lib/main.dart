@@ -1,3 +1,4 @@
+import 'core/localization/app_locale_controller.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -61,6 +62,9 @@ Future<void> main() async {
   await bootstrap();
   await Hive.initFlutter();
   await CacheStore.instance.init();
+  // Local read only: a stored English choice is known before the first
+  // request, so no Arabic content is fetched first.
+  await AppLocaleController.restoreBeforeStartup();
   await AppLogger.initialize();
   configureRelativeTimeLocales();
 

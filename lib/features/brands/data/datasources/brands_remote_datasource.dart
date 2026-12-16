@@ -16,8 +16,18 @@ final brandsRemoteDataSourceProvider = Provider<BrandsRemoteDataSource>((ref) {
 });
 
 class BrandsRemoteDataSource {
-  static const String _cacheKey = 'lexi_public_brands_cache_v1';
-  static const String _versionKey = 'lexi_brands_cache_version';
+  static const String _legacyCacheKey = 'lexi_public_brands_cache_v1';
+  static const String _legacyVersionKey = 'lexi_brands_cache_version';
+  static const String _cachePrefix = 'lexi_brands_cache_v3';
+
+  /// Brands are stored per language, both the list and its version, so an
+  /// Arabic list can never be read or saved as the English one.
+  static String _cacheKeyFor(ContentRequestContext ctx) =>
+      '$_cachePrefix:${ctx.languageCode}:list';
+  static String _versionKeyFor(ContentRequestContext ctx) =>
+      '$_cachePrefix:${ctx.languageCode}:version';
+
+  final Map<String, Future<void>> _refreshing = <String, Future<void>>{};
 
   final DioClient _client;
 
@@ -25,9 +35,14 @@ class BrandsRemoteDataSource {
 
   Future<void> clearCache() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_cacheKey);
-    await prefs.remove('$_cacheKey${ContentLanguage.englishCacheSuffix}');
-    await prefs.remove(_versionKey);
+    for (final language in ContentLanguage.supported) {
+      await prefs.remove('$_cachePrefix:$language:list');
+      await prefs.remove('$_cachePrefix:$language:version');
+    }
+    // Language-ambiguous keys from older versions.
+    await prefs.remove(_legacyCacheKey);
+    await prefs.remove('$_legacyCacheKey@en2');
+    await prefs.remove(_legacyVersionKey);
   }
 
   Future<bool> _hasConnection() async {
@@ -43,19 +58,30 @@ class BrandsRemoteDataSource {
     }
   }
 
-  Future<List<BrandModel>> getBrands({bool forceRefresh = false}) async {
+  Future<List<BrandModel>> getBrands({
+    bool forceRefresh = false,
+    ContentRequestContext? context,
+  }) async {
+    final ctx = context ?? ContentLanguage.capture();
     final prefs = await SharedPreferences.getInstance();
-    final localVersion = prefs.getInt(_versionKey) ?? 0;
+    // Drop the language-ambiguous legacy list once; it is never migrated.
+    if (prefs.containsKey(_legacyCacheKey)) {
+      await prefs.remove(_legacyCacheKey);
+      await prefs.remove('$_legacyCacheKey@en2');
+      await prefs.remove(_legacyVersionKey);
+    }
+    final localVersion = prefs.getInt(_versionKeyFor(ctx)) ?? 0;
 
     if (!forceRefresh) {
-      final cached = await _readCachedBrands();
+      final cached = await _readCachedBrands(ctx);
       if (cached != null) {
-        unawaited(_refreshCacheIfChanged(localVersion));
+        unawaited(_refreshCacheIfChanged(localVersion, ctx));
         return cached;
       }
     }
 
     return _fetchAndCacheBrands(
+      ctx: ctx,
       prefs: prefs,
       localVersion: localVersion,
       forceRefresh: forceRefresh,
@@ -63,6 +89,7 @@ class BrandsRemoteDataSource {
   }
 
   Future<List<BrandModel>> _fetchAndCacheBrands({
+    required ContentRequestContext ctx,
     required SharedPreferences prefs,
     required int localVersion,
     required bool forceRefresh,
@@ -71,7 +98,7 @@ class BrandsRemoteDataSource {
     var latestVersion = knownLatestVersion ?? localVersion;
     final hasConnection = knownLatestVersion != null || await _hasConnection();
     if (hasConnection && knownLatestVersion == null) {
-      latestVersion = await getBrandsVersion();
+      latestVersion = await getBrandsVersion(ctx);
       forceRefresh = forceRefresh || latestVersion != localVersion;
     }
 
@@ -80,6 +107,7 @@ class BrandsRemoteDataSource {
         Endpoints.brands(),
         queryParameters: forceRefresh ? const {'nocache': 1} : null,
         options: Options(extra: const {'requiresAuth': false}),
+        contentContext: ctx,
       );
 
       final data = response.data;
@@ -92,8 +120,8 @@ class BrandsRemoteDataSource {
           brands.add(BrandModel.fromJson(Map<String, dynamic>.from(item)));
         }
       }
-      await _saveCachedBrands(brands);
-      await prefs.setInt(_versionKey, latestVersion);
+      await _saveCachedBrands(brands, ctx);
+      await prefs.setInt(_versionKeyFor(ctx), latestVersion);
       if (kDebugMode) {
         debugPrint(
           '[BrandsRemoteDataSource] fetched ${brands.length} brands (version: $latestVersion)',
@@ -101,7 +129,10 @@ class BrandsRemoteDataSource {
       }
       return brands;
     } catch (e) {
-      final cached = await _readCachedBrands();
+      if (e is DioException && CancelToken.isCancel(e)) {
+        rethrow;
+      }
+      final cached = await _readCachedBrands(ctx);
       if (cached != null) {
         if (kDebugMode) {
           debugPrint(
@@ -114,19 +145,36 @@ class BrandsRemoteDataSource {
     }
   }
 
-  Future<void> _refreshCacheIfChanged(int localVersion) async {
+  Future<void> _refreshCacheIfChanged(
+    int localVersion,
+    ContentRequestContext ctx,
+  ) {
+    return _refreshing.putIfAbsent(
+      ctx.languageCode,
+      () => _refreshCacheIfChangedImpl(
+        localVersion,
+        ctx,
+      ).whenComplete(() => _refreshing.remove(ctx.languageCode)),
+    );
+  }
+
+  Future<void> _refreshCacheIfChangedImpl(
+    int localVersion,
+    ContentRequestContext ctx,
+  ) async {
     try {
       if (!await _hasConnection()) {
         return;
       }
 
-      final latestVersion = await getBrandsVersion();
+      final latestVersion = await getBrandsVersion(ctx);
       if (latestVersion == localVersion) {
         return;
       }
 
       final prefs = await SharedPreferences.getInstance();
       await _fetchAndCacheBrands(
+        ctx: ctx,
         prefs: prefs,
         localVersion: localVersion,
         forceRefresh: true,
@@ -141,11 +189,12 @@ class BrandsRemoteDataSource {
     }
   }
 
-  Future<int> getBrandsVersion() async {
+  Future<int> getBrandsVersion([ContentRequestContext? context]) async {
     try {
       final response = await _client.get(
         Endpoints.brandsVersion(),
         options: Options(extra: const {'requiresAuth': false}),
+        contentContext: context,
       );
 
       final data = response.data;
@@ -156,10 +205,10 @@ class BrandsRemoteDataSource {
     }
   }
 
-  Future<List<BrandModel>?> _readCachedBrands() async {
+  Future<List<BrandModel>?> _readCachedBrands(ContentRequestContext ctx) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('$_cacheKey${ContentLanguage.cacheSuffix}');
+      final raw = prefs.getString(_cacheKeyFor(ctx));
       if (raw == null || raw.trim().isEmpty) {
         return null;
       }
@@ -176,11 +225,14 @@ class BrandsRemoteDataSource {
     }
   }
 
-  Future<void> _saveCachedBrands(List<BrandModel> brands) async {
+  Future<void> _saveCachedBrands(
+    List<BrandModel> brands,
+    ContentRequestContext ctx,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(
       brands.map((brand) => brand.toJson()).toList(growable: false),
     );
-    await prefs.setString('$_cacheKey${ContentLanguage.cacheSuffix}', encoded);
+    await prefs.setString(_cacheKeyFor(ctx), encoded);
   }
 }

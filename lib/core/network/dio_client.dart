@@ -193,11 +193,15 @@ class DioClient {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
+    ContentRequestContext? contentContext,
   }) async {
     final basePath = _normalizeBasePath(path);
-    final language = ContentLanguage.queryFor(basePath);
+    // The language is fixed here, before any await, and is reused by the
+    // fallback requests and by the stale-response check below.
+    final context = contentContext ?? ContentLanguage.capture();
+    final language = ContentLanguage.queryFor(basePath, context: context);
     if (language.isNotEmpty) {
-      queryParameters = <String, dynamic>{...?queryParameters, ...language};
+      queryParameters = <String, dynamic>{...language, ...?queryParameters};
     }
     final resolvedOptions = _withAuthPolicy(
       method: 'GET',
@@ -219,11 +223,10 @@ class DioClient {
         : normalizedPath;
     final secondaryPath = preferRawWpJsonOnWeb ? normalizedPath : fallbackPath;
 
-    final requestLanguage = ContentLanguage.cacheSuffix;
     void dropIfLanguageChanged(Response<dynamic> response) {
-      // A reply in the previous language must not reach caches or screens.
-      if (requestLanguage != ContentLanguage.cacheSuffix &&
-          _isLocalizedPath(basePath)) {
+      // A reply from an earlier language generation must not reach caches or
+      // screens, even when the language itself is the same again.
+      if (!context.isCurrent && _isLocalizedPath(basePath)) {
         throw DioException(
           requestOptions: response.requestOptions,
           type: DioExceptionType.cancel,

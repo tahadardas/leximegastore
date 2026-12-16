@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../config/constants/endpoints.dart';
 import '../../../../core/cache/cache_policy.dart';
 import '../../../../core/cache/cache_store.dart';
+import '../../../../core/localization/content_language.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/safe_parsers.dart';
 import '../../../../core/utils/text_normalizer.dart';
@@ -35,26 +36,47 @@ class HomeSectionsRemoteDatasource {
   HomeSectionsRemoteDatasource(this._client, {required CacheStore cacheStore})
     : _cacheStore = cacheStore;
 
-  Future<void> clearHomeCache() async {
-    await _cacheStore.delete(CachePolicy.key(CacheKey.homeProducts));
-    await _cacheStore.delete(CachePolicy.key(CacheKey.homeDeals));
-    await _cacheStore.delete(CachePolicy.key(CacheKey.homeCategories));
-    await _cacheStore.delete(CachePolicy.key(CacheKey.homeAdBanners));
-    await _cacheStore.delete(CachePolicy.key(CacheKey.categoriesStrip));
-    await _cacheStore.delete(
-      CachePolicy.key(CacheKey.categoriesList, suffix: 'strip_payload'),
+  /// Background refreshes in flight, so one language/key never refreshes twice.
+  final Map<String, Future<void>> _refreshing = <String, Future<void>>{};
+
+  Future<void> _dedupedRefresh(String key, Future<void> Function() run) {
+    return _refreshing.putIfAbsent(
+      key,
+      () => run().whenComplete(() => _refreshing.remove(key)),
     );
   }
 
-  Future<List<HomeSectionModel>> getSections({bool preferCache = true}) async {
-    final cacheKey = CachePolicy.key(CacheKey.homeProducts);
+  Future<void> clearHomeCache() async {
+    await _cacheStore.deleteAll([
+      ...CachePolicy.keysForAllLanguages(CacheKey.homeProducts),
+      ...CachePolicy.keysForAllLanguages(CacheKey.homeDeals),
+      ...CachePolicy.keysForAllLanguages(CacheKey.homeCategories),
+      ...CachePolicy.keysForAllLanguages(CacheKey.homeAdBanners),
+      ...CachePolicy.keysForAllLanguages(CacheKey.categoriesStrip),
+      ...CachePolicy.keysForAllLanguages(
+        CacheKey.categoriesList,
+        suffix: 'strip_payload',
+      ),
+    ]);
+  }
+
+  Future<List<HomeSectionModel>> getSections({
+    bool preferCache = true,
+    ContentRequestContext? context,
+  }) async {
+    // One language for the whole operation: read, fetch, write, refresh.
+    final ctx = context ?? ContentLanguage.capture();
+    final cacheKey = CachePolicy.key(
+      CacheKey.homeProducts,
+      language: ctx.languageCode,
+    );
     final cached = preferCache ? await _cacheStore.readJson(cacheKey) : null;
 
     // Rendering cached content must not wait for connectivity or a remote
     // version probe. The production WordPress bootstrap currently adds about
     // one second to even the tiny version endpoint.
     if (preferCache && cached != null && _canServeCachedSections(cached)) {
-      unawaited(_refreshHomeCacheSilently());
+      unawaited(_refreshHomeCacheSilently(ctx));
       return _parseSections(cached.data['payload']);
     }
 
@@ -71,15 +93,15 @@ class HomeSectionsRemoteDatasource {
     }
 
     try {
-      final payload = await _fetchSectionsPayload();
-      await _saveHomePayload(payload);
+      final payload = await _fetchSectionsPayload(ctx);
+      await _saveHomePayload(payload, ctx);
       final sections = _parseSections(payload);
 
       if (sections.isNotEmpty) {
         return sections;
       }
 
-      final fallbackProducts = await _getFallbackProducts();
+      final fallbackProducts = await _getFallbackProducts(ctx);
       if (fallbackProducts.isNotEmpty) {
         return [
           HomeSectionModel(
@@ -104,7 +126,7 @@ class HomeSectionsRemoteDatasource {
       // 4) Final graceful fallback: try generic products feed so the home page
       // can still render content instead of failing hard.
       final fallbackProducts = _shouldUseProductFeedFallback(error)
-          ? await _getFallbackProducts()
+          ? await _getFallbackProducts(ctx)
           : const <ProductEntity>[];
       if (fallbackProducts.isNotEmpty) {
         return [
@@ -125,18 +147,23 @@ class HomeSectionsRemoteDatasource {
 
   Future<List<HomeAdBannerModel>> getAdBanners({
     bool preferCache = true,
+    ContentRequestContext? context,
   }) async {
-    final cacheKey = CachePolicy.key(CacheKey.homeAdBanners);
+    final ctx = context ?? ContentLanguage.capture();
+    final cacheKey = CachePolicy.key(
+      CacheKey.homeAdBanners,
+      language: ctx.languageCode,
+    );
     final cached = preferCache ? await _cacheStore.readJson(cacheKey) : null;
 
     if (preferCache && cached != null) {
-      unawaited(_refreshAdBannersCacheSilently());
+      unawaited(_refreshAdBannersCacheSilently(ctx));
       return _parseAdBanners(cached.data['payload']);
     }
 
     try {
-      final payload = await _fetchAdBannersPayload();
-      await _saveAdBannersPayload(payload);
+      final payload = await _fetchAdBannersPayload(ctx);
+      await _saveAdBannersPayload(payload, ctx);
       return _parseAdBanners(payload);
     } catch (_) {
       if (cached != null) {
@@ -146,74 +173,93 @@ class HomeSectionsRemoteDatasource {
     }
   }
 
-  Future<dynamic> _fetchSectionsPayload() async {
+  Future<dynamic> _fetchSectionsPayload(ContentRequestContext ctx) async {
     final response = await _client.get(
       Endpoints.homeSections(),
       options: Options(extra: const {'requiresAuth': false}),
+      contentContext: ctx,
     );
     return response.data;
   }
 
-  Future<dynamic> _fetchAdBannersPayload() async {
+  Future<dynamic> _fetchAdBannersPayload(ContentRequestContext ctx) async {
     final response = await _client.get(
       Endpoints.homeAdBanners(),
       options: Options(extra: const {'requiresAuth': false}),
+      contentContext: ctx,
     );
     return response.data;
   }
 
-  Future<void> _refreshHomeCacheSilently() async {
-    final hasConnection = await _hasConnection();
-    if (!hasConnection) {
-      return;
-    }
+  Future<void> _refreshHomeCacheSilently(ContentRequestContext ctx) {
+    return _dedupedRefresh('sections:${ctx.languageCode}', () async {
+      final hasConnection = await _hasConnection();
+      if (!hasConnection) {
+        return;
+      }
 
-    try {
-      final payload = await _fetchSectionsPayload();
-      await _saveHomePayload(payload);
-    } catch (_) {
-      // Keep stale cache when background refresh fails.
-    }
+      try {
+        final payload = await _fetchSectionsPayload(ctx);
+        await _saveHomePayload(payload, ctx);
+      } catch (_) {
+        // Keep stale cache when background refresh fails.
+      }
+    });
   }
 
-  Future<void> _refreshAdBannersCacheSilently() async {
-    final hasConnection = await _hasConnection();
-    if (!hasConnection) {
-      return;
-    }
+  Future<void> _refreshAdBannersCacheSilently(ContentRequestContext ctx) {
+    return _dedupedRefresh('banners:${ctx.languageCode}', () async {
+      final hasConnection = await _hasConnection();
+      if (!hasConnection) {
+        return;
+      }
 
-    try {
-      final payload = await _fetchAdBannersPayload();
-      await _saveAdBannersPayload(payload);
-    } catch (_) {
-      // Keep stale banner cache when background refresh fails.
-    }
+      try {
+        final payload = await _fetchAdBannersPayload(ctx);
+        await _saveAdBannersPayload(payload, ctx);
+      } catch (_) {
+        // Keep stale banner cache when background refresh fails.
+      }
+    });
   }
 
-  Future<void> _saveHomePayload(dynamic payload) async {
+  /// Saved under the language the request was made in, never the language
+  /// selected by the time the response arrives.
+  Future<void> _saveHomePayload(
+    dynamic payload,
+    ContentRequestContext ctx,
+  ) async {
     final now = DateTime.now();
     final version = _extractPayloadVersion(payload);
 
     await _cacheStore.saveJsonWithMeta(
-      CachePolicy.key(CacheKey.homeProducts),
+      CachePolicy.key(CacheKey.homeProducts, language: ctx.languageCode),
       {'payload': payload},
       savedAt: now,
       version: version > 0 ? version.toString() : '',
+      locale: ctx.languageCode,
     );
 
     final products = _extractProductRows(payload);
     await _cacheStore.saveJsonWithMeta(
-      CachePolicy.key(CacheKey.homeDeals),
+      CachePolicy.key(CacheKey.homeDeals, language: ctx.languageCode),
       {'payload': _extractDeals(products)},
       savedAt: now,
       version: version > 0 ? version.toString() : '',
+      locale: ctx.languageCode,
     );
   }
 
-  Future<void> _saveAdBannersPayload(dynamic payload) async {
-    await _cacheStore.saveJson(CachePolicy.key(CacheKey.homeAdBanners), {
-      'payload': payload,
-    }, DateTime.now());
+  Future<void> _saveAdBannersPayload(
+    dynamic payload,
+    ContentRequestContext ctx,
+  ) async {
+    await _cacheStore.saveJsonWithMeta(
+      CachePolicy.key(CacheKey.homeAdBanners, language: ctx.languageCode),
+      {'payload': payload},
+      savedAt: DateTime.now(),
+      locale: ctx.languageCode,
+    );
   }
 
   List<HomeSectionModel> _parseSections(dynamic payload) {
@@ -363,18 +409,21 @@ class HomeSectionsRemoteDatasource {
     return deals;
   }
 
-  Future<List<dynamic>> _rawFallbackRows() async {
+  Future<List<dynamic>> _rawFallbackRows(ContentRequestContext ctx) async {
     final response = await _client.get(
       Endpoints.productsPath,
       queryParameters: const {'page': 1, 'per_page': 20, 'sort': 'newest'},
       options: Options(extra: const {'requiresAuth': false}),
+      contentContext: ctx,
     );
     return extractList(response.data);
   }
 
-  Future<List<ProductEntity>> _getFallbackProducts() async {
+  Future<List<ProductEntity>> _getFallbackProducts(
+    ContentRequestContext ctx,
+  ) async {
     try {
-      final rows = await _rawFallbackRows();
+      final rows = await _rawFallbackRows(ctx);
       final products = <ProductEntity>[];
       for (final row in rows) {
         if (row is! Map<String, dynamic>) {

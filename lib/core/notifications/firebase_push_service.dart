@@ -781,11 +781,14 @@ class FirebasePushService {
   void _invalidateCategoriesStrip() {
     try {
       final cacheStore = _ref.read(cacheStoreProvider);
-      unawaited(cacheStore.delete(CachePolicy.key(CacheKey.categoriesStrip)));
       unawaited(
-        cacheStore.delete(
-          CachePolicy.key(CacheKey.categoriesList, suffix: 'strip_payload'),
-        ),
+        cacheStore.deleteAll([
+          ...CachePolicy.keysForAllLanguages(CacheKey.categoriesStrip),
+          ...CachePolicy.keysForAllLanguages(
+            CacheKey.categoriesList,
+            suffix: 'strip_payload',
+          ),
+        ]),
       );
       _ref.invalidate(categoriesStripControllerProvider);
       _ref.invalidate(categoriesControllerProvider);

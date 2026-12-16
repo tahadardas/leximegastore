@@ -407,7 +407,7 @@ class SearchApi {
         : (inStock ? 'instock' : 'outofstock');
     final normalizedCategory = ((categoryId ?? 0) > 0) ? categoryId : 0;
     return [
-      ContentLanguage.cacheSuffix,
+      ContentLanguage.capture().languageCode,
       normalizedQuery,
       normalizedMinPrice,
       normalizedMaxPrice,

@@ -1,3 +1,4 @@
+import '../../../../../core/localization/content_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/cache/cache_policy.dart';
@@ -68,11 +69,21 @@ class AdminFlashDealsController extends AsyncNotifier<List<AdminMerchProduct>> {
   Future<void> _invalidatePublicDeals(int productId) async {
     final cacheStore = ref.read(cacheStoreProvider);
     await Future.wait(<Future<void>>[
-      cacheStore.deleteByPrefix(CacheKey.homeDeals.name),
-      cacheStore.deleteByPrefix(CacheKey.homeProducts.name),
-      cacheStore.deleteByPrefix(
-        CachePolicy.key(CacheKey.productDetails, suffix: 'id_$productId'),
-      ),
+      for (final language in ContentLanguage.supported) ...[
+        cacheStore.deleteByPrefix(
+          CachePolicy.key(CacheKey.homeDeals, language: language),
+        ),
+        cacheStore.deleteByPrefix(
+          CachePolicy.key(CacheKey.homeProducts, language: language),
+        ),
+        cacheStore.delete(
+          CachePolicy.key(
+            CacheKey.productDetails,
+            language: language,
+            suffix: 'id_$productId',
+          ),
+        ),
+      ],
     ]);
 
     ref.invalidate(homeSectionsControllerProvider);

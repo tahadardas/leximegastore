@@ -116,7 +116,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
     }
 
     final cacheKey =
-        '${normalizeSearchQueryKey(query)}${ContentLanguage.cacheSuffix}';
+        '${normalizeSearchQueryKey(query)}|${ContentLanguage.capture().languageCode}';
     final cached = _suggestionCache[cacheKey];
     if (cached != null) {
       state = state.copyWith(
