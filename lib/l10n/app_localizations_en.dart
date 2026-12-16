@@ -5215,6 +5215,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get electronicPaid => 'Payment confirmed';
 
   @override
+  String get electronicRefundPending =>
+      'A refund of this payment is being processed';
+
+  @override
+  String get electronicRefunded => 'This payment was refunded';
+
+  @override
   String get electronicPending => 'Waiting for payment confirmation';
 
   @override

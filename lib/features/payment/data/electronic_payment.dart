@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../config/constants/endpoints.dart';
 import '../../../core/network/dio_client.dart';
+import '../../../core/storage/secure_store.dart';
 import '../../../core/utils/safe_parsers.dart';
 
 /// State of one electronic payment as reported by the store's server.
@@ -36,13 +37,23 @@ class ElectronicPayment {
   final String paymentUrl;
   final bool canRetry;
 
-  /// Money received. A refunded payment was also received first.
-  bool get isPaid => const <String>{
+  /// Money was received at some point, even if part or all of it has been
+  /// returned since. This is history, not the current state of the payment.
+  bool get hasBeenReceived => const <String>{
     'paid',
     'refund_pending',
     'partially_refunded',
     'refunded',
   }.contains(state);
+
+  /// The customer's payment currently stands: paid in full, or paid with
+  /// part of it returned. A refunded or refunding payment is not "paid".
+  bool get isPaid =>
+      const <String>{'paid', 'partially_refunded'}.contains(state);
+
+  bool get isRefundPending => state == 'refund_pending';
+  bool get isPartiallyRefunded => state == 'partially_refunded';
+  bool get isFullyRefunded => state == 'refunded';
 
   bool get hasFailed =>
       const <String>{'failed', 'expired', 'cancelled'}.contains(state);
@@ -77,13 +88,64 @@ class PendingElectronicPayment {
   };
 }
 
+/// Where the pending payments are kept. The default is the platform's
+/// encrypted storage; tests pass an in-memory one.
+abstract class PendingPaymentVault {
+  Future<String?> read(String key);
+  Future<void> write(String key, String value);
+}
+
+class _SecureVault implements PendingPaymentVault {
+  const _SecureVault(this._store);
+  final SecureStore _store;
+
+  @override
+  Future<String?> read(String key) => _store.readValue(key);
+
+  @override
+  Future<void> write(String key, String value) => _store.writeValue(key, value);
+}
+
 class PendingElectronicPaymentStore {
+  PendingElectronicPaymentStore({PendingPaymentVault? vault})
+    : _vault = vault ?? _SecureVault(SecureStore());
+
   static const _key = 'lexi.payment.electronic.pending';
+  final PendingPaymentVault _vault;
+
+  /// Reads the secure copy. If only the old plain SharedPreferences copy
+  /// exists, it is moved over: written securely first, read back and
+  /// compared, and only then removed. A failure keeps the old copy, so an
+  /// open payment can always be recovered.
+  Future<String> _raw() async {
+    String? secure;
+    try {
+      secure = await _vault.read(_key);
+    } catch (_) {
+      secure = null;
+    }
+    if (secure != null && secure.isNotEmpty) {
+      return secure;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final legacy = prefs.getString(_key);
+    if (legacy == null || legacy.isEmpty) {
+      return '[]';
+    }
+    try {
+      await _vault.write(_key, legacy);
+      if (await _vault.read(_key) == legacy) {
+        await prefs.remove(_key);
+      }
+    } catch (_) {
+      // Secure storage unavailable: keep using the old copy for now.
+    }
+    return legacy;
+  }
 
   Future<List<PendingElectronicPayment>> all() async {
-    final prefs = await SharedPreferences.getInstance();
     try {
-      final decoded = jsonDecode(prefs.getString(_key) ?? '[]') as List;
+      final decoded = jsonDecode(await _raw()) as List;
       return [
         for (final item in decoded.cast<Map<String, dynamic>>())
           PendingElectronicPayment(
@@ -116,11 +178,19 @@ class PendingElectronicPaymentStore {
   }
 
   Future<void> _write(List<PendingElectronicPayment> items) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _key,
-      jsonEncode([for (final item in items) item.toJson()]),
-    );
+    final encoded = jsonEncode([for (final item in items) item.toJson()]);
+    try {
+      await _vault.write(_key, encoded);
+      // The secure copy is now the only one.
+      final prefs = await SharedPreferences.getInstance();
+      if (await _vault.read(_key) == encoded) {
+        await prefs.remove(_key);
+      }
+    } catch (_) {
+      // Never lose an open payment: fall back to the old storage.
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, encoded);
+    }
   }
 }
 
@@ -162,7 +232,9 @@ class ElectronicPaymentRepository {
 
 final pendingElectronicPaymentStoreProvider =
     Provider<PendingElectronicPaymentStore>(
-      (ref) => PendingElectronicPaymentStore(),
+      (ref) => PendingElectronicPaymentStore(
+        vault: _SecureVault(ref.read(secureStoreProvider)),
+      ),
     );
 
 final electronicPaymentRepositoryProvider =

@@ -5130,6 +5130,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get electronicPaid => 'تم تأكيد الدفع';
 
   @override
+  String get electronicRefundPending => 'جارٍ استرداد هذه الدفعة';
+
+  @override
+  String get electronicRefunded => 'تم استرداد هذه الدفعة';
+
+  @override
   String get electronicPending => 'بانتظار تأكيد الدفع';
 
   @override

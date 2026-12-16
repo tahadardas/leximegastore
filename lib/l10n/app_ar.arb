@@ -2794,6 +2794,8 @@
   "electronicMethod": "شام كاش - دفع إلكتروني",
   "electronicTitle": "الدفع الإلكتروني",
   "electronicPaid": "تم تأكيد الدفع",
+  "electronicRefundPending": "جارٍ استرداد هذه الدفعة",
+  "electronicRefunded": "تم استرداد هذه الدفعة",
   "electronicPending": "بانتظار تأكيد الدفع",
   "electronicFailed": "لم تكتمل عملية الدفع",
   "electronicExpired": "انتهت صلاحية رابط الدفع",

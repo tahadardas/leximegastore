@@ -9244,6 +9244,18 @@ abstract class AppLocalizations {
   /// **'Payment confirmed'**
   String get electronicPaid;
 
+  /// No description provided for @electronicRefundPending.
+  ///
+  /// In en, this message translates to:
+  /// **'A refund of this payment is being processed'**
+  String get electronicRefundPending;
+
+  /// No description provided for @electronicRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment was refunded'**
+  String get electronicRefunded;
+
   /// No description provided for @electronicPending.
   ///
   /// In en, this message translates to:

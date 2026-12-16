@@ -70,7 +70,9 @@ class _ShamCashElectronicPaymentPageState
         pending = pending.copyWith(paymentId: payment.paymentId);
         await store.save(pending);
       }
-      if (payment.isPaid) {
+      // Once money has been received there is nothing left to recover here,
+      // whether or not part of it was returned afterwards.
+      if (payment.hasBeenReceived) {
         await store.remove(widget.orderId);
       }
       if (!mounted) return;
@@ -108,6 +110,16 @@ class _ShamCashElectronicPaymentPageState
     final payment = _payment;
     final (icon, color, title) = switch (payment) {
       null => (Icons.info_outline, Colors.grey, l10n.electronicNoDetails),
+      _ when payment.isRefundPending => (
+        Icons.sync,
+        Colors.orange,
+        l10n.electronicRefundPending,
+      ),
+      _ when payment.isFullyRefunded => (
+        Icons.undo,
+        Colors.blueGrey,
+        l10n.electronicRefunded,
+      ),
       _ when payment.isPaid => (
         Icons.check_circle,
         Colors.green,
@@ -175,7 +187,8 @@ class _ShamCashElectronicPaymentPageState
               onPressed: () => _load(start: true),
               child: Text(l10n.electronicRetry),
             ),
-          if (!_busy && (_error || (payment != null && !payment.isPaid)))
+          if (!_busy &&
+              (_error || (payment != null && !payment.hasBeenReceived)))
             TextButton(onPressed: _load, child: Text(l10n.electronicCheck)),
         ],
       ),

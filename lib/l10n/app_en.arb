@@ -2794,6 +2794,8 @@
   "electronicMethod": "Sham Cash online payment",
   "electronicTitle": "Online payment",
   "electronicPaid": "Payment confirmed",
+  "electronicRefundPending": "A refund of this payment is being processed",
+  "electronicRefunded": "This payment was refunded",
   "electronicPending": "Waiting for payment confirmation",
   "electronicFailed": "The payment did not complete",
   "electronicExpired": "The payment link expired",
