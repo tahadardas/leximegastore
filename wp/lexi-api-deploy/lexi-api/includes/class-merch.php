@@ -3134,8 +3134,7 @@ class Lexi_Merch
      */
     public static function invalidate_shipping_cache(): void
     {
-        delete_transient('lexi_shipping_cities_v1');
-        delete_transient('lexi_shipping_cities_v1_en');
+        Lexi_Localization::delete_transient_all('lexi_shipping_cities_v1');
         self::delete_transients_with_prefixes(array(
             '_transient_lexi_shipping_rate_v1_',
             '_transient_timeout_lexi_shipping_rate_v1_',
@@ -3590,8 +3589,7 @@ class Lexi_Merch
      */
     public static function invalidate_brands_cache($term_id = 0): void
     {
-        delete_transient('lexi_public_brands_cache');
-        delete_transient('lexi_public_brands_cache_en');
+        Lexi_Localization::delete_transient_all('lexi_public_brands_cache');
 
         self::delete_transients_with_prefixes(array(
             '_transient_lexi_public_brands',

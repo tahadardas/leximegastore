@@ -68,7 +68,7 @@ lexi_check('Pens' === Lexi_Localization::term_name(new WP_Term(5, 'أقلام'))
 lexi_check('دفاتر' === Lexi_Localization::term_name(new WP_Term(6, 'دفاتر')), 'term fallback');
 lexi_check('_en' === Lexi_Localization::cache_suffix(), 'cache suffix');
 Lexi_Localization::set_current('ar');
-lexi_check('' === Lexi_Localization::cache_suffix(), 'Arabic keeps existing cache keys');
+lexi_check('_ar' === Lexi_Localization::cache_suffix(), 'Arabic has its own explicit cache namespace');
 lexi_check('قلم' === Lexi_Localization::product_name($pen), 'Arabic unchanged');
 
 $clean = Lexi_Translation_Admin::sanitize_attributes(array(

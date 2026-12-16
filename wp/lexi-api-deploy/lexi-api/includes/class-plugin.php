@@ -221,8 +221,7 @@ class Lexi_Plugin
         Lexi_Merch::invalidate_products_list_cache();
         Lexi_Merch::invalidate_categories_strip_cache();
         Lexi_Merch::invalidate_home_cache();
-        delete_transient('lexi_public_brands_cache');
-        delete_transient('lexi_public_brands_cache_en');
+        Lexi_Localization::delete_transient_all('lexi_public_brands_cache');
     }
 
     /**

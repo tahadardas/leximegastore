@@ -1505,7 +1505,7 @@ class Lexi_Routes_Public
         $subtotal = max(0.0, (float) wc_format_decimal((string) $subtotal_param));
         $has_subtotal = null !== $subtotal_param && '' !== $subtotal_param;
 
-        $cache_key = 'lexi_shipping_rate_v1_' . $city_id . '_' . md5((string) get_option('lexi_shipping_settings_v', '1'));
+        $cache_key = 'lexi_shipping_rate_v1_' . $city_id . '_' . md5((string) get_option('lexi_shipping_settings_v', '1')) . Lexi_Localization::cache_suffix();
         $cached = get_transient($cache_key);
         if (!$has_subtotal && is_array($cached)) {
             return Lexi_Security::success($cached);
@@ -1520,7 +1520,7 @@ class Lexi_Routes_Public
         $rule = Lexi_Shipping_Settings::evaluate((float) $city['price'], $subtotal, $subtotal);
         $payload = array(
             'city_id' => (int) $city['id'],
-            'name' => self::normalize_text($city['name'] ?? ''),
+            'name' => self::normalize_text(Lexi_Localization::pick((string) ($city['name'] ?? ''), $city['name_en'] ?? '')),
             'price' => (float) $rule['rate'],
             'rate' => (float) $rule['rate'],
             'original_rate' => (float) $rule['original_rate'],
@@ -1812,25 +1812,51 @@ class Lexi_Routes_Public
             $ids_query_args['no_found_rows'] = true;
             $ids_query_args['ignore_sticky_posts'] = true;
 
-            $ids_query = new WP_Query($ids_query_args);
-            $all_ids = is_array($ids_query->posts) ? $ids_query->posts : array();
-            $matched_ids = array();
-            foreach ($all_ids as $raw_id) {
-                $id = (int) $raw_id;
-                if ($id <= 0) {
-                    continue;
+            // Term-only filters cannot match without a brand taxonomy.
+            if ('' === trim($brand_token)) {
+                return array(
+                    'items' => array(),
+                    'page' => $page,
+                    'per_page' => $per_page,
+                    'total' => 0,
+                    'total_pages' => 1,
+                    'has_more' => false,
+                );
+            }
+
+            // The matched ids are kept briefly, so paging through a brand does
+            // not scan the catalog again for every page. Product changes bump
+            // the home version, which changes this key.
+            $match_key = 'lexi_brand_match_v1_' . md5(wp_json_encode(array($ids_query_args, $brand_token, $include_unpriced, (string) get_option('lexi_home_content_version', 1))));
+            $matched_ids = get_transient($match_key);
+            if (!is_array($matched_ids)) {
+                $ids_query = new WP_Query($ids_query_args);
+                $all_ids = is_array($ids_query->posts) ? array_map('intval', $ids_query->posts) : array();
+                $matched_ids = array();
+                // Hydrate in small batches so memory stays flat: each batch is
+                // primed with a few queries and released before the next.
+                foreach (array_chunk($all_ids, 100) as $batch) {
+                    if (function_exists('_prime_post_caches')) {
+                        _prime_post_caches($batch, false, true);
+                    }
+                    foreach ($batch as $id) {
+                        if ($id <= 0) {
+                            continue;
+                        }
+                        $product = wc_get_product($id);
+                        if (!$product instanceof WC_Product) {
+                            continue;
+                        }
+                        if (!self::product_matches_brand_filter($product, $brand_term_id, $brand_token, $brand_taxonomy)) {
+                            continue;
+                        }
+                        if (!$include_unpriced && !Lexi_Merch::has_display_price($product)) {
+                            continue;
+                        }
+                        $matched_ids[] = $id;
+                    }
                 }
-                $product = wc_get_product($id);
-                if (!$product instanceof WC_Product) {
-                    continue;
-                }
-                if (!self::product_matches_brand_filter($product, $brand_term_id, $brand_token, $brand_taxonomy)) {
-                    continue;
-                }
-                if (!$include_unpriced && !Lexi_Merch::has_display_price($product)) {
-                    continue;
-                }
-                $matched_ids[] = $id;
+                set_transient($match_key, $matched_ids, 5 * MINUTE_IN_SECONDS);
             }
 
             $total = count($matched_ids);
@@ -1862,54 +1888,35 @@ class Lexi_Routes_Public
             );
         }
 
+        // One query page is one response page. Reading a following page here
+        // while reporting this page number made the next request return the
+        // same products again (or skip them). A short page is fine: the app
+        // continues by total_pages / has_more.
         $query = new WP_Query($args);
 
         $items = array();
-        $current_q_page = $page;
-        $max_q_pages = (int) $query->max_num_pages;
-        $internal_page_limit = 2;
-        $pages_tried = 1;
-
-        while (count($items) < $per_page && $pages_tried <= $internal_page_limit) {
-            foreach ($query->posts as $post_id) {
-                if (count($items) >= $per_page) {
-                    break;
-                }
-
-                $product = wc_get_product((int) $post_id);
-                if (!$product instanceof WC_Product) {
-                    continue;
-                }
-                if (!$include_unpriced && !Lexi_Merch::has_display_price($product)) {
-                    continue;
-                }
-                if (!self::product_matches_brand_filter($product, $brand_term_id, $brand_token, $brand_taxonomy)) {
-                    continue;
-                }
-
-                $items[] = self::format_product_for_listing(
-                    $product,
-                    $category_id > 0 ? $category_id : null,
-                    $order_map,
-                    $brand_taxonomy
-                );
+        foreach ($query->posts as $post_id) {
+            $product = wc_get_product((int) $post_id);
+            if (!$product instanceof WC_Product) {
+                continue;
+            }
+            if (!$include_unpriced && !Lexi_Merch::has_display_price($product)) {
+                continue;
+            }
+            if (!self::product_matches_brand_filter($product, $brand_term_id, $brand_token, $brand_taxonomy)) {
+                continue;
             }
 
-            if (count($items) >= $per_page || $current_q_page >= $max_q_pages) {
-                break;
-            }
-
-            $pages_tried++;
-            $current_q_page++;
-            $args['paged'] = $current_q_page;
-            $query = new WP_Query($args);
-            if (empty($query->posts)) {
-                break;
-            }
+            $items[] = self::format_product_for_listing(
+                $product,
+                $category_id > 0 ? $category_id : null,
+                $order_map,
+                $brand_taxonomy
+            );
         }
 
         $total = (int) $query->found_posts;
-        $total_pages = max(1, (int) ceil($total / $per_page));
+        $total_pages = max(1, (int) $query->max_num_pages);
 
         return array(
             'items' => $items,
@@ -1917,7 +1924,7 @@ class Lexi_Routes_Public
             'per_page' => $per_page,
             'total' => $total,
             'total_pages' => $total_pages,
-            'has_more' => $current_q_page < $max_q_pages || count($items) >= $per_page,
+            'has_more' => $page < $total_pages,
         );
     }
 
@@ -2214,6 +2221,11 @@ class Lexi_Routes_Public
         return array(
             'id' => (int) ($full['id'] ?? $product->get_id()),
             'name' => self::normalize_text($full['name'] ?? $product->get_name()),
+            // Lets the app tell a correct English answer with a few missing
+            // translations from an Arabic answer to an English request. Both
+            // read post meta that the list query has already loaded.
+            'content_locale' => (string) ($full['content_locale'] ?? Lexi_Localization::current()),
+            'translation_status' => (string) ($full['translation_status'] ?? Lexi_Localization::translation_status($product)),
             'type' => (string) ($full['type'] ?? $product->get_type()),
             'has_options' => (bool) ($full['has_options'] ?? $product->is_type('variable')),
             'has_variations' => (bool) ($full['has_variations'] ?? $product->is_type('variable')),

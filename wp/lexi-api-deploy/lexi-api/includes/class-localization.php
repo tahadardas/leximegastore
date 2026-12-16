@@ -92,13 +92,30 @@ class Lexi_Localization
     public static function end_request($response, $handler, $request)
     {
         self::$current = self::DEFAULT_LANGUAGE;
+        // The language can come from Accept-Language, so shared caches must
+        // keep the languages apart. An explicit `lang` is the canonical form.
+        if ($response instanceof WP_REST_Response && $request instanceof WP_REST_Request
+            && 0 === strpos((string) $request->get_route(), '/' . LEXI_API_NAMESPACE . '/')
+            && method_exists($response, 'header')) {
+            $response->header('Vary', 'Accept-Language', false);
+        }
         return $response;
     }
 
     /** Suffix that keeps cached payloads of different languages apart. */
     public static function cache_suffix(): string
     {
-        return self::DEFAULT_LANGUAGE === self::$current ? '' : '_' . self::$current;
+        // Both languages are explicit; Arabic is no longer the empty suffix.
+        return '_' . self::$current;
+    }
+
+    /** Delete one cached payload in every language, and its older unsuffixed form. */
+    public static function delete_transient_all(string $base): void
+    {
+        delete_transient($base);
+        foreach (self::SUPPORTED as $language) {
+            delete_transient($base . '_' . $language);
+        }
     }
 
     public static function pick(string $arabic, $english): string
