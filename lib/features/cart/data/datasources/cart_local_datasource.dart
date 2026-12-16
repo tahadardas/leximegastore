@@ -56,6 +56,28 @@ class CartLocalDatasource {
     });
   }
 
+  /// Replaces only what the customer reads (name and variation label) for
+  /// the given cart keys. Identity, quantity, price, discounts and every
+  /// other field are left exactly as they are.
+  Future<List<CartItem>> applyDisplayUpdates(
+    Map<String, ({String? name, String? variationLabel})> updates,
+  ) {
+    return mutateItems((items) {
+      return [
+        for (final item in items)
+          if (updates[item.cartKey] case final update?)
+            item.copyWith(
+              name: (update.name ?? '').trim().isEmpty ? null : update.name,
+              variationLabel: (update.variationLabel ?? '').trim().isEmpty
+                  ? null
+                  : update.variationLabel,
+            )
+          else
+            item,
+      ];
+    });
+  }
+
   /// Clear all cart data from disk and cache.
   Future<void> clear() async {
     await _mutationLock.synchronized(() async {

@@ -69,6 +69,18 @@ class WishlistLocalDatasource {
     );
   }
 
+  /// Swaps in fresh snapshots (for example in a new language) for products
+  /// already in the wishlist. Membership and order never change, and a
+  /// product that is not in the list is never added.
+  Future<List<ProductEntity>> replaceSnapshots(
+    Map<int, ProductEntity> fresh,
+  ) async {
+    final current = await getProducts();
+    final next = [for (final p in current) fresh[p.id] ?? p];
+    await saveProducts(next);
+    return next;
+  }
+
   Future<List<int>> toggle(int productId, {ProductEntity? product}) async {
     final current = await getProducts();
     final mutable = List<ProductEntity>.of(current);

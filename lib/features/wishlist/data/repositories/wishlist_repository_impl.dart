@@ -24,6 +24,11 @@ class WishlistRepositoryImpl implements WishlistRepository {
   }
 
   @override
+  Future<List<ProductEntity>> replaceSnapshots(Map<int, ProductEntity> fresh) {
+    return _local.replaceSnapshots(fresh);
+  }
+
+  @override
   Future<void> clearWishlist() {
     return _local.clear();
   }

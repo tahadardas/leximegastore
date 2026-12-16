@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/ai/ai_tracker.dart';
+import '../../../../core/localization/content_language.dart';
+import '../../../product/presentation/controllers/product_extras_controller.dart';
+import '../../../product/presentation/controllers/products_controller.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../data/datasources/cart_local_datasource.dart';
 import '../../data/datasources/cart_remote_datasource.dart';
@@ -127,8 +130,61 @@ class CartController extends AsyncNotifier<CartState> {
   Future<CartState> build() async {
     _disposed = false;
     ref.onDispose(() => _disposed = true);
+    // Names and variation labels follow the app language. Nothing else in
+    // the cart changes, and the cart is never rebuilt or cleared for it.
+    ref.listen<String>(contentLanguageProvider, (previous, next) {
+      if (previous != null && previous != next) {
+        unawaited(refreshLocalizedDisplay());
+      }
+    });
     final items = await ref.read(getCartUseCaseProvider)();
     return CartState(items: items);
+  }
+
+  /// Re-reads each product's name (and each chosen variation's label) in the
+  /// current language and writes only those two fields back. Product and
+  /// variation ids, quantity, price, coupon and the customer's selection are
+  /// untouched. A product that cannot be fetched keeps its current text.
+  Future<void> refreshLocalizedDisplay() async {
+    final ctx = ContentLanguage.capture();
+    final items = state.valueOrNull?.items ?? const <CartItem>[];
+    if (items.isEmpty) return;
+
+    final updates = <String, ({String? name, String? variationLabel})>{};
+    for (final productId in {for (final i in items) i.productId}) {
+      try {
+        final product = await ref
+            .read(productRepositoryProvider)
+            .getProductById('$productId');
+        Map<int, String> labels = const <int, String>{};
+        if (items.any(
+          (i) => i.productId == productId && i.variationId != null,
+        )) {
+          final extras = await ref
+              .read(productExtrasApiProvider)
+              .fetchExtras(productId);
+          labels = {for (final v in extras.variations) v.id: v.label};
+        }
+        for (final item in items.where((i) => i.productId == productId)) {
+          updates[item.cartKey] = (
+            name: product.name,
+            variationLabel: labels[item.variationId],
+          );
+        }
+      } catch (_) {
+        // Keep what is shown now; it is still correct, only in another language.
+      }
+    }
+    // The language may have changed again while fetching.
+    if (_disposed || !ctx.isCurrent || updates.isEmpty) return;
+
+    final updated = await ref
+        .read(cartLocalDatasourceProvider)
+        .applyDisplayUpdates(updates);
+    if (_disposed) return;
+    final current = state.valueOrNull ?? const CartState();
+    // The coupon stays: no price or quantity changed.
+    state = AsyncData(current.copyWith(items: updated));
   }
 
   /// Add a product to the cart.

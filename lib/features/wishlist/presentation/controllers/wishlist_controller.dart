@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lexi_mega_store/core/localization/content_language.dart';
+import 'package:lexi_mega_store/features/product/presentation/controllers/products_controller.dart';
 import 'package:lexi_mega_store/features/product/domain/entities/product_entity.dart';
 import 'package:lexi_mega_store/features/wishlist/data/datasources/wishlist_local_datasource.dart';
 import 'package:lexi_mega_store/features/wishlist/data/repositories/wishlist_repository_impl.dart';
@@ -26,7 +30,38 @@ final wishlistControllerProvider =
 class WishlistController extends AsyncNotifier<List<ProductEntity>> {
   @override
   Future<List<ProductEntity>> build() async {
+    // The saved products follow the app language; the list itself is never
+    // cleared or reordered by a language change.
+    ref.listen<String>(contentLanguageProvider, (previous, next) {
+      if (previous != null && previous != next) {
+        unawaited(refreshLocalizedDisplay());
+      }
+    });
     return _loadLocalWishlist();
+  }
+
+  Future<void> refreshLocalizedDisplay() async {
+    final ctx = ContentLanguage.capture();
+    final products = state.valueOrNull ?? const <ProductEntity>[];
+    if (products.isEmpty) return;
+
+    final fresh = <int, ProductEntity>{};
+    for (final product in products) {
+      try {
+        final updated = await ref
+            .read(productRepositoryProvider)
+            .getProductById('${product.id}');
+        if (updated.id == product.id) fresh[product.id] = updated;
+      } catch (_) {
+        // Keep the saved snapshot.
+      }
+    }
+    if (!ctx.isCurrent || fresh.isEmpty) return;
+
+    final next = await ref
+        .read(wishlistRepositoryProvider)
+        .replaceSnapshots(fresh);
+    state = AsyncData(next);
   }
 
   Future<List<ProductEntity>> _loadLocalWishlist() async {
