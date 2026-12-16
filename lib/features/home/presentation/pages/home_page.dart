@@ -17,8 +17,6 @@ import '../../../../shared/services/share_service.dart';
 import '../../../../shared/ui/lexi_alert.dart';
 import '../../../../shared/widgets/error_state.dart';
 import '../../../../shared/widgets/lexi_network_image.dart';
-import '../../../../shared/widgets/language_toggle_button.dart';
-import '../../../../shared/widgets/theme_toggle_button.dart';
 import '../../../../shared/widgets/loading_body_stack.dart';
 import '../../../../shared/widgets/product_card.dart';
 import '../../../../design_system/lexi_tokens.dart';
@@ -288,14 +286,6 @@ class _HomePageState extends ConsumerState<HomePage>
                                   'assets/images/logo_long.jpg',
                                   height: 40,
                                   fit: BoxFit.contain,
-                                ),
-                                const PositionedDirectional(
-                                  end: LexiSpacing.s12,
-                                  child: LanguageToggleButton(),
-                                ),
-                                const PositionedDirectional(
-                                  start: LexiSpacing.s8,
-                                  child: ThemeToggleButton(),
                                 ),
                               ],
                             ),
@@ -2355,14 +2345,6 @@ class _HomeAppBar extends StatelessWidget {
                 'assets/images/logo_long.jpg',
                 height: 40,
                 fit: BoxFit.contain,
-              ),
-              const PositionedDirectional(
-                end: LexiSpacing.s8,
-                child: LanguageToggleButton(),
-              ),
-              const PositionedDirectional(
-                start: LexiSpacing.s8,
-                child: ThemeToggleButton(),
               ),
             ],
           ),

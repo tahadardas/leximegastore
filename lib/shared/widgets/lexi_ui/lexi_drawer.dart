@@ -8,6 +8,8 @@ import '../../../core/session/app_session.dart';
 import '../../../design_system/lexi_tokens.dart';
 import '../../../design_system/lexi_typography.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/localization/app_locale_controller.dart';
+import '../../../core/theme/theme_mode_controller.dart';
 
 class LexiDrawer extends ConsumerWidget {
   const LexiDrawer({super.key});
@@ -33,6 +35,7 @@ class LexiDrawer extends ConsumerWidget {
                 height: 2,
                 child: LinearProgressIndicator(color: LexiColors.brandPrimary),
               ),
+            const _DrawerPreferences(),
             _DrawerItem(
               icon: Icons.home,
               title: context.l10n.homeTitle,
@@ -214,6 +217,153 @@ class _DrawerItem extends StatelessWidget {
         size: 14,
         color: LexiColors.neutral400,
       ),
+    );
+  }
+}
+
+/// Language and theme choices, kept together above the menu entries.
+class _DrawerPreferences extends ConsumerWidget {
+  const _DrawerPreferences();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(appLocaleProvider).languageCode;
+    final dark = ref.watch(darkModeProvider);
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        LexiSpacing.md,
+        LexiSpacing.sm,
+        LexiSpacing.md,
+        LexiSpacing.sm,
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: LexiColors.neutral100,
+          borderRadius: BorderRadius.circular(LexiRadius.lg),
+          border: Border.all(color: LexiColors.neutral200),
+        ),
+        child: Column(
+          children: [
+            _Segments(
+              icon: Icons.language,
+              segments: [
+                _Segment(
+                  label: l10n.languageArabic,
+                  selected: language == 'ar',
+                  onTap: () => ref
+                      .read(appLocaleProvider.notifier)
+                      .setLanguageCode('ar'),
+                ),
+                _Segment(
+                  label: l10n.languageEnglish,
+                  selected: language == 'en',
+                  onTap: () => ref
+                      .read(appLocaleProvider.notifier)
+                      .setLanguageCode('en'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            _Segments(
+              icon: dark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+              segments: [
+                _Segment(
+                  label: l10n.switchToLightMode,
+                  icon: Icons.light_mode_rounded,
+                  selected: !dark,
+                  onTap: () {
+                    if (dark) {
+                      ref.read(darkModeProvider.notifier).toggle();
+                    }
+                  },
+                ),
+                _Segment(
+                  label: l10n.switchToDarkMode,
+                  icon: Icons.dark_mode_rounded,
+                  selected: dark,
+                  onTap: () {
+                    if (!dark) {
+                      ref.read(darkModeProvider.notifier).toggle();
+                    }
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Segment {
+  final String label;
+  final IconData? icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _Segment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
+}
+
+class _Segments extends StatelessWidget {
+  final IconData icon;
+  final List<_Segment> segments;
+
+  const _Segments({required this.icon, required this.segments});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 8, end: 4),
+          child: Icon(icon, size: 20, color: LexiColors.textSecondary),
+        ),
+        for (final segment in segments)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: segment.selected,
+              label: segment.label,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(LexiRadius.md),
+                onTap: segment.onTap,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  constraints: const BoxConstraints(minHeight: 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: segment.selected
+                        ? LexiColors.brandPrimary
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(LexiRadius.md),
+                  ),
+                  child: Text(
+                    segment.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: segment.selected
+                          ? LexiColors.brandBlack
+                          : LexiColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
