@@ -69,8 +69,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       toolbarHeight: 64,
-      backgroundColor: LexiColors.brandWhite,
-      foregroundColor: LexiColors.brandBlack,
+      backgroundColor: LexiColors.surface,
+      foregroundColor: LexiColors.textPrimary,
       elevation: 0,
       title: Text(
         context.l10n.notificationsTitle,

@@ -27,7 +27,8 @@ abstract class ShippingRemoteDatasource {
 }
 
 class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
-  static const String _citiesCacheKey = 'shipping:cities:v1';
+  static String get _citiesCacheKey =>
+      'shipping:cities:v1${ContentLanguage.cacheSuffix}';
   static const Duration _citiesDiskTtl = Duration(hours: 24);
   static const Duration _citiesMemoryTtl = Duration(minutes: 20);
   static const Duration _shippingRateTtl = Duration(minutes: 10);

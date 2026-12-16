@@ -48,4 +48,7 @@ lexi_check(!Lexi_ShamCash_Payments::is_available('SYP'), 'no production without 
 Lexi_ShamCash_Settings::save(array_merge($production, array('approved' => 'yes')));
 lexi_check(Lexi_ShamCash_Payments::is_available('SYP'), 'production approved and complete');
 
+Lexi_ShamCash_Settings::save(array_merge($production, array('approved' => 'yes', 'production_base_url' => 'https://dev.example/services')));
+lexi_check(!Lexi_ShamCash_Payments::is_available('SYP'), 'a test server is never production');
+
 echo 'shamcash_settings_test: OK (' . $GLOBALS['lexi_test_checks'] . " checks)\n";

@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/categories_strip_payload.dart';
@@ -13,6 +14,7 @@ class CategoriesStripController
     extends AutoDisposeAsyncNotifier<CategoriesStripPayload> {
   @override
   Future<CategoriesStripPayload> build() async {
+    ref.watch(contentLanguageProvider);
     return _fetch(forceRefresh: false);
   }
 

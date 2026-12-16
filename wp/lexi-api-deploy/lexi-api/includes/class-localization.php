@@ -199,6 +199,20 @@ class Lexi_Localization
 
     /* ── Terms (categories, brands, attribute values) ─────── */
 
+    /**
+     * English override for a few store-wide home/shipping texts kept in the
+     * option `lexi_home_texts_en` (key => English text). Arabic is returned
+     * when the language is not English or no English text was saved.
+     */
+    public static function home_text(string $key, string $arabic): string
+    {
+        if ('en' !== self::$current) {
+            return $arabic;
+        }
+        $texts = get_option('lexi_home_texts_en', array());
+        return self::pick($arabic, is_array($texts) ? ($texts[$key] ?? '') : '');
+    }
+
     public static function term_name(WP_Term $term): string
     {
         return self::pick((string) $term->name, get_term_meta($term->term_id, self::META_NAME, true));

@@ -1,3 +1,4 @@
+import '../../../../design_system/lexi_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -158,7 +159,7 @@ class _EmptyCartCommercial extends StatelessWidget {
                 color: LexiCommercialColors.gray100,
                 border: Border.all(color: LexiCommercialColors.gray200),
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(
                   Icons.shopping_cart,
                   size: 38,
@@ -234,7 +235,7 @@ class _CartItemCard extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(LexiCommercialSpacing.s12),
         decoration: BoxDecoration(
-          color: LexiCommercialColors.white,
+          color: LexiColors.surface,
           borderRadius: BorderRadius.circular(LexiCommercialRadius.card),
           boxShadow: LexiCommercialShadows.card,
         ),
@@ -253,7 +254,7 @@ class _CartItemCard extends ConsumerWidget {
                         width: 84,
                         height: 84,
                         fit: BoxFit.cover,
-                        errorWidget: const Center(
+                        errorWidget: Center(
                           child: Icon(
                             Icons.image,
                             size: 16,
@@ -261,7 +262,7 @@ class _CartItemCard extends ConsumerWidget {
                           ),
                         ),
                       )
-                    : const Center(
+                    : Center(
                         child: Icon(
                           Icons.image,
                           size: 16,
@@ -374,7 +375,7 @@ class _QtyStepper extends ConsumerWidget {
           _StepperButton(
             icon: item.qty > 1 ? Icons.remove : Icons.delete,
             iconColor: item.qty > 1
-                ? LexiCommercialColors.darkBlack
+                ? LexiColors.textPrimary
                 : LexiCommercialColors.discountRed,
             onTap: () => ref
                 .read(cartControllerProvider.notifier)
@@ -422,7 +423,7 @@ class _StepperButton extends StatelessWidget {
             child: Icon(
               icon,
               size: 11,
-              color: iconColor ?? LexiCommercialColors.darkBlack,
+              color: iconColor ?? LexiColors.textPrimary,
             ),
           ),
         ),
@@ -471,7 +472,7 @@ class _CartCheckoutPanel extends ConsumerWidget {
         LexiCommercialSpacing.s8,
       ),
       decoration: BoxDecoration(
-        color: LexiCommercialColors.white,
+        color: LexiColors.surface,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(LexiCommercialRadius.bottomSheet),
         ),

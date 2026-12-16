@@ -195,7 +195,7 @@ class _DeliveryDashboardPageState extends ConsumerState<DeliveryDashboardPage> {
                   ? Icons.location_searching_outlined
                   : Icons.location_off_outlined,
               size: 52,
-              color: LexiColors.brandBlack,
+              color: LexiColors.textPrimary,
             ),
             const SizedBox(height: 12),
             Text(
@@ -403,7 +403,7 @@ class _DeliveryDashboardPageState extends ConsumerState<DeliveryDashboardPage> {
 
     return Container(
       decoration: BoxDecoration(
-        color: LexiColors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(LexiRadius.md),
         border: Border.all(color: LexiColors.neutral200, width: 1.0),
         boxShadow: LexiShadows.cardLow,

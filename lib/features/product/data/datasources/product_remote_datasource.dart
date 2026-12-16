@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -218,7 +219,8 @@ class ProductRemoteDatasource {
       CacheKey.productDetails,
       suffix: 'id_$normalizedId',
     );
-    final inFlightKey = 'details:$normalizedId|prefer:${preferCache ? 1 : 0}';
+    final inFlightKey =
+        'details:$normalizedId${ContentLanguage.cacheSuffix}|prefer:${preferCache ? 1 : 0}';
     final existingRequest = _detailsInFlight[inFlightKey];
     if (existingRequest != null) {
       return existingRequest;
@@ -640,15 +642,20 @@ class ProductRemoteDatasource {
     }
   }
 
+  /// The same product differs by language, so each has its own entry.
+  static String _detailsMemoryKey(String id) =>
+      '$id${ContentLanguage.cacheSuffix}';
+
   ProductModel? _readProductDetailsMemory(String id) {
     final now = DateTime.now();
     _evictExpiredProductDetailsMemory(now);
-    final entry = _productDetailsMemoryCache[id];
+    final key = _detailsMemoryKey(id);
+    final entry = _productDetailsMemoryCache[key];
     if (entry == null) {
       return null;
     }
     if (entry.expiresAt.isBefore(now)) {
-      _productDetailsMemoryCache.remove(id);
+      _productDetailsMemoryCache.remove(key);
       return null;
     }
     return entry.model;
@@ -660,7 +667,9 @@ class ProductRemoteDatasource {
     }
     final now = DateTime.now();
     _evictExpiredProductDetailsMemory(now);
-    _productDetailsMemoryCache['${model.id}'] = _ProductDetailsMemoryEntry(
+    _productDetailsMemoryCache[_detailsMemoryKey(
+      '${model.id}',
+    )] = _ProductDetailsMemoryEntry(
       model: model,
       expiresAt: now.add(_detailsMemoryCacheTtl),
     );
@@ -673,7 +682,9 @@ class ProductRemoteDatasource {
       if (model.id <= 0) {
         continue;
       }
-      _productDetailsMemoryCache['${model.id}'] = _ProductDetailsMemoryEntry(
+      _productDetailsMemoryCache[_detailsMemoryKey(
+        '${model.id}',
+      )] = _ProductDetailsMemoryEntry(
         model: model,
         expiresAt: now.add(_detailsMemoryCacheTtl),
       );

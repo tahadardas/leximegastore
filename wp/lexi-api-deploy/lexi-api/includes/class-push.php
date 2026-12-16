@@ -38,6 +38,7 @@ class Lexi_Push
             fcm_token VARCHAR(512) NOT NULL,
             platform VARCHAR(32) NOT NULL DEFAULT 'android',
             app_version VARCHAR(64) NULL,
+            language VARCHAR(8) NOT NULL DEFAULT '',
             last_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -214,6 +215,14 @@ class Lexi_Push
         );
         if (self::tokens_table_has_column('role')) {
             $row['role'] = $role;
+        }
+        // The language the app is showing, so a push can be written in it.
+        $language = strtolower(substr(trim((string) ($payload['language'] ?? '')), 0, 2));
+        if ('' === $language && class_exists('Lexi_Localization')) {
+            $language = Lexi_Localization::current();
+        }
+        if (in_array($language, array('ar', 'en'), true) && self::ensure_language_column()) {
+            $row['language'] = $language;
         }
 
         if ($existing_id > 0) {
@@ -465,6 +474,11 @@ class Lexi_Push
      */
     public static function send_push_for_target(array $payload): array
     {
+        $by_language = self::send_push_by_language($payload);
+        if (null !== $by_language) {
+            return $by_language;
+        }
+
         $type_tmp = sanitize_text_field((string) ($payload['type'] ?? 'manual'));
         if (in_array($type_tmp, array('quick_offers_updated', 'home_sections_updated', 'brands_updated', 'home_categories_strip_updated'), true)) {
             $payload['data_only'] = true;
@@ -563,6 +577,7 @@ class Lexi_Push
         }
 
         if (
+            empty($payload['_skip_dedupe']) &&
             self::is_duplicate_order_push_event(
                 $target,
                 $audience,
@@ -1741,6 +1756,117 @@ class Lexi_Push
         );
         $cache[$key] = $exists;
         return $exists;
+    }
+
+    /** The plugin is updated by copying files, so add the column on first use. */
+    private static function ensure_language_column(): bool
+    {
+        global $wpdb;
+        static $ready = null;
+        if (null !== $ready) {
+            return $ready;
+        }
+        $table = self::tokens_table();
+        $has = (bool) $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$table} LIKE %s", 'language'));
+        if (!$has) {
+            $wpdb->query("ALTER TABLE {$table} ADD COLUMN language VARCHAR(8) NOT NULL DEFAULT ''"); // phpcs:ignore
+            $has = (bool) $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$table} LIKE %s", 'language'));
+        }
+        $ready = $has;
+        return $ready;
+    }
+
+    /**
+     * Send the push in two passes when some target devices use the English app:
+     * English devices get the English wording, everyone else the Arabic one.
+     * Returns null when a single pass is enough (nothing English to send).
+     *
+     * @param array<string,mixed> $payload
+     * @return array<string,mixed>|null
+     */
+    private static function send_push_by_language(array $payload): ?array
+    {
+        global $wpdb;
+
+        if (!empty($payload['_language_pass']) || !empty($payload['data_only'])) {
+            return null;
+        }
+        $type = sanitize_text_field((string) ($payload['type'] ?? 'manual'));
+        if (in_array($type, array('quick_offers_updated', 'home_sections_updated', 'brands_updated', 'home_categories_strip_updated'), true)) {
+            return null;
+        }
+        if (!class_exists('Lexi_Notification_I18n') || !self::tokens_table_has_column('language')) {
+            return null;
+        }
+
+        $title_ar = self::normalize_text((string) ($payload['title_ar'] ?? ''));
+        $body_ar = self::normalize_text((string) ($payload['body_ar'] ?? ''));
+        $title_en = self::normalize_text((string) ($payload['title_en'] ?? ''));
+        $body_en = self::normalize_text((string) ($payload['body_en'] ?? ''));
+        if ('' === $title_en) {
+            $title_en = Lexi_Notification_I18n::translate_text($title_ar);
+        }
+        if ('' === $body_en) {
+            $body_en = Lexi_Notification_I18n::translate_text($body_ar);
+        }
+        if ('' === $title_en && '' === $body_en) {
+            return null;
+        }
+
+        $tokens = isset($payload['_queued_tokens']) && is_array($payload['_queued_tokens'])
+            ? self::clean_tokens($payload['_queued_tokens'])
+            : self::collect_tokens_for_target(
+                sanitize_text_field((string) ($payload['target'] ?? 'broadcast')),
+                sanitize_text_field((string) ($payload['audience'] ?? 'customer')),
+                absint((int) ($payload['user_id'] ?? 0)),
+                sanitize_text_field((string) ($payload['device_id'] ?? ''))
+            );
+        if (empty($tokens)) {
+            return null;
+        }
+
+        $table = self::tokens_table();
+        $placeholders = implode(',', array_fill(0, count($tokens), '%s'));
+        $english_tokens = array_values(array_intersect(
+            $tokens,
+            (array) $wpdb->get_col($wpdb->prepare(
+                "SELECT fcm_token FROM {$table} WHERE language = 'en' AND fcm_token IN ({$placeholders})", // phpcs:ignore
+                ...$tokens
+            ))
+        ));
+        if (empty($english_tokens)) {
+            return null;
+        }
+        $arabic_tokens = array_values(array_diff($tokens, $english_tokens));
+
+        $english_payload = $payload;
+        $english_payload['_language_pass'] = 1;
+        $english_payload['_queued_tokens'] = $english_tokens;
+        $english_payload['title_ar'] = '' !== $title_en ? $title_en : $title_ar;
+        $english_payload['body_ar'] = '' !== $body_en ? $body_en : $body_ar;
+        $result = self::send_push_for_target($english_payload);
+
+        if (empty($arabic_tokens) || 'deduplicated' === ($result['provider_status'] ?? '')) {
+            return $result;
+        }
+
+        $arabic_payload = $payload;
+        $arabic_payload['_language_pass'] = 1;
+        $arabic_payload['_skip_dedupe'] = 1;
+        $arabic_payload['_queued_tokens'] = $arabic_tokens;
+        $second = self::send_push_for_target($arabic_payload);
+
+        $keep = (int) ($second['push_success'] ?? 0) > (int) ($result['push_success'] ?? 0) ? $second : $result;
+        return array(
+            'targeted_count' => (int) ($result['targeted_count'] ?? 0) + (int) ($second['targeted_count'] ?? 0),
+            'push_success' => (int) ($result['push_success'] ?? 0) + (int) ($second['push_success'] ?? 0),
+            'push_failed' => (int) ($result['push_failed'] ?? 0) + (int) ($second['push_failed'] ?? 0),
+            'provider_status' => (string) ($keep['provider_status'] ?? 'failed'),
+            'provider_error' => trim(implode(' | ', array_filter(array(
+                (string) ($result['provider_error'] ?? ''),
+                (string) ($second['provider_error'] ?? ''),
+            )))),
+        );
     }
 
     private static function ensure_tokens_table_exists(): bool

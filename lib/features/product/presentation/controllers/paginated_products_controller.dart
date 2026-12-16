@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -155,6 +156,7 @@ class PaginatedProductsController
 
   @override
   PaginatedProductsState build(PaginatedProductsQuery arg) {
+    ref.watch(contentLanguageProvider);
     final keepAliveLink = ref.keepAlive();
     final timer = Timer(const Duration(minutes: 5), keepAliveLink.close);
     ref.onDispose(timer.cancel);

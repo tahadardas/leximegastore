@@ -346,7 +346,7 @@ class _EmptyCategories extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.category, size: 42, color: LexiColors.neutral400),
+            Icon(Icons.category, size: 42, color: LexiColors.neutral400),
             const SizedBox(height: LexiSpacing.sm),
             Text(context.l10n.categoriesEmpty, style: LexiTypography.bodyLg),
           ],
@@ -375,7 +375,7 @@ class _CategoriesSkeleton extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: LexiSpacing.sm),
           padding: const EdgeInsets.all(LexiSpacing.sm),
           decoration: BoxDecoration(
-            color: LexiColors.brandWhite,
+            color: LexiColors.surface,
             borderRadius: BorderRadius.circular(LexiRadius.lg),
             border: Border.all(color: LexiColors.neutral200),
           ),

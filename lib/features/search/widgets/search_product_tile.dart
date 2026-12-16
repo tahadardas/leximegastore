@@ -47,7 +47,7 @@ class SearchProductTile extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.all(LexiSpacing.s8),
           decoration: BoxDecoration(
-            color: LexiColors.brandWhite,
+            color: LexiColors.surface,
             borderRadius: BorderRadius.circular(LexiRadius.md),
             border: Border.all(color: LexiColors.neutral200),
             boxShadow: LexiShadows.cardLow,
@@ -68,7 +68,7 @@ class SearchProductTile extends StatelessWidget {
                         errorWidget: Container(
                           color: LexiColors.neutral100,
                           alignment: Alignment.center,
-                          child: const Icon(
+                          child: Icon(
                             Icons.image_not_supported_outlined,
                             size: 18,
                             color: LexiColors.neutral400,
@@ -113,7 +113,7 @@ class SearchProductTile extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: LexiColors.white,
+                          color: LexiColors.surface,
                           borderRadius: BorderRadius.circular(LexiRadius.full),
                           boxShadow: LexiShadows.cardLow,
                           border: Border.all(color: LexiColors.neutral200),
@@ -132,7 +132,7 @@ class SearchProductTile extends StatelessWidget {
                               Text(
                                 rating.toStringAsFixed(1),
                                 style: LexiTypography.caption.copyWith(
-                                  color: LexiColors.brandBlack,
+                                  color: LexiColors.textPrimary,
                                   fontSize: 9,
                                   fontWeight: FontWeight.w900,
                                   height: 1,
@@ -156,7 +156,7 @@ class SearchProductTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: LexiTypography.bodyMd.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: LexiColors.brandBlack,
+                        color: LexiColors.textPrimary,
                         height: 1.25,
                       ),
                     ),
@@ -217,7 +217,7 @@ class SearchProductTile extends StatelessWidget {
                                     maxLines: 1,
                                     style: LexiTypography.priceStyle.copyWith(
                                       fontSize: 15,
-                                      color: LexiColors.brandBlack,
+                                      color: LexiColors.textPrimary,
                                     ),
                                   ),
                                 ),
@@ -262,7 +262,7 @@ class SearchProductTile extends StatelessWidget {
                   color: LexiColors.neutral100,
                   borderRadius: BorderRadius.circular(LexiRadius.button),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.chevron_left,
                   color: LexiColors.neutral500,
                   size: 18,

@@ -272,7 +272,7 @@ class _OrderListTile extends StatelessWidget {
               ),
             ],
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: LexiSpacing.s12),
             child: Divider(height: 1, color: LexiColors.borderSubtle),
           ),

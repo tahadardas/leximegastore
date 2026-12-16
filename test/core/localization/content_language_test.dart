@@ -24,7 +24,7 @@ void main() {
     expect(ContentLanguage.queryFor('/lexi/v1/products/12'), {'lang': 'en'});
     expect(
       CachePolicy.key(CacheKey.values.first),
-      '${CacheKey.values.first.name}@en',
+      '${CacheKey.values.first.name}@en2',
     );
   });
 

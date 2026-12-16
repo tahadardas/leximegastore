@@ -141,7 +141,7 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                           onFieldSubmitted: (_) =>
                               _focusChain.focusNext(context, _emailFocus),
                           autofillHints: const [AutofillHints.username],
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.person,
@@ -163,7 +163,7 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                               _focusChain.focusDone(context, _login),
                           autofillHints: const [AutofillHints.password],
                           obscureText: _obscurePassword,
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.lock,

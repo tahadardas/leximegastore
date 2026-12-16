@@ -219,7 +219,8 @@ class Lexi_Plugin
     public static function invalidate_translated_content(): void
     {
         Lexi_Merch::invalidate_products_list_cache();
-        Lexi_Merch::invalidate_categories_cache();
+        Lexi_Merch::invalidate_categories_strip_cache();
+        Lexi_Merch::invalidate_home_cache();
         delete_transient('lexi_public_brands_cache');
         delete_transient('lexi_public_brands_cache_en');
     }

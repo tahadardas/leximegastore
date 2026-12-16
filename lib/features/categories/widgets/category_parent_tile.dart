@@ -26,7 +26,7 @@ class CategoryParentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: LexiColors.brandWhite,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(LexiRadius.lg),
         border: Border.all(color: LexiColors.neutral200),
         boxShadow: LexiShadows.sm,
@@ -55,13 +55,13 @@ class CategoryParentTile extends StatelessWidget {
                               ? LexiNetworkImage(
                                   imageUrl: category.image,
                                   fit: BoxFit.cover,
-                                  errorWidget: const Icon(
+                                  errorWidget: Icon(
                                     Icons.category,
                                     size: 18,
                                     color: LexiColors.neutral400,
                                   ),
                                 )
-                              : const Icon(
+                              : Icon(
                                   Icons.category,
                                   size: 18,
                                   color: LexiColors.neutral400,
@@ -106,7 +106,7 @@ class CategoryParentTile extends StatelessWidget {
                 turns: isExpanded ? 0.5 : 0,
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                child: const Icon(
+                child: Icon(
                   Icons.keyboard_arrow_down_rounded,
                   size: 24,
                   color: LexiColors.neutral600,

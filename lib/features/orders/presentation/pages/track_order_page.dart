@@ -91,7 +91,7 @@ class _TrackOrderPageState extends ConsumerState<TrackOrderPage> {
                 Container(
                   padding: const EdgeInsets.all(LexiSpacing.s16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: LexiColors.surface,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(context.l10n.trackFailed),

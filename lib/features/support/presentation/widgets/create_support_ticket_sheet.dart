@@ -148,8 +148,8 @@ Future<void> showCreateSupportTicketSheet({
               return LexiSafeBottom(
                 keyboardAware: false,
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: LexiColors.surface,
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(18),
                     ),

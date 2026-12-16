@@ -140,7 +140,7 @@ class _PendingShamCashOrdersPageState
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: LexiColors.black,
+                color: LexiColors.onSurface,
               ),
               textAlign: TextAlign.center,
             ),

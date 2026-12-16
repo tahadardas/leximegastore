@@ -28,7 +28,7 @@ class PendingOrdersPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(LexiSpacing.lg),
                 decoration: BoxDecoration(
-                  color: LexiColors.white,
+                  color: LexiColors.surface,
                   borderRadius: BorderRadius.circular(LexiRadius.lg),
                   border: Border.all(color: LexiColors.outline),
                 ),
@@ -54,7 +54,7 @@ class PendingOrdersPage extends StatelessWidget {
                       Text(
                         context.l10n.orderSuccessNumber(orderId!.trim()),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: LexiColors.secondaryText,
@@ -67,7 +67,7 @@ class PendingOrdersPage extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         height: 1.6,
-                        color: LexiColors.black,
+                        color: LexiColors.onSurface,
                       ),
                     ),
                     const SizedBox(height: LexiSpacing.sm),

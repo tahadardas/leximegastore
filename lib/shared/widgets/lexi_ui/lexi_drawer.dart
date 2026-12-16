@@ -21,7 +21,7 @@ class LexiDrawer extends ConsumerWidget {
     final isLoggedIn = session.isLoggedIn;
 
     return Drawer(
-      backgroundColor: LexiColors.brandWhite,
+      backgroundColor: LexiColors.surface,
       child: SafeArea(
         bottom: true,
         child: ListView(
@@ -92,7 +92,7 @@ class LexiDrawer extends ConsumerWidget {
               title: context.l10n.drawerLegal,
               onTap: () => _go(context, '/legal'),
             ),
-            const Divider(height: LexiSpacing.lg, color: LexiColors.neutral200),
+            Divider(height: LexiSpacing.lg, color: LexiColors.neutral200),
             if (canAccessDashboard)
               _DrawerItem(
                 icon: Icons.dashboard_outlined,
@@ -152,7 +152,7 @@ class _DrawerHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(LexiSpacing.md),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: LexiColors.brandBlack,
         border: Border(
           bottom: BorderSide(color: LexiColors.brandPrimary, width: 2),
@@ -199,7 +199,7 @@ class _DrawerItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
-      leading: Icon(icon, color: LexiColors.brandBlack, size: 18),
+      leading: Icon(icon, color: LexiColors.textPrimary, size: 18),
       title: Text(
         title,
         style: LexiTypography.bodyMd,
@@ -209,7 +209,7 @@ class _DrawerItem extends StatelessWidget {
       subtitle: subtitle == null
           ? null
           : Text(subtitle!, style: LexiTypography.bodySm),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.arrow_back_ios_new,
         size: 14,
         color: LexiColors.neutral400,

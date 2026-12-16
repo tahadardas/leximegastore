@@ -94,7 +94,7 @@ class Lexi_Shipping_Cities
         $table = self::table_name();
 
         return $wpdb->get_results(
-            "SELECT id, name, price, sort_order FROM {$table} WHERE is_active = 1 ORDER BY sort_order ASC", // phpcs:ignore
+            "SELECT * FROM {$table} WHERE is_active = 1 ORDER BY sort_order ASC", // phpcs:ignore  (name_en may not exist until the column is added)
             ARRAY_A
         ) ?: array();
     }

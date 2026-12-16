@@ -1155,7 +1155,7 @@ class _CustomerInfoStep extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(LexiSpacing.sm),
                     decoration: BoxDecoration(
-                      color: LexiColors.brandWhite,
+                      color: LexiColors.surface,
                       borderRadius: BorderRadius.circular(LexiRadius.sm),
                       border: Border.all(color: LexiColors.neutral200),
                     ),
@@ -1527,7 +1527,7 @@ class _PaymentMethodCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       color: isSelected
           ? LexiColors.brandPrimary.withValues(alpha: 0.05)
-          : LexiColors.brandWhite,
+          : LexiColors.surface,
       boxShadow: isSelected ? LexiShadows.md : LexiShadows.sm,
       child: InkWell(
         onTap: onTap,

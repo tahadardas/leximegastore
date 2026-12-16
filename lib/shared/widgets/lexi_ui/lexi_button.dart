@@ -168,14 +168,14 @@ class _LexiButtonState extends State<LexiButton>
           ),
           padding: _padding(),
           minimumSize: const Size(64, LexiTouchTargets.comfortable),
-          backgroundColor: LexiColors.brandWhite,
-          foregroundColor: widget.textColor ?? LexiColors.brandBlack,
+          backgroundColor: LexiColors.surface,
+          foregroundColor: widget.textColor ?? LexiColors.textPrimary,
           disabledForegroundColor: LexiColors.neutral400,
           textStyle: _textStyle(effectiveType),
         ),
         child: _buildContent(
           contentText,
-          loadingColor: widget.textColor ?? LexiColors.brandBlack,
+          loadingColor: widget.textColor ?? LexiColors.textPrimary,
         ),
       );
     }
@@ -207,7 +207,7 @@ class _LexiButtonState extends State<LexiButton>
       return TextButton(
         onPressed: widget.isLoading ? null : widget.onPressed,
         style: TextButton.styleFrom(
-          foregroundColor: widget.textColor ?? LexiColors.brandBlack,
+          foregroundColor: widget.textColor ?? LexiColors.textPrimary,
           disabledForegroundColor: LexiColors.neutral400,
           minimumSize: const Size(64, LexiTouchTargets.min),
           padding: _padding(),
@@ -215,7 +215,7 @@ class _LexiButtonState extends State<LexiButton>
         ),
         child: _buildContent(
           contentText,
-          loadingColor: widget.textColor ?? LexiColors.brandBlack,
+          loadingColor: widget.textColor ?? LexiColors.textPrimary,
         ),
       );
     }
@@ -239,7 +239,7 @@ class _LexiButtonState extends State<LexiButton>
       ),
       child: _buildContent(
         contentText,
-        loadingColor: widget.textColor ?? LexiColors.brandBlack,
+        loadingColor: widget.textColor ?? LexiColors.textPrimary,
       ),
     );
   }

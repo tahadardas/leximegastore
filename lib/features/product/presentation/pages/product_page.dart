@@ -848,7 +848,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
             LexiSpacing.s8,
           ),
           decoration: BoxDecoration(
-            color: LexiColors.white,
+            color: LexiColors.surface,
             boxShadow: LexiShadows.card,
           ),
           child: inCartQty > 0
@@ -875,7 +875,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: LexiColors.textPrimary,
-                            backgroundColor: LexiColors.white,
+                            backgroundColor: LexiColors.surface,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                               vertical: 0,
@@ -915,7 +915,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: LexiColors.brandPrimary,
-                      foregroundColor: LexiColors.textPrimary,
+                      foregroundColor: LexiColors.brandBlack,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 0,
@@ -963,7 +963,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
             child: Text(
               '$qty',
               key: ValueKey<int>(qty),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
                 color: LexiColors.textPrimary,
@@ -977,11 +977,7 @@ class _ProductPageState extends ConsumerState<ProductPage> {
             },
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            icon: const Icon(
-              Icons.add,
-              size: 16,
-              color: LexiColors.textPrimary,
-            ),
+            icon: Icon(Icons.add, size: 16, color: LexiColors.textPrimary),
           ),
         ],
       ),
@@ -1288,8 +1284,8 @@ class _ProductPageState extends ConsumerState<ProductPage> {
                 return LexiSafeBottom(
                   keyboardAware: false,
                   child: Container(
-                    decoration: const BoxDecoration(
-                      color: LexiColors.white,
+                    decoration: BoxDecoration(
+                      color: LexiColors.surface,
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(LexiRadius.bottomSheet),
                       ),
@@ -1422,9 +1418,9 @@ class _ProductGalleryState extends State<_ProductGallery> {
           aspectRatio:
               1.0, // 1:1 perfect square matching most product image uploads
           child: Container(
-            color: LexiColors.white,
+            color: LexiColors.surface,
             child: widget.images.isEmpty
-                ? const Center(
+                ? Center(
                     child: Icon(
                       Icons.image,
                       size: 56,
@@ -1760,7 +1756,7 @@ class _VariationDropdownField extends StatelessWidget {
     return DropdownButtonFormField<int>(
       initialValue: selectedId,
       isExpanded: true,
-      dropdownColor: LexiColors.white,
+      dropdownColor: LexiColors.surface,
       menuMaxHeight: 320,
       icon: const Icon(Icons.keyboard_arrow_down_rounded),
       decoration: InputDecoration(
@@ -1774,11 +1770,11 @@ class _VariationDropdownField extends StatelessWidget {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LexiRadius.button),
-          borderSide: const BorderSide(color: LexiColors.neutral200),
+          borderSide: BorderSide(color: LexiColors.neutral200),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LexiRadius.button),
-          borderSide: const BorderSide(color: LexiColors.neutral200),
+          borderSide: BorderSide(color: LexiColors.neutral200),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LexiRadius.button),
@@ -1831,7 +1827,7 @@ class _VariationTile extends StatelessWidget {
     final swatchColor = _mapSwatchColor(colorName);
     final displayColor = swatchColor ?? LexiColors.neutral200;
     final contrastColor = displayColor.computeLuminance() > 0.55
-        ? LexiColors.textPrimary
+        ? LexiColors.brandBlack
         : LexiColors.white;
     final imageUrl = option.imageUrl?.trim() ?? '';
     final hasImage = imageUrl.isNotEmpty;
@@ -1856,7 +1852,7 @@ class _VariationTile extends StatelessWidget {
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: LexiColors.white,
+                    color: LexiColors.surface,
                     border: Border.all(
                       color: selected
                           ? LexiColors.brandPrimary
@@ -1919,7 +1915,7 @@ class _VariationTile extends StatelessWidget {
                                 width: 2,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.check_rounded,
                               size: 12,
                               color: LexiColors.textPrimary,
@@ -1939,9 +1935,7 @@ class _VariationTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: LexiTypography.caption.copyWith(
                 fontSize: 10,
-                color: selected
-                    ? LexiColors.textPrimary
-                    : LexiColors.neutral600,
+                color: selected ? LexiColors.brandBlack : LexiColors.neutral600,
                 fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
               ),
             ),
@@ -2222,7 +2216,7 @@ class _WhiteBlock extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(LexiSpacing.s12),
       decoration: BoxDecoration(
-        color: LexiColors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(LexiRadius.card),
         boxShadow: LexiShadows.card,
       ),

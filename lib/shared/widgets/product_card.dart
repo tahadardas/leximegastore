@@ -241,7 +241,7 @@ class _ProductCardState extends State<ProductCard>
               curve: LexiMotion.standardCurve,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: LexiColors.white,
+                  color: LexiColors.surface,
                   borderRadius: BorderRadius.circular(LexiRadius.md),
                   border: Border.all(color: LexiColors.neutral200, width: 1.0),
                   boxShadow: LexiShadows.cardLow,
@@ -619,7 +619,7 @@ class _ProductMetaBlock extends StatelessWidget {
                 fontSize: isMini ? 12.5 : 13.5,
                 fontWeight: FontWeight.w800,
                 height: 1.22,
-                color: LexiColors.brandBlack,
+                color: LexiColors.textPrimary,
               ),
             ),
           ),
@@ -728,7 +728,7 @@ class _ProductPricePanel extends StatelessWidget {
                       style: LexiTypography.priceMd.copyWith(
                         fontSize: height < 56 ? 16 : 17,
                         fontWeight: FontWeight.w900,
-                        color: LexiColors.brandBlack,
+                        color: LexiColors.textPrimary,
                       ),
                     ),
                   ),
@@ -820,7 +820,7 @@ class _ProductActionsRow extends StatelessWidget {
                   height: buttonSize,
                   icon: secondaryIcon,
                   tooltip: secondaryTooltip,
-                  iconColor: LexiColors.brandBlack,
+                  iconColor: LexiColors.textPrimary,
                   onTap: secondaryAction,
                 ),
               ),
@@ -836,7 +836,7 @@ class _ProductActionsRow extends StatelessWidget {
                 tooltip: context.l10n.commonFavorites,
                 iconColor: isWishlisted
                     ? LexiColors.error
-                    : LexiColors.brandBlack,
+                    : LexiColors.textPrimary,
                 onTap: onWishlist,
               ),
             ),
@@ -857,7 +857,7 @@ class _FloatingRatingBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: LexiColors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(LexiRadius.full),
         border: Border.all(color: LexiColors.neutral200),
         boxShadow: LexiShadows.cardLow,
@@ -881,7 +881,7 @@ class _FloatingRatingBadge extends StatelessWidget {
               Text(
                 rating.toStringAsFixed(1),
                 style: LexiTypography.caption.copyWith(
-                  color: LexiColors.brandBlack,
+                  color: LexiColors.textPrimary,
                   fontSize: compact ? 10.5 : 11.5,
                   fontWeight: FontWeight.w900,
                   height: 1,
@@ -937,7 +937,7 @@ class _CartActionButton extends StatelessWidget {
                 style: LexiTypography.body.copyWith(
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
-                  color: LexiColors.brandBlack,
+                  color: LexiColors.textPrimary,
                 ),
               ),
             ),
@@ -953,7 +953,7 @@ class _CartActionButton extends StatelessWidget {
       tooltip: canAddToCart
           ? context.l10n.productAddToCart
           : context.l10n.productOutOfStock,
-      iconColor: canAddToCart ? LexiColors.brandBlack : LexiColors.gray500,
+      iconColor: canAddToCart ? LexiColors.textPrimary : LexiColors.gray500,
       backgroundColor: canAddToCart
           ? LexiColors.primaryYellow
           : LexiColors.neutral100,
@@ -981,7 +981,7 @@ class _MiniQtyButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(LexiRadius.sm),
         child: Padding(
           padding: const EdgeInsets.all(4),
-          child: Icon(icon, size: 16, color: LexiColors.brandBlack),
+          child: Icon(icon, size: 16, color: LexiColors.textPrimary),
         ),
       ),
     );
@@ -993,8 +993,8 @@ class _LexiFooterActionButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final Color iconColor;
-  final Color backgroundColor;
-  final Color borderColor;
+  final Color? backgroundColor;
+  final Color? borderColor;
   final List<BoxShadow>? boxShadow;
   final FutureOr<void> Function()? onTap;
 
@@ -1003,8 +1003,8 @@ class _LexiFooterActionButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.iconColor,
-    this.backgroundColor = LexiColors.neutral50,
-    this.borderColor = LexiColors.neutral200,
+    this.backgroundColor,
+    this.borderColor,
     this.boxShadow,
     required this.onTap,
   });
@@ -1022,9 +1022,9 @@ class _LexiFooterActionButton extends StatelessWidget {
             height: height,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: backgroundColor,
+              color: backgroundColor ?? LexiColors.neutral50,
               borderRadius: BorderRadius.circular(LexiRadius.sm),
-              border: Border.all(color: borderColor),
+              border: Border.all(color: borderColor ?? LexiColors.neutral200),
               boxShadow: boxShadow,
             ),
             child: Icon(icon, size: height <= 38 ? 20 : 22, color: iconColor),
@@ -1085,7 +1085,7 @@ class _BrandBadge extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: LexiTypography.caption.copyWith(
-                color: LexiColors.brandBlack,
+                color: LexiColors.textPrimary,
                 fontSize: fontSize,
                 fontWeight: FontWeight.w900,
                 height: 1.05,

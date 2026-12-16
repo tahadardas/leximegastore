@@ -1481,7 +1481,11 @@ class Lexi_Routes_Public
      */
     public static function get_shipping_settings(WP_REST_Request $request): WP_REST_Response
     {
-        return Lexi_Security::success(Lexi_Shipping_Settings::get());
+        $settings = Lexi_Shipping_Settings::get();
+        foreach (array('banner_title_ar', 'banner_missing_template_ar', 'banner_success_message_ar') as $key) {
+            $settings[$key] = Lexi_Localization::home_text($key, (string) ($settings[$key] ?? ''));
+        }
+        return Lexi_Security::success($settings);
     }
 
     /**

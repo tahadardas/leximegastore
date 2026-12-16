@@ -18,6 +18,7 @@ import '../../../../shared/ui/lexi_alert.dart';
 import '../../../../shared/widgets/error_state.dart';
 import '../../../../shared/widgets/lexi_network_image.dart';
 import '../../../../shared/widgets/language_toggle_button.dart';
+import '../../../../shared/widgets/theme_toggle_button.dart';
 import '../../../../shared/widgets/loading_body_stack.dart';
 import '../../../../shared/widgets/product_card.dart';
 import '../../../../design_system/lexi_tokens.dart';
@@ -291,6 +292,10 @@ class _HomePageState extends ConsumerState<HomePage>
                                 const PositionedDirectional(
                                   end: LexiSpacing.s12,
                                   child: LanguageToggleButton(),
+                                ),
+                                const PositionedDirectional(
+                                  start: LexiSpacing.s8,
+                                  child: ThemeToggleButton(),
                                 ),
                               ],
                             ),
@@ -862,7 +867,7 @@ class _HomePageState extends ConsumerState<HomePage>
             child: Container(
               padding: const EdgeInsets.all(LexiSpacing.s12),
               decoration: BoxDecoration(
-                color: LexiColors.white,
+                color: LexiColors.surface,
                 borderRadius: BorderRadius.circular(LexiRadius.card),
                 border: Border.all(color: LexiColors.gray200),
               ),
@@ -872,7 +877,7 @@ class _HomePageState extends ConsumerState<HomePage>
                   Text(
                     context.l10n.homeProductsLoadFailed,
                     style: LexiTypography.body.copyWith(
-                      color: LexiColors.darkBlack,
+                      color: LexiColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: LexiSpacing.s8),
@@ -1377,7 +1382,7 @@ class _SearchHeader extends StatelessWidget {
             child: Container(
               height: 48,
               decoration: BoxDecoration(
-                color: LexiColors.white,
+                color: LexiColors.surface,
                 borderRadius: BorderRadius.circular(100),
                 boxShadow: const [
                   BoxShadow(
@@ -1409,7 +1414,7 @@ class _SearchHeader extends StatelessWidget {
                     top: 12,
                     bottom: 12,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search,
                     size: 20,
                     color: LexiColors.gray500,
@@ -1444,7 +1449,7 @@ class _TopIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LexiColors.white,
+      color: LexiColors.surface,
       shape: const CircleBorder(),
       child: InkWell(
         onTap: onTap,
@@ -1455,7 +1460,7 @@ class _TopIconButton extends StatelessWidget {
             width: 44,
             height: 44,
             child: Center(
-              child: Icon(icon, size: 18, color: LexiColors.darkBlack),
+              child: Icon(icon, size: 18, color: LexiColors.textPrimary),
             ),
           ),
         ),
@@ -1993,7 +1998,7 @@ class _HomeCategoryItem extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isExpanded
                             ? LexiColors.primaryYellow
-                            : LexiColors.white,
+                            : LexiColors.surface,
                         shape: BoxShape.circle,
                         border: Border.all(color: LexiColors.gray100),
                       ),
@@ -2004,7 +2009,9 @@ class _HomeCategoryItem extends StatelessWidget {
                               ? Icons.keyboard_arrow_up_rounded
                               : Icons.keyboard_arrow_down_rounded,
                           size: 14,
-                          color: LexiColors.darkBlack,
+                          color: isExpanded
+                              ? LexiColors.brandBlack
+                              : LexiColors.textPrimary,
                         ),
                       ),
                     ),
@@ -2024,10 +2031,12 @@ class _HomeCategoryItem extends StatelessWidget {
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   height: 1.1,
-                  color: parseArgbColor(
-                    category.textColor ?? settings?.textColor,
-                    LexiColors.brandBlack,
-                  ),
+                  color: LexiColors.isDark
+                      ? LexiColors.textPrimary
+                      : parseArgbColor(
+                          category.textColor ?? settings?.textColor,
+                          LexiColors.textPrimary,
+                        ),
                 ),
               ),
             ),
@@ -2065,10 +2074,15 @@ class _HomeCategoryItem extends StatelessWidget {
       accent.withValues(alpha: 0.28),
     );
 
+    // The admin colours are pale tints made for the light mode.
+    final dark = LexiColors.isDark;
     return _CategoryCardPalette(
-      background: cardBg,
+      background: dark
+          ? Color.alphaBlend(accent.withValues(alpha: 0.16), LexiColors.surface)
+          : cardBg,
       border: border,
-      circleBackground: circleBg,
+      // Category pictures need a light plate to stay visible.
+      circleBackground: dark ? Colors.white : circleBg,
       accent: accent,
     );
   }
@@ -2078,19 +2092,19 @@ class _HomeCategoryItem extends StatelessWidget {
       _CategoryCardPalette(
         background: const Color(0xFFFFF6D8),
         border: LexiColors.brandPrimary.withValues(alpha: 0.28),
-        circleBackground: LexiColors.white,
+        circleBackground: LexiColors.surface,
         accent: const Color(0xFFB7791F),
       ),
-      const _CategoryCardPalette(
+      _CategoryCardPalette(
         background: Color(0xFFFFE8EA),
         border: Color(0xFFFFC4CC),
-        circleBackground: LexiColors.white,
+        circleBackground: LexiColors.surface,
         accent: Color(0xFFDB2777),
       ),
-      const _CategoryCardPalette(
+      _CategoryCardPalette(
         background: Color(0xFFEFF2F7),
         border: Color(0xFFD8DEE8),
-        circleBackground: LexiColors.white,
+        circleBackground: LexiColors.surface,
         accent: Color(0xFF475569),
       ),
     ];
@@ -2129,7 +2143,7 @@ class _HomeCategoryChildrenDropdown extends StatelessWidget {
       margin: const EdgeInsetsDirectional.only(top: LexiSpacing.s8),
       padding: const EdgeInsets.all(LexiSpacing.s8),
       decoration: BoxDecoration(
-        color: LexiColors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(LexiRadius.lg),
         border: Border.all(color: LexiColors.gray100),
         boxShadow: [
@@ -2163,11 +2177,7 @@ class _HomeCategoryChildrenDropdown extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.local_offer,
-                    size: 12,
-                    color: LexiColors.gray500,
-                  ),
+                  Icon(Icons.local_offer, size: 12, color: LexiColors.gray500),
                   const SizedBox(width: LexiSpacing.s4),
                   Flexible(
                     child: Text(
@@ -2175,7 +2185,7 @@ class _HomeCategoryChildrenDropdown extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: LexiTypography.caption.copyWith(
-                        color: LexiColors.darkBlack,
+                        color: LexiColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -2350,6 +2360,10 @@ class _HomeAppBar extends StatelessWidget {
                 end: LexiSpacing.s8,
                 child: LanguageToggleButton(),
               ),
+              const PositionedDirectional(
+                start: LexiSpacing.s8,
+                child: ThemeToggleButton(),
+              ),
             ],
           ),
         ),
@@ -2357,14 +2371,14 @@ class _HomeAppBar extends StatelessWidget {
           children: [
             IconButton(
               onPressed: onMenuTap,
-              icon: const Icon(Icons.menu, color: LexiColors.brandBlack),
+              icon: Icon(Icons.menu, color: LexiColors.textPrimary),
             ),
             const SizedBox(width: LexiSpacing.s8),
             Expanded(
               child: Container(
                 height: 48,
                 decoration: BoxDecoration(
-                  color: LexiColors.white,
+                  color: LexiColors.surface,
                   borderRadius: BorderRadius.circular(LexiRadius.full),
                   border: Border.all(color: LexiColors.neutral200),
                 ),
@@ -2374,7 +2388,7 @@ class _HomeAppBar extends StatelessWidget {
                   decoration: InputDecoration(
                     hintText: context.l10n.homeSearchHint,
                     hintStyle: LexiTypography.bodySm,
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search,
                       color: LexiColors.neutral500,
                       size: 20,

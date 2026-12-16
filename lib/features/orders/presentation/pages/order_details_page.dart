@@ -188,7 +188,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
             Container(
               padding: const EdgeInsets.all(LexiSpacing.s16),
               decoration: BoxDecoration(
-                color: LexiColors.white,
+                color: LexiColors.surface,
                 borderRadius: BorderRadius.circular(LexiRadius.card),
                 border: Border.all(color: LexiColors.neutral200, width: 1.0),
                 boxShadow: LexiShadows.cardLow,
@@ -201,7 +201,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                     valueColor: _getStatusColor(status),
                     isStatus: true,
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Divider(height: 1, color: LexiColors.neutral200),
                   ),
@@ -230,7 +230,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
             const SizedBox(height: LexiSpacing.s12),
             Container(
               decoration: BoxDecoration(
-                color: LexiColors.white,
+                color: LexiColors.surface,
                 borderRadius: BorderRadius.circular(LexiRadius.card),
                 boxShadow: LexiShadows.cardLow,
               ),
@@ -239,7 +239,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: widget.order.items.length,
                 separatorBuilder: (context, idx) =>
-                    const Divider(height: 1, color: LexiColors.neutral200),
+                    Divider(height: 1, color: LexiColors.neutral200),
                 itemBuilder: (context, index) {
                   final item = widget.order.items[index];
                   // Determine unit label
@@ -269,7 +269,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(4),
                             child: item.image.isEmpty
-                                ? const Icon(
+                                ? Icon(
                                     Icons.image_not_supported,
                                     color: LexiColors.neutral500,
                                   )
@@ -396,7 +396,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
             Container(
               padding: const EdgeInsets.all(LexiSpacing.s16),
               decoration: BoxDecoration(
-                color: LexiColors.white,
+                color: LexiColors.surface,
                 borderRadius: BorderRadius.circular(LexiRadius.card),
                 boxShadow: LexiShadows.cardLow,
               ),
@@ -415,7 +415,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                       widget.order.shippingCost,
                     ),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Divider(height: 1, color: LexiColors.neutral200),
                   ),
@@ -449,7 +449,7 @@ class _OrderDetailsBodyState extends ConsumerState<_OrderDetailsBody> {
                 onPressed: _showRefusalDialog,
               ),
               const SizedBox(height: LexiSpacing.s24),
-              const Divider(height: 1, color: LexiColors.neutral300),
+              Divider(height: 1, color: LexiColors.neutral300),
               const SizedBox(height: LexiSpacing.s24),
             ],
 

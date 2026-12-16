@@ -208,9 +208,9 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
       margin: const EdgeInsets.symmetric(horizontal: 12),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E8F1)),
+        border: Border.all(color: LexiColors.neutral200),
       ),
       child: Column(
         children: [
@@ -342,7 +342,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
       key: ValueKey('banner-${item.id}'),
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: item.isActive
@@ -397,7 +397,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                 height: 80,
                 child: item.imageUrl.trim().isEmpty
                     ? Container(
-                        color: const Color(0xFFF2F4FA),
+                        color: LexiColors.neutral100,
                         alignment: Alignment.center,
                         child: const Icon(Icons.image_not_supported_outlined),
                       )
@@ -405,7 +405,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                         imageUrl: item.imageUrl,
                         fit: BoxFit.cover,
                         errorWidget: Container(
-                          color: const Color(0xFFF2F4FA),
+                          color: LexiColors.neutral100,
                           alignment: Alignment.center,
                           child: const Icon(Icons.broken_image_outlined),
                         ),
@@ -434,7 +434,7 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
                         : item.subtitleAr.trim(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LexiColors.neutral600,
                       fontSize: 12,
                     ),
@@ -680,8 +680,8 @@ class _AdminAdBannersPageState extends ConsumerState<AdminAdBannersPage> {
           child: StatefulBuilder(
             builder: (context, setModalState) {
               return Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: LexiColors.surface,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 ),
                 padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 16),
@@ -1081,9 +1081,9 @@ class _StudioTopPanel extends StatelessWidget {
       margin: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 0),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E8F1)),
+        border: Border.all(color: LexiColors.neutral200),
       ),
       child: Column(
         children: [
@@ -1103,12 +1103,12 @@ class _StudioTopPanel extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
                   '\u0628\u0646\u0631\u0627\u062a \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629',
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
-                    color: LexiColors.brandBlack,
+                    color: LexiColors.textPrimary,
                   ),
                 ),
               ),
@@ -1139,7 +1139,7 @@ class _StudioTopPanel extends StatelessWidget {
             ),
             child: Text(
               heroStateText,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: LexiColors.neutral700,

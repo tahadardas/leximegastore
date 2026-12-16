@@ -37,25 +37,21 @@ class LanguageToggleButton extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: LexiColors.white,
+              color: LexiColors.surface,
               borderRadius: BorderRadius.circular(LexiRadius.full),
               border: Border.all(color: LexiColors.neutral200),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.language,
-                  size: 16,
-                  color: LexiColors.brandBlack,
-                ),
+                Icon(Icons.language, size: 16, color: LexiColors.textPrimary),
                 const SizedBox(width: 4),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: LexiColors.brandBlack,
+                    color: LexiColors.textPrimary,
                   ),
                 ),
               ],

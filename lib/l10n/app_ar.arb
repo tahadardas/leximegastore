@@ -1,4 +1,7 @@
 {
+  "switchToLightMode": "الوضع الفاتح",
+  "switchToDarkMode": "الوضع الداكن",
+  "contactOnWhatsapp": "تواصل معنا على واتساب",
   "@@locale": "ar",
   "appTitle": "ليكسي ميغا ستور",
   "@appTitle": {
@@ -2162,6 +2165,8 @@
   "title": "العنوان",
   "theTitleIsRequired": "العنوان مطلوب",
   "notificationText": "نص الإشعار",
+  "notificationTitleEnglish": "العنوان بالإنجليزية (اختياري)",
+  "notificationTextEnglish": "نص الإشعار بالإنجليزية (اختياري)",
   "theNotificationTextIsRequired": "نص الإشعار مطلوب",
   "openMethod": "طريقة الفتح",
   "productEnterId": "منتج (ضع ID)",

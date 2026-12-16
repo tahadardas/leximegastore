@@ -57,7 +57,7 @@ class HomeSectionHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LexiTypography.h3.copyWith(
-                    color: LexiColors.darkBlack,
+                    color: LexiColors.textPrimary,
                     fontWeight: FontWeight.w900,
                   ),
                 ),

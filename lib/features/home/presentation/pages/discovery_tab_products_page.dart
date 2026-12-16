@@ -311,7 +311,7 @@ class _DiscoveryTabEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.inventory_2_outlined,
               size: 48,
               color: LexiColors.neutral500,
@@ -322,7 +322,7 @@ class _DiscoveryTabEmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: LexiTypography.title.copyWith(
                 fontWeight: FontWeight.w900,
-                color: LexiColors.darkBlack,
+                color: LexiColors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),

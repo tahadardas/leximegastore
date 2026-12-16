@@ -246,7 +246,7 @@ class _BrandCard extends StatelessWidget {
           height: 60,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(
-            color: LexiColors.white,
+            color: LexiColors.surface,
             borderRadius: BorderRadius.circular(LexiRadius.button),
             border: Border.all(
               color: LexiColors.neutral200.withValues(alpha: 0.9),
@@ -307,7 +307,7 @@ class _BrandNameFallback extends StatelessWidget {
         textAlign: TextAlign.center,
         style: LexiTypography.labelMd.copyWith(
           fontWeight: FontWeight.w800,
-          color: LexiColors.brandBlack,
+          color: LexiColors.textPrimary,
           fontSize: 11,
         ),
       ),
@@ -342,7 +342,7 @@ class BrandRailSkeleton extends StatelessWidget {
                 width: 104,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: LexiColors.white,
+                  color: LexiColors.surface,
                   borderRadius: BorderRadius.circular(LexiRadius.button),
                   border: Border.all(color: LexiColors.neutral200),
                 ),

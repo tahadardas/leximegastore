@@ -262,7 +262,7 @@ class _AnalyticsStrip extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        color: Colors.white,
+        color: LexiColors.surface,
         border: Border.all(color: LexiColors.neutral300),
       ),
       child: Column(

@@ -477,7 +477,7 @@ class _ProfileHeader extends StatelessWidget {
 
     return LexiCard(
       padding: EdgeInsets.zero,
-      color: LexiColors.brandBlack,
+      color: LexiColors.textPrimary,
       child: Padding(
         padding: const EdgeInsets.all(LexiSpacing.s16),
         child: Row(
@@ -627,17 +627,17 @@ class _SettingsCard extends ConsumerWidget {
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.security, color: LexiColors.neutral600),
+            leading: Icon(Icons.security, color: LexiColors.neutral600),
             title: Text(
               context.l10n.profileSecurity,
               style: LexiTypography.labelLg,
             ),
           ),
           _buildAppLockTile(context, ref, isLoggedIn),
-          const Divider(height: 1, color: LexiColors.neutral200),
+          Divider(height: 1, color: LexiColors.neutral200),
           ListTile(
             onTap: onLanguageTap,
-            leading: const Icon(Icons.language, color: LexiColors.neutral600),
+            leading: Icon(Icons.language, color: LexiColors.neutral600),
             title: Text(
               context.l10n.languageTitle,
               style: LexiTypography.bodyMd,
@@ -648,7 +648,7 @@ class _SettingsCard extends ConsumerWidget {
                   : context.l10n.languageArabic,
               style: LexiTypography.bodySm,
             ),
-            trailing: const Icon(
+            trailing: Icon(
               Icons.arrow_back_ios_new,
               size: 16,
               color: LexiColors.neutral400,
@@ -679,7 +679,7 @@ class _SettingsCard extends ConsumerWidget {
       ),
       title: Text(context.l10n.profileAppLock, style: LexiTypography.bodyMd),
       subtitle: Text(statusText, style: LexiTypography.bodySm),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.arrow_back_ios_new,
         size: 16,
         color: LexiColors.neutral400,
@@ -719,7 +719,7 @@ class _ProfileActionTile extends StatelessWidget {
           ),
           title: Text(title, style: LexiTypography.labelLg),
           subtitle: Text(subtitle, style: LexiTypography.bodySm),
-          trailing: const Icon(
+          trailing: Icon(
             Icons.arrow_back_ios_new,
             size: 16,
             color: LexiColors.neutral400,

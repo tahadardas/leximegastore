@@ -9,6 +9,15 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get switchToLightMode => 'Light mode';
+
+  @override
+  String get switchToDarkMode => 'Dark mode';
+
+  @override
+  String get contactOnWhatsapp => 'Chat with us on WhatsApp';
+
+  @override
   String get appTitle => 'Lexi Mega Store';
 
   @override
@@ -24,8 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptyStateTitle => 'No active sections available currently';
 
   @override
-  String get homeHeaderTitle =>
-      'Discover carefully selected products in every category';
+  String get homeHeaderTitle => 'Discover carefully selected products in every category';
 
   @override
   String get actionViewAll => 'View All';
@@ -99,16 +107,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginPasswordFirst => 'Please sign in with password first.';
 
   @override
-  String get loginBiometricUnavailable =>
-      'Biometric authentication is unavailable on this device.';
+  String get loginBiometricUnavailable => 'Biometric authentication is unavailable on this device.';
 
   @override
-  String get loginBiometricFailed =>
-      'Biometric authentication failed. Please try again.';
+  String get loginBiometricFailed => 'Biometric authentication failed. Please try again.';
 
   @override
-  String get loginSessionExpired =>
-      'Session expired. Please sign in with password.';
+  String get loginSessionExpired => 'Session expired. Please sign in with password.';
 
   @override
   String get loginFailedGeneric => 'Unable to sign in. Please try again.';
@@ -134,16 +139,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerUseCurrentLocation => 'Use current location';
 
   @override
-  String get registerAddressAutoFilled =>
-      'Address filled from your current location.';
+  String get registerAddressAutoFilled => 'Address filled from your current location.';
 
   @override
-  String get registerAddressFetchFailed =>
-      'Failed to fetch address from location.';
+  String get registerAddressFetchFailed => 'Failed to fetch address from location.';
 
   @override
-  String get registerFailedGeneric =>
-      'Unable to create account. Please try again.';
+  String get registerFailedGeneric => 'Unable to create account. Please try again.';
 
   @override
   String get checkoutPrev => 'Previous';
@@ -176,15 +178,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutLeaveAction => 'Leave';
 
   @override
-  String get ordersLoadFailed =>
-      'Unable to load orders right now. Please try again.';
+  String get ordersLoadFailed => 'Unable to load orders right now. Please try again.';
 
   @override
   String get ordersEmptyTitle => 'No orders yet';
 
   @override
-  String get ordersEmptyDesc =>
-      'Your orders will appear here once you complete checkout.';
+  String get ordersEmptyDesc => 'Your orders will appear here once you complete checkout.';
 
   @override
   String get ordersStartShopping => 'Start shopping';
@@ -253,8 +253,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentInfoIntro => 'Payment method is selected during checkout.';
 
   @override
-  String get paymentInfoSteps =>
-      'Go back to cart then tap \"Checkout\" to continue.';
+  String get paymentInfoSteps => 'Go back to cart then tap \"Checkout\" to continue.';
 
   @override
   String get paymentGoToCart => 'Go to cart';
@@ -316,15 +315,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get categoriesIntro =>
-      'Browse the main categories, then use the arrow to open subcategories.';
+  String get categoriesIntro => 'Browse the main categories, then use the arrow to open subcategories.';
 
   @override
   String get categoriesMain => 'Main categories';
 
   @override
-  String get categoriesNoChildren =>
-      'No subcategories are available right now.';
+  String get categoriesNoChildren => 'No subcategories are available right now.';
 
   @override
   String get categoriesEmpty => 'No categories are available right now';
@@ -389,8 +386,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productsNoMatches => 'No matching products';
 
   @override
-  String get productsTryDifferentSearch =>
-      'Try different terms or search for something else.';
+  String get productsTryDifferentSearch => 'Try different terms or search for something else.';
 
   @override
   String get productsSortBest => 'Best';
@@ -460,8 +456,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsPermissionTitle => 'Enable notifications';
 
   @override
-  String get notificationsPermissionBody =>
-      'Notifications keep you updated about orders and delivery status in real time.';
+  String get notificationsPermissionBody => 'Notifications keep you updated about orders and delivery status in real time.';
 
   @override
   String get notificationsLater => 'Later';
@@ -482,28 +477,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsUnexpectedError => 'Unexpected error.';
 
   @override
-  String get notificationsDecisionFailed =>
-      'The action could not be completed. Please try again.';
+  String get notificationsDecisionFailed => 'The action could not be completed. Please try again.';
 
   @override
-  String get notificationsDecisionNoProof =>
-      'A ShamCash order cannot be approved before a payment receipt is uploaded.';
+  String get notificationsDecisionNoProof => 'A ShamCash order cannot be approved before a payment receipt is uploaded.';
 
   @override
-  String get notificationsDecisionUnauthorized =>
-      'Your admin session has expired. Please sign in again.';
+  String get notificationsDecisionUnauthorized => 'Your admin session has expired. Please sign in again.';
 
   @override
-  String get notificationsDecisionValidationFailed =>
-      'The order could not be approved because its data is incomplete or inconsistent.';
+  String get notificationsDecisionValidationFailed => 'The order could not be approved because its data is incomplete or inconsistent.';
 
   @override
-  String get notificationsDecisionServerUnavailable =>
-      'The order service is currently unavailable. Please try again later.';
+  String get notificationsDecisionServerUnavailable => 'The order service is currently unavailable. Please try again later.';
 
   @override
-  String get notificationsDecisionInvalidOrder =>
-      'The order number is invalid.';
+  String get notificationsDecisionInvalidOrder => 'The order number is invalid.';
 
   @override
   String get notificationsEmpty => 'No notifications yet.';
@@ -512,8 +501,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsAdminEmpty => 'No admin notifications yet.';
 
   @override
-  String get notificationsCachedHint =>
-      'Showing cached notifications. Pull down to refresh.';
+  String get notificationsCachedHint => 'Showing cached notifications. Pull down to refresh.';
 
   @override
   String get cartTitle => 'Shopping cart';
@@ -522,12 +510,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartClearAction => 'Clear cart';
 
   @override
-  String get cartLoadError =>
-      'Could not load the cart right now. Please try again.';
+  String get cartLoadError => 'Could not load the cart right now. Please try again.';
 
   @override
-  String get cartClearConfirm =>
-      'Do you want to remove all products from the cart?';
+  String get cartClearConfirm => 'Do you want to remove all products from the cart?';
 
   @override
   String get cartClearConfirmAction => 'Clear';
@@ -536,8 +522,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartEmptyTitle => 'Your cart is empty';
 
   @override
-  String get cartEmptySubtitle =>
-      'Start shopping and add the products you like.';
+  String get cartEmptySubtitle => 'Start shopping and add the products you like.';
 
   @override
   String get cartStartShopping => 'Start shopping';
@@ -583,8 +568,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartCouponSuccess => 'Coupon applied successfully!';
 
   @override
-  String get cartCouponError =>
-      'Could not apply the coupon right now. Please try again.';
+  String get cartCouponError => 'Could not apply the coupon right now. Please try again.';
 
   @override
   String get commonApply => 'Apply';
@@ -596,12 +580,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutInvalidCityId => 'Invalid shipping city.';
 
   @override
-  String get checkoutLocationSet =>
-      'Delivery location detected. You can edit the address fields manually.';
+  String get checkoutLocationSet => 'Delivery location detected. You can edit the address fields manually.';
 
   @override
-  String get checkoutLocationFailed =>
-      'Could not detect your current location. Please enter the address manually.';
+  String get checkoutLocationFailed => 'Could not detect your current location. Please enter the address manually.';
 
   @override
   String get checkoutLocationUnavailable => 'Location unavailable';
@@ -610,8 +592,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutLocationBlockedTitle => 'Location permission blocked';
 
   @override
-  String get checkoutLocationBlockedBody =>
-      'Location permission was permanently denied. You can continue manually or open settings.';
+  String get checkoutLocationBlockedBody => 'Location permission was permanently denied. You can continue manually or open settings.';
 
   @override
   String get checkoutOpenSettings => 'Open settings';
@@ -620,8 +601,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutLocationServicesOffTitle => 'Location services are off';
 
   @override
-  String get checkoutLocationServicesOffBody =>
-      'Please enable location services to use GPS address detection. You can also enter the address manually.';
+  String get checkoutLocationServicesOffBody => 'Please enable location services to use GPS address detection. You can also enter the address manually.';
 
   @override
   String get checkoutEnableGps => 'Enable GPS';
@@ -630,8 +610,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutLocationDeniedTitle => 'Location permission denied';
 
   @override
-  String get checkoutLocationDeniedBody =>
-      'We use your location to speed up delivery. You can grant permission or continue entering the address manually.';
+  String get checkoutLocationDeniedBody => 'We use your location to speed up delivery. You can grant permission or continue entering the address manually.';
 
   @override
   String get commonClose => 'Close';
@@ -674,8 +653,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutDeliveryLocation => 'Delivery location';
 
   @override
-  String get checkoutLocationHint =>
-      'We use your location to speed up delivery.';
+  String get checkoutLocationHint => 'We use your location to speed up delivery.';
 
   @override
   String get checkoutFirstName => 'First name';
@@ -731,8 +709,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get orderSuccessBody =>
-      'Your order will be delivered soon.\nCash on delivery.';
+  String get orderSuccessBody => 'Your order will be delivered soon.\nCash on delivery.';
 
   @override
   String get orderTrack => 'Track order';
@@ -744,8 +721,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonBackHome => 'Back to home';
 
   @override
-  String get myOrdersRefreshFailed =>
-      'Could not refresh orders now. Showing the last available version.';
+  String get myOrdersRefreshFailed => 'Could not refresh orders now. Showing the last available version.';
 
   @override
   String get orderStatusAwaitingPayment => 'Awaiting payment verification';
@@ -803,12 +779,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productChooseVariant => 'Choose product type';
 
   @override
-  String get productOptionsUnavailable =>
-      'Product options are currently unavailable.';
+  String get productOptionsUnavailable => 'Product options are currently unavailable.';
 
   @override
-  String get productOptionsLoadError =>
-      'Could not load product options right now.';
+  String get productOptionsLoadError => 'Could not load product options right now.';
 
   @override
   String get productYouMayLike => 'Products you may like';
@@ -838,8 +812,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSimilar => 'Similar products';
 
   @override
-  String get productSimilarLoadError =>
-      'Could not load similar products right now.';
+  String get productSimilarLoadError => 'Could not load similar products right now.';
 
   @override
   String get productNoSimilar => 'No similar products right now.';
@@ -866,30 +839,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productViewCart => 'View cart';
 
   @override
-  String get productSelectBeforeAdd =>
-      'Please select the required type or color before adding to cart.';
+  String get productSelectBeforeAdd => 'Please select the required type or color before adding to cart.';
 
   @override
-  String get productOptionUnavailable =>
-      'This option is currently unavailable.';
+  String get productOptionUnavailable => 'This option is currently unavailable.';
 
   @override
   String get productUnavailable => 'This product is currently unavailable.';
 
   @override
-  String get productShareCopied =>
-      'Could not open the share sheet; the product link was copied instead.';
+  String get productShareCopied => 'Could not open the share sheet; the product link was copied instead.';
 
   @override
-  String get productShareFailed =>
-      'Could not share the product right now. Please try again.';
+  String get productShareFailed => 'Could not share the product right now. Please try again.';
 
   @override
   String get loginRequiredTitle => 'Sign-in required';
 
   @override
-  String get productLoginToRateBody =>
-      'Please sign in to add a review for this product.';
+  String get productLoginToRateBody => 'Please sign in to add a review for this product.';
 
   @override
   String get commonSignIn => 'Sign in';
@@ -898,12 +866,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonLater => 'Later';
 
   @override
-  String get productReviewSubmitFailed =>
-      'Could not submit the review right now. Please try later.';
+  String get productReviewSubmitFailed => 'Could not submit the review right now. Please try later.';
 
   @override
-  String get productReviewSubmitted =>
-      'Your review was submitted successfully.';
+  String get productReviewSubmitted => 'Your review was submitted successfully.';
 
   @override
   String get productAddNewReview => 'Add a new review';
@@ -926,8 +892,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productDiscountLabel => 'Discount';
 
   @override
-  String get productPriceMayChange =>
-      'Price is unavailable now and may change after choosing the product type or quantity.';
+  String get productPriceMayChange => 'Price is unavailable now and may change after choosing the product type or quantity.';
 
   @override
   String get productChooseAttribute => 'Choose attribute';
@@ -944,8 +909,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trustFreeShippingQualified =>
-      'Great! You now qualify for free shipping.';
+  String get trustFreeShippingQualified => 'Great! You now qualify for free shipping.';
 
   @override
   String trustFreeShippingLeft(Object amount) {
@@ -1023,8 +987,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderConfirmReceiptTitle => 'Confirm receipt';
 
   @override
-  String get orderConfirmReceiptBody =>
-      'Are you sure you received the order successfully?';
+  String get orderConfirmReceiptBody => 'Are you sure you received the order successfully?';
 
   @override
   String get commonConfirm => 'Confirm';
@@ -1033,12 +996,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderReceiptConfirmed => 'Order receipt confirmed';
 
   @override
-  String get orderRejectReasonPrompt =>
-      'Please state the reason for rejecting the order (required):';
+  String get orderRejectReasonPrompt => 'Please state the reason for rejecting the order (required):';
 
   @override
-  String get orderRejectReasonHint =>
-      'e.g. damaged products, incomplete order...';
+  String get orderRejectReasonHint => 'e.g. damaged products, incomplete order...';
 
   @override
   String get orderRejectReasonRequired => 'Please enter the rejection reason';
@@ -1079,8 +1040,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackAccepted => 'Your order was accepted and will be prepared.';
 
   @override
-  String get trackRejected =>
-      'The order was rejected. Check the order details or contact support.';
+  String get trackRejected => 'The order was rejected. Check the order details or contact support.';
 
   @override
   String get trackNotFound => 'Order not found.';
@@ -1089,8 +1049,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackTooManyAttempts => 'Too many attempts. Please try later.';
 
   @override
-  String get trackRefreshFailed =>
-      'Could not refresh the order status right now.';
+  String get trackRefreshFailed => 'Could not refresh the order status right now.';
 
   @override
   String get trackNoData => 'No data to display.';
@@ -1173,8 +1132,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authPasswordsMismatch => 'Passwords do not match';
 
   @override
-  String get authRegisterFailedRetry =>
-      'Could not create the account. Please try again.';
+  String get authRegisterFailedRetry => 'Could not create the account. Please try again.';
 
   @override
   String get authAddress => 'Address';
@@ -1204,8 +1162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignInFailed => 'Sign in failed, please try again.';
 
   @override
-  String get authServerUnreachable =>
-      'Could not reach the server. Check your network.';
+  String get authServerUnreachable => 'Could not reach the server. Check your network.';
 
   @override
   String get authEmail => 'Email';
@@ -1250,8 +1207,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authNewPasswordTitle => 'New password';
 
   @override
-  String get authForgotStep0 =>
-      'Enter your email and we\'ll send you a verification code';
+  String get authForgotStep0 => 'Enter your email and we\'ll send you a verification code';
 
   @override
   String get authForgotStep1 => 'Enter the 6-digit code we sent to your email';
@@ -1272,8 +1228,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authCodeSent => 'A verification code was sent to your email';
 
   @override
-  String get authPasswordChanged =>
-      'Password changed successfully. You can sign in now.';
+  String get authPasswordChanged => 'Password changed successfully. You can sign in now.';
 
   @override
   String get commonGenericError => 'Something went wrong. Please try again.';
@@ -1294,23 +1249,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileUpdateData => 'Update details';
 
   @override
-  String get profileUpdateDataSubtitle =>
-      'Edit your address, phone number and account details';
+  String get profileUpdateDataSubtitle => 'Edit your address, phone number and account details';
 
   @override
   String get profileDeleteAccount => 'Delete account';
 
   @override
-  String get profileDeleteAccountSubtitle =>
-      'Permanently request account deletion from the server';
+  String get profileDeleteAccountSubtitle => 'Permanently request account deletion from the server';
 
   @override
-  String get profileSignInSubtitle =>
-      'Sign in to use your saved details when ordering';
+  String get profileSignInSubtitle => 'Sign in to use your saved details when ordering';
 
   @override
-  String get profileRegisterSubtitle =>
-      'Register a new account if you don\'t have one';
+  String get profileRegisterSubtitle => 'Register a new account if you don\'t have one';
 
   @override
   String get profileSignOut => 'Sign out';
@@ -1322,8 +1273,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignedOut => 'Signed out.';
 
   @override
-  String get profileDeleteWarning =>
-      'Deleting the account is permanent and may result in losing account data and related orders. Deletion cannot be done locally only and must be confirmed by the server.';
+  String get profileDeleteWarning => 'Deleting the account is permanent and may result in losing account data and related orders. Deletion cannot be done locally only and must be confirmed by the server.';
 
   @override
   String get commonContinue => 'Continue';
@@ -1332,8 +1282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAccountDeleted => 'Account deleted and signed out.';
 
   @override
-  String get profileDeleteFailed =>
-      'Could not delete the account right now. Try later or contact support.';
+  String get profileDeleteFailed => 'Could not delete the account right now. Try later or contact support.';
 
   @override
   String get profileDeleteConfirmTitle => 'Confirm account deletion';
@@ -1384,8 +1333,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSaveChanges => 'Save changes';
 
   @override
-  String get profileAddressFilled =>
-      'Address filled from your current location.';
+  String get profileAddressFilled => 'Address filled from your current location.';
 
   @override
   String get profileSaved => 'Changes saved successfully.';
@@ -1400,8 +1348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authEmailInvalidShort => 'Invalid email';
 
   @override
-  String get profileUpdateFailed =>
-      'Could not update your details. Please try again.';
+  String get profileUpdateFailed => 'Could not update your details. Please try again.';
 
   @override
   String get searchClearHistoryTitle => 'Clear search history';
@@ -1431,8 +1378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchTrending => 'Trending';
 
   @override
-  String get searchMin2Chars =>
-      'Type at least 2 characters to see suggestions.';
+  String get searchMin2Chars => 'Type at least 2 characters to see suggestions.';
 
   @override
   String get searchSuggestionsError => 'Could not load suggestions right now.';
@@ -1455,8 +1401,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchCategories => 'Categories';
 
   @override
-  String get searchNoResultsTryAgain =>
-      'No results found. Try a different word.';
+  String get searchNoResultsTryAgain => 'No results found. Try a different word.';
 
   @override
   String get sortNewest => 'Newest';
@@ -1482,12 +1427,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cardUnavailableToBuy =>
-      'This product is currently unavailable for purchase';
+  String get cardUnavailableToBuy => 'This product is currently unavailable for purchase';
 
   @override
-  String get cardAddToCartFailed =>
-      'Could not add the product to the cart right now. Please try again.';
+  String get cardAddToCartFailed => 'Could not add the product to the cart right now. Please try again.';
 
   @override
   String get cardPrice => 'Price';
@@ -1502,8 +1445,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get variationPickTitle => 'Choose color / variation';
 
   @override
-  String get variationNone =>
-      'Sorry, no variations are currently available for these products.';
+  String get variationNone => 'Sorry, no variations are currently available for these products.';
 
   @override
   String get addToCart => 'Add to cart';
@@ -1635,8 +1577,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackAction => 'Track';
 
   @override
-  String get trackFailed =>
-      'Could not track the order. Check the number and try again.';
+  String get trackFailed => 'Could not track the order. Check the number and try again.';
 
   @override
   String get pendingOrdersTitle => 'Pending orders';
@@ -1645,12 +1586,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pendingOrderSent => 'Your order was sent successfully';
 
   @override
-  String get pendingOrderInfo =>
-      'Your order will appear in the pending orders page until the payment is verified by the administration.';
+  String get pendingOrderInfo => 'Your order will appear in the pending orders page until the payment is verified by the administration.';
 
   @override
-  String get pendingOrderNotify =>
-      'You will be notified as soon as a decision is made (accepted or rejected).';
+  String get pendingOrderNotify => 'You will be notified as soon as a decision is made (accepted or rejected).';
 
   @override
   String get pendingOrderViewStatus => 'View order status';
@@ -1665,8 +1604,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productsEmpty => 'No products right now';
 
   @override
-  String get productsEmptySectionSoon =>
-      'Products will be added to this section soon.';
+  String get productsEmptySectionSoon => 'Products will be added to this section soon.';
 
   @override
   String get alertSuccess => 'Success';
@@ -1711,20 +1649,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorInvalidData => 'The entered data is invalid.';
 
   @override
-  String get errorServiceUnavailable =>
-      'The service is currently unavailable. Please try later.';
+  String get errorServiceUnavailable => 'The service is currently unavailable. Please try later.';
 
   @override
-  String get lockForcedLogout =>
-      'You were signed out due to repeated failed attempts.';
+  String get lockForcedLogout => 'You were signed out due to repeated failed attempts.';
 
   @override
-  String get lockBiometricBlocked =>
-      'Biometrics are temporarily blocked. Use your PIN.';
+  String get lockBiometricBlocked => 'Biometrics are temporarily blocked. Use your PIN.';
 
   @override
-  String get lockBiometricFailed =>
-      'Fingerprint not recognized. Try again or use your PIN.';
+  String get lockBiometricFailed => 'Fingerprint not recognized. Try again or use your PIN.';
 
   @override
   String get lockEnterPin => 'Enter PIN';
@@ -1759,41 +1693,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reauthTitle => 'Re-verify';
 
   @override
-  String get reauthSubtitle =>
-      'Enter your account password to recreate your PIN.';
+  String get reauthSubtitle => 'Enter your account password to recreate your PIN.';
 
   @override
   String get shamStoreName => 'Lexi Mega Store';
 
   @override
-  String get shamInstructions =>
-      'Write the order number in the transfer notes, then upload the receipt photo.';
+  String get shamInstructions => 'Write the order number in the transfer notes, then upload the receipt photo.';
 
   @override
   String get shamNoticeTitle => 'Notice';
 
   @override
-  String get shamNoticeBody =>
-      'If you do not upload the payment proof now, your order is saved in the side menu under the \"Incomplete ShamCash\" page.';
+  String get shamNoticeBody => 'If you do not upload the payment proof now, your order is saved in the side menu under the \"Incomplete ShamCash\" page.';
 
   @override
-  String get shamConfigLoadFailed =>
-      'Could not load ShamCash settings right now.';
+  String get shamConfigLoadFailed => 'Could not load ShamCash settings right now.';
 
   @override
-  String get shamPhoneRequired =>
-      'Phone number is required before uploading the payment proof.';
+  String get shamPhoneRequired => 'Phone number is required before uploading the payment proof.';
 
   @override
   String get shamUploadSuccess => 'Payment proof uploaded successfully.';
 
   @override
-  String get shamUploadFailed =>
-      'Could not upload the payment proof right now. Please try again.';
+  String get shamUploadFailed => 'Could not upload the payment proof right now. Please try again.';
 
   @override
-  String get shamUploadInProgress =>
-      'The payment proof for this order is already being uploaded.';
+  String get shamUploadInProgress => 'The payment proof for this order is already being uploaded.';
 
   @override
   String get shamPaymentTitle => 'Pay with ShamCash';
@@ -1808,8 +1735,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shamOrderNumberCopied => 'Order number copied';
 
   @override
-  String get shamBarcodeText =>
-      'Barcode text (copy it and paste it in ShamCash)';
+  String get shamBarcodeText => 'Barcode text (copy it and paste it in ShamCash)';
 
   @override
   String get shamCopyBarcode => 'Copy barcode';
@@ -1856,43 +1782,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportNoTicketsYet => 'No tickets yet';
 
   @override
-  String get supportCreateHint =>
-      'Create a new ticket and we will reply as soon as possible.';
+  String get supportCreateHint => 'Create a new ticket and we will reply as soon as possible.';
 
   @override
   String get legalConsentTitle => 'Agree to the terms and privacy policy';
 
   @override
-  String get legalConsentIntro =>
-      'Before using the app, we need your consent on how we handle the data required to run the store and serve orders.';
+  String get legalConsentIntro => 'Before using the app, we need your consent on how we handle the data required to run the store and serve orders.';
 
   @override
   String get legalDataCollectedTitle => 'Data we may collect';
 
   @override
-  String get legalDataCollectedBody =>
-      'Name, phone number, address, city, order data, cart, favorites, payment data or proof of payment when needed, device notification token, and technical data and error logs to improve stability.';
+  String get legalDataCollectedBody => 'Name, phone number, address, city, order data, cart, favorites, payment data or proof of payment when needed, device notification token, and technical data and error logs to improve stability.';
 
   @override
   String get legalDataWhyTitle => 'Why we collect data';
 
   @override
-  String get legalDataWhyBody =>
-      'Creating the account, completing orders, delivery, support, order-related notifications, improving performance, preventing errors, and securing the account.';
+  String get legalDataWhyBody => 'Creating the account, completing orders, delivery, support, order-related notifications, improving performance, preventing errors, and securing the account.';
 
   @override
   String get legalPasswordTitle => 'Password and session';
 
   @override
-  String get legalPasswordBody =>
-      'The password is never shown inside the app, and the session is handled using secure tokens.';
+  String get legalPasswordBody => 'The password is never shown inside the app, and the session is handled using secure tokens.';
 
   @override
   String get legalLocationTitle => 'Location';
 
   @override
-  String get legalLocationBody =>
-      'We only request the location when you choose to use my location to fill in the address.';
+  String get legalLocationBody => 'We only request the location when you choose to use my location to fill in the address.';
 
   @override
   String get legalAgreeContinue => 'I agree and continue';
@@ -1907,16 +1827,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalHubTitle => 'Terms and privacy';
 
   @override
-  String get legalHubIntro =>
-      'You can review the app terms of use and privacy policy at any time.';
+  String get legalHubIntro => 'You can review the app terms of use and privacy policy at any time.';
 
   @override
-  String get legalPrivacySubtitle =>
-      'What data we collect, why, and how we protect it';
+  String get legalPrivacySubtitle => 'What data we collect, why, and how we protect it';
 
   @override
-  String get legalTermsSubtitle =>
-      'Rules for using the app, orders, payment and delivery';
+  String get legalTermsSubtitle => 'Rules for using the app, orders, payment and delivery';
 
   @override
   String get badgeNewArrival => 'New arrival';
@@ -1954,8 +1871,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deepLinkOpening => 'Opening the product page...';
 
   @override
-  String get deepLinkOpenFailedShort =>
-      'Could not open the product from the link.';
+  String get deepLinkOpenFailedShort => 'Could not open the product from the link.';
 
   @override
   String get deepLinkInvalid => 'The product link is invalid.';
@@ -1964,8 +1880,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deepLinkNotFound => 'We could not find this product.';
 
   @override
-  String get deepLinkOpenFailed =>
-      'Could not open the product from the link right now.';
+  String get deepLinkOpenFailed => 'Could not open the product from the link right now.';
 
   @override
   String get ticketCatShipping => 'Shipping';
@@ -2022,8 +1937,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketDetailsHint => 'Write clear details about the issue...';
 
   @override
-  String get ticketDetailsMin =>
-      'Please write the issue details (at least 10 characters).';
+  String get ticketDetailsMin => 'Please write the issue details (at least 10 characters).';
 
   @override
   String get ticketType => 'Issue type';
@@ -2062,15 +1976,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketDetailsRequired => 'Please enter the issue details';
 
   @override
-  String get ticketDetailsMoreDetail =>
-      'Please write a more detailed description (at least 10 characters)';
+  String get ticketDetailsMoreDetail => 'Please write a more detailed description (at least 10 characters)';
 
   @override
   String get ticketCreateAction => 'Create ticket';
 
   @override
-  String get ticketAccessLogin =>
-      'Could not access the ticket. Please sign in and try again.';
+  String get ticketAccessLogin => 'Could not access the ticket. Please sign in and try again.';
 
   @override
   String get ticketLoadFailed => 'Could not load the ticket.';
@@ -2150,123 +2062,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsUseTitle => 'Using the app';
 
   @override
-  String get termsUseBody1 =>
-      'The app is used to browse products, create an account, manage orders, contact support, and receive order-related updates.';
+  String get termsUseBody1 => 'The app is used to browse products, create an account, manage orders, contact support, and receive order-related updates.';
 
   @override
-  String get termsUseBody2 =>
-      'The app must be used lawfully and without attempting to disrupt or abuse the service.';
+  String get termsUseBody2 => 'The app must be used lawfully and without attempting to disrupt or abuse the service.';
 
   @override
   String get termsAccountsTitle => 'Accounts';
 
   @override
-  String get termsAccountsBody1 =>
-      'Users are responsible for the accuracy of the data they provide, such as name, phone number and address, and for keeping their sign-in details confidential.';
+  String get termsAccountsBody1 => 'Users are responsible for the accuracy of the data they provide, such as name, phone number and address, and for keeping their sign-in details confidential.';
 
   @override
   String get termsOrdersTitle => 'Orders, prices and offers';
 
   @override
-  String get termsOrdersBody1 =>
-      'Prices and offers are shown according to the data available from the store. Some offers may be limited by time or quantity, and appear only while active.';
+  String get termsOrdersBody1 => 'Prices and offers are shown according to the data available from the store. Some offers may be limited by time or quantity, and appear only while active.';
 
   @override
-  String get termsOrdersBody2 =>
-      'Product availability or price may change before the final order confirmation, depending on store stock and policies.';
+  String get termsOrdersBody2 => 'Product availability or price may change before the final order confirmation, depending on store stock and policies.';
 
   @override
   String get termsPaymentTitle => 'Payment and delivery';
 
   @override
-  String get termsPaymentBody1 =>
-      'Payment and delivery depend on the methods available in the app and in the service areas. The store may request proof of payment when a payment method requires it.';
+  String get termsPaymentBody1 => 'Payment and delivery depend on the methods available in the app and in the service areas. The store may request proof of payment when a payment method requires it.';
 
   @override
-  String get termsPaymentBody2 =>
-      'A valid address and phone number must be entered to facilitate contact and delivery.';
+  String get termsPaymentBody2 => 'A valid address and phone number must be entered to facilitate contact and delivery.';
 
   @override
   String get termsCancelTitle => 'Cancellation and returns';
 
   @override
-  String get termsCancelBody =>
-      'Cancellation or return requests are subject to the store policy, the order status and the nature of the product. You can contact support to inquire about ongoing orders.';
+  String get termsCancelBody => 'Cancellation or return requests are subject to the store policy, the order status and the nature of the product. You can contact support to inquire about ongoing orders.';
 
   @override
   String get termsLiabilityTitle => 'Limitation of liability';
 
   @override
-  String get termsLiabilityBody =>
-      'We strive to keep data accurate and the service stable, but technical errors or availability changes may occur. The app is not responsible for any improper use or incorrect data entered by the user.';
+  String get termsLiabilityBody => 'We strive to keep data accurate and the service stable, but technical errors or availability changes may occur. The app is not responsible for any improper use or incorrect data entered by the user.';
 
   @override
   String get termsContactTitle => 'Contact';
 
   @override
-  String get termsContactBody =>
-      'You can contact support from inside the app for any question about orders, your account, payment, delivery, or these terms.';
+  String get termsContactBody => 'You can contact support from inside the app for any question about orders, your account, payment, delivery, or these terms.';
 
   @override
-  String get termsFooter =>
-      'By using the app, you agree to these simplified terms for an online store.';
+  String get termsFooter => 'By using the app, you agree to these simplified terms for an online store.';
 
   @override
   String get privacyCollectTitle => 'Data we collect';
 
   @override
-  String get privacyCollectBody1 =>
-      'We may collect your name, phone number, address, city, order data, cart, favorites, payment data or proof of payment when needed, device notification token, and technical data and error logs that help us improve stability.';
+  String get privacyCollectBody1 => 'We may collect your name, phone number, address, city, order data, cart, favorites, payment data or proof of payment when needed, device notification token, and technical data and error logs that help us improve stability.';
 
   @override
-  String get privacyCollectBody2 =>
-      'We only request the location when the user taps the option to use my location to fill in the address.';
+  String get privacyCollectBody2 => 'We only request the location when the user taps the option to use my location to fill in the address.';
 
   @override
   String get privacyWhyTitle => 'Why we collect data';
 
   @override
-  String get privacyWhyBody =>
-      'We use data to create the account, complete orders, prepare delivery, provide support, send order-related notifications, improve performance, prevent errors, and protect the account.';
+  String get privacyWhyBody => 'We use data to create the account, complete orders, prepare delivery, provide support, send order-related notifications, improve performance, prevent errors, and protect the account.';
 
   @override
   String get privacyShareTitle => 'Data sharing';
 
   @override
-  String get privacyShareBody =>
-      'We may share only the necessary data with service providers such as payment, delivery, notifications, analytics or error monitoring services, to the extent required to operate the order and the service.';
+  String get privacyShareBody => 'We may share only the necessary data with service providers such as payment, delivery, notifications, analytics or error monitoring services, to the extent required to operate the order and the service.';
 
   @override
   String get privacyStorageTitle => 'Storage and protection';
 
   @override
-  String get privacyStorageBody =>
-      'We handle the session using secure tokens and never show the password inside the app. We use the storage mechanisms available on the system to protect session and sensitive data.';
+  String get privacyStorageBody => 'We handle the session using secure tokens and never show the password inside the app. We use the storage mechanisms available on the system to protect session and sensitive data.';
 
   @override
   String get privacyRetentionTitle => 'Retention and deletion';
 
   @override
-  String get privacyRetentionBody =>
-      'We keep data for as long as needed to operate the account, orders, support and legal obligations. When the account is deleted, the data linked to it is deleted or requested to be deleted according to legal requirements and ongoing orders.';
+  String get privacyRetentionBody => 'We keep data for as long as needed to operate the account, orders, support and legal obligations. When the account is deleted, the data linked to it is deleted or requested to be deleted according to legal requirements and ongoing orders.';
 
   @override
   String get privacyRightsTitle => 'User rights';
 
   @override
-  String get privacyRightsBody =>
-      'Users can request to update their data, inquire about how it is used, or request account deletion from inside the app when supported by the server.';
+  String get privacyRightsBody => 'Users can request to update their data, inquire about how it is used, or request account deletion from inside the app when supported by the server.';
 
   @override
   String get privacyContactTitle => 'Contacting the store';
 
   @override
-  String get privacyContactBody =>
-      'For any question about privacy or data, you can contact support from inside the app or through the store official channels.';
+  String get privacyContactBody => 'For any question about privacy or data, you can contact support from inside the app or through the store official channels.';
 
   @override
-  String get privacyFooter =>
-      'Here we briefly and clearly explain how Lexi Mega Store handles your data inside the app.';
+  String get privacyFooter => 'Here we briefly and clearly explain how Lexi Mega Store handles your data inside the app.';
 
   @override
   String get invoiceTitle => 'Invoice';
@@ -2326,31 +2218,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoiceVerifyTitle => 'Verify the invoice';
 
   @override
-  String get invoiceVerifyScan =>
-      'You can scan the QR code to verify the invoice electronically.';
+  String get invoiceVerifyScan => 'You can scan the QR code to verify the invoice electronically.';
 
   @override
-  String get invoiceQrNote =>
-      'This QR code is for verifying the invoice.\nYou can open the verification page directly from the button below.';
+  String get invoiceQrNote => 'This QR code is for verifying the invoice.\nYou can open the verification page directly from the button below.';
 
   @override
   String get invoiceOpenVerify => 'Open verification page';
 
   @override
-  String get invoiceVerifyUnavailable =>
-      'The verification link is not available for this invoice right now.';
+  String get invoiceVerifyUnavailable => 'The verification link is not available for this invoice right now.';
 
   @override
-  String get invoiceSignatureNote =>
-      'This invoice is from Lexi Mega Store and does not need a signature because it is electronically signed.';
+  String get invoiceSignatureNote => 'This invoice is from Lexi Mega Store and does not need a signature because it is electronically signed.';
 
   @override
-  String get invoiceCannotDisplay =>
-      'Could not display the invoice inside the app.';
+  String get invoiceCannotDisplay => 'Could not display the invoice inside the app.';
 
   @override
-  String get invoiceOpenInBrowserHint =>
-      'You can open the invoice in the browser.';
+  String get invoiceOpenInBrowserHint => 'You can open the invoice in the browser.';
 
   @override
   String get invoiceOpenInBrowser => 'Open in browser';
@@ -2402,8 +2288,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lockEnableBiometric => 'Enable fingerprint';
 
   @override
-  String get lockBiometricQuestion =>
-      'Do you want to unlock the app with your fingerprint instead of entering your PIN every time?';
+  String get lockBiometricQuestion => 'Do you want to unlock the app with your fingerprint instead of entering your PIN every time?';
 
   @override
   String get commonLaterAlt => 'Later';
@@ -2417,8 +2302,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get checkoutPreviousUnresolved =>
-      'Your previous attempt got no reply. Check My Orders first, then press again if you want to send a new order.';
+  String get checkoutPreviousUnresolved => 'Your previous attempt got no reply. Check My Orders first, then press again if you want to send a new order.';
 
   @override
   String get categoryProducts => 'Category products';
@@ -2438,8 +2322,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeTheOrderNumberHere => 'Type the order number here...';
 
   @override
-  String get anUnexpectedErrorOccurredPleaseTry =>
-      'An unexpected error occurred. Please try again.';
+  String get anUnexpectedErrorOccurredPleaseTry => 'An unexpected error occurred. Please try again.';
 
   @override
   String get unauthorizedAccess => 'Unauthorized access';
@@ -2460,57 +2343,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theRequestWasCancelled => 'The request was cancelled';
 
   @override
-  String get aServerErrorOccurredPleaseTry =>
-      'A server error occurred. Please try again later.';
+  String get aServerErrorOccurredPleaseTry => 'A server error occurred. Please try again later.';
 
   @override
-  String get theServerJwtSetupIsIncorrect =>
-      'The server JWT setup is incorrect. Check wp-config.php and that the Authorization header is passed through.';
+  String get theServerJwtSetupIsIncorrect => 'The server JWT setup is incorrect. Check wp-config.php and that the Authorization header is passed through.';
 
   @override
-  String get theConnectionWasRefusedByThe =>
-      'The connection was refused by the protection provider. Try another network or turn off Private DNS.';
+  String get theConnectionWasRefusedByThe => 'The connection was refused by the protection provider. Try another network or turn off Private DNS.';
 
   @override
-  String get youDoNotHavePermissionTo =>
-      'You do not have permission to access this';
+  String get youDoNotHavePermissionTo => 'You do not have permission to access this';
 
   @override
   String get resourceNotFound => 'Resource not found';
 
   @override
-  String get tooManyRequestsPleaseTryAgain =>
-      'Too many requests, please try again later';
+  String get tooManyRequestsPleaseTryAgain => 'Too many requests, please try again later';
 
   @override
-  String get confirmYourIdentityToOpenThe =>
-      'Confirm your identity to open the app';
+  String get confirmYourIdentityToOpenThe => 'Confirm your identity to open the app';
 
   @override
-  String get accountDeletionIsCurrentlyUnavailableOn =>
-      'Account deletion is currently unavailable on the server. Please contact support.';
+  String get accountDeletionIsCurrentlyUnavailableOn => 'Account deletion is currently unavailable on the server. Please contact support.';
 
   @override
   String get currentLocation => 'Current location';
 
   @override
-  String get pleaseTurnOnLocationServicesOn =>
-      'Please turn on location services on your device.';
+  String get pleaseTurnOnLocationServicesOn => 'Please turn on location services on your device.';
 
   @override
-  String get locationPermissionIsPermanentlyDeniedOpen =>
-      'Location permission is permanently denied. Open Settings.';
+  String get locationPermissionIsPermanentlyDeniedOpen => 'Location permission is permanently denied. Open Settings.';
 
   @override
   String get locationPermissionWasDenied => 'Location permission was denied.';
 
   @override
-  String get timedOutWhileGettingYourGps =>
-      'Timed out while getting your GPS location.';
+  String get timedOutWhileGettingYourGps => 'Timed out while getting your GPS location.';
 
   @override
-  String get couldNotReadYourCurrentLocation =>
-      'Could not read your current location right now.';
+  String get couldNotReadYourCurrentLocation => 'Could not read your current location right now.';
 
   @override
   String currentLocation2(Object lat, Object lng) {
@@ -2518,8 +2390,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get youMustSignInToDelete =>
-      'You must sign in to delete your account.';
+  String get youMustSignInToDelete => 'You must sign in to delete your account.';
 
   @override
   String get notAvailable => 'Not available';
@@ -2528,26 +2399,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInFailedNoTokenWas => 'Sign in failed: no token was received.';
 
   @override
-  String get couldNotUploadTheImageRight =>
-      'Could not upload the image right now.';
+  String get couldNotUploadTheImageRight => 'Could not upload the image right now.';
 
   @override
   String get couldNotCompleteTheRequest => 'Could not complete the request.';
 
   @override
-  String get theBrowserCouldNotReachThe =>
-      'The browser could not reach the server. Check the CORS settings.';
+  String get theBrowserCouldNotReachThe => 'The browser could not reach the server. Check the CORS settings.';
 
   @override
   String get shopByBrand => 'Shop by brand';
 
   @override
-  String get couldNotReadTheCouponData =>
-      'Could not read the coupon data from the server.';
+  String get couldNotReadTheCouponData => 'Could not read the coupon data from the server.';
 
   @override
-  String get couldNotApplyTheCouponRight =>
-      'Could not apply the coupon right now.';
+  String get couldNotApplyTheCouponRight => 'Could not apply the coupon right now.';
 
   @override
   String get couponAppliedSuccessfully => 'Coupon applied successfully.';
@@ -2565,16 +2432,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theOrderWasNotCreated => 'The order was not created.';
 
   @override
-  String get couldNotCompleteTheOrderPlease =>
-      'Could not complete the order. Please try again.';
+  String get couldNotCompleteTheOrderPlease => 'Could not complete the order. Please try again.';
 
   @override
-  String get aServerErrorOccurredPleaseTry2 =>
-      'A server error occurred. Please try again.';
+  String get aServerErrorOccurredPleaseTry2 => 'A server error occurred. Please try again.';
 
   @override
-  String get theInformationEnteredIsInvalidOr =>
-      'The information entered is invalid or incomplete.';
+  String get theInformationEnteredIsInvalidOr => 'The information entered is invalid or incomplete.';
 
   @override
   String get pleaseSignInAgain => 'Please sign in again.';
@@ -2616,8 +2480,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accept => 'Accept';
 
   @override
-  String get theInvoiceLinkIsNotAvailable =>
-      'The invoice link is not available.';
+  String get theInvoiceLinkIsNotAvailable => 'The invoice link is not available.';
 
   @override
   String get failed => 'Failed';
@@ -2699,12 +2562,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noIncompleteShamCashOrders => 'No incomplete Sham Cash orders';
 
   @override
-  String get allYourShamCashOrdersHave =>
-      'All your Sham Cash orders have a receipt attached.';
+  String get allYourShamCashOrdersHave => 'All your Sham Cash orders have a receipt attached.';
 
   @override
-  String get pdfExportIsAvailableOnlyFor =>
-      'PDF export is available only for completed or processing orders.';
+  String get pdfExportIsAvailableOnlyFor => 'PDF export is available only for completed or processing orders.';
 
   @override
   String get invoiceDetails => 'Invoice details';
@@ -2716,8 +2577,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get status2 => 'Status';
 
   @override
-  String get thereAreNoProductsInThis =>
-      'There are no products in this invoice.';
+  String get thereAreNoProductsInThis => 'There are no products in this invoice.';
 
   @override
   String get orderedProducts => 'Ordered products';
@@ -2735,19 +2595,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finalTotal => 'Final total:';
 
   @override
-  String get thisInvoiceIsIssuedByLexi =>
-      'This invoice is issued by Lexi Mega Store and needs no signature because it is electronically signed';
+  String get thisInvoiceIsIssuedByLexi => 'This invoice is issued by Lexi Mega Store and needs no signature because it is electronically signed';
 
   @override
-  String get couldNotSubmitTheReviewRight =>
-      'Could not submit the review right now. Please try again later.';
+  String get couldNotSubmitTheReviewRight => 'Could not submit the review right now. Please try again later.';
 
   @override
   String get option => 'Option';
 
   @override
-  String get toConfirmTypeTheWordAnd =>
-      'To confirm, type the word \"Delete\" and then press Delete account. Nothing is reported as successful unless the server confirms it.';
+  String get toConfirmTypeTheWordAnd => 'To confirm, type the word \"Delete\" and then press Delete account. Nothing is reported as successful unless the server confirms it.';
 
   @override
   String get type => 'Type Delete';
@@ -2758,113 +2615,88 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get signInToSaveYourDetails =>
-      'Sign in to save your details and use them at checkout.';
+  String get signInToSaveYourDetails => 'Sign in to save your details and use them at checkout.';
 
   @override
-  String get youCanManageYourOrdersAnd =>
-      'You can manage your orders and details from this page.';
+  String get youCanManageYourOrdersAnd => 'You can manage your orders and details from this page.';
 
   @override
-  String get youDoNotHavePermissionTo2 =>
-      'You do not have permission to add a quick offer. Please sign in as a manager.';
+  String get youDoNotHavePermissionTo2 => 'You do not have permission to add a quick offer. Please sign in as a manager.';
 
   @override
-  String get couldNotReachTheServerCheck =>
-      'Could not reach the server. Check your internet connection and try again.';
+  String get couldNotReachTheServerCheck => 'Could not reach the server. Check your internet connection and try again.';
 
   @override
-  String get theServerConnectionTimedOutCheck =>
-      'The server connection timed out. Check your internet connection and try again.';
+  String get theServerConnectionTimedOutCheck => 'The server connection timed out. Check your internet connection and try again.';
 
   @override
-  String get couldNotSaveTheQuickOffer =>
-      'Could not save the quick offer. Please try again.';
+  String get couldNotSaveTheQuickOffer => 'Could not save the quick offer. Please try again.';
 
   @override
-  String get theSelectedProductDoesNotExist =>
-      'The selected product does not exist in the store.';
+  String get theSelectedProductDoesNotExist => 'The selected product does not exist in the store.';
 
   @override
-  String get invalidPriceTheOfferPriceMust =>
-      'Invalid price. The offer price must be lower than the original price and greater than zero.';
+  String get invalidPriceTheOfferPriceMust => 'Invalid price. The offer price must be lower than the original price and greater than zero.';
 
   @override
-  String get invalidDatesTheStartDateMust =>
-      'Invalid dates. The start date must be before the end date.';
+  String get invalidDatesTheStartDateMust => 'Invalid dates. The start date must be before the end date.';
 
   @override
-  String get couldNotCreateTheQuickOffer =>
-      'Could not create the quick offer because of a server error. Please try again.';
+  String get couldNotCreateTheQuickOffer => 'Could not create the quick offer because of a server error. Please try again.';
 
   @override
-  String get thereIsAConflictingOrDuplicate =>
-      'There is a conflicting or duplicate offer for this product.';
+  String get thereIsAConflictingOrDuplicate => 'There is a conflicting or duplicate offer for this product.';
 
   @override
   String get quickOfferNotFound => 'Quick offer not found.';
 
   @override
-  String get aCancelledOfferCannotBeActivated =>
-      'A cancelled offer cannot be activated.';
+  String get aCancelledOfferCannotBeActivated => 'A cancelled offer cannot be activated.';
 
   @override
-  String get anExpiredOfferCannotBeActivated =>
-      'An expired offer cannot be activated.';
+  String get anExpiredOfferCannotBeActivated => 'An expired offer cannot be activated.';
 
   @override
   String get noChangesWereMadeToThe => 'No changes were made to the offer.';
 
   @override
-  String get couldNotUpdateTheQuickOffer =>
-      'Could not update the quick offer. Please try again.';
+  String get couldNotUpdateTheQuickOffer => 'Could not update the quick offer. Please try again.';
 
   @override
-  String get couldNotDeleteTheQuickOffer =>
-      'Could not delete the quick offer. Please try again.';
+  String get couldNotDeleteTheQuickOffer => 'Could not delete the quick offer. Please try again.';
 
   @override
-  String get unexpectedResponseFromTheServerPlease =>
-      'Unexpected response from the server. Please try again.';
+  String get unexpectedResponseFromTheServerPlease => 'Unexpected response from the server. Please try again.';
 
   @override
-  String get theOfferDataIsIncorrectCheck =>
-      'The offer data is incorrect. Check the price, date and product.';
+  String get theOfferDataIsIncorrectCheck => 'The offer data is incorrect. Check the price, date and product.';
 
   @override
-  String get theQuickOffersRouteIsNot =>
-      'The quick offers route is not available on the server.';
+  String get theQuickOffersRouteIsNot => 'The quick offers route is not available on the server.';
 
   @override
-  String get aServerErrorOccurredWhileSaving =>
-      'A server error occurred while saving the offer. Please check the server logs.';
+  String get aServerErrorOccurredWhileSaving => 'A server error occurred while saving the offer. Please check the server logs.';
 
   @override
-  String get theSelectedProductIsInvalidChoose =>
-      'The selected product is invalid. Choose a valid product.';
+  String get theSelectedProductIsInvalidChoose => 'The selected product is invalid. Choose a valid product.';
 
   @override
   String get theProductNameCannotBeEmpty => 'The product name cannot be empty.';
 
   @override
-  String get theOriginalPriceMustBeGreater =>
-      'The original price must be greater than zero.';
+  String get theOriginalPriceMustBeGreater => 'The original price must be greater than zero.';
 
   @override
-  String get theOfferPriceMustBeGreater =>
-      'The offer price must be greater than zero.';
+  String get theOfferPriceMustBeGreater => 'The offer price must be greater than zero.';
 
   @override
-  String get theOfferPriceMustBeLower =>
-      'The offer price must be lower than the original price.';
+  String get theOfferPriceMustBeLower => 'The offer price must be lower than the original price.';
 
   @override
-  String get theDiscountTypeMustBeFixed =>
-      'The discount type must be \"fixed\" or \"percentage\".';
+  String get theDiscountTypeMustBeFixed => 'The discount type must be \"fixed\" or \"percentage\".';
 
   @override
-  String get theStartDateMustBeBefore =>
-      'The start date must be before the end date.';
+  String get theStartDateMustBeBefore => 'The start date must be before the end date.';
 
   @override
   String get invalidStockRange => 'Invalid stock range.';
@@ -2884,15 +2716,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get greatYourOrderNowQualifiesFor =>
-      'Great! Your order now qualifies for free shipping.';
+  String get greatYourOrderNowQualifiesFor => 'Great! Your order now qualifies for free shipping.';
 
   @override
   String get couldNotLoadTheSupportInbox => 'Could not load the support inbox.';
 
   @override
-  String get couldNotLoadTheTicketDetails =>
-      'Could not load the ticket details.';
+  String get couldNotLoadTheTicketDetails => 'Could not load the ticket details.';
 
   @override
   String get couldNotSendTheReply => 'Could not send the reply.';
@@ -2901,8 +2731,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotSaveTheNote => 'Could not save the note.';
 
   @override
-  String get couldNotAssignTheStaffMember =>
-      'Could not assign the staff member.';
+  String get couldNotAssignTheStaffMember => 'Could not assign the staff member.';
 
   @override
   String get couldNotUpdateTheTicket => 'Could not update the ticket.';
@@ -2914,8 +2743,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotSaveTheSavedReplies => 'Could not save the saved replies.';
 
   @override
-  String get couldNotLoadTheSupportStatistics =>
-      'Could not load the support statistics.';
+  String get couldNotLoadTheSupportStatistics => 'Could not load the support statistics.';
 
   @override
   String get normal => 'Normal';
@@ -2959,12 +2787,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptVerified => 'Receipt verified';
 
   @override
-  String get serverJwtSetupErrorCheckJwt =>
-      'Server JWT setup error. Check JWT_AUTH_SECRET_KEY and that the Authorization header is passed through.';
+  String get serverJwtSetupErrorCheckJwt => 'Server JWT setup error. Check JWT_AUTH_SECRET_KEY and that the Authorization header is passed through.';
 
   @override
-  String get thisAccountIsNotAllowedTo =>
-      'This account is not allowed to access the control panel.';
+  String get thisAccountIsNotAllowedTo => 'This account is not allowed to access the control panel.';
 
   @override
   String flashOffer(Object productName) {
@@ -2981,27 +2807,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get done => 'Done';
 
   @override
-  String get theOfferDraftWasCreatedAnd =>
-      'The offer draft was created and awaits approval.';
+  String get theOfferDraftWasCreatedAnd => 'The offer draft was created and awaits approval.';
 
   @override
   String get couldNotComplete => 'Could not complete';
 
   @override
-  String get couldNotCreateTheOfferDraft =>
-      'Could not create the offer draft right now.';
+  String get couldNotCreateTheOfferDraft => 'Could not create the offer draft right now.';
 
   @override
-  String get pinningTheProductToTheHome =>
-      'Pinning the product to the home page...';
+  String get pinningTheProductToTheHome => 'Pinning the product to the home page...';
 
   @override
-  String get theProductWasPinnedToThe =>
-      'The product was pinned to the home page.';
+  String get theProductWasPinnedToThe => 'The product was pinned to the home page.';
 
   @override
-  String get couldNotPinTheProductRight =>
-      'Could not pin the product right now.';
+  String get couldNotPinTheProductRight => 'Could not pin the product right now.';
 
   @override
   String get chooseTheSectionToPinTo => 'Choose the section to pin to';
@@ -3043,8 +2864,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get last30Days => 'Last 30 days';
 
   @override
-  String get couldNotLoadThePerformanceIndicators =>
-      'Could not load the performance indicators.';
+  String get couldNotLoadThePerformanceIndicators => 'Could not load the performance indicators.';
 
   @override
   String get sessions => 'Sessions';
@@ -3068,12 +2888,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get last24Hours => 'Last 24 hours';
 
   @override
-  String get couldNotLoadTrendingProducts =>
-      'Could not load trending products.';
+  String get couldNotLoadTrendingProducts => 'Could not load trending products.';
 
   @override
-  String get noTrendingDataInTheSelected =>
-      'No trending data in the selected period.';
+  String get noTrendingDataInTheSelected => 'No trending data in the selected period.';
 
   @override
   String viewsCartPurchases(Object value, Object value2, Object value3) {
@@ -3086,12 +2904,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get couldNotLoadTheOpportunities =>
-      'Could not load the opportunities.';
+  String get couldNotLoadTheOpportunities => 'Could not load the opportunities.';
 
   @override
-  String get noCriticalOpportunitiesRightNow =>
-      'No critical opportunities right now.';
+  String get noCriticalOpportunitiesRightNow => 'No critical opportunities right now.';
 
   @override
   String viewsCartPurchases2(Object value, Object value2, Object value3) {
@@ -3146,28 +2962,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chooseAProductToAnalyzeBundles =>
-      'Choose a product to analyze bundles';
+  String get chooseAProductToAnalyzeBundles => 'Choose a product to analyze bundles';
 
   @override
-  String get couldNotLoadTheSuggestedProducts =>
-      'Could not load the suggested products.';
+  String get couldNotLoadTheSuggestedProducts => 'Could not load the suggested products.';
 
   @override
-  String get noProductsAvailableForBundleAnalysis =>
-      'No products available for bundle analysis.';
+  String get noProductsAvailableForBundleAnalysis => 'No products available for bundle analysis.';
 
   @override
-  String get couldNotLoadTheSuggestedBundles =>
-      'Could not load the suggested bundles.';
+  String get couldNotLoadTheSuggestedBundles => 'Could not load the suggested bundles.';
 
   @override
-  String get chooseAProductFirstToSee =>
-      'Choose a product first to see what is bought with it.';
+  String get chooseAProductFirstToSee => 'Choose a product first to see what is bought with it.';
 
   @override
-  String get noSuggestedBundlesForThisProduct =>
-      'No suggested bundles for this product in the current period.';
+  String get noSuggestedBundlesForThisProduct => 'No suggested bundles for this product in the current period.';
 
   @override
   String mainProduct(Object value) {
@@ -3208,8 +3018,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get highDemandLowStock => 'High demand + low stock';
 
   @override
-  String get noHighDemandLowStockCases =>
-      'No high-demand, low-stock cases right now.';
+  String get noHighDemandLowStockCases => 'No high-demand, low-stock cases right now.';
 
   @override
   String msg7dayviewsavailable(Object value, Object value2) {
@@ -3217,8 +3026,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get conversionTodayVsTheLast7 =>
-      'Conversion: today vs the last 7 days';
+  String get conversionTodayVsTheLast7 => 'Conversion: today vs the last 7 days';
 
   @override
   String today7Days(Object value, Object value2) {
@@ -3247,16 +3055,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTheFirstBanner => 'Add the first banner';
 
   @override
-  String get thereIsNoHeroBannerSection =>
-      'There is no hero_banner section, so moving products will not appear on the home page.';
+  String get thereIsNoHeroBannerSection => 'There is no hero_banner section, so moving products will not appear on the home page.';
 
   @override
-  String get theHeroBannerSectionIsOff =>
-      'The hero_banner section is off. Turn it on in Sections to show the moving products.';
+  String get theHeroBannerSectionIsOff => 'The hero_banner section is off. Turn it on in Sections to show the moving products.';
 
   @override
-  String get theHeroBannerSectionIsOn =>
-      'The hero_banner section is on but has no products. Add them with the \"Moving products\" button.';
+  String get theHeroBannerSectionIsOn => 'The hero_banner section is on but has no products. Add them with the \"Moving products\" button.';
 
   @override
   String movingProductsOnTheHomePage(Object heroItemsCount) {
@@ -3264,8 +3069,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noBannersAreActiveSoThe =>
-      'No banners are active, so the preview shows all of them (including inactive ones).';
+  String get noBannersAreActiveSoThe => 'No banners are active, so the preview shows all of them (including inactive ones).';
 
   @override
   String get livePreview => 'Live preview';
@@ -3333,8 +3137,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bannersSaved => 'Banners saved.';
 
   @override
-  String get couldNotSaveTheBannersRight =>
-      'Could not save the banners right now.';
+  String get couldNotSaveTheBannersRight => 'Could not save the banners right now.';
 
   @override
   String get confirmSchedule => 'Confirm schedule';
@@ -3385,15 +3188,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseChooseAProduct => 'Please choose a product';
 
   @override
-  String get sorryThisProductIsCurrentlyOut =>
-      'Sorry, this product is currently out of stock';
+  String get sorryThisProductIsCurrentlyOut => 'Sorry, this product is currently out of stock';
 
   @override
   String get pleaseSetTheOfferPrice => 'Please set the offer price';
 
   @override
-  String get enterAValidPriceGreaterThan =>
-      'Enter a valid price greater than zero';
+  String get enterAValidPriceGreaterThan => 'Enter a valid price greater than zero';
 
   @override
   String theOfferPriceMustBeLower2(Object value) {
@@ -3404,15 +3205,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theEndDateMustBeIn => 'The end date must be in the future';
 
   @override
-  String get theStartDateMustBeBefore2 =>
-      'The start date must be before the end date';
+  String get theStartDateMustBeBefore2 => 'The start date must be before the end date';
 
   @override
   String get attention => 'Attention';
 
   @override
-  String get theOfferStartTimeIsNow =>
-      'The offer start time is now in the past. Start the offer now?';
+  String get theOfferStartTimeIsNow => 'The offer start time is now in the past. Start the offer now?';
 
   @override
   String get changeTime => 'Change time';
@@ -3421,19 +3220,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startNow => 'Start now';
 
   @override
-  String get theEndDateMustBeAfter =>
-      'The end date must be after the new start date';
+  String get theEndDateMustBeAfter => 'The end date must be after the new start date';
 
   @override
-  String get creatingTheOfferOnTheServer =>
-      'Creating the offer on the server...';
+  String get creatingTheOfferOnTheServer => 'Creating the offer on the server...';
 
   @override
   String get offerCreated => 'Offer created.';
 
   @override
-  String get thereAreNoProductsInThis2 =>
-      'There are no products in this category';
+  String get thereAreNoProductsInThis2 => 'There are no products in this category';
 
   @override
   String couldNotLoadProducts(Object e) {
@@ -3603,12 +3399,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compactGrid => 'Compact grid';
 
   @override
-  String get invalidBackgroundColorUseAHex =>
-      'Invalid background color. Use a hex value (e.g. #FFFFFF or FFFFFF)';
+  String get invalidBackgroundColorUseAHex => 'Invalid background color. Use a hex value (e.g. #FFFFFF or FFFFFF)';
 
   @override
-  String get invalidAccentColorUseAHex =>
-      'Invalid accent color. Use a hex value (e.g. #FFFFFF or FFFFFF)';
+  String get invalidAccentColorUseAHex => 'Invalid accent color. Use a hex value (e.g. #FFFFFF or FFFFFF)';
 
   @override
   String get couldNotLoadTheCategories => 'Could not load the categories.';
@@ -3640,12 +3434,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLoadTheCategories2 => 'Could not load the categories.';
 
   @override
-  String get couldNotLoadTheCategoryProducts =>
-      'Could not load the category products.';
+  String get couldNotLoadTheCategoryProducts => 'Could not load the category products.';
 
   @override
-  String get searchForAProductInThe =>
-      'Search for a product in the category...';
+  String get searchForAProductInThe => 'Search for a product in the category...';
 
   @override
   String get pinned => 'Pinned';
@@ -3669,8 +3461,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productOrderSaved => 'Product order saved.';
 
   @override
-  String get allManualOrderingForThisCategory =>
-      'All manual ordering for this category will be removed. Continue?';
+  String get allManualOrderingForThisCategory => 'All manual ordering for this category will be removed. Continue?';
 
   @override
   String get resetting => 'Resetting...';
@@ -3716,16 +3507,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theTrashIsEmpty => 'The trash is empty';
 
   @override
-  String get couldNotLoadTheNotificationSettings =>
-      'Could not load the notification settings.';
+  String get couldNotLoadTheNotificationSettings => 'Could not load the notification settings.';
 
   @override
-  String get couldNotLoadTheFirebaseSettings =>
-      'Could not load the Firebase settings.';
+  String get couldNotLoadTheFirebaseSettings => 'Could not load the Firebase settings.';
 
   @override
-  String get couldNotSaveTheFirebaseSettings =>
-      'Could not save the Firebase settings.';
+  String get couldNotSaveTheFirebaseSettings => 'Could not save the Firebase settings.';
 
   @override
   String get couldNotSendTheNotification => 'Could not send the notification.';
@@ -3734,20 +3522,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLoadTheCampaignLog => 'Could not load the campaign log.';
 
   @override
-  String get theOrderCannotBeApprovedBefore =>
-      'The order cannot be approved before the payment receipt is uploaded.';
+  String get theOrderCannotBeApprovedBefore => 'The order cannot be approved before the payment receipt is uploaded.';
 
   @override
-  String get youAreNotAllowedToPerform =>
-      'You are not allowed to perform this action.';
+  String get youAreNotAllowedToPerform => 'You are not allowed to perform this action.';
 
   @override
-  String get couldNotCompleteTheActionCheck =>
-      'Could not complete the action. Check the details and try again.';
+  String get couldNotCompleteTheActionCheck => 'Could not complete the action. Check the details and try again.';
 
   @override
-  String get theServiceIsCurrentlyUnavailableTry =>
-      'The service is currently unavailable. Try again later.';
+  String get theServiceIsCurrentlyUnavailableTry => 'The service is currently unavailable. Try again later.';
 
   @override
   String get noCouponsAdded => 'No coupons added.';
@@ -3837,16 +3621,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get descriptionOptional => 'Description (optional)';
 
   @override
-  String get theAdminSessionHasEndedPlease =>
-      'The admin session has ended. Please sign in again.';
+  String get theAdminSessionHasEndedPlease => 'The admin session has ended. Please sign in again.';
 
   @override
-  String get couldNotReachTheServerCheck2 =>
-      'Could not reach the server. Check the network and try again.';
+  String get couldNotReachTheServerCheck2 => 'Could not reach the server. Check the network and try again.';
 
   @override
-  String get couldNotLoadTheCourierReports =>
-      'Could not load the courier reports.';
+  String get couldNotLoadTheCourierReports => 'Could not load the courier reports.';
 
   @override
   String get chooseDay => 'Choose day';
@@ -3858,8 +3639,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courierLocation => 'Courier location';
 
   @override
-  String get noLocationRecordedForThisCourier =>
-      'No location recorded for this courier yet.';
+  String get noLocationRecordedForThisCourier => 'No location recorded for this courier yet.';
 
   @override
   String courierLocation2(Object value) {
@@ -3923,8 +3703,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courierPerformanceDetails => 'Courier performance details';
 
   @override
-  String get noCourierDataForTheCurrent =>
-      'No courier data for the current filters.';
+  String get noCourierDataForTheCurrent => 'No courier data for the current filters.';
 
   @override
   String get reportFilters => 'Report filters';
@@ -4015,8 +3794,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get findCourier => 'Find courier';
 
   @override
-  String get noDeliveriesRecordedInTheSelected =>
-      'No deliveries recorded in the selected period.';
+  String get noDeliveriesRecordedInTheSelected => 'No deliveries recorded in the selected period.';
 
   @override
   String order(Object value) {
@@ -4046,12 +3824,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signIn => 'Sign in';
 
   @override
-  String get theBrowserCouldNotReachThe2 =>
-      'The browser could not reach the server. There is likely a CORS/OPTIONS error on the server.';
+  String get theBrowserCouldNotReachThe2 => 'The browser could not reach the server. There is likely a CORS/OPTIONS error on the server.';
 
   @override
-  String get couldNotReachTheServerCheck3 =>
-      'Could not reach the server. Check the network and try again.';
+  String get couldNotReachTheServerCheck3 => 'Could not reach the server. Check the network and try again.';
 
   @override
   String get firebaseSettings => 'Firebase settings';
@@ -4070,15 +3846,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enableSendingThroughFcm => 'Enable sending through FCM';
 
   @override
-  String get whenOffNotificationsAreOnlySaved =>
-      'When off, notifications are only saved inside the app';
+  String get whenOffNotificationsAreOnlySaved => 'When off, notifications are only saved inside the app';
 
   @override
   String get exampleLeximegastore25c4d => 'Example: leximegastore-25c4d';
 
   @override
-  String get serverPathToTheFirebaseKey =>
-      'Server path to the Firebase key file';
+  String get serverPathToTheFirebaseKey => 'Server path to the Firebase key file';
 
   @override
   String get defaultImageUrlOptional => 'Default image URL (optional)';
@@ -4165,8 +3939,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationText => 'Notification text';
 
   @override
-  String get theNotificationTextIsRequired =>
-      'The notification text is required';
+  String get notificationTitleEnglish => 'Title in English (optional)';
+
+  @override
+  String get notificationTextEnglish => 'Notification text in English (optional)';
+
+  @override
+  String get theNotificationTextIsRequired => 'The notification text is required';
 
   @override
   String get openMethod => 'Open method';
@@ -4175,8 +3954,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productEnterId => 'Product (enter ID)';
 
   @override
-  String get categoryChooseOrPasteItsLink =>
-      'Category (choose or paste its link)';
+  String get categoryChooseOrPasteItsLink => 'Category (choose or paste its link)';
 
   @override
   String get offers2 => 'Offers';
@@ -4185,8 +3963,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get identifierId => 'Identifier (ID)';
 
   @override
-  String get orPasteTheCategoryLinkNumber =>
-      'Or paste the category link / number';
+  String get orPasteTheCategoryLinkNumber => 'Or paste the category link / number';
 
   @override
   String get internalExternalLink => 'Internal/external link';
@@ -4195,15 +3972,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get example123 => 'Example: 123';
 
   @override
-  String get exampleHttpsLeximegaStoreSC =>
-      'Example: https://leximega.store/s/c/33';
+  String get exampleHttpsLeximegaStoreSC => 'Example: https://leximega.store/s/c/33';
 
   @override
   String get exampleDealsOrHttps => 'Example: /deals or https://...';
 
   @override
-  String get imageUrlToShowInThe =>
-      'Image URL to show in the notification (optional)';
+  String get imageUrlToShowInThe => 'Image URL to show in the notification (optional)';
 
   @override
   String get sendPushThroughFirebase => 'Send push through Firebase';
@@ -4270,56 +4045,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firebaseSettingsSaved => 'Firebase settings saved';
 
   @override
-  String get couldNotLoadTheCategoriesYou =>
-      'Could not load the categories. You can paste the category link or number.';
+  String get couldNotLoadTheCategoriesYou => 'Could not load the categories. You can paste the category link or number.';
 
   @override
   String get chooseACategory2 => 'Choose a category';
 
   @override
-  String get chooseACategoryFromTheList =>
-      'Choose a category from the list or paste a valid category link';
+  String get chooseACategoryFromTheList => 'Choose a category from the list or paste a valid category link';
 
   @override
-  String get forAProductEnterAValid =>
-      'For a product, enter a valid ID greater than zero';
+  String get forAProductEnterAValid => 'For a product, enter a valid ID greater than zero';
 
   @override
-  String get forAnExternalLinkEnterA =>
-      'For an external link, enter a URL starting with http:// or https://';
+  String get forAnExternalLinkEnterA => 'For an external link, enter a URL starting with http:// or https://';
 
   @override
   String get confirmBulkSend => 'Confirm bulk send';
 
   @override
-  String get thisNotificationWillBeSentTo =>
-      'This notification will be sent to a large number of users. Continue?';
+  String get thisNotificationWillBeSentTo => 'This notification will be sent to a large number of users. Continue?';
 
   @override
   String get yesSend => 'Yes, send';
 
   @override
-  String get notificationSentAndCampaignRecorded =>
-      'Notification sent and campaign recorded';
+  String get notificationSentAndCampaignRecorded => 'Notification sent and campaign recorded';
 
   @override
-  String get couldNotSaveTheNotificationSettings =>
-      'Could not save the notification settings right now.';
+  String get couldNotSaveTheNotificationSettings => 'Could not save the notification settings right now.';
 
   @override
   String get notificationSettingsSaved => 'Notification settings saved.';
 
   @override
-  String get couldNotLoadTheNotificationSettings2 =>
-      'Could not load the notification settings';
+  String get couldNotLoadTheNotificationSettings2 => 'Could not load the notification settings';
 
   @override
-  String get anUnexpectedErrorOccurredWhileLoading =>
-      'An unexpected error occurred while loading the settings.';
+  String get anUnexpectedErrorOccurredWhileLoading => 'An unexpected error occurred while loading the settings.';
 
   @override
-  String get whenANewOrderArrivesIts =>
-      'When a new order arrives, its full details are sent to these email addresses automatically.';
+  String get whenANewOrderArrivesIts => 'When a new order arrives, its full details are sent to these email addresses automatically.';
 
   @override
   String get managementEmails => 'Management emails';
@@ -4328,8 +4093,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountingEmails => 'Accounting emails';
 
   @override
-  String get youCanEnterSeveralAddressesOne =>
-      'You can enter several addresses (one per line, or separated by commas).';
+  String get youCanEnterSeveralAddressesOne => 'You can enter several addresses (one per line, or separated by commas).';
 
   @override
   String get saveSettings => 'Save settings';
@@ -4338,8 +4102,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendTestEmail => 'Send test email';
 
   @override
-  String get theTestEmailWasSentTo =>
-      'The test email was sent to the addresses.';
+  String get theTestEmailWasSentTo => 'The test email was sent to the addresses.';
 
   @override
   String recipients(Object serverMessage, Object value) {
@@ -4347,12 +4110,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get couldNotSendTheTestEmail =>
-      'Could not send the test email right now.';
+  String get couldNotSendTheTestEmail => 'Could not send the test email right now.';
 
   @override
-  String get theMailProviderCheckFailedSmtp =>
-      'The mail provider check failed (SMTP/OAuth). Reconnect the mail account in WP Mail SMTP settings and try again.';
+  String get theMailProviderCheckFailedSmtp => 'The mail provider check failed (SMTP/OAuth). Reconnect the mail account in WP Mail SMTP settings and try again.';
 
   @override
   String couldNotLoadTheOrder(Object e) {
@@ -4413,8 +4174,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assignADeliveryCourier => 'Assign a delivery courier';
 
   @override
-  String get couldNotLoadTheCurrentAssignment =>
-      'Could not load the current assignment.';
+  String get couldNotLoadTheCurrentAssignment => 'Could not load the current assignment.';
 
   @override
   String get notAssigned => 'Not assigned';
@@ -4435,12 +4195,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unassignOrder => 'Unassign order';
 
   @override
-  String get unassignThisOrderFromTheCurrent =>
-      'Unassign this order from the current courier?';
+  String get unassignThisOrderFromTheCurrent => 'Unassign this order from the current courier?';
 
   @override
-  String get noCouriersAreAvailableRightNow =>
-      'No couriers are available right now.';
+  String get noCouriersAreAvailableRightNow => 'No couriers are available right now.';
 
   @override
   String activeOrders(Object value) {
@@ -4482,12 +4240,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get theCustomerPhoneNumberIsNot =>
-      'The customer phone number is not valid for WhatsApp.';
+  String get theCustomerPhoneNumberIsNot => 'The customer phone number is not valid for WhatsApp.';
 
   @override
-  String get couldNotOpenWhatsappOnThis =>
-      'Could not open WhatsApp on this device.';
+  String get couldNotOpenWhatsappOnThis => 'Could not open WhatsApp on this device.';
 
   @override
   String productCode(Object value) {
@@ -4503,15 +4259,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPayment => 'Confirm payment';
 
   @override
-  String get paymentConfirmedFromTheControlPanel =>
-      'Payment confirmed from the control panel';
+  String get paymentConfirmedFromTheControlPanel => 'Payment confirmed from the control panel';
 
   @override
   String get rejectOrder => 'Reject order';
 
   @override
-  String get orderRejectedFromTheControlPanel =>
-      'Order rejected from the control panel';
+  String get orderRejectedFromTheControlPanel => 'Order rejected from the control panel';
 
   @override
   String get deliverOrderCompleted => 'Deliver order (completed)';
@@ -4531,8 +4285,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aLiveViewOfStoreAnd =>
-      'A live view of store and order performance.';
+  String get aLiveViewOfStoreAnd => 'A live view of store and order performance.';
 
   @override
   String get todaySSales => 'Today\'s sales';
@@ -4559,75 +4312,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manageOrders => 'Manage orders';
 
   @override
-  String get reviewStatusesAndConfirmPayments =>
-      'Review statuses and confirm payments.';
+  String get reviewStatusesAndConfirmPayments => 'Review statuses and confirm payments.';
 
   @override
   String get courierReports => 'Courier reports';
 
   @override
-  String get trackAssignedOrdersDailyDeliveriesAnd =>
-      'Track assigned orders, daily deliveries and average delivery time.';
+  String get trackAssignedOrdersDailyDeliveriesAnd => 'Track assigned orders, daily deliveries and average delivery time.';
 
   @override
   String get flashOffers2 => 'Flash offers';
 
   @override
-  String get scheduleTemporaryDiscountsAndCountdowns =>
-      'Schedule temporary discounts and countdowns.';
+  String get scheduleTemporaryDiscountsAndCountdowns => 'Schedule temporary discounts and countdowns.';
 
   @override
   String get sectionOrder => 'Section order';
 
   @override
-  String get controlWhichHomePageSectionsShow =>
-      'Control which home page sections show and in what order.';
+  String get controlWhichHomePageSectionsShow => 'Control which home page sections show and in what order.';
 
   @override
   String get advertisingBanners => 'Advertising banners';
 
   @override
-  String get manageTheImageBannersOnThe =>
-      'Manage the image banners on the home page.';
+  String get manageTheImageBannersOnThe => 'Manage the image banners on the home page.';
 
   @override
   String get productCategories => 'Product categories';
 
   @override
-  String get manageCategoriesAndOrderTheProducts =>
-      'Manage categories and order the products in them.';
+  String get manageCategoriesAndOrderTheProducts => 'Manage categories and order the products in them.';
 
   @override
   String get reviewModeration => 'Review moderation';
 
   @override
-  String get approveOrDeleteCustomerReviews =>
-      'Approve or delete customer reviews.';
+  String get approveOrDeleteCustomerReviews => 'Approve or delete customer reviews.';
 
   @override
   String get sendAManualNotification => 'Send a manual notification';
 
   @override
-  String get sendTargetedOrGeneralAlertsTo =>
-      'Send targeted or general alerts to users.';
+  String get sendTargetedOrGeneralAlertsTo => 'Send targeted or general alerts to users.';
 
   @override
   String get citiesAndShipping => 'Cities and shipping';
 
   @override
-  String get editShippingPricesAndEnableAreas =>
-      'Edit shipping prices and enable areas.';
+  String get editShippingPricesAndEnableAreas => 'Edit shipping prices and enable areas.';
 
   @override
-  String get setTheAddressesThatReceiveNew =>
-      'Set the addresses that receive new orders automatically.';
+  String get setTheAddressesThatReceiveNew => 'Set the addresses that receive new orders automatically.';
 
   @override
   String get apiConnectionCheck => 'API connection check';
 
   @override
-  String get quickDiagnosisOfTheProductsAnd =>
-      'Quick diagnosis of the products and categories connection.';
+  String get quickDiagnosisOfTheProductsAnd => 'Quick diagnosis of the products and categories connection.';
 
   @override
   String get refreshDataNow => 'Refresh data now';
@@ -4707,12 +4449,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rejectionReason => 'Rejection reason *';
 
   @override
-  String get exampleTheReceiptIsUnreadable =>
-      'Example: the receipt is unreadable';
+  String get exampleTheReceiptIsUnreadable => 'Example: the receipt is unreadable';
 
   @override
-  String get writeTheRejectionReasonAtLeast =>
-      'Write the rejection reason (at least 5 characters)';
+  String get writeTheRejectionReasonAtLeast => 'Write the rejection reason (at least 5 characters)';
 
   @override
   String receiptForOrder(Object orderId) {
@@ -4788,15 +4528,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToTheStore => 'Back to the store';
 
   @override
-  String get couldNotLoadTheSupportInbox2 =>
-      'Could not load the support inbox.';
+  String get couldNotLoadTheSupportInbox2 => 'Could not load the support inbox.';
 
   @override
   String get noMatchingTickets => 'No matching tickets.';
 
   @override
-  String get searchByTicketNumberPhoneOr =>
-      'Search by ticket number, phone or subject';
+  String get searchByTicketNumberPhoneOr => 'Search by ticket number, phone or subject';
 
   @override
   String get awaitingCustomer => 'Awaiting customer';
@@ -4891,8 +4629,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get internalNotes => 'Internal notes';
 
   @override
-  String get addAnInternalNoteTheCustomer =>
-      'Add an internal note the customer cannot see';
+  String get addAnInternalNoteTheCustomer => 'Add an internal note the customer cannot see';
 
   @override
   String get saveNote => 'Save note';
@@ -4935,8 +4672,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get theTimeToRespondToThis =>
-      'The time to respond to this assignment has expired.';
+  String get theTimeToRespondToThis => 'The time to respond to this assignment has expired.';
 
   @override
   String get orderAccepted => 'Order accepted.';
@@ -4972,8 +4708,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationPermissionRequired => 'Location permission required';
 
   @override
-  String get locationPermissionPermanentlyDenied =>
-      'Location permission permanently denied';
+  String get locationPermissionPermanentlyDenied => 'Location permission permanently denied';
 
   @override
   String get couldNotCheckTheLocation => 'Could not check the location';
@@ -4982,24 +4717,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationIsReady => 'Location is ready';
 
   @override
-  String get pleaseWaitWhileWeCheckThe =>
-      'Please wait while we check the location permission.';
+  String get pleaseWaitWhileWeCheckThe => 'Please wait while we check the location permission.';
 
   @override
-  String get turnOnLocationServicesToSee =>
-      'Turn on location services to see delivery orders.';
+  String get turnOnLocationServicesToSee => 'Turn on location services to see delivery orders.';
 
   @override
-  String get courierOrdersCannotBeShownWithout =>
-      'Courier orders cannot be shown without location permission.';
+  String get courierOrdersCannotBeShownWithout => 'Courier orders cannot be shown without location permission.';
 
   @override
-  String get thePermissionWasPermanentlyDeniedOpen =>
-      'The permission was permanently denied. Open the app settings and allow location.';
+  String get thePermissionWasPermanentlyDeniedOpen => 'The permission was permanently denied. Open the app settings and allow location.';
 
   @override
-  String get courierWorkCannotContinueUntilLocation =>
-      'Courier work cannot continue until location is enabled and allowed.';
+  String get courierWorkCannotContinueUntilLocation => 'Courier work cannot continue until location is enabled and allowed.';
 
   @override
   String get enableLocation => 'Enable location';
@@ -5013,12 +4743,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get youAreNowAvailableToReceive =>
-      'You are now available to receive orders.';
+  String get youAreNowAvailableToReceive => 'You are now available to receive orders.';
 
   @override
-  String get youAreNowUnavailableAndWill =>
-      'You are now unavailable and will not be assigned new orders.';
+  String get youAreNowUnavailableAndWill => 'You are now unavailable and will not be assigned new orders.';
 
   @override
   String get switchToUnavailable => 'Switch to unavailable';
@@ -5057,8 +4785,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get collectionNotConfirmedYet => 'Collection not confirmed yet.';
 
   @override
-  String get amountCollectedThroughShamCash =>
-      'Amount collected through Sham Cash';
+  String get amountCollectedThroughShamCash => 'Amount collected through Sham Cash';
 
   @override
   String get startDelivery => 'Start delivery';
@@ -5090,11 +4817,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidAmountFormat => 'Invalid amount format.';
 
   @override
-  String theEnteredAmountDoesNotMatch(
-    Object expectedText,
-    Object currency,
-    Object submittedText,
-  ) {
+  String theEnteredAmountDoesNotMatch(Object expectedText, Object currency, Object submittedText) {
     return 'The entered amount does not match. Required $expectedText $currency, entered $submittedText $currency.';
   }
 
@@ -5115,8 +4838,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get unassignThisOrderFromYourselfManagement =>
-      'Unassign this order from yourself? Management will be notified.';
+  String get unassignThisOrderFromYourselfManagement => 'Unassign this order from yourself? Management will be notified.';
 
   @override
   String get goBack => 'Go back';
@@ -5130,25 +4852,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get couldNotOpenNavigationOnThis =>
-      'Could not open navigation on this device.';
+  String get couldNotOpenNavigationOnThis => 'Could not open navigation on this device.';
 
   @override
-  String get couldNotConfirmTheCollectionPlease =>
-      'Could not confirm the collection. Please try again.';
+  String get couldNotConfirmTheCollectionPlease => 'Could not confirm the collection. Please try again.';
 
   @override
-  String amountMismatchRequiredEntered(
-    Object expected,
-    Object currency,
-    Object received,
-  ) {
+  String amountMismatchRequiredEntered(Object expected, Object currency, Object received) {
     return 'Amount mismatch. Required $expected $currency, entered $received $currency.';
   }
 
   @override
-  String get theAmountDoesNotMatchThe =>
-      'The amount does not match the required value. Please review.';
+  String get theAmountDoesNotMatchThe => 'The amount does not match the required value. Please review.';
 
   @override
   String theAmountDoesNotMatchThe2(Object expected, Object currency) {
@@ -5156,20 +4871,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get theAmountDoesNotMatchThe3 =>
-      'The amount does not match the required value.';
+  String get theAmountDoesNotMatchThe3 => 'The amount does not match the required value.';
 
   @override
-  String get theDeliveryInterfaceIsNotEnabled =>
-      'The delivery interface is not enabled on the server.';
+  String get theDeliveryInterfaceIsNotEnabled => 'The delivery interface is not enabled on the server.';
 
   @override
-  String get yourAccountIsNotAllowedTo =>
-      'Your account is not allowed to access the courier dashboard.';
+  String get yourAccountIsNotAllowedTo => 'Your account is not allowed to access the courier dashboard.';
 
   @override
-  String get couldNotLoadTheCourierDashboard =>
-      'Could not load the courier dashboard.';
+  String get couldNotLoadTheCourierDashboard => 'Could not load the courier dashboard.';
 
   @override
   String courierNumber(Object id) {
@@ -5208,16 +4919,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get electronicExpired => 'The payment link expired';
 
   @override
-  String get electronicNoDetails =>
-      'No pending payment details for this order. Check My Orders.';
+  String get electronicNoDetails => 'No pending payment details for this order. Check My Orders.';
 
   @override
-  String get electronicCannotOpen =>
-      'Could not open the payment page on this device.';
+  String get electronicCannotOpen => 'Could not open the payment page on this device.';
 
   @override
-  String get electronicStatusError =>
-      'Could not check the payment. Do not pay again until the result is known.';
+  String get electronicStatusError => 'Could not check the payment. Do not pay again until the result is known.';
 
   @override
   String get electronicOpenPage => 'Open payment page';
@@ -5234,8 +4942,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get electronicBillInfo =>
-      'Lexi Mega Store — the bill is valid for 10 minutes. To open ShamCash directly, use app version 2.2.5 or later';
+  String get electronicBillInfo => 'Lexi Mega Store — the bill is valid for 10 minutes. To open ShamCash directly, use app version 2.2.5 or later';
 
   @override
   String electronicOrder(Object order) {
@@ -5273,8 +4980,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get electronicRefundMissing => 'Enter a valid amount and a reason.';
 
   @override
-  String get electronicRefundUnknown =>
-      'The refund was not confirmed. Check the payment state before trying again.';
+  String get electronicRefundUnknown => 'The refund was not confirmed. Check the payment state before trying again.';
 
   @override
   String get electronicClose => 'Close';

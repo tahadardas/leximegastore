@@ -280,7 +280,7 @@ class _ResultsHeaderBar extends StatelessWidget {
             child: Container(
               height: 48,
               decoration: BoxDecoration(
-                color: LexiColors.brandWhite,
+                color: LexiColors.surface,
                 borderRadius: BorderRadius.circular(LexiRadius.full),
                 border: Border.all(color: LexiColors.neutral200),
               ),
@@ -304,7 +304,7 @@ class _ResultsHeaderBar extends StatelessWidget {
                     top: 12,
                     bottom: 12,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search,
                     size: 20,
                     color: LexiColors.neutral500,
@@ -317,7 +317,7 @@ class _ResultsHeaderBar extends StatelessWidget {
                       ? IconButton(
                           tooltip: context.l10n.searchClear,
                           onPressed: onClearTap,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close,
                             size: 18,
                             color: LexiColors.neutral600,
@@ -417,7 +417,7 @@ class _FilterPillButton extends StatelessWidget {
         vertical: 6,
       ),
       decoration: BoxDecoration(
-        color: LexiColors.brandWhite,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(LexiRadius.full),
         border: Border.all(color: LexiColors.neutral200),
       ),
@@ -429,7 +429,7 @@ class _FilterPillButton extends StatelessWidget {
             label,
             style: LexiTypography.bodySm.copyWith(
               fontWeight: FontWeight.w700,
-              color: LexiColors.brandBlack,
+              color: LexiColors.textPrimary,
             ),
           ),
         ],

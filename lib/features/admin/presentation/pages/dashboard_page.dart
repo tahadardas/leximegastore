@@ -158,7 +158,7 @@ class _DashboardContent extends StatelessWidget {
               title: context.l10n.todaySSales,
               value: CurrencyFormatter.formatAmount(stats.todaySales),
               icon: Icons.payments_rounded,
-              color: LexiColors.brandBlack,
+              color: LexiColors.textPrimary,
             ),
             _KPICard(
               title: context.l10n.todaySOrders,
@@ -170,7 +170,7 @@ class _DashboardContent extends StatelessWidget {
               title: context.l10n.allOrders,
               value: stats.totalOrdersCount.toString(),
               icon: Icons.inventory_2_outlined,
-              color: LexiColors.brandBlack,
+              color: LexiColors.textPrimary,
             ),
             _KPICard(
               title: context.l10n.orderStatusAwaitingVerification,
@@ -217,7 +217,7 @@ class _DashboardContent extends StatelessWidget {
               title: context.l10n.averageOrderValue,
               value: CurrencyFormatter.formatAmount(intelStats.avgOrderValue),
               icon: Icons.shopping_bag_outlined,
-              color: LexiColors.brandBlack,
+              color: LexiColors.textPrimary,
             ),
             _KPICard(
               title: context.l10n.addToCart2,
@@ -229,7 +229,7 @@ class _DashboardContent extends StatelessWidget {
               title: context.l10n.totalSessions,
               value: intelStats.sessions.toString(),
               icon: Icons.people_outline_rounded,
-              color: LexiColors.brandBlack,
+              color: LexiColors.textPrimary,
             ),
           ],
         ),
@@ -521,7 +521,7 @@ class _DashboardActionCard extends StatelessWidget {
       child: Ink(
         padding: const EdgeInsets.all(LexiSpacing.md),
         decoration: BoxDecoration(
-          color: LexiColors.brandWhite,
+          color: LexiColors.surface,
           borderRadius: BorderRadius.circular(LexiRadius.lg),
           border: Border.all(color: LexiColors.neutral200),
         ),

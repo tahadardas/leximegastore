@@ -75,6 +75,7 @@ function lexi_api_get_required_files()
 		'includes/class-payment-guard.php',
 		'includes/class-proof-access.php',
 		'includes/class-localization.php',
+		'includes/class-notification-i18n.php',
 		'includes/class-translation-admin.php',
 		'includes/class-translation-search.php',
 		'includes/class-checkout-idempotency.php',

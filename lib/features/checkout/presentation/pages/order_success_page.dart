@@ -53,7 +53,7 @@ class _OrderSuccessPageState extends ConsumerState<OrderSuccessPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LexiColors.white,
+      backgroundColor: LexiColors.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(LexiSpacing.lg),

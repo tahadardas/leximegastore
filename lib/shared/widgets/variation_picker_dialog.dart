@@ -42,8 +42,8 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
     );
 
     return Container(
-      decoration: const BoxDecoration(
-        color: LexiColors.white,
+      decoration: BoxDecoration(
+        color: LexiColors.surface,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(LexiRadius.sheet),
         ),
@@ -196,7 +196,7 @@ class _VariationOptionDot extends StatelessWidget {
                 height: 52,
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: LexiColors.white,
+                  color: LexiColors.surface,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: selected
@@ -253,7 +253,7 @@ class _VariationOptionDot extends StatelessWidget {
                               width: 2,
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.check_rounded,
                             size: 12,
                             color: LexiColors.textPrimary,

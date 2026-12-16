@@ -89,7 +89,7 @@ class _AccountAuthPanelState extends State<_AccountAuthPanel>
                     SizedBox(height: LexiSpacing.md),
                     TabBar(
                       controller: _tabController,
-                      labelColor: LexiColors.brandBlack,
+                      labelColor: LexiColors.textPrimary,
                       indicatorColor: LexiColors.brandPrimary,
                       tabs: [
                         Tab(text: context.l10n.commonSignIn),

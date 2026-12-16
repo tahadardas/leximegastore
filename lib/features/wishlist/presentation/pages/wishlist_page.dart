@@ -48,7 +48,7 @@ class WishlistPage extends ConsumerWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.heart_broken,
                       size: 64,
                       color: LexiColors.neutral300,

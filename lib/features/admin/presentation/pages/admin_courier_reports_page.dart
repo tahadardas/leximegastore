@@ -601,7 +601,7 @@ class _MetricCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: LexiColors.brandBlack),
+            Icon(icon, color: LexiColors.textPrimary),
             const SizedBox(height: LexiSpacing.xs),
             Text(
               value,
@@ -755,7 +755,7 @@ class _CourierReportCard extends StatelessWidget {
                           entry.durationMinutes!.toStringAsFixed(1),
                         ),
                   style: LexiTypography.labelMd.copyWith(
-                    color: LexiColors.brandBlack,
+                    color: LexiColors.textPrimary,
                   ),
                 ),
               ),

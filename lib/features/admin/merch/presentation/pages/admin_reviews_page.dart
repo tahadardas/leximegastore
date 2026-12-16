@@ -20,7 +20,7 @@ class AdminReviewsPage extends StatelessWidget {
         body: Column(
           children: [
             Material(
-              color: LexiColors.brandWhite,
+              color: LexiColors.surface,
               child: TabBar(
                 labelColor: LexiColors.brandPrimary,
                 unselectedLabelColor: LexiColors.brandGrey,

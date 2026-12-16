@@ -15,6 +15,7 @@ import '../core/services/courier_location_tracker.dart';
 import '../features/notifications/data/notifications_realtime_service.dart';
 import '../core/security/app_lifecycle_observer.dart';
 import '../core/localization/app_locale_controller.dart';
+import '../core/theme/theme_mode_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../features/legal/data/legal_consent_service.dart';
 
@@ -26,6 +27,8 @@ class LexiMegaStoreApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
     final legalConsent = ref.watch(legalConsentServiceProvider);
     final locale = ref.watch(appLocaleProvider);
+    final dark = ref.watch(darkModeProvider);
+    final icons = dark ? Brightness.light : Brightness.dark;
     ref.watch(pollingManagerBootstrapProvider);
     ref.watch(appLifecycleObserverProvider); // registers lifecycle observer
     ref.watch(shareDeepLinkBootstrapProvider);
@@ -65,12 +68,12 @@ class LexiMegaStoreApp extends ConsumerWidget {
         }
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: const SystemUiOverlayStyle(
+          value: SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.dark,
-            statusBarBrightness: Brightness.light,
+            statusBarIconBrightness: icons,
+            statusBarBrightness: dark ? Brightness.dark : Brightness.light,
             systemNavigationBarColor: Colors.transparent,
-            systemNavigationBarIconBrightness: Brightness.dark,
+            systemNavigationBarIconBrightness: icons,
             systemStatusBarContrastEnforced: false,
             systemNavigationBarContrastEnforced: false,
           ),

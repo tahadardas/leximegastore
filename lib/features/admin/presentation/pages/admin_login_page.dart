@@ -43,12 +43,12 @@ class _AdminLoginPageState extends ConsumerState<AdminLoginPage> {
 
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              LexiColors.brandBlack,
+              LexiColors.textPrimary,
               Color(0xFF121212),
               LexiColors.neutral100,
             ],

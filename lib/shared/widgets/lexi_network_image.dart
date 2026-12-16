@@ -90,7 +90,7 @@ class LexiNetworkImage extends StatelessWidget {
   }
 
   Widget _defaultError() {
-    return const Center(
+    return Center(
       child: Icon(Icons.broken_image_outlined, color: LexiColors.neutral400),
     );
   }

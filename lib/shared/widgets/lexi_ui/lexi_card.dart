@@ -48,7 +48,7 @@ class _LexiCardState extends State<LexiCard> {
         height: widget.height,
         margin: widget.margin,
         decoration: BoxDecoration(
-          color: widget.color ?? LexiColors.brandWhite,
+          color: widget.color ?? LexiColors.surface,
           borderRadius: radius,
           boxShadow: widget.boxShadow ?? LexiShadows.md,
           border: Border.all(color: LexiColors.neutral200),

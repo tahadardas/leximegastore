@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/brand_entity.dart';
@@ -11,6 +12,7 @@ final brandsControllerProvider =
 class BrandsController extends AutoDisposeAsyncNotifier<List<BrandEntity>> {
   @override
   Future<List<BrandEntity>> build() async {
+    ref.watch(contentLanguageProvider);
     return _fetchBrands(forceRefresh: false);
   }
 

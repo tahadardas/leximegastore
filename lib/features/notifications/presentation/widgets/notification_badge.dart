@@ -30,7 +30,7 @@ class NotificationBadge extends ConsumerWidget {
           icon: Icon(
             Icons.notifications,
             size: size,
-            color: color ?? LexiColors.brandBlack,
+            color: color ?? LexiColors.textPrimary,
           ),
         ),
         if (unreadCount > 0)

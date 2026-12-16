@@ -23,6 +23,7 @@ import '../session/app_session.dart';
 import '../storage/secure_store.dart';
 import '../auth/auth_session_controller.dart';
 import '../device/device_id_provider.dart';
+import '../localization/app_locale_controller.dart';
 import '../../features/quick_offers/data/repositories/quick_offers_repository.dart';
 import '../../features/quick_offers/presentation/controllers/quick_offers_controller.dart';
 import '../../features/home/data/datasources/home_sections_remote_datasource.dart';
@@ -410,6 +411,14 @@ class FirebasePushService {
     // Listen for auth state changes to re-register token
     _ref.listen(authSessionControllerProvider, (previous, next) {
       if (previous?.state.status != next.state.status) {
+        unawaited(_syncTokenOnAuthChange());
+      }
+    });
+
+    // The server writes each push in the language the device is showing, so
+    // tell it again whenever the user switches language.
+    _ref.listen(appLocaleProvider, (previous, next) {
+      if (previous?.languageCode != next.languageCode) {
         unawaited(_syncTokenOnAuthChange());
       }
     });
@@ -893,6 +902,7 @@ class FirebasePushService {
         'sender_id': DefaultFirebaseOptions.currentPlatform.messagingSenderId,
         'firebase_project_id': DefaultFirebaseOptions.currentPlatform.projectId,
         'app_version': LoggingConfig.appVersion,
+        'language': AppLocaleController.current.languageCode,
         'role': role,
         ...?userId == null ? null : <String, dynamic>{'user_id': userId},
         ...?userId == null ? <String, dynamic>{'guest_id': deviceId} : null,

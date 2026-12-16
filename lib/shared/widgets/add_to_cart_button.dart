@@ -150,7 +150,7 @@ class _AddToCartButtonState extends State<AddToCartButton>
               child: Icon(
                 Icons.tune_rounded,
                 size: widget.iconSize,
-                color: LexiColors.brandBlack,
+                color: LexiColors.textPrimary,
               ),
             ),
           ),
@@ -192,7 +192,7 @@ class _AddToCartButtonState extends State<AddToCartButton>
               child: Icon(
                 Icons.add_shopping_cart_rounded,
                 size: widget.iconSize,
-                color: widget.foregroundColor ?? LexiColors.brandBlack,
+                color: widget.foregroundColor ?? LexiColors.textPrimary,
               ),
             ),
           ),

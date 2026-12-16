@@ -7,7 +7,7 @@ import 'app_locale_controller.dart';
 /// Arabic is the server default, so it adds nothing: existing requests and
 /// cache entries stay exactly as they were.
 abstract final class ContentLanguage {
-  static const String englishCacheSuffix = '@en';
+  static const String englishCacheSuffix = '@en2';
 
   static bool get isEnglish => AppLocaleController.current.languageCode == 'en';
 

@@ -384,7 +384,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
             Container(
               padding: const EdgeInsets.all(LexiSpacing.lg),
               decoration: BoxDecoration(
-                color: LexiColors.white,
+                color: LexiColors.surface,
                 borderRadius: BorderRadius.circular(LexiRadius.md),
                 border: Border.all(color: LexiColors.outline),
               ),
@@ -453,7 +453,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
                         vertical: LexiSpacing.sm,
                       ),
                       decoration: BoxDecoration(
-                        color: LexiColors.white,
+                        color: LexiColors.surface,
                         borderRadius: BorderRadius.circular(LexiRadius.sm),
                         border: Border.all(color: LexiColors.outline),
                       ),
@@ -466,7 +466,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
                                 ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(width: LexiSpacing.sm),
-                          const Icon(
+                          Icon(
                             Icons.copy,
                             size: 16,
                             color: LexiColors.secondaryText,
@@ -481,7 +481,7 @@ class _ShamCashPaymentPageState extends ConsumerState<ShamCashPaymentPage> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(LexiSpacing.md),
                       decoration: BoxDecoration(
-                        color: LexiColors.white,
+                        color: LexiColors.surface,
                         borderRadius: BorderRadius.circular(LexiRadius.sm),
                         border: Border.all(color: LexiColors.outline),
                       ),

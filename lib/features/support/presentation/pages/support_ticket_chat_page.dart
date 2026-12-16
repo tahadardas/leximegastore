@@ -627,7 +627,7 @@ class _MessageBubble extends StatelessWidget {
         ? LexiColors.neutral200
         : (mine
               ? LexiColors.brandPrimary.withValues(alpha: 0.22)
-              : Colors.white);
+              : LexiColors.surface);
     final align = system
         ? Alignment.center
         : (mine
@@ -681,10 +681,7 @@ class _MessageBubble extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               message.createdAt,
-              style: const TextStyle(
-                fontSize: 11,
-                color: LexiColors.neutral600,
-              ),
+              style: TextStyle(fontSize: 11, color: LexiColors.neutral600),
             ),
           ],
         ),
@@ -716,7 +713,7 @@ class _RatingCard extends StatelessWidget {
       margin: const EdgeInsetsDirectional.fromSTEB(12, 2, 12, 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: LexiColors.neutral300),
       ),

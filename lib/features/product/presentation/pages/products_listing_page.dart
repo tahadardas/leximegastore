@@ -553,7 +553,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
                   overflow: TextOverflow.ellipsis,
                   style: LexiTypography.h2.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: LexiColors.darkBlack,
+                    color: LexiColors.textPrimary,
                   ),
                 ),
               ),
@@ -620,7 +620,7 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
                       setState(() => _selectedSort = entry.key);
                     },
                     selectedColor: LexiColors.brandPrimary,
-                    backgroundColor: LexiColors.white,
+                    backgroundColor: LexiColors.surface,
                     labelStyle: LexiTypography.caption.copyWith(
                       color: selected
                           ? LexiColors.darkBlack
@@ -699,7 +699,9 @@ class _ProductsListingPageState extends ConsumerState<ProductsListingPage>
               const SizedBox(height: LexiSpacing.lg),
               Text(
                 context.l10n.productsNoMatches,
-                style: LexiTypography.h3.copyWith(color: LexiColors.darkBlack),
+                style: LexiTypography.h3.copyWith(
+                  color: LexiColors.textPrimary,
+                ),
               ),
               const SizedBox(height: LexiSpacing.xs),
               Padding(

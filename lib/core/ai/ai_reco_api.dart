@@ -1,3 +1,4 @@
+import '../localization/content_language.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -127,17 +128,20 @@ class AIRecoRepository {
 
 /// For You recommendations provider
 final forYouProductsProvider = FutureProvider<List<ProductEntity>>((ref) {
+  ref.watch(contentLanguageProvider);
   return ref.read(aiRecoRepositoryProvider).getForYou();
 });
 
 /// Trending products provider
 final trendingProductsProvider = FutureProvider<List<ProductEntity>>((ref) {
+  ref.watch(contentLanguageProvider);
   return ref.read(aiRecoRepositoryProvider).getTrending();
 });
 
 /// Similar products provider family
 final similarProductsProvider = FutureProvider.family<List<ProductEntity>, int>(
   (ref, productId) {
+    ref.watch(contentLanguageProvider);
     return ref.read(aiRecoRepositoryProvider).getSimilar(productId);
   },
 );
@@ -145,6 +149,7 @@ final similarProductsProvider = FutureProvider.family<List<ProductEntity>, int>(
 /// Bundles provider family
 final bundlesProductsProvider = FutureProvider.family<List<ProductEntity>, int>(
   (ref, productId) {
+    ref.watch(contentLanguageProvider);
     return ref.read(aiRecoRepositoryProvider).getBundles(productId);
   },
 );

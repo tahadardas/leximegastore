@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -114,6 +115,7 @@ class QuickOffersController extends AsyncNotifier<List<QuickOfferModel>> {
 
   @override
   Future<List<QuickOfferModel>> build() {
+    ref.watch(contentLanguageProvider);
     return _fetch();
   }
 

@@ -180,7 +180,7 @@ class _DiscoveryHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: LexiTypography.h3.copyWith(
-              color: LexiColors.darkBlack,
+              color: LexiColors.textPrimary,
               fontWeight: FontWeight.w900,
             ),
           ),
@@ -228,7 +228,13 @@ class _DiscoveryCircleButton extends StatelessWidget {
             height: 88,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: background,
+              // The server sends pale tints; in the dark they would glare.
+              color: LexiColors.isDark
+                  ? Color.alphaBlend(
+                      accent.withValues(alpha: 0.18),
+                      LexiColors.surface,
+                    )
+                  : background,
               shape: BoxShape.circle,
               border: Border.all(
                 color: accent.withValues(alpha: 0.22),
@@ -247,7 +253,15 @@ class _DiscoveryCircleButton extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _DiscoveryIcon(tab: tab, accent: accent),
+                  // Admin icons are usually black line art.
+                  Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: LexiColors.isDark ? Colors.white70 : null,
+                      shape: BoxShape.circle,
+                    ),
+                    child: _DiscoveryIcon(tab: tab, accent: accent),
+                  ),
                   const SizedBox(height: 5),
                   SizedBox(
                     height: 28,
@@ -258,7 +272,7 @@ class _DiscoveryCircleButton extends StatelessWidget {
                       textAlign: TextAlign.center,
                       textDirection: Directionality.of(context),
                       style: LexiTypography.labelMd.copyWith(
-                        color: LexiColors.brandBlack,
+                        color: LexiColors.textPrimary,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                         height: 1.08,
@@ -297,19 +311,19 @@ class _DiscoveryCircleButton extends StatelessWidget {
         return const Color(0xFFFFF8E5);
       case 'trending':
       case 'trending_now':
-        return const Color(0xFFF8F8F8);
+        return LexiColors.neutral50;
       case 'exclusive_online':
       case 'exclusive':
-        return const Color(0xFFF6F6F6);
+        return LexiColors.neutral50;
       case 'weekly_offers':
       case 'offers':
-        return const Color(0xFFF8F8F8);
+        return LexiColors.neutral50;
       case 'clearance':
         return const Color(0xFFFFF8E5);
       case 'refurbished':
-        return const Color(0xFFF6F6F6);
+        return LexiColors.neutral50;
       default:
-        return const Color(0xFFF8F8F8);
+        return LexiColors.neutral50;
     }
   }
 

@@ -851,7 +851,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.receipt_long_outlined,
                           size: 20,
                           color: LexiColors.textPrimary,
@@ -881,7 +881,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                             context.l10n.invoiceItemsCount(
                               order.resolvedItemCount,
                             ),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               fontFamily: 'Cairo',
@@ -945,12 +945,12 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                                     ? LexiNetworkImage(
                                         imageUrl: item.image,
                                         fit: BoxFit.cover,
-                                        errorWidget: const Icon(
+                                        errorWidget: Icon(
                                           Icons.image_not_supported_outlined,
                                           color: LexiColors.neutral500,
                                         ),
                                       )
-                                    : const Icon(
+                                    : Icon(
                                         Icons.shopping_bag_outlined,
                                         color: LexiColors.neutral500,
                                       ),
@@ -966,7 +966,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                                           : itemName,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         height: 1.35,
                                         fontWeight: FontWeight.w800,
@@ -993,7 +993,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                                         item.qty,
                                         _money(item.price, currency: currency),
                                       ),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w500,
                                         fontFamily: 'Cairo',
@@ -1018,7 +1018,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                                 ),
                                 child: Text(
                                   _money(item.lineTotal, currency: currency),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
                                     fontFamily: 'Cairo',
@@ -1081,7 +1081,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                         value: _money(order.tax ?? 0, currency: currency),
                       ),
                     ],
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: LexiSpacing.s12),
                       child: Divider(height: 1, color: LexiColors.neutral200),
                     ),
@@ -1159,11 +1159,11 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                               data: verificationUrl,
                               size: 108,
                               backgroundColor: Colors.white,
-                              eyeStyle: const QrEyeStyle(
+                              eyeStyle: QrEyeStyle(
                                 eyeShape: QrEyeShape.square,
                                 color: LexiColors.textPrimary,
                               ),
-                              dataModuleStyle: const QrDataModuleStyle(
+                              dataModuleStyle: QrDataModuleStyle(
                                 dataModuleShape: QrDataModuleShape.square,
                                 color: LexiColors.textPrimary,
                               ),
@@ -1281,7 +1281,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.receipt_long_outlined,
                   size: 36,
                   color: LexiColors.textPrimary,
@@ -2023,7 +2023,7 @@ class _InvoiceInfoCard extends StatelessWidget {
               const SizedBox(width: LexiSpacing.s8),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   fontFamily: 'Cairo',
@@ -2061,7 +2061,7 @@ class _InvoiceInfoCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       row.value,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         fontFamily: 'Cairo',
@@ -2072,7 +2072,7 @@ class _InvoiceInfoCard extends StatelessWidget {
                   const SizedBox(width: LexiSpacing.s8),
                   Text(
                     '${row.label}:',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       fontFamily: 'Cairo',
@@ -2139,7 +2139,7 @@ class _MetricCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     fontFamily: 'Cairo',

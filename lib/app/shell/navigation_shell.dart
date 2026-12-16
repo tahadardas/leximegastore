@@ -11,6 +11,7 @@ import '../../design_system/lexi_tokens.dart';
 import '../../features/cart/presentation/controllers/cart_controller.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/ui/lexi_alert.dart';
+import '../../shared/widgets/whatsapp_fab.dart';
 import '../../ui/widgets/lexi_safe_bottom.dart';
 import '../router/app_routes.dart';
 
@@ -151,20 +152,23 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
         extendBody: true,
         backgroundColor: LexiColors.background,
         body: widget.child,
+        // Not on the cart, where it would cover the checkout button.
+        floatingActionButton: selectedIndex == 3 ? null : const WhatsAppFab(),
+        floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
         bottomNavigationBar: LexiSafeBottom(
           keyboardAware: false,
-          backgroundColor: LexiColors.white,
+          backgroundColor: LexiColors.surface,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: LexiColors.white,
+              color: LexiColors.surface,
               boxShadow: LexiShadows.card,
-              border: const Border(top: BorderSide(color: LexiColors.gray200)),
+              border: Border(top: BorderSide(color: LexiColors.gray200)),
             ),
             child: ConvexAppBar.badge(
               navBadges,
               initialActiveIndex: selectedIndex,
               onTap: (index) => _onTap(context, index),
-              backgroundColor: LexiColors.white,
+              backgroundColor: LexiColors.surface,
               activeColor: LexiColors.brandPrimary,
               color: LexiColors.gray500,
               elevation: 0,

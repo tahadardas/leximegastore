@@ -362,8 +362,8 @@ class Lexi_Notifications
             return [
                 'id' => (int) $row['id'],
                 'type' => $row['type'],
-                'title_ar' => self::normalize_text($row['title_ar'] ?? ''),
-                'body_ar' => self::normalize_text($row['body_ar'] ?? ''),
+                'title_ar' => Lexi_Notification_I18n::localize(self::normalize_text($row['title_ar'] ?? '')),
+                'body_ar' => Lexi_Notification_I18n::localize(self::normalize_text($row['body_ar'] ?? '')),
                 'order_id' => $row['order_id'] ? (int) $row['order_id'] : null,
                 'is_read' => (bool) $row['is_read'],
                 'created_at' => $row['created_at'],
@@ -548,6 +548,12 @@ class Lexi_Notifications
             return strcmp((string) ($a['created_at'] ?? ''), (string) ($b['created_at'] ?? ''));
         });
 
+        foreach ($items as $index => $item) {
+            if (isset($item['message_ar'])) {
+                $items[$index]['message_ar'] = Lexi_Notification_I18n::localize((string) $item['message_ar']);
+            }
+        }
+
         return array_values($items);
     }
 
@@ -724,6 +730,11 @@ class Lexi_Notifications
 
         if (count($items) > 20) {
             $items = array_slice($items, 0, 20);
+        }
+
+        foreach ($items as $index => $item) {
+            $items[$index]['title'] = Lexi_Notification_I18n::localize((string) ($item['title'] ?? ''));
+            $items[$index]['message'] = Lexi_Notification_I18n::localize((string) ($item['message'] ?? ''));
         }
 
         return $items;

@@ -27,16 +27,12 @@ class SearchSuggestionTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.search, size: 13, color: LexiColors.neutral500),
+            Icon(Icons.search, size: 13, color: LexiColors.neutral500),
             const SizedBox(width: LexiSpacing.sm),
             Expanded(
               child: _HighlightedText(text: text, highlight: highlight),
             ),
-            const Icon(
-              Icons.north_west,
-              size: 16,
-              color: LexiColors.neutral500,
-            ),
+            Icon(Icons.north_west, size: 16, color: LexiColors.neutral500),
           ],
         ),
       ),
@@ -53,7 +49,7 @@ class _HighlightedText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final baseStyle = LexiTypography.bodyMd.copyWith(
-      color: LexiColors.brandBlack,
+      color: LexiColors.textPrimary,
       fontWeight: FontWeight.w600,
     );
 

@@ -20,6 +20,8 @@ class _AdminNotificationSenderPageState
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _bodyController = TextEditingController();
+  final _titleEnController = TextEditingController();
+  final _bodyEnController = TextEditingController();
   final _deepLinkController = TextEditingController();
   final _imageUrlController = TextEditingController();
   final _userIdController = TextEditingController();
@@ -45,6 +47,8 @@ class _AdminNotificationSenderPageState
   void dispose() {
     _titleController.dispose();
     _bodyController.dispose();
+    _titleEnController.dispose();
+    _bodyEnController.dispose();
     _deepLinkController.dispose();
     _imageUrlController.dispose();
     _userIdController.dispose();
@@ -430,6 +434,23 @@ class _AdminNotificationSenderPageState
                 },
               ),
               const SizedBox(height: 10),
+              TextFormField(
+                controller: _titleEnController,
+                textDirection: TextDirection.ltr,
+                decoration: InputDecoration(
+                  labelText: context.l10n.notificationTitleEnglish,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: _bodyEnController,
+                textDirection: TextDirection.ltr,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: context.l10n.notificationTextEnglish,
+                ),
+              ),
+              const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: _campaignOpenMode,
                 decoration: InputDecoration(labelText: context.l10n.openMethod),
@@ -808,6 +829,8 @@ class _AdminNotificationSenderPageState
             audience: _audience,
             titleAr: _titleController.text,
             bodyAr: _bodyController.text,
+            titleEn: _titleEnController.text,
+            bodyEn: _bodyEnController.text,
             type: _type,
             openMode: finalOpenMode,
             sendPush: _sendPush,

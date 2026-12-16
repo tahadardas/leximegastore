@@ -175,7 +175,7 @@ class _TabCircleItem extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: LexiTypography.labelMd.copyWith(
                 fontWeight: FontWeight.w800,
-                color: LexiColors.brandBlack,
+                color: LexiColors.textPrimary,
                 height: 1.2,
                 fontSize: 12,
               ),

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'app_routes.dart';
 import 'app_lock_guard.dart';
 import 'route_access_policy.dart';
+import '../../core/analytics/screen_tracker.dart';
 import '../../design_system/lexi_motion.dart';
 import '../../core/auth/auth_session_controller.dart';
 import '../../core/deeplink/share_links.dart';
@@ -196,7 +197,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.read(appSessionProvider);
   final legalConsent = ref.read(legalConsentServiceProvider);
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutePaths.home,
     refreshListenable: Listenable.merge([authSession, appLock, legalConsent]),
@@ -1045,4 +1046,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
   );
+  trackScreens(router);
+  return router;
 });

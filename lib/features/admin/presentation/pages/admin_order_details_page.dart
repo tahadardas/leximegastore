@@ -844,7 +844,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(LexiSpacing.md),
           decoration: BoxDecoration(
-            color: LexiColors.white,
+            color: LexiColors.surface,
             borderRadius: BorderRadius.circular(LexiRadius.md),
             border: Border.all(color: LexiColors.outline),
           ),
@@ -967,7 +967,7 @@ class _OrderItemTile extends StatelessWidget {
                     ],
                     Text(
                       item.variationLabel!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: LexiColors.secondaryText,
                         fontWeight: FontWeight.bold,
@@ -1088,7 +1088,7 @@ class _DetailRow extends StatelessWidget {
             textAlign: TextAlign.end,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: isEmphasis ? LexiColors.black : null,
+              color: isEmphasis ? LexiColors.onSurface : null,
             ),
           ),
         ),

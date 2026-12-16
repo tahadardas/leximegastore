@@ -275,7 +275,7 @@ class _OverviewTab extends ConsumerWidget {
                       title: context.l10n.productViews,
                       value: overview.productViews.toString(),
                       icon: Icons.visibility,
-                      color: LexiColors.brandBlack,
+                      color: LexiColors.textPrimary,
                     ),
                     _KpiCard(
                       title: context.l10n.addToCart2,
@@ -433,7 +433,7 @@ class _OpportunitiesTab extends ConsumerWidget {
                       final conversionPercent = (item.conversionRate * 100)
                           .toStringAsFixed(2);
                       return Card(
-                        color: Colors.white,
+                        color: LexiColors.surface,
                         margin: const EdgeInsets.only(bottom: LexiSpacing.sm),
                         child: Padding(
                           padding: const EdgeInsets.all(LexiSpacing.sm),
@@ -1023,13 +1023,13 @@ class _SimpleStatTile extends StatelessWidget {
   final String title;
   final String value;
   final IconData icon;
-  final Color iconColor;
+  final Color? iconColor;
 
   const _SimpleStatTile({
     required this.title,
     required this.value,
     required this.icon,
-    this.iconColor = LexiColors.brandBlack,
+    this.iconColor,
   });
 
   @override
@@ -1038,7 +1038,7 @@ class _SimpleStatTile extends StatelessWidget {
       dense: true,
       visualDensity: const VisualDensity(vertical: -2),
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, size: 14, color: iconColor),
+      leading: Icon(icon, size: 14, color: iconColor ?? LexiColors.textPrimary),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(
         value,

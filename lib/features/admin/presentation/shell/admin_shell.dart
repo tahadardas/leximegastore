@@ -268,8 +268,8 @@ class _AdminTopBar extends StatelessWidget {
       child: Container(
         height: 64,
         padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s16),
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: LexiColors.surface,
           border: Border(
             bottom: BorderSide(color: LexiColors.borderSubtle, width: 1),
           ),
@@ -295,7 +295,7 @@ class _AdminTopBar extends StatelessWidget {
             // Exit button
             TextButton.icon(
               onPressed: () => context.go('/'),
-              icon: const Icon(
+              icon: Icon(
                 Icons.storefront_rounded,
                 size: 18,
                 color: LexiColors.textSecondary,
@@ -336,8 +336,8 @@ class _AdminSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: _kSidebarWidth,
-      decoration: const BoxDecoration(
-        color: Color(0xFF111827),
+      decoration: BoxDecoration(
+        color: LexiColors.brandBlack,
         boxShadow: [
           BoxShadow(
             color: Color(0x18000000),
@@ -362,11 +362,11 @@ class _AdminSidebar extends StatelessWidget {
                     color: LexiColors.primaryYellow,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       'L',
                       style: TextStyle(
-                        color: Color(0xFF111827),
+                        color: LexiColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
                       ),
@@ -389,7 +389,7 @@ class _AdminSidebar extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(color: Color(0xFF1F2937), height: 1),
+          Divider(color: LexiColors.textPrimary, height: 1),
 
           // ── Nav items ──
           Expanded(
@@ -426,7 +426,7 @@ class _AdminSidebar extends StatelessWidget {
           ),
 
           // ── Admin footer ──
-          const Divider(color: Color(0xFF1F2937), height: 1),
+          Divider(color: LexiColors.textPrimary, height: 1),
           Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
@@ -492,12 +492,12 @@ class _SidebarTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color: isActive ? const Color(0xFF1F2937) : Colors.transparent,
+        color: isActive ? LexiColors.brandBlack : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
-          hoverColor: const Color(0xFF1F2937),
+          hoverColor: LexiColors.textPrimary,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
@@ -571,8 +571,8 @@ class _AdminRail extends StatelessWidget {
 
     return Container(
       width: _kRailWidth,
-      decoration: const BoxDecoration(
-        color: Color(0xFF111827),
+      decoration: BoxDecoration(
+        color: LexiColors.brandBlack,
         boxShadow: [
           BoxShadow(
             color: Color(0x18000000),
@@ -591,11 +591,11 @@ class _AdminRail extends StatelessWidget {
               color: LexiColors.primaryYellow,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'L',
                 style: TextStyle(
-                  color: Color(0xFF111827),
+                  color: LexiColors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
                 ),
@@ -603,7 +603,7 @@ class _AdminRail extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Divider(color: Color(0xFF1F2937), height: 1),
+          Divider(color: LexiColors.textPrimary, height: 1),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -693,7 +693,7 @@ class _AdminDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: const Color(0xFF111827),
+      backgroundColor: LexiColors.brandBlack,
       child: SafeArea(
         child: Column(
           children: [
@@ -709,11 +709,11 @@ class _AdminDrawer extends StatelessWidget {
                       color: LexiColors.primaryYellow,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: Text(
                         'L',
                         style: TextStyle(
-                          color: Color(0xFF111827),
+                          color: LexiColors.textPrimary,
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
                         ),
@@ -732,7 +732,7 @@ class _AdminDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(color: Color(0xFF1F2937), height: 1),
+            Divider(color: LexiColors.textPrimary, height: 1),
 
             Expanded(
               child: ListView(
@@ -773,7 +773,7 @@ class _AdminDrawer extends StatelessWidget {
               ),
             ),
 
-            const Divider(color: Color(0xFF1F2937), height: 1),
+            Divider(color: LexiColors.textPrimary, height: 1),
             // ── Exit ──
             Padding(
               padding: const EdgeInsets.all(10),

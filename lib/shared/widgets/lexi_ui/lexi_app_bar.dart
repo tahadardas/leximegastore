@@ -39,10 +39,10 @@ class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
       // the narrow leading slot).
       resolvedLeading = IconButton(
         onPressed: () => GoRouter.of(context).go('/'),
-        icon: const Icon(
+        icon: Icon(
           Icons.home_rounded,
           size: LexiIconSizes.sm,
-          color: LexiColors.brandBlack,
+          color: LexiColors.textPrimary,
         ),
         constraints: const BoxConstraints(
           minWidth: LexiTouchTargets.min,
@@ -65,7 +65,7 @@ class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
               ? Icons.chevron_right
               : Icons.chevron_left,
           size: LexiIconSizes.sm,
-          color: LexiColors.brandBlack,
+          color: LexiColors.textPrimary,
         ),
         constraints: const BoxConstraints(
           minWidth: LexiTouchTargets.min,
@@ -76,19 +76,19 @@ class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       toolbarHeight: 64,
-      backgroundColor: backgroundColor ?? LexiColors.brandWhite,
-      foregroundColor: LexiColors.brandBlack,
+      backgroundColor: backgroundColor ?? LexiColors.surface,
+      foregroundColor: LexiColors.textPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: centerTitle,
       leading: resolvedLeading,
-      iconTheme: const IconThemeData(color: LexiColors.brandBlack),
+      iconTheme: IconThemeData(color: LexiColors.textPrimary),
       title: Text(
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: LexiTypography.h3.copyWith(
-          color: LexiColors.brandBlack,
+          color: LexiColors.textPrimary,
           fontWeight: FontWeight.w700,
         ),
       ),

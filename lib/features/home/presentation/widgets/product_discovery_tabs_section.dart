@@ -130,7 +130,7 @@ class _ProductDiscoveryTabsSectionState
                 style: LexiTypography.h2.copyWith(
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
-                  color: LexiColors.brandBlack,
+                  color: LexiColors.textPrimary,
                 ),
                 textAlign: TextAlign.start,
                 textDirection: Directionality.of(context),
@@ -263,7 +263,7 @@ class _ProductDiscoveryTabsSectionState
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.inventory_2_outlined,
                     size: 48,
                     color: LexiColors.neutral400,

@@ -25,7 +25,7 @@ class ShippingCitySelector extends ConsumerWidget {
         ),
         const SizedBox(height: LexiSpacing.xs),
         citiesAsync.when(
-          loading: () => const Padding(
+          loading: () => Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: SizedBox(
               height: 2,

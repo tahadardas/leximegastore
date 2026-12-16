@@ -29,7 +29,7 @@ class SearchCategoryChip extends StatelessWidget {
             vertical: 6,
           ),
           decoration: BoxDecoration(
-            color: LexiColors.brandWhite,
+            color: LexiColors.surface,
             borderRadius: BorderRadius.circular(LexiRadius.full),
             border: Border.all(color: LexiColors.neutral200),
           ),
@@ -47,7 +47,7 @@ class SearchCategoryChip extends StatelessWidget {
                     errorWidget: Container(
                       color: LexiColors.neutral100,
                       alignment: Alignment.center,
-                      child: const Icon(
+                      child: Icon(
                         Icons.category,
                         size: 12,
                         color: LexiColors.neutral500,
@@ -64,7 +64,7 @@ class SearchCategoryChip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LexiTypography.bodySm.copyWith(
-                    color: LexiColors.brandBlack,
+                    color: LexiColors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

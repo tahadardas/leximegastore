@@ -420,6 +420,8 @@ class Lexi_Merch
             return ((int) ($a['sort_order'] ?? 0)) <=> ((int) ($b['sort_order'] ?? 0));
         });
 
+        $settings['title_ar'] = Lexi_Localization::home_text('strip_title', (string) ($settings['title_ar'] ?? ''));
+
         $payload = array(
             'settings' => $settings,
             'items' => $items,
@@ -671,8 +673,8 @@ class Lexi_Merch
 
         $item = array(
             'id' => $term_id,
-            'name' => (string) $term->name,
-            'display_name' => '' !== $label ? $label : (string) $term->name,
+            'name' => Lexi_Localization::term_name($term),
+            'display_name' => '' !== $label ? $label : Lexi_Localization::term_name($term),
             'slug' => (string) $term->slug,
             'parent_id' => isset($term->parent) ? (int) $term->parent : 0,
             'parent' => isset($term->parent) ? (int) $term->parent : 0,

@@ -72,7 +72,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           child: Icon(
                             _stepIcon,
                             size: 28,
-                            color: LexiColors.brandBlack,
+                            color: LexiColors.textPrimary,
                           ),
                         ),
                       ),
@@ -99,7 +99,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           autofillHints: const [AutofillHints.email],
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.mail,
@@ -125,7 +125,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           hint: '000000',
                           controller: _codeController,
                           keyboardType: TextInputType.number,
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.security,
@@ -151,7 +151,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           hint: '******',
                           controller: _newPasswordController,
                           obscureText: _obscurePassword,
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.lock,
@@ -186,7 +186,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           hint: '******',
                           controller: _confirmPasswordController,
                           obscureText: _obscureConfirm,
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.lock,

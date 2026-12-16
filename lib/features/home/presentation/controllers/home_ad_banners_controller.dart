@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ final homeAdBannersControllerProvider =
 class HomeAdBannersController extends AsyncNotifier<List<HomeAdBannerEntity>> {
   @override
   FutureOr<List<HomeAdBannerEntity>> build() async {
+    ref.watch(contentLanguageProvider);
     return _fetch(preferCache: true);
   }
 

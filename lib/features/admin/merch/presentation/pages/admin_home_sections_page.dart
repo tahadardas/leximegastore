@@ -1,3 +1,4 @@
+import '../../../../../design_system/lexi_tokens.dart';
 import '../../../../../l10n/l10n_global.dart';
 import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -375,8 +376,8 @@ class _AddSectionSheetContentState extends State<_AddSectionSheetContent> {
         child: LexiSafeBottom(
           keyboardAware: false,
           child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: LexiColors.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),

@@ -13,8 +13,8 @@ class LexiIconCircleButton extends StatefulWidget {
   final String? tooltip;
   final double size;
   final double iconSize;
-  final Color backgroundColor;
-  final Color iconColor;
+  final Color? backgroundColor;
+  final Color? iconColor;
   final List<BoxShadow>? boxShadow;
   final bool enabled;
   final LexiHapticType hapticType;
@@ -27,8 +27,8 @@ class LexiIconCircleButton extends StatefulWidget {
     this.tooltip,
     this.size = 34,
     this.iconSize = 14,
-    this.backgroundColor = LexiColors.white,
-    this.iconColor = LexiColors.darkBlack,
+    this.backgroundColor,
+    this.iconColor,
     this.boxShadow,
     this.enabled = true,
     this.hapticType = LexiHapticType.light,

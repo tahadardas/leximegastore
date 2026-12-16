@@ -48,7 +48,7 @@ class _ProductCardSkeletonState extends State<ProductCardSkeleton>
       builder: (context, _) {
         return Container(
           decoration: BoxDecoration(
-            color: LexiColors.white,
+            color: LexiColors.surface,
             borderRadius: BorderRadius.circular(LexiRadius.card),
             boxShadow: [
               BoxShadow(

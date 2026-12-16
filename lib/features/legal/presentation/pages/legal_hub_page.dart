@@ -37,7 +37,7 @@ class LegalHubPage extends StatelessWidget {
                   subtitle: context.l10n.legalPrivacySubtitle,
                   onTap: () => context.push(AppRoutePaths.privacyPolicy),
                 ),
-                const Divider(height: 1, color: LexiColors.neutral200),
+                Divider(height: 1, color: LexiColors.neutral200),
                 _LegalTile(
                   icon: Icons.description,
                   title: context.l10n.legalTermsOfUse,
@@ -70,10 +70,10 @@ class _LegalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
-      leading: Icon(icon, color: LexiColors.brandBlack, size: 18),
+      leading: Icon(icon, color: LexiColors.textPrimary, size: 18),
       title: Text(title, style: LexiTypography.labelLg),
       subtitle: Text(subtitle, style: LexiTypography.bodySm),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.arrow_back_ios_new,
         size: 16,
         color: LexiColors.neutral400,

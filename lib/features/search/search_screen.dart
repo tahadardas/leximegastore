@@ -249,7 +249,7 @@ class _SearchHeaderBar extends StatelessWidget {
             child: Container(
               height: 48,
               decoration: BoxDecoration(
-                color: LexiColors.white,
+                color: LexiColors.surface,
                 borderRadius: BorderRadius.circular(LexiRadius.full),
                 border: Border.all(color: LexiColors.gray200),
               ),
@@ -273,7 +273,7 @@ class _SearchHeaderBar extends StatelessWidget {
                     top: 12,
                     bottom: 12,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search,
                     size: 20,
                     color: LexiColors.neutral500,
@@ -286,7 +286,7 @@ class _SearchHeaderBar extends StatelessWidget {
                       ? IconButton(
                           tooltip: context.l10n.searchClear,
                           onPressed: onClearTap,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close,
                             size: 18,
                             color: LexiColors.gray500,
@@ -347,7 +347,7 @@ class _RecentSearchesSection extends StatelessWidget {
                   child: Text(
                     context.l10n.searchClearAll,
                     style: LexiTypography.bodySm.copyWith(
-                      color: LexiColors.darkBlack,
+                      color: LexiColors.textPrimary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -385,9 +385,9 @@ class _RecentSearchesSection extends StatelessWidget {
                       shape: StadiumBorder(
                         side: BorderSide(color: LexiColors.gray200),
                       ),
-                      backgroundColor: LexiColors.white,
+                      backgroundColor: LexiColors.surface,
                       labelStyle: LexiTypography.bodySm.copyWith(
-                        color: LexiColors.darkBlack,
+                        color: LexiColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     );
@@ -459,9 +459,9 @@ class _TrendingSearchesSection extends StatelessWidget {
                     shape: StadiumBorder(
                       side: BorderSide(color: LexiColors.gray200),
                     ),
-                    backgroundColor: LexiColors.white,
+                    backgroundColor: LexiColors.surface,
                     labelStyle: LexiTypography.bodySm.copyWith(
-                      color: LexiColors.darkBlack,
+                      color: LexiColors.textPrimary,
                       fontWeight: FontWeight.w700,
                     ),
                   );
@@ -523,7 +523,7 @@ class _SuggestionsSection extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.wifi_off_rounded,
                   size: 48,
                   color: LexiColors.neutral400,
@@ -555,7 +555,7 @@ class _SuggestionsSection extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.search_off_rounded,
                 size: 48,
                 color: LexiColors.neutral400,

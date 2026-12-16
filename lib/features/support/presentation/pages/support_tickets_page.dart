@@ -321,7 +321,7 @@ class _EmptySupportTickets extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         const SizedBox(height: 120),
-        const Center(
+        Center(
           child: Icon(Icons.inbox, size: 40, color: LexiColors.neutral500),
         ),
         const SizedBox(height: LexiSpacing.sm),

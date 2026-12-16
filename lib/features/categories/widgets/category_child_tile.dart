@@ -30,11 +30,7 @@ class CategoryChildTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.local_offer,
-                size: 14,
-                color: LexiColors.neutral500,
-              ),
+              Icon(Icons.local_offer, size: 14, color: LexiColors.neutral500),
               const SizedBox(width: LexiSpacing.sm),
               Expanded(
                 child: Text(

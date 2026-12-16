@@ -129,7 +129,7 @@ class BannerCarouselWidget extends StatelessWidget {
                                   banner.badge,
                                   style: LexiTypography.caption.copyWith(
                                     color: badgeColor.computeLuminance() > 0.55
-                                        ? LexiColors.darkBlack
+                                        ? LexiColors.textPrimary
                                         : LexiColors.white,
                                     fontWeight: FontWeight.w800,
                                   ),

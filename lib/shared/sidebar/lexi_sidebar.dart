@@ -1,3 +1,4 @@
+import '../../design_system/lexi_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// A menu item descriptor for the sidebar.
@@ -40,7 +41,7 @@ class LexiSidebar extends StatelessWidget {
 
     return Material(
       elevation: 0,
-      color: Colors.white,
+      color: LexiColors.surface,
       child: SizedBox(
         width: sidebarWidth,
         child: Column(

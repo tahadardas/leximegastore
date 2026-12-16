@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
@@ -25,6 +26,7 @@ class DiscoveryTabProductsController
 
   @override
   PaginatedProductsState build(DiscoveryTabProductsQuery arg) {
+    ref.watch(contentLanguageProvider);
     // Schedule initial load on first build
     Future<void>.microtask(loadInitial);
     return PaginatedProductsState.initial(perPage: 20);

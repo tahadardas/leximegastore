@@ -1,4 +1,7 @@
 {
+  "switchToLightMode": "Light mode",
+  "switchToDarkMode": "Dark mode",
+  "contactOnWhatsapp": "Chat with us on WhatsApp",
   "@@locale": "en",
   "appTitle": "Lexi Mega Store",
   "@appTitle": {
@@ -2162,6 +2165,8 @@
   "title": "Title",
   "theTitleIsRequired": "The title is required",
   "notificationText": "Notification text",
+  "notificationTitleEnglish": "Title in English (optional)",
+  "notificationTextEnglish": "Notification text in English (optional)",
   "theNotificationTextIsRequired": "The notification text is required",
   "openMethod": "Open method",
   "productEnterId": "Product (enter ID)",

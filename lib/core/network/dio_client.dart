@@ -257,12 +257,14 @@ class DioClient {
             );
           }
           try {
-            return await _dio.get(
+            final secondaryResponse = await _dio.get(
               secondaryPath,
               queryParameters: queryParameters,
               options: resolvedOptions,
               cancelToken: cancelToken,
             );
+            dropIfLanguageChanged(secondaryResponse);
+            return secondaryResponse;
           } on DioException catch (_) {
             // Try host fallback below.
           }
@@ -277,6 +279,7 @@ class DioClient {
           cancelToken: cancelToken,
         );
         if (hostFallbackResponse != null) {
+          dropIfLanguageChanged(hostFallbackResponse);
           return hostFallbackResponse;
         }
       }

@@ -198,7 +198,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0E1A43),
+        backgroundColor: LexiColors.brandBlack,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(

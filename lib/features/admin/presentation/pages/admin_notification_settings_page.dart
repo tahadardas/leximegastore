@@ -116,7 +116,7 @@ class _AdminNotificationSettingsPageState
                 width: double.infinity,
                 padding: const EdgeInsets.all(LexiSpacing.md),
                 decoration: BoxDecoration(
-                  color: LexiColors.white,
+                  color: LexiColors.surface,
                   border: Border.all(color: LexiColors.outline),
                   borderRadius: BorderRadius.circular(LexiRadius.md),
                 ),

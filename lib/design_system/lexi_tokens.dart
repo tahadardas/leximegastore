@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 class LexiColors {
+  /// Set by the theme switch before the app rebuilds.
+  static bool isDark = false;
+
   // Brand
   static const Color brandPrimary = Color(0xFFFACB21);
   static const Color brandBlack = Color(0xFF0C0B0A);
@@ -14,16 +17,16 @@ class LexiColors {
   static const Color info = Color(0xFF2563EB);
 
   // Neutrals / surfaces
-  static const Color neutral50 = Color(0xFFFAFAFA);
-  static const Color neutral100 = Color(0xFFF5F5F5);
-  static const Color neutral200 = Color(0xFFEAEAEA);
-  static const Color neutral300 = Color(0xFFD8D8D8);
-  static const Color neutral400 = Color(0xFF9F9F9F);
-  static const Color neutral500 = Color(0xFF6E6E6E);
-  static const Color neutral600 = Color(0xFF555555);
-  static const Color neutral700 = Color(0xFF3D3D3D);
-  static const Color neutral800 = Color(0xFF232323);
-  static const Color neutral900 = Color(0xFF111111);
+  static Color get neutral50 => Color(isDark ? 0xFF1C1C1C : 0xFFFAFAFA);
+  static Color get neutral100 => Color(isDark ? 0xFF101010 : 0xFFF5F5F5);
+  static Color get neutral200 => Color(isDark ? 0xFF2C2C2C : 0xFFEAEAEA);
+  static Color get neutral300 => Color(isDark ? 0xFF3A3A3A : 0xFFD8D8D8);
+  static Color get neutral400 => Color(isDark ? 0xFF7D7D7D : 0xFF9F9F9F);
+  static Color get neutral500 => Color(isDark ? 0xFFA3A3A3 : 0xFF6E6E6E);
+  static Color get neutral600 => Color(isDark ? 0xFFBDBDBD : 0xFF555555);
+  static Color get neutral700 => Color(isDark ? 0xFFD4D4D4 : 0xFF3D3D3D);
+  static Color get neutral800 => Color(isDark ? 0xFFE8E8E8 : 0xFF232323);
+  static Color get neutral900 => Color(isDark ? 0xFFF5F5F5 : 0xFF111111);
 
   // Dark Mode Neutrals
   static const Color darkBackground = Color(0xFF090909);
@@ -31,29 +34,29 @@ class LexiColors {
   static const Color darkBorder = Color(0xFF292524);
 
   // Semantic text/surface aliases
-  static const Color background = neutral100;
-  static const Color surface = brandWhite;
-  static const Color surfaceAlt = neutral50;
-  static const Color borderSubtle = neutral200;
-  static const Color borderStrong = neutral300;
-  static const Color textPrimary = neutral900;
-  static const Color textSecondary = neutral600;
-  static const Color textMuted = neutral500;
+  static Color get background => neutral100;
+  static Color get surface => isDark ? const Color(0xFF181818) : brandWhite;
+  static Color get surfaceAlt => neutral50;
+  static Color get borderSubtle => neutral200;
+  static Color get borderStrong => neutral300;
+  static Color get textPrimary => neutral900;
+  static Color get textSecondary => neutral600;
+  static Color get textMuted => neutral500;
 
   // Aliases for compatibility
-  static const Color brandGrey = neutral500;
+  static Color get brandGrey => neutral500;
   static const Color brandSecondary = warning;
   static const Color discountRed = error;
   static const Color primaryYellow = brandPrimary;
   static const Color darkBlack = brandBlack;
   static const Color white = brandWhite;
-  static const Color gray50 = neutral50;
-  static const Color gray100 = neutral100;
-  static const Color gray200 = neutral200;
-  static const Color gray300 = neutral300;
-  static const Color gray500 = neutral500;
-  static const Color gray700 = neutral700;
-  static const Color gray900 = neutral900;
+  static Color get gray50 => neutral50;
+  static Color get gray100 => neutral100;
+  static Color get gray200 => neutral200;
+  static Color get gray300 => neutral300;
+  static Color get gray500 => neutral500;
+  static Color get gray700 => neutral700;
+  static Color get gray900 => neutral900;
   static const Color successGreen = success;
   static const Color primaryPurple = brandAccent;
 }

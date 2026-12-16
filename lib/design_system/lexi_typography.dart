@@ -4,110 +4,110 @@ import 'lexi_tokens.dart';
 class LexiTypography {
   static const String fontFamily = 'Cairo';
 
-  static const TextStyle h1 = TextStyle(
+  static TextStyle get h1 => TextStyle(
     fontFamily: fontFamily,
     fontSize: 26,
     fontWeight: FontWeight.w800,
-    color: LexiColors.brandBlack,
+    color: LexiColors.textPrimary,
     height: 1.35,
   );
-  static const TextStyle h2 = TextStyle(
+  static TextStyle get h2 => TextStyle(
     fontFamily: fontFamily,
     fontSize: 20,
     fontWeight: FontWeight.w800,
-    color: LexiColors.brandBlack,
+    color: LexiColors.textPrimary,
     height: 1.35,
   );
-  static const TextStyle h3 = TextStyle(
+  static TextStyle get h3 => TextStyle(
     fontFamily: fontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w700,
-    color: LexiColors.brandBlack,
+    color: LexiColors.textPrimary,
     height: 1.35,
   );
-  static const TextStyle h4 = h3;
+  static TextStyle get h4 => h3;
 
-  static const TextStyle bodyLg = TextStyle(
+  static TextStyle get bodyLg => TextStyle(
     fontFamily: fontFamily,
     fontSize: 15,
     fontWeight: FontWeight.w500,
     color: LexiColors.neutral800,
     height: 1.35,
   );
-  static const TextStyle bodyMd = TextStyle(
+  static TextStyle get bodyMd => TextStyle(
     fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.w500,
     color: LexiColors.neutral600,
     height: 1.35,
   );
-  static const TextStyle bodySm = TextStyle(
+  static TextStyle get bodySm => TextStyle(
     fontFamily: fontFamily,
     fontSize: 12.5,
     fontWeight: FontWeight.w500,
     color: LexiColors.neutral500,
     height: 1.4,
   );
-  static const TextStyle body = bodyMd;
-  static const TextStyle bodySmall = bodySm;
+  static TextStyle get body => bodyMd;
+  static TextStyle get bodySmall => bodySm;
 
-  static const TextStyle labelLg = TextStyle(
+  static TextStyle get labelLg => TextStyle(
     fontFamily: fontFamily,
     fontSize: 15,
     fontWeight: FontWeight.w700,
-    color: LexiColors.brandBlack,
+    color: LexiColors.textPrimary,
     height: 1.35,
   );
-  static const TextStyle labelMd = TextStyle(
+  static TextStyle get labelMd => TextStyle(
     fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.w700,
-    color: LexiColors.brandBlack,
+    color: LexiColors.textPrimary,
     height: 1.35,
   );
-  static const TextStyle labelSm = TextStyle(
+  static TextStyle get labelSm => TextStyle(
     fontFamily: fontFamily,
     fontSize: 12.5,
     fontWeight: FontWeight.w600,
     color: LexiColors.neutral500,
     height: 1.35,
   );
-  static const TextStyle bodyBold = labelMd;
-  static const TextStyle bodySmallBold = labelSm;
+  static TextStyle get bodyBold => labelMd;
+  static TextStyle get bodySmallBold => labelSm;
 
-  static const TextStyle priceLg = TextStyle(
+  static TextStyle get priceLg => TextStyle(
     fontFamily: fontFamily,
     fontSize: 20,
     fontWeight: FontWeight.w800,
-    color: LexiColors.brandBlack,
+    color: LexiColors.textPrimary,
     height: 1.35,
   );
-  static const TextStyle priceMd = TextStyle(
+  static TextStyle get priceMd => TextStyle(
     fontFamily: fontFamily,
     fontSize: 16.5,
     fontWeight: FontWeight.w800,
-    color: LexiColors.brandBlack,
+    color: LexiColors.textPrimary,
     height: 1.35,
   );
-  static const TextStyle titleLarge = h2;
-  static const TextStyle titleMedium = h3;
-  static const TextStyle caption = TextStyle(
+  static TextStyle get titleLarge => h2;
+  static TextStyle get titleMedium => h3;
+  static TextStyle get caption => TextStyle(
     fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w500,
     color: LexiColors.neutral500,
     height: 1.35,
   );
-  static const TextStyle button = TextStyle(
+  static TextStyle get button => TextStyle(
     fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.w700,
-    color: LexiColors.brandBlack,
+    color: LexiColors.textPrimary,
     height: 1.35,
   );
 
-  static const TextStyle priceStyle = priceLg;
+  static TextStyle get priceStyle => priceLg;
 
   // Aliases
-  static const TextStyle title = h3;
+  static TextStyle get title => h3;
 }

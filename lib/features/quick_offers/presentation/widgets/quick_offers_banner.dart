@@ -154,7 +154,7 @@ class _QuickOfferHomeCard extends StatelessWidget {
     return SizedBox(
       width: 172,
       child: Material(
-        color: LexiColors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(LexiRadius.md),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -237,8 +237,8 @@ class _QuickOfferHomeCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.start,
                           textDirection: Directionality.of(context),
-                          style: const TextStyle(
-                            color: LexiColors.brandBlack,
+                          style: TextStyle(
+                            color: LexiColors.textPrimary,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w900,
                             height: 1.18,

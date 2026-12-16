@@ -747,6 +747,9 @@ class Lexi_Routes_Notifications
         $target = sanitize_text_field((string) ($body['target'] ?? 'broadcast'));
         $title_ar = trim(self::normalize_text((string) ($body['title_ar'] ?? '')));
         $body_ar = trim(self::normalize_text((string) ($body['body_ar'] ?? '')));
+        // Optional English wording, sent to devices running the English app.
+        $title_en = trim(self::normalize_text((string) ($body['title_en'] ?? '')));
+        $body_en = trim(self::normalize_text((string) ($body['body_en'] ?? '')));
         $user_id = absint((int) ($body['user_id'] ?? 0));
         $device_id = sanitize_text_field((string) ($body['device_id'] ?? ''));
         $type = sanitize_text_field((string) ($body['type'] ?? 'manual'));
@@ -909,6 +912,8 @@ class Lexi_Routes_Notifications
                 'audience' => $audience,
                 'title_ar' => $title_ar,
                 'body_ar' => $body_ar,
+                'title_en' => $title_en,
+                'body_en' => $body_en,
                 'type' => $type,
                 'image_url' => $image_url,
                 'deep_link' => $deep_link,

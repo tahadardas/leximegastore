@@ -62,8 +62,7 @@ import 'app_localizations_en.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,19 +82,36 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en'),
+    Locale('en')
   ];
+
+  /// No description provided for @switchToLightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Light mode'**
+  String get switchToLightMode;
+
+  /// No description provided for @switchToDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get switchToDarkMode;
+
+  /// No description provided for @contactOnWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with us on WhatsApp'**
+  String get contactOnWhatsapp;
 
   /// Application title shown by the operating system
   ///
@@ -7448,6 +7463,18 @@ abstract class AppLocalizations {
   /// **'Notification text'**
   String get notificationText;
 
+  /// No description provided for @notificationTitleEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Title in English (optional)'**
+  String get notificationTitleEnglish;
+
+  /// No description provided for @notificationTextEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification text in English (optional)'**
+  String get notificationTextEnglish;
+
   /// No description provided for @theNotificationTextIsRequired.
   ///
   /// In en, this message translates to:
@@ -9060,11 +9087,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'The entered amount does not match. Required {expectedText} {currency}, entered {submittedText} {currency}.'**
-  String theEnteredAmountDoesNotMatch(
-    Object expectedText,
-    Object currency,
-    Object submittedText,
-  );
+  String theEnteredAmountDoesNotMatch(Object expectedText, Object currency, Object submittedText);
 
   /// No description provided for @youAreNowAvailable.
   ///
@@ -9130,11 +9153,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Amount mismatch. Required {expected} {currency}, entered {received} {currency}.'**
-  String amountMismatchRequiredEntered(
-    Object expected,
-    Object currency,
-    Object received,
-  );
+  String amountMismatchRequiredEntered(Object expected, Object currency, Object received);
 
   /// No description provided for @theAmountDoesNotMatchThe.
   ///
@@ -9347,8 +9366,7 @@ abstract class AppLocalizations {
   String get electronicClose;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -9357,26 +9375,25 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return AppLocalizationsAr();
-    case 'en':
-      return AppLocalizationsEn();
+    case 'ar': return AppLocalizationsAr();
+    case 'en': return AppLocalizationsEn();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

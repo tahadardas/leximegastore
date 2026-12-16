@@ -103,6 +103,10 @@ class Lexi_ShamCash_Payments
         if ('production' === self::environment() && 'yes' !== self::config('PRODUCTION_APPROVED')) {
             $problems[] = 'أكد موافقة شام كاش على تشغيل الإنتاج';
         }
+        // The label alone is not proof: ShamCash's test servers are dev. hosts.
+        if ('production' === self::environment() && false !== stripos(self::config('BASE_URL'), '//dev.')) {
+            $problems[] = 'رابط الإنتاج هو رابط التجربة (dev): ضع رابط ومفاتيح الإنتاج';
+        }
         if (empty($problems) && !self::provider()->is_ready()) {
             $problems[] = 'تعذر تجهيز الاتصال بشام كاش';
         }

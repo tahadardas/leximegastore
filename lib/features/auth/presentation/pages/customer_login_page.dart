@@ -85,7 +85,7 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                       LexiInput(
                         controller: _emailController,
                         label: context.l10n.authIdentifierLabel,
-                        prefixIcon: const Padding(
+                        prefixIcon: Padding(
                           padding: EdgeInsets.only(top: 10),
                           child: Icon(
                             Icons.person,
@@ -106,7 +106,7 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                         label: context.l10n.authPassword,
                         hint: context.l10n.authPasswordHint,
                         obscureText: true,
-                        prefixIcon: const Padding(
+                        prefixIcon: Padding(
                           padding: EdgeInsets.only(top: 10),
                           child: Icon(
                             Icons.lock,

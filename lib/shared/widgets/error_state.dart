@@ -79,12 +79,12 @@ class ErrorState extends StatelessWidget {
                           width: double.infinity,
                           padding: const EdgeInsets.all(LexiSpacing.sm),
                           decoration: BoxDecoration(
-                            color: LexiColors.white,
+                            color: LexiColors.surface,
                             borderRadius: BorderRadius.circular(LexiRadius.sm),
                           ),
                           child: SelectableText(
                             details,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontFamily: 'monospace',
                               color: LexiColors.textSecondary,
