@@ -20,9 +20,9 @@ class Lexi_Payment_Repository
     /** File-copy deploys run no activation hook, so create on first use. */
     public static function ensure_tables(): void
     {
-        if ('2' !== (string) get_option('lexi_payment_tables_version', '')) {
+        if ('3' !== (string) get_option('lexi_payment_tables_version', '')) {
             self::create_tables();
-            update_option('lexi_payment_tables_version', '2');
+            update_option('lexi_payment_tables_version', '3');
         }
     }
 
@@ -49,6 +49,8 @@ class Lexi_Payment_Repository
             refunded_amount decimal(20,4) NOT NULL DEFAULT 0,
             settlement_ref varchar(100) NOT NULL DEFAULT '',
             order_synced tinyint(1) NOT NULL DEFAULT 0,
+            settle_owner varchar(40) NOT NULL DEFAULT '',
+            settle_until bigint(20) NOT NULL DEFAULT 0,
             error_code varchar(64) NOT NULL DEFAULT '',
             expires_at bigint(20) NOT NULL DEFAULT 0,
             created_at bigint(20) NOT NULL,
@@ -87,6 +89,10 @@ class Lexi_Payment_Repository
             requested_by bigint(20) unsigned NOT NULL,
             state varchar(16) NOT NULL,
             provider_ref varchar(100) NOT NULL DEFAULT '',
+            claim_owner varchar(40) NOT NULL DEFAULT '',
+            claim_until bigint(20) NOT NULL DEFAULT 0,
+            wc_refund_id bigint(20) NOT NULL DEFAULT 0,
+            wc_synced tinyint(1) NOT NULL DEFAULT 0,
             created_at bigint(20) NOT NULL,
             updated_at bigint(20) NOT NULL,
             PRIMARY KEY  (id),
@@ -105,6 +111,35 @@ class Lexi_Payment_Repository
             created_at bigint(20) NOT NULL,
             PRIMARY KEY  (id),
             KEY bill (merchant_bill_number)
+        ) {$charset};");
+
+        // Where the provider listing stopped, with a lease so two jobs never
+        // read the same pages. Never deleted: the records are kept five years.
+        $recon = self::table('recon');
+        dbDelta("CREATE TABLE {$recon} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            name varchar(32) NOT NULL,
+            cursor_json text,
+            claim_owner varchar(40) NOT NULL DEFAULT '',
+            claim_until bigint(20) NOT NULL DEFAULT 0,
+            updated_at bigint(20) NOT NULL DEFAULT 0,
+            PRIMARY KEY  (id),
+            UNIQUE KEY name (name)
+        ) {$charset};");
+
+        // Things found by reconciliation that need a person. Never discarded.
+        $exceptions = self::table('exceptions');
+        dbDelta("CREATE TABLE {$exceptions} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            kind varchar(24) NOT NULL,
+            reference varchar(100) NOT NULL,
+            details text,
+            state varchar(12) NOT NULL DEFAULT 'open',
+            created_at bigint(20) NOT NULL,
+            updated_at bigint(20) NOT NULL,
+            PRIMARY KEY  (id),
+            UNIQUE KEY item (kind, reference),
+            KEY state (state)
         ) {$charset};");
 
         $ledger = self::table('ledger');
@@ -170,6 +205,93 @@ class Lexi_Payment_Repository
         }
 
         return (int) $wpdb->query($wpdb->prepare($sql, $values));
+    }
+
+    /**
+     * Take a time-limited lease on one row with a single conditional UPDATE.
+     *
+     * Only one caller can win it; a caller that dies simply lets the lease
+     * run out, after which the row can be claimed again. No transaction is
+     * held, so remote calls never run inside one.
+     *
+     * @param string $guard Extra trusted SQL that must hold, e.g. "order_synced = 0".
+     */
+    public static function claim(string $name, int $id, string $owner, int $lease, string $guard = ''): bool
+    {
+        global $wpdb;
+        [$owner_col, $until_col] = 'attempts' === $name
+            ? array('settle_owner', 'settle_until')
+            : array('claim_owner', 'claim_until');
+        $now = time();
+        $sql = 'UPDATE ' . self::table($name) . " SET {$owner_col} = %s, {$until_col} = %d WHERE id = %d AND {$until_col} < %d";
+        if ('' !== $guard) {
+            $sql .= " AND ({$guard})";
+        }
+
+        return 1 === (int) $wpdb->query($wpdb->prepare($sql, $owner, $now + $lease, $id, $now));
+    }
+
+    /** Give a lease back, only if this owner still holds it. */
+    public static function release(string $name, int $id, string $owner, array $also = array()): bool
+    {
+        global $wpdb;
+        [$owner_col, $until_col] = 'attempts' === $name
+            ? array('settle_owner', 'settle_until')
+            : array('claim_owner', 'claim_until');
+        $sets = array("{$owner_col} = ''", "{$until_col} = 0");
+        $values = array();
+        foreach ($also as $column => $value) {
+            $sets[] = $column . (is_int($value) ? ' = %d' : ' = %s');
+            $values[] = $value;
+        }
+        $values[] = $id;
+        $values[] = $owner;
+        $sql = 'UPDATE ' . self::table($name) . ' SET ' . implode(', ', $sets) . " WHERE id = %d AND {$owner_col} = %s";
+
+        return 1 === (int) $wpdb->query($wpdb->prepare($sql, $values));
+    }
+
+    /** Record something reconciliation could not match; repeats are ignored. */
+    public static function raise_exception(string $kind, string $reference, array $details): void
+    {
+        self::insert('exceptions', array(
+            'kind' => $kind,
+            'reference' => substr($reference, 0, 100),
+            'details' => wp_json_encode($details),
+            'state' => 'open',
+            'created_at' => time(),
+            'updated_at' => time(),
+        ));
+    }
+
+    public static function new_owner(): string
+    {
+        return bin2hex(random_bytes(10));
+    }
+
+    /**
+     * Refunds that still need work: asked but unanswered, or answered but not
+     * yet carried into the attempt and the WooCommerce order.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public static function due_refunds(int $limit = 20): array
+    {
+        global $wpdb;
+        $table = self::table('refunds');
+
+        return (array) $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM {$table}
+                 WHERE (state IN ('pending','unknown') AND claim_until < %d)
+                    OR (state = 'succeeded' AND wc_synced = 0 AND claim_until < %d)
+                 ORDER BY id ASC LIMIT %d",
+                time(),
+                time(),
+                $limit
+            ),
+            ARRAY_A
+        );
     }
 
     /** @return array<string,mixed>|null */

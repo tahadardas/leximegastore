@@ -145,6 +145,12 @@ class Lexi_ShamCash_Payments
             return new WP_Error('order_closed', 'This order is closed.');
         }
 
+        $order_units = self::units($order->get_total());
+        if ($order_units <= 0) {
+            return new WP_Error('invalid_amount', 'The order total cannot be paid electronically.');
+        }
+        $amount = self::money_from_units($order_units);
+
         // The unique bill number lets only one concurrent request create it.
         $bill_number = sprintf('LX%d-%d', (int) $order->get_id(), count($attempts) + 1);
         $now = time();
@@ -153,7 +159,7 @@ class Lexi_ShamCash_Payments
             'merchant_bill_number' => $bill_number,
             'provider' => self::PROVIDER,
             'environment' => self::environment(),
-            'amount' => self::money((float) $order->get_total()),
+            'amount' => $amount,
             'currency' => strtoupper((string) $order->get_currency()),
             'state' => 'created',
             'idempotency_key' => 'bill:' . $bill_number,
@@ -169,7 +175,7 @@ class Lexi_ShamCash_Payments
 
         $result = self::provider()->create_bill(array(
             'merchant_bill_number' => $bill_number,
-            'amount' => self::money((float) $order->get_total()),
+            'amount' => $amount,
             'currency' => strtoupper((string) $order->get_currency()),
             'redirect_url' => self::config('REDIRECT_URL'),
             'callback_url' => self::config('CALLBACK_URL'),
@@ -257,35 +263,69 @@ class Lexi_ShamCash_Payments
         }
     }
 
-    /** Record the money and complete the order exactly once. Safe to repeat. */
+    /** How long a worker may hold a settlement or refund before another can take over. */
+    private const LEASE = 120;
+
+    /**
+     * Record the money and complete the order exactly once. Safe to repeat,
+     * safe to run from two workers at the same time, safe to crash in.
+     *
+     * One worker wins a time-limited lease with a single conditional UPDATE.
+     * Every step below is idempotent on its own (unique ledger key, order
+     * markers, "already paid" checks), so a worker that dies halfway is
+     * simply replaced once its lease runs out, and nothing is repeated.
+     * No database transaction is held and no remote call is made inside.
+     */
     private static function settle(array $attempt): void
     {
         $id = (int) $attempt['id'];
-        $order = wc_get_order((int) $attempt['order_id']);
-        if (!$order instanceof WC_Order || (int) $attempt['order_synced'] === 1) {
+        $owner = Lexi_Payment_Repository::new_owner();
+        if (!Lexi_Payment_Repository::claim('attempts', $id, $owner, self::LEASE, "state = 'paid' AND order_synced = 0")) {
             return;
         }
 
-        $amount = (float) $attempt['amount'];
-        self::ledger($attempt, 'payment', (string) $attempt['merchant_bill_number'], self::money($amount));
-        self::ledger($attempt, 'fee_estimate', (string) $attempt['merchant_bill_number'], self::money($amount * self::COMMISSION_RATE));
+        // Read again under the lease: another worker may have just finished.
+        $attempt = (array) Lexi_Payment_Repository::find('attempts', 'id', $id);
+        $order = wc_get_order((int) ($attempt['order_id'] ?? 0));
+        if (!$order instanceof WC_Order || (int) $attempt['order_synced'] === 1) {
+            Lexi_Payment_Repository::release('attempts', $id, $owner);
+            return;
+        }
 
+        $units = self::units($attempt['amount']);
+        $reference = (string) $attempt['merchant_bill_number'];
+        self::ledger($attempt, 'payment', $reference, self::money_from_units($units));
+        self::ledger($attempt, 'fee_estimate', $reference, self::money_from_units(self::fee_units($units)));
+
+        $note_key = '_lexi_settle_note_' . $id;
         if (Lexi_Payment_Guard::is_verified($order) && (int) $order->get_meta(self::META_ATTEMPT) !== $id) {
-            $order->add_order_note('Second payment received for bill ' . $attempt['merchant_bill_number'] . '. Refund it.');
+            if ('' === (string) $order->get_meta($note_key)) {
+                $order->update_meta_data($note_key, '1');
+                $order->save();
+                $order->add_order_note('Second payment received for bill ' . $reference . '. Refund it.');
+            }
         } else {
             $closed = in_array($order->get_status(), array('cancelled', 'trash'), true);
             $order->update_meta_data(self::META_ATTEMPT, $id);
             $order->update_meta_data(Lexi_Payment_Guard::META_VERIFIED, 'yes');
             $order->update_meta_data(Lexi_Payment_Guard::META_STATE, 'paid');
+            $first_note = $closed && '' === (string) $order->get_meta($note_key);
+            if ($first_note) {
+                $order->update_meta_data($note_key, '1');
+            }
             $order->save();
             if ($closed) {
-                $order->add_order_note('Payment arrived after the order was closed. Review it and refund or reopen.');
+                if ($first_note) {
+                    $order->add_order_note('Payment arrived after the order was closed. Review it and refund or reopen.');
+                }
             } elseif (!$order->get_date_paid()) {
-                $order->payment_complete((string) ($attempt['provider_txn_id'] ?: $attempt['merchant_bill_number']));
+                $order->payment_complete((string) ($attempt['provider_txn_id'] ?: $reference));
             }
         }
 
-        Lexi_Payment_Repository::update('attempts', $id, array('order_synced' => 1, 'updated_at' => time()));
+        // Only the lease holder can mark it done. If the lease was lost, the
+        // new holder repeats the same idempotent steps and marks it itself.
+        Lexi_Payment_Repository::release('attempts', $id, $owner, array('order_synced' => 1, 'updated_at' => time()));
     }
 
     /**
@@ -306,8 +346,15 @@ class Lexi_ShamCash_Payments
             if (!$same) {
                 return new WP_Error('idempotency_conflict', 'This key was used for another refund.');
             }
-            // ShamCash returns the first result for a repeated key, so an
-            // unanswered refund can safely be asked again.
+            if ('succeeded' === $existing['state']) {
+                // Answered before: only make sure it reached the attempt and
+                // the order (a crash or a failed WooCommerce write can leave it behind).
+                self::finish_refund((int) $existing['id']);
+                return (array) Lexi_Payment_Repository::find('refunds', 'id', (int) $existing['id']);
+            }
+            // The same key goes to ShamCash again only for a refund whose
+            // answer was lost, and only by the worker that wins the lease
+            // below. ShamCash returns the first result for a repeated key.
             $retry = 'unknown' === $existing['state'] && 'refund_pending' === $attempt['state'];
             if (!$retry) {
                 return $existing;
@@ -322,9 +369,13 @@ class Lexi_ShamCash_Payments
         if (!$order instanceof WC_Order) {
             return new WP_Error('refund_not_allowed', 'The order no longer exists.');
         }
+
+        $owner = Lexi_Payment_Repository::new_owner();
         if ($retry) {
-            $previous = self::units($attempt['refunded_amount']) > 0 ? 'partially_refunded' : 'paid';
             $refund_id = (int) $existing['id'];
+            if (!Lexi_Payment_Repository::claim('refunds', $refund_id, $owner, self::LEASE, "state = 'unknown'")) {
+                return new WP_Error('refund_in_progress', 'This refund is already being processed.');
+            }
         } else {
             $previous = (string) $attempt['state'];
             if (
@@ -340,10 +391,12 @@ class Lexi_ShamCash_Payments
             $refund_id = Lexi_Payment_Repository::insert('refunds', array(
                 'attempt_id' => $id,
                 'idempotency_key' => $key,
-                'amount' => self::money($units / 10000),
+                'amount' => self::money_from_units($units),
                 'reason' => substr($reason, 0, 255),
                 'requested_by' => $user_id,
                 'state' => 'pending',
+                'claim_owner' => $owner,
+                'claim_until' => time() + self::LEASE,
                 'created_at' => time(),
                 'updated_at' => time(),
             ));
@@ -358,54 +411,140 @@ class Lexi_ShamCash_Payments
         $result = self::provider()->refund(array(
             'merchant_bill_number' => (string) $attempt['merchant_bill_number'],
             'provider_txn_id' => (string) $attempt['provider_txn_id'],
-            'amount' => self::money($units / 10000),
+            'amount' => self::money_from_units($units),
             'currency' => (string) $attempt['currency'],
             'idempotency_key' => $key,
         ));
         $outcome = is_wp_error($result) ? 'unknown' : (string) $result['status'];
+        $provider_ref = is_wp_error($result) ? '' : (string) ($result['provider_ref'] ?? '');
 
         if ('succeeded' === $outcome) {
-            $total = self::units($attempt['refunded_amount']) + $units;
-            $state = $total >= self::units($attempt['amount']) ? 'refunded' : 'partially_refunded';
-            Lexi_Payment_Repository::update('attempts', $id, array(
-                'state' => $state,
-                'refunded_amount' => self::money($total / 10000),
+            // Exactly one caller flips the refund to succeeded; it then
+            // carries the result into the attempt and the order, and anyone
+            // who repeats those steps later finds them already done.
+            Lexi_Payment_Repository::update('refunds', $refund_id, array(
+                'state' => 'succeeded',
+                'provider_ref' => $provider_ref,
                 'updated_at' => time(),
-            ), array('refund_pending'));
-            self::ledger($attempt, 'refund', $key, self::money($units / 10000));
-            // The customer is told the outcome, as the terms require.
-            $order->add_order_note(sprintf(
-                'تم استرداد مبلغ %s %s من دفعتك عبر شام كاش.',
-                number_format($units / 10000, 2),
-                (string) $attempt['currency']
-            ), 1);
-            $order->update_meta_data(Lexi_Payment_Guard::META_STATE, $state);
-            $order->save();
-            if (function_exists('wc_create_refund')) {
-                wc_create_refund(array(
-                    'order_id' => (int) $order->get_id(),
-                    'amount' => self::money($units / 10000),
-                    'reason' => $reason,
-                    'refund_payment' => false,
-                ));
-            }
+            ), array('pending', 'unknown'));
+            Lexi_Payment_Repository::release('refunds', $refund_id, $owner);
+            self::finish_refund($refund_id);
         } elseif ('failed' === $outcome) {
-            Lexi_Payment_Repository::update('attempts', $id, array('state' => $previous), array('refund_pending'));
-            $order->update_meta_data(Lexi_Payment_Guard::META_STATE, $previous);
+            Lexi_Payment_Repository::update('refunds', $refund_id, array('state' => 'failed', 'updated_at' => time()), array('pending', 'unknown'));
+            Lexi_Payment_Repository::release('refunds', $refund_id, $owner);
+            $back = self::units($attempt['refunded_amount']) > 0 ? 'partially_refunded' : 'paid';
+            Lexi_Payment_Repository::update('attempts', $id, array('state' => $back), array('refund_pending'));
+            $order->update_meta_data(Lexi_Payment_Guard::META_STATE, $back);
             $order->save();
         } else {
-            // The money may have left: stay locked until someone checks.
-            $outcome = 'unknown';
-            $order->add_order_note('Refund result unknown for bill ' . $attempt['merchant_bill_number'] . '. Check with ShamCash before doing anything else.');
+            // The money may have left: stay locked until it is resolved.
+            Lexi_Payment_Repository::update('refunds', $refund_id, array(
+                'state' => 'unknown',
+                'updated_at' => time(),
+            ), array('pending', 'unknown'));
+            Lexi_Payment_Repository::release('refunds', $refund_id, $owner);
+            if (!$retry) {
+                $order->add_order_note('Refund result unknown for bill ' . $attempt['merchant_bill_number'] . '. It will be re-checked with the same key; do not refund again by hand.');
+            }
         }
 
-        Lexi_Payment_Repository::update('refunds', $refund_id, array(
-            'state' => $outcome,
-            'provider_ref' => is_wp_error($result) ? '' : (string) ($result['provider_ref'] ?? ''),
+        return (array) Lexi_Payment_Repository::find('refunds', 'id', $refund_id);
+    }
+
+    /**
+     * Carry an answered refund into the attempt and the WooCommerce order.
+     * Idempotent: the totals are rebuilt from the succeeded refunds, the
+     * ledger key is unique, and the order refund is created once per
+     * provider refund, recorded on the refund row itself.
+     */
+    public static function finish_refund(int $refund_id): bool
+    {
+        $refund = Lexi_Payment_Repository::find('refunds', 'id', $refund_id);
+        if (null === $refund || 'succeeded' !== $refund['state']) {
+            return false;
+        }
+        $attempt = Lexi_Payment_Repository::find('attempts', 'id', (int) $refund['attempt_id']);
+        if (null === $attempt) {
+            return false;
+        }
+        $owner = Lexi_Payment_Repository::new_owner();
+        if (!Lexi_Payment_Repository::claim('refunds', $refund_id, $owner, self::LEASE, "state = 'succeeded'")) {
+            return false;
+        }
+
+        $total = 0;
+        foreach (Lexi_Payment_Repository::all('refunds', 'attempt_id', (int) $attempt['id']) as $row) {
+            if ('succeeded' === $row['state']) {
+                $total += self::units($row['amount']);
+            }
+        }
+        $state = $total >= self::units($attempt['amount']) ? 'refunded' : 'partially_refunded';
+        Lexi_Payment_Repository::update('attempts', (int) $attempt['id'], array(
+            'refunded_amount' => self::money_from_units($total),
             'updated_at' => time(),
         ));
+        // The attempt leaves refund_pending only when no refund is still open.
+        $open = 0;
+        foreach (Lexi_Payment_Repository::all('refunds', 'attempt_id', (int) $attempt['id']) as $row) {
+            if (in_array($row['state'], array('pending', 'unknown'), true)) {
+                $open++;
+            }
+        }
+        if (0 === $open) {
+            Lexi_Payment_Repository::update('attempts', (int) $attempt['id'], array('state' => $state), array('refund_pending'));
+        }
+        self::ledger($attempt, 'refund', (string) $refund['idempotency_key'], (string) $refund['amount']);
 
-        return (array) Lexi_Payment_Repository::find('refunds', 'id', $refund_id);
+        $order = wc_get_order((int) $attempt['order_id']);
+        $synced = true;
+        if ($order instanceof WC_Order && 0 === (int) $refund['wc_refund_id']) {
+            $made = function_exists('wc_create_refund')
+                ? wc_create_refund(array(
+                    'order_id' => (int) $order->get_id(),
+                    'amount' => (string) $refund['amount'],
+                    'reason' => (string) $refund['reason'],
+                    'refund_payment' => false,
+                ))
+                : null;
+            if (is_object($made) && !is_wp_error($made) && method_exists($made, 'get_id') && (int) $made->get_id() > 0) {
+                Lexi_Payment_Repository::update('refunds', $refund_id, array('wc_refund_id' => (int) $made->get_id(), 'wc_synced' => 1));
+                // The customer is told once, as the terms require.
+                $order->add_order_note(sprintf(
+                    'تم استرداد مبلغ %s %s من دفعتك عبر شام كاش.',
+                    number_format(self::units($refund['amount']) / 10000, 2),
+                    (string) $attempt['currency']
+                ), 1);
+                $order->update_meta_data(Lexi_Payment_Guard::META_STATE, 0 === $open ? $state : 'refund_pending');
+                $order->save();
+            } else {
+                // Left unsynced and visible: the recovery job retries it.
+                $synced = false;
+            }
+        } elseif (!$order instanceof WC_Order) {
+            Lexi_Payment_Repository::update('refunds', $refund_id, array('wc_synced' => 1));
+        } else {
+            Lexi_Payment_Repository::update('refunds', $refund_id, array('wc_synced' => 1));
+        }
+
+        Lexi_Payment_Repository::release('refunds', $refund_id, $owner);
+        return $synced;
+    }
+
+    /** One pass over refunds that are unanswered or not yet carried over. */
+    public static function recover_refunds(): void
+    {
+        foreach (Lexi_Payment_Repository::due_refunds() as $refund) {
+            $attempt = Lexi_Payment_Repository::find('attempts', 'id', (int) $refund['attempt_id']);
+            if (null === $attempt) {
+                continue;
+            }
+            if ('succeeded' === $refund['state']) {
+                self::finish_refund((int) $refund['id']);
+            } elseif ('unknown' === $refund['state'] && 'refund_pending' === $attempt['state']) {
+                // Same key, same amount: the provider answers with the first result.
+                self::refund($attempt, (string) $refund['amount'], (string) $refund['reason'], (string) $refund['idempotency_key'], (int) $refund['requested_by']);
+            }
+        }
     }
 
     private static function move(int $id, WC_Order $order, string $state, array $from, array $extra = array()): void
@@ -448,9 +587,47 @@ class Lexi_ShamCash_Payments
         return number_format($value, 4, '.', '');
     }
 
-    /** Integer ten-thousandths, so amounts compare exactly. */
+    /** Fixed-point text for an integer number of ten-thousandths. */
+    public static function money_from_units(int $units): string
+    {
+        $sign = $units < 0 ? '-' : '';
+        $units = abs($units);
+
+        return sprintf('%s%d.%04d', $sign, intdiv($units, 10000), $units % 10000);
+    }
+
+    /** The disclosed commission (0.5 %), rounded half up, in integer units. */
+    public static function fee_units(int $units): int
+    {
+        return intdiv($units * 5 + 500, 1000);
+    }
+
+    /**
+     * Integer ten-thousandths, so amounts compare exactly. Text is parsed
+     * digit by digit; no floating point is involved. Anything that is not a
+     * plain non-negative decimal, or carries more than four meaningful
+     * decimals, is rejected as -1.
+     */
     public static function units($value): int
     {
-        return is_numeric($value) ? (int) round((float) $value * 10000) : -1;
+        if (is_int($value)) {
+            return $value >= 0 ? $value * 10000 : -1;
+        }
+        if (is_float($value)) {
+            $value = number_format($value, 4, '.', '');
+        }
+        $text = trim((string) $value);
+        if (!preg_match('/^(\d{1,14})(?:\.(\d+))?$/', $text, $m)) {
+            return -1;
+        }
+        $fraction = $m[2] ?? '';
+        if (strlen($fraction) > 4) {
+            if ('' !== trim(substr($fraction, 4), '0')) {
+                return -1;
+            }
+            $fraction = substr($fraction, 0, 4);
+        }
+
+        return (int) $m[1] * 10000 + (int) str_pad($fraction, 4, '0');
     }
 }

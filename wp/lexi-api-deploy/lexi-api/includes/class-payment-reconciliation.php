@@ -121,6 +121,8 @@ class Lexi_Payment_Reconciliation
             Lexi_ShamCash_Payments::refresh($attempt);
         }
 
+        Lexi_ShamCash_Payments::recover_refunds();
+        self::flag_stuck_refunds();
         self::daily_check();
 
         $table = Lexi_Payment_Repository::table('attempts');
@@ -138,35 +140,120 @@ class Lexi_Payment_Reconciliation
         }
     }
 
+    /** Pages read per run, to stay inside the provider's rate limits. */
+    private const PAGES_PER_RUN = 5;
+    private const LISTING_LEASE = 300;
+    private const LISTING_INTERVAL = 86400;
+    /** Start a fresh listing this far behind the last completed one. */
+    private const OVERLAP_DAYS = 1;
+    private const FIRST_RUN_DAYS = 3;
+
     /**
-     * Compare ShamCash's list of received money with the attempts, once a day,
-     * so that a payment whose webhook and lookup both failed is still found.
+     * Compare ShamCash's list of received money with the attempts so that a
+     * payment whose webhook and lookup both failed is still found.
+     *
+     * The position is saved after every page. A run that stops early (rate
+     * budget, error, crash) continues from there next time, and a listing is
+     * only complete when the provider says there are no more pages. After an
+     * outage the next listing starts from the last completed one, however
+     * long ago, instead of a fixed three days. A lease makes sure only one
+     * job reads at a time.
      */
     public static function daily_check(): void
     {
-        if (time() - (int) get_option('lexi_shamcash_last_listing', 0) < 86400
-            || !Lexi_ShamCash_Payments::provider()->is_ready()) {
+        if (!Lexi_ShamCash_Payments::provider()->is_ready()) {
             return;
         }
-        $after = 0;
-        for ($page = 0; $page < 20; $page++) {
-            $result = Lexi_ShamCash_Payments::provider()->list_payments(gmdate('Y-m-d', time() - 3 * 86400), $after);
+        Lexi_Payment_Repository::insert('recon', array('name' => 'listing', 'cursor_json' => '{}', 'updated_at' => time()));
+        $row = Lexi_Payment_Repository::find('recon', 'name', 'listing');
+        if (null === $row) {
+            return;
+        }
+        $cursor = json_decode((string) $row['cursor_json'], true);
+        $cursor = is_array($cursor) ? $cursor : array();
+        $in_progress = !empty($cursor['from']);
+        if (!$in_progress && time() - (int) ($cursor['done_at'] ?? 0) < self::LISTING_INTERVAL) {
+            return;
+        }
+
+        $owner = Lexi_Payment_Repository::new_owner();
+        if (!Lexi_Payment_Repository::claim('recon', (int) $row['id'], $owner, self::LISTING_LEASE)) {
+            return;
+        }
+
+        if (!$in_progress) {
+            $last = (string) ($cursor['complete_date'] ?? '');
+            $from = '' !== $last
+                ? gmdate('Y-m-d', strtotime($last . ' UTC') - self::OVERLAP_DAYS * 86400)
+                : gmdate('Y-m-d', time() - self::FIRST_RUN_DAYS * 86400);
+            $cursor = array('from' => $from, 'after' => 0, 'complete_date' => $last, 'done_at' => (int) ($cursor['done_at'] ?? 0));
+        }
+
+        $finished = false;
+        for ($page = 0; $page < self::PAGES_PER_RUN; $page++) {
+            $result = Lexi_ShamCash_Payments::provider()->list_payments((string) $cursor['from'], (int) $cursor['after']);
             if (is_wp_error($result)) {
-                return;
-            }
-            foreach ($result['payments'] as $payment) {
-                $attempt = Lexi_Payment_Repository::find('attempts', 'merchant_bill_number', $payment['merchant_bill_number']);
-                if (null !== $attempt && 'paid' !== $attempt['state']
-                    && $attempt['environment'] === $payment['environment']) {
-                    Lexi_ShamCash_Payments::apply_bill($attempt, $payment);
-                }
-            }
-            if (!$result['has_more'] || $result['last_id'] <= $after) {
                 break;
             }
-            $after = $result['last_id'];
+            foreach ($result['payments'] as $payment) {
+                self::match_payment($payment);
+            }
+            if (!$result['has_more'] || $result['last_id'] <= (int) $cursor['after']) {
+                $finished = true;
+                break;
+            }
+            $cursor['after'] = (int) $result['last_id'];
+            self::save_cursor((int) $row['id'], $cursor);
         }
-        update_option('lexi_shamcash_last_listing', time());
+
+        if ($finished) {
+            $cursor = array('from' => '', 'after' => 0, 'complete_date' => gmdate('Y-m-d'), 'done_at' => time());
+            // Mirrored in an option for the admin screen; the table is the truth.
+            update_option('lexi_shamcash_last_listing', time());
+        }
+        self::save_cursor((int) $row['id'], $cursor);
+        Lexi_Payment_Repository::release('recon', (int) $row['id'], $owner);
+    }
+
+    private static function save_cursor(int $id, array $cursor): void
+    {
+        Lexi_Payment_Repository::update('recon', $id, array(
+            'cursor_json' => wp_json_encode($cursor),
+            'updated_at' => time(),
+        ));
+    }
+
+    /** @param array<string,string> $payment One provider payment. */
+    private static function match_payment(array $payment): void
+    {
+        $bill = (string) ($payment['merchant_bill_number'] ?? '');
+        $attempt = '' === $bill ? null : Lexi_Payment_Repository::find('attempts', 'merchant_bill_number', $bill);
+        if (null === $attempt || $attempt['environment'] !== ($payment['environment'] ?? '')) {
+            // Money the provider reports with no local attempt is never dropped.
+            Lexi_Payment_Repository::raise_exception('unmatched_payment', '' !== $bill ? $bill : 'no-bill-' . md5((string) wp_json_encode($payment)), array(
+                'environment' => (string) ($payment['environment'] ?? ''),
+                'amount' => (string) ($payment['amount'] ?? ''),
+                'currency' => (string) ($payment['currency'] ?? ''),
+                'provider_txn_id' => (string) ($payment['provider_txn_id'] ?? ''),
+            ));
+            return;
+        }
+        if ('paid' !== $attempt['state']) {
+            Lexi_ShamCash_Payments::apply_bill($attempt, $payment);
+        }
+    }
+
+    /** Refunds whose answer was lost for a long time are surfaced for a person. */
+    public static function flag_stuck_refunds(): void
+    {
+        foreach (Lexi_Payment_Repository::due_refunds(50) as $refund) {
+            if ('unknown' === $refund['state'] && (int) $refund['updated_at'] < time() - 3600) {
+                Lexi_Payment_Repository::raise_exception('refund_unresolved', 'refund-' . $refund['id'], array(
+                    'attempt_id' => (int) $refund['attempt_id'],
+                    'amount' => (string) $refund['amount'],
+                ));
+            }
+        }
     }
 
     /** Cancel an order whose every attempt ended without money. */

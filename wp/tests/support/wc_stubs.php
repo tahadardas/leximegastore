@@ -171,8 +171,13 @@ class WC_Order
     }
     public array $notes = array();
     public int $payments_completed = 0;
+    /** A test hook run inside payment_complete (another worker, a crash). */
+    public $during_payment_complete = null;
     public function payment_complete(string $txn = ''): void
     {
+        if (is_callable($this->during_payment_complete)) {
+            ($this->during_payment_complete)($this);
+        }
         $this->payments_completed++;
         $this->props['date_paid'] = time();
         $this->props['status'] = 'processing';
@@ -301,4 +306,26 @@ function wc_get_orders(array $args): array
     }
     $limit = (int) ($args['limit'] ?? -1);
     return array_slice($found, (int) ($args['offset'] ?? 0), $limit > 0 ? $limit : null);
+}
+
+
+/** Order refunds recorded by the stub, and a switch to make creation fail. */
+$GLOBALS['lexi_test_wc_refunds'] = array();
+$GLOBALS['lexi_test_wc_refund_fail'] = false;
+function wc_create_refund(array $args)
+{
+    if (!empty($GLOBALS['lexi_test_wc_refund_fail'])) {
+        return new WP_Error('refund_failed', 'x');
+    }
+    $GLOBALS['lexi_test_wc_refunds'][] = $args;
+    $id = count($GLOBALS['lexi_test_wc_refunds']);
+    return new class($id) {
+        public function __construct(private int $id)
+        {
+        }
+        public function get_id(): int
+        {
+            return $this->id;
+        }
+    };
 }
