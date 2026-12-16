@@ -61,7 +61,7 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage>
     with WidgetsBindingObserver {
-  static const double _homeTopBarHeight = 100;
+  static const double _homeTopBarHeight = 120;
   static const double _paginationThreshold = 420;
   static const int _nextPageSkeletonCount = 4;
   static const int _initialSkeletonCount = 8;
