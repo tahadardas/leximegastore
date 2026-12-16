@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/lexi_home_logo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,14 +64,7 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(LexiRadius.sm),
-                        child: Image.asset(
-                          'assets/images/logo_long.jpg',
-                          height: 70,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
+                      LexiHomeLogo(height: 80),
                       const SizedBox(height: LexiSpacing.md),
                       Text(
                         context.l10n.authUserLoginTitle,

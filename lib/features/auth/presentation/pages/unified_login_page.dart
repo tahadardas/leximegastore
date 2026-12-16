@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/lexi_home_logo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,17 +85,7 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Center(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(LexiRadius.sm),
-                            child: Image.asset(
-                              'assets/images/logo_long.jpg',
-                              width: 150,
-                              height: 52,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ),
+                        Center(child: LexiHomeLogo(height: 80)),
                         const SizedBox(height: LexiSpacing.xl),
                         Text(
                           l10n.loginWelcomeTitle,
