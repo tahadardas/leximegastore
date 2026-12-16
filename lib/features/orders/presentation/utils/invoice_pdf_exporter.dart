@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/lexi_home_logo.dart';
 import '../../../../l10n/l10n_global.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -15,7 +16,7 @@ import '../../domain/entities/order.dart';
 ///
 /// Design language:
 /// - White background, gold (#FACB21) accent stripe/highlights
-/// - `logo_long.jpg` centred at the top
+/// - `logo_home_light.png` centred at the top
 /// - Black text, thin black section borders
 /// - Single page that grows when items overflow
 abstract class InvoicePdfExporter {
@@ -220,7 +221,7 @@ abstract class InvoicePdfExporter {
             child: logo != null
                 ? pw.Center(
                     child: pw.Container(
-                      width: 200,
+                      width: 110,
                       child: pw.Image(logo, fit: pw.BoxFit.contain),
                     ),
                   )
@@ -669,7 +670,7 @@ abstract class InvoicePdfExporter {
   // ════════════════════════════════════════════════════════════
 
   static Future<pw.MemoryImage?> _loadLogo() async {
-    final candidates = <String>['assets/images/logo_long.jpg'];
+    final candidates = <String>[LexiHomeLogo.lightAsset];
 
     for (final path in candidates) {
       try {

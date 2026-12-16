@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/lexi_home_logo.dart';
 import '../../../../l10n/l10n_global.dart';
 import 'dart:ui' as ui;
 
@@ -689,7 +690,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Image.asset(
-                              'assets/images/logo_long.jpg',
+                              LexiHomeLogo.lightAsset,
                               width: 132,
                               fit: BoxFit.contain,
                             ),

@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/lexi_home_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,16 +45,7 @@ class _LegalConsentPageState extends ConsumerState<LegalConsentPage> {
       padding: const EdgeInsets.all(LexiSpacing.s16),
       children: [
         const SizedBox(height: LexiSpacing.s12),
-        Center(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(LexiRadius.sm),
-            child: Image.asset(
-              'assets/images/logo_long.jpg',
-              height: 52,
-              fit: BoxFit.contain,
-            ),
-          ),
-        ),
+        Center(child: const LexiHomeLogo(height: 72)),
         const SizedBox(height: LexiSpacing.s20),
         Text(
           context.l10n.legalConsentTitle,
