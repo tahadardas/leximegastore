@@ -23,6 +23,7 @@ import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../ui/widgets/offline_banner.dart';
+import '../../../../shared/widgets/lexi_home_logo.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_drawer.dart';
 import '../../../cart/domain/entities/cart_item.dart';
 import '../../../cart/presentation/controllers/cart_controller.dart';
@@ -278,16 +279,10 @@ class _HomePageState extends ConsumerState<HomePage>
                           const SizedBox(height: LexiSpacing.s4),
                           SizedBox(
                             width: double.infinity,
-                            height: 40,
+                            height: 56,
                             child: Stack(
                               alignment: Alignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/images/logo_long.jpg',
-                                  height: 40,
-                                  fit: BoxFit.contain,
-                                ),
-                              ],
+                              children: [const LexiHomeLogo()],
                             ),
                           ),
                           _SearchHeader(
@@ -2337,16 +2332,10 @@ class _HomeAppBar extends StatelessWidget {
         const SizedBox(height: LexiSpacing.s8),
         SizedBox(
           width: double.infinity,
-          height: 40,
+          height: 56,
           child: Stack(
             alignment: Alignment.center,
-            children: [
-              Image.asset(
-                'assets/images/logo_long.jpg',
-                height: 40,
-                fit: BoxFit.contain,
-              ),
-            ],
+            children: [const LexiHomeLogo()],
           ),
         ),
         Row(
