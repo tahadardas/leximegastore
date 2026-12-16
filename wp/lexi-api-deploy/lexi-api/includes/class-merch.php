@@ -3162,6 +3162,10 @@ class Lexi_Merch
         global $wpdb;
         $deleted = 0;
 
+        // Prefix deletes only reach transients stored in wp_options. With an
+        // object cache they live elsewhere, so retire them by epoch as well.
+        Lexi_Localization::bump_cache_epoch();
+
         foreach ($prefixes as $prefix) {
             $safe_prefix = trim((string) $prefix);
             if ('' === $safe_prefix) {

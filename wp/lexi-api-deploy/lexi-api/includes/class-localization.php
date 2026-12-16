@@ -106,7 +106,29 @@ class Lexi_Localization
     public static function cache_suffix(): string
     {
         // Both languages are explicit; Arabic is no longer the empty suffix.
-        return '_' . self::$current;
+        // With a persistent object cache (Redis) transients no longer live in
+        // wp_options, so they cannot be found and deleted by name prefix.
+        // The epoch is part of the key instead: bumping it retires every
+        // cached payload at once. Without such a cache nothing changes.
+        return '_' . self::$current . self::epoch_suffix();
+    }
+
+    public static function uses_object_cache(): bool
+    {
+        return function_exists('wp_using_ext_object_cache') && wp_using_ext_object_cache();
+    }
+
+    private static function epoch_suffix(): string
+    {
+        return self::uses_object_cache() ? '_e' . (int) get_option('lexi_cache_epoch', 1) : '';
+    }
+
+    /** Retire all epoch-keyed payloads. A no-op unless an object cache is in use. */
+    public static function bump_cache_epoch(): void
+    {
+        if (self::uses_object_cache()) {
+            update_option('lexi_cache_epoch', (int) get_option('lexi_cache_epoch', 1) + 1, true);
+        }
     }
 
     /** Delete one cached payload in every language, and its older unsuffixed form. */
@@ -116,6 +138,7 @@ class Lexi_Localization
         foreach (self::SUPPORTED as $language) {
             delete_transient($base . '_' . $language);
         }
+        self::bump_cache_epoch();
     }
 
     public static function pick(string $arabic, $english): string

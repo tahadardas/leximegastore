@@ -71,6 +71,11 @@ Lexi_Localization::set_current('ar');
 lexi_check('_ar' === Lexi_Localization::cache_suffix(), 'Arabic has its own explicit cache namespace');
 lexi_check('قلم' === Lexi_Localization::product_name($pen), 'Arabic unchanged');
 
+// Without an object cache the keys are unchanged.
+lexi_check(false === Lexi_Localization::uses_object_cache(), 'no object cache in the test environment');
+Lexi_Localization::bump_cache_epoch();
+lexi_check('_ar' === Lexi_Localization::cache_suffix(), 'bump is a no-op without an object cache');
+
 $clean = Lexi_Translation_Admin::sanitize_attributes(array(
     'color' => array('label' => '<b>Colour</b>', 'options' => array('red' => 'Red', 'blue' => '')),
     'size' => array('label' => ''),
