@@ -52,6 +52,30 @@ jobs:
           files: coverage/lcov.info
           fail_ci_if_error: false
 
+  php-checks:
+    name: PHP syntax & tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: PHP syntax check
+        run: |
+          find wp -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Run plugin tests
+        run: |
+          for t in wp/tests/*_test.php; do
+            echo "== $t"
+            php "$t" || exit 1
+          done
+
   build-release:
     name: Build Release AAB
     runs-on: ubuntu-latest
