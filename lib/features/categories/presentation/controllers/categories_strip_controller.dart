@@ -25,15 +25,20 @@ class CategoriesStripController
 
   /// Reload categories strip (pull-to-refresh).
   Future<void> refresh() async {
+    final ctx = ContentLanguage.capture();
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => _fetch(forceRefresh: true));
+    final result = await AsyncValue.guard(() => _fetch(forceRefresh: true));
+    if (!ctx.isCurrent) return;
+    state = result;
   }
 
   Future<void> refreshSilently({bool forceRefresh = false}) async {
+    final ctx = ContentLanguage.capture();
     final previous = state.valueOrNull;
     final result = await AsyncValue.guard(
       () => _fetch(forceRefresh: forceRefresh),
     );
+    if (!ctx.isCurrent) return;
     final value = result.valueOrNull;
     if (value != null) {
       state = AsyncData(value);

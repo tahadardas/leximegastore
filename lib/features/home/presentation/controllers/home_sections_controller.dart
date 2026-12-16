@@ -27,11 +27,15 @@ class HomeSectionsController extends AsyncNotifier<List<HomeSectionEntity>> {
   }
 
   Future<void> refresh() async {
+    final ctx = ContentLanguage.capture();
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _fetch(preferCache: false));
+    final result = await AsyncValue.guard(() => _fetch(preferCache: false));
+    if (!ctx.isCurrent) return;
+    state = result;
   }
 
   Future<void> refreshSilently({bool forceRefresh = false}) async {
+    final ctx = ContentLanguage.capture();
     if (_isSilentRefreshRunning) {
       return;
     }
@@ -42,6 +46,7 @@ class HomeSectionsController extends AsyncNotifier<List<HomeSectionEntity>> {
       final result = await AsyncValue.guard(
         () => _fetch(preferCache: !forceRefresh),
       );
+      if (!ctx.isCurrent) return;
       final value = result.valueOrNull;
       if (value != null) {
         state = AsyncData(value);

@@ -157,6 +157,10 @@ class PaginatedProductsController
   @override
   PaginatedProductsState build(PaginatedProductsQuery arg) {
     ref.watch(contentLanguageProvider);
+    // Every request started before this rebuild (initial, silent, next page,
+    // prefetch, fallback) belongs to the previous language and must not
+    // repopulate the state that build() just cleared.
+    _activeRequestId++;
     final keepAliveLink = ref.keepAlive();
     final timer = Timer(const Duration(minutes: 5), keepAliveLink.close);
     ref.onDispose(timer.cancel);

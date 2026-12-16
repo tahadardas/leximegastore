@@ -42,15 +42,22 @@ class BrandsController extends AutoDisposeAsyncNotifier<List<BrandEntity>> {
   }
 
   Future<void> refresh() async {
+    final ctx = ContentLanguage.capture();
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _fetchBrands(forceRefresh: true));
+    final result = await AsyncValue.guard(
+      () => _fetchBrands(forceRefresh: true),
+    );
+    if (!ctx.isCurrent) return;
+    state = result;
   }
 
   Future<void> refreshSilently({bool forceRefresh = false}) async {
+    final ctx = ContentLanguage.capture();
     final previous = state.valueOrNull;
     final result = await AsyncValue.guard(
       () => _fetchBrands(forceRefresh: forceRefresh),
     );
+    if (!ctx.isCurrent) return;
     final value = result.valueOrNull;
     if (value != null) {
       state = AsyncData(value);

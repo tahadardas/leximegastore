@@ -27,15 +27,17 @@ enum SearchPhase {
 }
 
 class SearchController extends AutoDisposeNotifier<SearchState> {
-  late final SearchApi _api;
-  late final RecentSearchStore _recentStore;
+  // Read on use, never stored: the notifier instance survives a rebuild, and
+  // a stored late final field would throw when build runs a second time.
+  SearchApi get _api => ref.read(searchApiProvider);
+  RecentSearchStore get _recentStore => ref.read(recentSearchStoreProvider);
 
   final Map<String, SearchSuggestPayload> _suggestionCache =
       <String, SearchSuggestPayload>{};
 
-  final Debouncer _debouncer = Debouncer(
-    delay: const Duration(milliseconds: 300),
-  );
+  // Created in build() because the previous one is disposed with the build
+  // that owned it, and a disposed Debouncer must not be reused.
+  Debouncer _debouncer = Debouncer(delay: const Duration(milliseconds: 300));
   CancelToken? _suggestCancelToken;
   CancelToken? _resultsCancelToken;
   int _suggestVersion = 0;
@@ -45,12 +47,21 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
 
   @override
   SearchState build() {
-    _api = ref.read(searchApiProvider);
-    _recentStore = ref.read(recentSearchStoreProvider);
     _isDisposed = false;
+    _debouncer = Debouncer(delay: const Duration(milliseconds: 300));
 
-    unawaited(_loadRecentSearches());
-    unawaited(_loadTrendingSearches());
+    ref.listen<String>(contentLanguageProvider, (previous, next) {
+      if (previous != null && previous != next) {
+        _onLanguageChanged();
+      }
+    });
+
+    // Deferred: both read `state`, which does not exist until build returns.
+    scheduleMicrotask(() {
+      if (_isDisposed) return;
+      unawaited(_loadRecentSearches());
+      unawaited(_loadTrendingSearches());
+    });
 
     ref.onDispose(() {
       _isDisposed = true;
@@ -60,6 +71,45 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
     });
 
     return const SearchState();
+  }
+
+  /// The content language changed: drop everything that belongs to the old
+  /// language and reload what the user is looking at in the new one. Recent
+  /// searches are the user's own text and are kept.
+  void _onLanguageChanged() {
+    if (_isDisposed) {
+      return;
+    }
+    _debouncer.cancel();
+    _suggestCancelToken?.cancel('language_changed');
+    _resultsCancelToken?.cancel('language_changed');
+    // Older generations can no longer publish.
+    _suggestVersion++;
+    _resultsVersion++;
+    _suggestionCache.clear();
+
+    final query = sanitizeSearchDisplayText(state.query);
+    final hadResults =
+        query.isNotEmpty &&
+        (state.results.isNotEmpty ||
+            state.phase == SearchPhase.resultsReady ||
+            state.phase == SearchPhase.loadingResults);
+
+    state = state.copyWith(
+      isLoadingSuggestions: false,
+      suggestions: const <SearchSuggestionQuery>[],
+      suggestedProducts: const <SearchSuggestionProduct>[],
+      suggestedCategories: const <SearchSuggestionCategory>[],
+      suggestionMessage: null,
+      trendingSearches: const <String>[],
+    );
+
+    unawaited(_loadTrendingSearches());
+    if (hadResults) {
+      unawaited(searchProducts(rawQuery: query));
+    } else if (query.length >= 2) {
+      onQueryChanged(state.query);
+    }
   }
 
   void trackSearchOpened() {

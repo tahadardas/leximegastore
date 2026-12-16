@@ -65,12 +65,29 @@ class ProductsController
     preferCache: false,
   );
   int _activeRequestId = 0;
+  bool _hasActiveQuery = false;
 
   @override
   Future<ProductListResult> build(String scopeKey) async {
-    // This controller is loaded explicitly per-screen (deals/category scope).
-    // Returning an empty baseline avoids an initial unscoped fetch race.
-    return _emptyResult;
+    // A language change rebuilds this notifier. Invalidate every request that
+    // is still in flight so an old-language answer cannot be published.
+    ref.watch(contentLanguageProvider);
+    final requestId = ++_activeRequestId;
+
+    if (!_hasActiveQuery) {
+      // Loaded explicitly per-screen (deals/category scope). Returning an
+      // empty baseline avoids an initial unscoped fetch race.
+      return _emptyResult;
+    }
+
+    // Reload the scoped query the screen already chose (category, brand,
+    // sort, search, price) in the new language, from the first page.
+    _params = _params.copyWith(page: 1, preferCache: true);
+    final fresh = await _fetch(preferCache: true);
+    if (requestId != _activeRequestId) {
+      return state.valueOrNull ?? _emptyResult;
+    }
+    return fresh;
   }
 
   Future<ProductListResult> _fetch({required bool preferCache}) {
@@ -189,6 +206,7 @@ class ProductsController
   }
 
   Future<void> _loadFresh() async {
+    _hasActiveQuery = true;
     final requestId = ++_activeRequestId;
     state = const AsyncLoading();
     try {

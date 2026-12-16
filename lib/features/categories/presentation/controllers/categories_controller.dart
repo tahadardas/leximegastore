@@ -53,8 +53,14 @@ final categoriesControllerProvider =
 
 class CategoriesController
     extends AutoDisposeAsyncNotifier<List<CategoryEntity>> {
+  int _generation = 0;
+
   @override
   Future<List<CategoryEntity>> build() async {
+    // Reload automatically when the content language changes, and make any
+    // refresh still running for the previous language unable to publish.
+    ref.watch(contentLanguageProvider);
+    _generation++;
     return _fetch(preferCache: true);
   }
 
@@ -65,13 +71,18 @@ class CategoriesController
 
   /// Reload categories (pull-to-refresh).
   Future<void> refresh() async {
+    final generation = _generation;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _fetch(preferCache: false));
+    final result = await AsyncValue.guard(() => _fetch(preferCache: false));
+    if (generation != _generation) return;
+    state = result;
   }
 
   Future<void> refreshSilently() async {
+    final generation = _generation;
     final previous = state.valueOrNull;
     final result = await AsyncValue.guard(() => _fetch(preferCache: false));
+    if (generation != _generation) return;
     final value = result.valueOrNull;
     if (value != null) {
       state = AsyncData(value);
