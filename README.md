@@ -4,8 +4,8 @@ Arabic e-commerce mobile app built with Flutter + WordPress/WooCommerce backend.
 
 ## Requirements
 
-- **Flutter SDK**: ^3.31.0 (stable channel)
-- **Dart SDK**: ^3.10.7
+- **Flutter SDK**: 3.44.0 (stable channel)
+- **Dart SDK**: 3.12.0 (the package constraint remains `^3.10.7`)
 - **Java**: 17 (for Android builds)
 - **Android Studio** or IntelliJ with Flutter plugin
 
@@ -26,12 +26,12 @@ flutter run --dart-define=BASE_URL=https://staging.leximega.store
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `APP_ENV` | `development` | Environment: `development`, `production`, `release` |
+| `APP_ENV` | `production` | Environment: `development`, `production`, `release` |
 | `BASE_URL` | (empty) | Explicit override — wins over `APP_ENV` |
 | `DEV_BASE_URL` | `https://dev.leximega.store` | Development backend URL |
 | `PROD_BASE_URL` | `https://leximega.store` | Production backend URL |
 | `SENTRY_DSN` | (empty) | Sentry DSN — enables Sentry if set |
-| `APP_VERSION` | `1.0.0+1` | Override app version for Sentry |
+| `APP_VERSION` | `2.0.0+6` | Override app version for Sentry |
 
 ## Tests
 

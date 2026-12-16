@@ -33,6 +33,3 @@ class AdminNotificationSettingsRepository {
     return _datasource.sendTestEmail(note: note);
   }
 }
-
-
-

@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dartz/dartz.dart';
 import '../../../../core/errors/app_failure.dart';
@@ -22,7 +23,7 @@ class SupportRepositoryImpl implements SupportRepository {
     } on AppFailure catch (e) {
       return Left(e);
     } catch (e) {
-      return Left(AppFailure('حدث خطأ غير متوقع'));
+      return Left(AppFailure(appL10n.errorUnexpectedShort));
     }
   }
 
@@ -62,7 +63,7 @@ class SupportRepositoryImpl implements SupportRepository {
     } on AppFailure catch (e) {
       return Left(e);
     } catch (e) {
-      return Left(AppFailure('حدث خطأ غير متوقع'));
+      return Left(AppFailure(appL10n.errorUnexpectedShort));
     }
   }
 
@@ -90,7 +91,7 @@ class SupportRepositoryImpl implements SupportRepository {
     } on AppFailure catch (e) {
       return Left(e);
     } catch (e) {
-      return Left(AppFailure('حدث خطأ غير متوقع'));
+      return Left(AppFailure(appL10n.errorUnexpectedShort));
     }
   }
 
@@ -106,10 +107,7 @@ class SupportRepositoryImpl implements SupportRepository {
     } on AppFailure catch (e) {
       return Left(e);
     } catch (e) {
-      return Left(AppFailure('حدث خطأ غير متوقع'));
+      return Left(AppFailure(appL10n.errorUnexpectedShort));
     }
   }
 }
-
-
-

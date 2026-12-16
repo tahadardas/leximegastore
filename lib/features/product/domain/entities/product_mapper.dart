@@ -24,6 +24,9 @@ extension ProductModelMapper on ProductModel {
       brandName: brandName,
       categoryIds: categoryIds,
       type: type,
+      hasOptions: hasOptions,
+      hasVariations: hasVariations,
+      variationsCount: variationsCount,
       createdAt: createdAt,
       salesCount: salesCount,
       viewsCount: viewsCount,
@@ -67,6 +70,9 @@ extension ProductEntityMapper on ProductEntity {
       brandName: brandName,
       categoryIds: categoryIds,
       type: type,
+      hasOptions: hasOptions,
+      hasVariations: hasVariations,
+      variationsCount: variationsCount,
       createdAt: createdAt,
       salesCount: salesCount,
       viewsCount: viewsCount,
@@ -80,6 +86,3 @@ extension ProductEntityMapper on ProductEntity {
     );
   }
 }
-
-
-

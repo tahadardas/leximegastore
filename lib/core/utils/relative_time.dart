@@ -1,5 +1,7 @@
 import 'package:timeago/timeago.dart' as timeago;
 
+import '../localization/app_locale_controller.dart';
+
 bool _configured = false;
 
 void configureRelativeTimeLocales() {
@@ -14,15 +16,19 @@ void configureRelativeTimeLocales() {
   _configured = true;
 }
 
-String formatRelativeTime(DateTime value, {String locale = 'ar'}) {
+String formatRelativeTime(DateTime value, {String? locale}) {
   configureRelativeTimeLocales();
   final normalized = value.isUtc ? value.toLocal() : value;
-  return timeago.format(normalized, locale: locale, allowFromNow: true);
+  return timeago.format(
+    normalized,
+    locale: locale ?? AppLocaleController.current.languageCode,
+    allowFromNow: true,
+  );
 }
 
 String formatRelativeTimeFromString(
   String raw, {
-  String locale = 'ar',
+  String? locale,
   String fallback = '',
 }) {
   final value = raw.trim();
@@ -37,6 +43,3 @@ String formatRelativeTimeFromString(
 
   return formatRelativeTime(parsed, locale: locale);
 }
-
-
-

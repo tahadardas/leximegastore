@@ -17,6 +17,8 @@ import '../../data/support_api.dart';
 import '../../domain/entities/support_attachment.dart';
 import '../../domain/entities/support_message.dart';
 import '../../domain/entities/support_ticket.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/l10n_global.dart';
 
 class SupportTicketChatPage extends ConsumerStatefulWidget {
   final int ticketId;
@@ -93,9 +95,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       final store = ref.read(supportTicketStoreProvider);
       final token = await _resolveTicketToken();
       if (token.isEmpty) {
-        throw AppFailure(
-          'تعذر الوصول إلى التذكرة. يرجى تسجيل الدخول ثم إعادة المحاولة.',
-        );
+        throw AppFailure(appL10n.ticketAccessLogin);
       }
       final result = await api.getTicketDetails(
         ticketId: widget.ticketId,
@@ -123,7 +123,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       _scrollToBottom();
     } catch (e) {
       if (!mounted) return;
-      final message = _safeError(e, 'تعذر تحميل التذكرة.');
+      final message = _safeError(e, context.l10n.ticketLoadFailed);
       await LexiAlert.error(context, text: message);
     } finally {
       if (mounted && !silent) {
@@ -186,7 +186,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             lexiFloatingSnackBar(
               context,
-              content: const Text('رد جديد من الدعم'),
+              content: Text(context.l10n.ticketNewReply),
             ),
           );
         }
@@ -221,7 +221,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       final api = ref.read(supportApiProvider);
       final token = await _resolveTicketToken();
       if (token.isEmpty) {
-        throw AppFailure('تعذر الوصول إلى التذكرة.');
+        throw AppFailure(appL10n.ticketAccessFailed);
       }
       final sent = await api.sendMessage(
         ticketId: widget.ticketId,
@@ -236,7 +236,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
         _lastMessageId = sent.id > _lastMessageId ? sent.id : _lastMessageId;
         _ticket = _ticket?.copyWith(
           status: 'pending_admin',
-          statusLabelAr: 'بانتظار الدعم',
+          statusLabelAr: context.l10n.awaitingSupport,
           updatedAt: DateTime.now().toIso8601String(),
           lastMessageAt: DateTime.now().toIso8601String(),
         );
@@ -247,7 +247,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
           .updateTicketStatus(
             ticketId: widget.ticketId,
             status: 'pending_admin',
-            statusLabelAr: 'بانتظار الدعم',
+            statusLabelAr: context.l10n.awaitingSupport,
           );
 
       _scrollToBottom();
@@ -255,7 +255,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       if (!mounted) return;
       await LexiAlert.error(
         context,
-        text: _safeError(e, 'تعذر إرسال الرسالة.'),
+        text: _safeError(e, context.l10n.ticketSendFailed),
       );
     } finally {
       if (mounted) {
@@ -275,7 +275,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
     try {
       final token = await _resolveTicketToken();
       if (token.isEmpty) {
-        throw AppFailure('تعذر الوصول إلى التذكرة.');
+        throw AppFailure(appL10n.ticketAccessFailed);
       }
       final bytes = await file.readAsBytes();
       String mimeType = 'image/jpeg';
@@ -304,12 +304,15 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('تم رفع المرفق بنجاح.'),
+          content: Text(context.l10n.ticketAttachmentUploaded),
         ),
       );
     } catch (e) {
       if (!mounted) return;
-      await LexiAlert.error(context, text: _safeError(e, 'تعذر رفع المرفق.'));
+      await LexiAlert.error(
+        context,
+        text: _safeError(e, context.l10n.ticketAttachmentFailed),
+      );
     } finally {
       if (mounted) {
         setState(() => _uploading = false);
@@ -325,7 +328,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       final api = ref.read(supportApiProvider);
       final token = await _resolveTicketToken();
       if (token.isEmpty) {
-        throw AppFailure('تعذر الوصول إلى التذكرة.');
+        throw AppFailure(appL10n.ticketAccessFailed);
       }
       await api.closeTicket(
         ticketId: widget.ticketId,
@@ -340,17 +343,17 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
           .updateTicketStatus(
             ticketId: widget.ticketId,
             status: 'closed',
-            statusLabelAr: 'مغلقة',
+            statusLabelAr: context.l10n.closed,
           );
       await _loadDetails(silent: true);
 
       if (!mounted) return;
-      await LexiAlert.success(context, text: 'تم إغلاق التذكرة وحفظ التقييم.');
+      await LexiAlert.success(context, text: context.l10n.ticketClosedRated);
     } catch (e) {
       if (!mounted) return;
       await LexiAlert.error(
         context,
-        text: _safeError(e, 'تعذر إرسال التقييم حالياً.'),
+        text: _safeError(e, context.l10n.ticketRatingFailed),
       );
     } finally {
       if (mounted) {
@@ -456,7 +459,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       appBar: LexiAppBar(
         title: ticket?.ticketNumber.isNotEmpty == true
             ? ticket!.ticketNumber
-            : 'تذكرة الدعم',
+            : context.l10n.ticketSupportTicket,
         actions: [
           IconButton(
             onPressed: () {
@@ -473,7 +476,7 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ticket == null
-          ? const Center(child: Text('تعذر تحميل بيانات التذكرة.'))
+          ? Center(child: Text(context.l10n.ticketDataLoadFailed))
           : Column(
               children: [
                 _StatusBanner(statusLabelAr: ticket.statusLabelAr),
@@ -484,13 +487,13 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
                       vertical: 6,
                     ),
                     child: Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerStart,
                       child: TextButton.icon(
                         onPressed: () {
                           setState(() => _showRatingBox = !_showRatingBox);
                         },
                         icon: const Icon(Icons.lock_outline),
-                        label: const Text('إغلاق التذكرة وتقييم الدعم'),
+                        label: Text(context.l10n.ticketCloseAndRate),
                       ),
                     ),
                   ),
@@ -553,8 +556,8 @@ class _SupportTicketChatPageState extends ConsumerState<SupportTicketChatPage> {
                               controller: _messageController,
                               minLines: 1,
                               maxLines: 4,
-                              decoration: const InputDecoration(
-                                hintText: 'اكتب رسالتك...',
+                              decoration: InputDecoration(
+                                hintText: context.l10n.ticketMessageHint,
                                 border: OutlineInputBorder(),
                               ),
                             ),
@@ -598,7 +601,7 @@ class _StatusBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        'الحالة: $statusLabelAr',
+        context.l10n.ticketStatusLine(statusLabelAr),
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
     );
@@ -624,10 +627,12 @@ class _MessageBubble extends StatelessWidget {
         ? LexiColors.neutral200
         : (mine
               ? LexiColors.brandPrimary.withValues(alpha: 0.22)
-              : Colors.white);
+              : LexiColors.surface);
     final align = system
         ? Alignment.center
-        : (mine ? Alignment.centerRight : Alignment.centerLeft);
+        : (mine
+              ? AlignmentDirectional.centerStart
+              : AlignmentDirectional.centerEnd);
 
     return Align(
       alignment: align,
@@ -665,7 +670,9 @@ class _MessageBubble extends StatelessWidget {
                       size: 18,
                     ),
                     label: Text(
-                      a.mimeType.contains('pdf') ? 'ملف PDF' : 'صورة مرفقة',
+                      a.mimeType.contains('pdf')
+                          ? context.l10n.ticketPdfFile
+                          : context.l10n.ticketImageAttached,
                     ),
                   ),
                 ),
@@ -674,10 +681,7 @@ class _MessageBubble extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               message.createdAt,
-              style: const TextStyle(
-                fontSize: 11,
-                color: LexiColors.neutral600,
-              ),
+              style: TextStyle(fontSize: 11, color: LexiColors.neutral600),
             ),
           ],
         ),
@@ -709,7 +713,7 @@ class _RatingCard extends StatelessWidget {
       margin: const EdgeInsetsDirectional.fromSTEB(12, 2, 12, 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: LexiColors.neutral300),
       ),
@@ -717,7 +721,9 @@ class _RatingCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            closed ? 'قيّم تجربة الدعم' : 'إغلاق التذكرة مع التقييم',
+            closed
+                ? context.l10n.ticketRateSupport
+                : context.l10n.ticketCloseWithRating,
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
@@ -737,8 +743,8 @@ class _RatingCard extends StatelessWidget {
             controller: feedbackController,
             minLines: 2,
             maxLines: 3,
-            decoration: const InputDecoration(
-              hintText: 'أضف ملاحظتك (اختياري)',
+            decoration: InputDecoration(
+              hintText: context.l10n.ticketNoteOptional,
               border: OutlineInputBorder(),
             ),
           ),
@@ -751,13 +757,14 @@ class _RatingCard extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(closed ? 'حفظ التقييم' : 'إغلاق التذكرة'),
+                : Text(
+                    closed
+                        ? context.l10n.ticketSaveRating
+                        : context.l10n.ticketClose,
+                  ),
           ),
         ],
       ),
     );
   }
 }
-
-
-

@@ -6,6 +6,3 @@ abstract class WishlistRepository {
   Future<List<int>> toggleWishlist(int productId, {ProductEntity? product});
   Future<void> clearWishlist();
 }
-
-
-

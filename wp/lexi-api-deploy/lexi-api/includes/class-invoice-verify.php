@@ -490,8 +490,3 @@ body{margin:0;background:#f3f4f6;font-family:Tahoma,Arial,sans-serif;color:#1118
         echo '<label><input type="checkbox" name="lexi_invoice_verify_show_items" value="1" ' . checked(1, $val, false) . '> Enabled</label>';
     }
 }
-
-// Bootstrap.
-if (class_exists('Lexi_Invoice_Verify')) {
-    Lexi_Invoice_Verify::init();
-}

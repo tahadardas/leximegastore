@@ -125,6 +125,3 @@ class AdminOrdersResponse with _$AdminOrdersResponse {
   factory AdminOrdersResponse.fromJson(Map<String, dynamic> json) =>
       _$AdminOrdersResponseFromJson(json);
 }
-
-
-

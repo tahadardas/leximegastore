@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
@@ -19,15 +20,15 @@ class AdminReviewsPage extends StatelessWidget {
         body: Column(
           children: [
             Material(
-              color: LexiColors.brandWhite,
-              child: const TabBar(
+              color: LexiColors.surface,
+              child: TabBar(
                 labelColor: LexiColors.brandPrimary,
                 unselectedLabelColor: LexiColors.brandGrey,
                 indicatorColor: LexiColors.brandPrimary,
                 tabs: [
-                  Tab(text: 'قيد الانتظار'),
-                  Tab(text: 'تمت الموافقة'),
-                  Tab(text: 'المحذوفات'),
+                  Tab(text: context.l10n.orderStatusPending),
+                  Tab(text: context.l10n.approved),
+                  Tab(text: context.l10n.trash),
                 ],
               ),
             ),
@@ -80,9 +81,9 @@ class _ReviewsList extends ConsumerWidget {
           children: [
             const Icon(Icons.error_outline, size: 48, color: LexiColors.error),
             const SizedBox(height: LexiSpacing.md),
-            Text('حدث خطأ: $err'),
+            Text(context.l10n.somethingWentWrong(err)),
             LexiButton(
-              label: 'إعادة المحاولة',
+              label: context.l10n.retry,
               onPressed: () => ref
                   .read(adminReviewsControllerProvider(status).notifier)
                   .refresh(),
@@ -129,7 +130,7 @@ class _ReviewCard extends ConsumerWidget {
           ),
           const SizedBox(height: LexiSpacing.sm),
           Text(
-            'على منتج: ${review.productName}',
+            context.l10n.onProduct(review.productName),
             style: LexiTypography.bodySmallBold.copyWith(
               color: LexiColors.brandPrimary,
             ),
@@ -152,7 +153,7 @@ class _ReviewCard extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: LexiSpacing.sm),
                       child: LexiButton(
-                        label: 'موافقة',
+                        label: context.l10n.approve,
                         onPressed: () => _updateStatus(ref, 'approved'),
                         size: LexiButtonSize.small,
                       ),
@@ -161,7 +162,7 @@ class _ReviewCard extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: LexiSpacing.sm),
                       child: LexiButton(
-                        label: 'إلغاء الموافقة',
+                        label: context.l10n.unapprove,
                         onPressed: () => _updateStatus(ref, 'pending'),
                         variant: LexiButtonVariant.outline,
                         size: LexiButtonSize.small,
@@ -169,7 +170,7 @@ class _ReviewCard extends ConsumerWidget {
                     ),
                   if (currentStatus != 'trash')
                     LexiButton(
-                      label: 'حذف',
+                      label: context.l10n.commonDeleteWord,
                       onPressed: () => _updateStatus(ref, 'trash'),
                       variant: LexiButtonVariant.outline,
                       size: LexiButtonSize.small,
@@ -218,10 +219,10 @@ class _BuildEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String message = 'لا يوجد تقييمات';
-    if (status == 'pending') message = 'لا يوجد تقييمات بانتظار المراجعة';
-    if (status == 'approved') message = 'لا يوجد تقييمات تمت الموافقة عليها';
-    if (status == 'trash') message = 'سلة المحذوفات فارغة';
+    String message = context.l10n.noReviews;
+    if (status == 'pending') message = context.l10n.noReviewsAwaitingModeration;
+    if (status == 'approved') message = context.l10n.noApprovedReviews;
+    if (status == 'trash') message = context.l10n.theTrashIsEmpty;
 
     return Center(
       child: Column(
@@ -239,6 +240,3 @@ class _BuildEmptyState extends StatelessWidget {
     );
   }
 }
-
-
-

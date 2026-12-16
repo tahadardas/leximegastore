@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -8,6 +6,7 @@ import '../../../../config/constants/endpoints.dart';
 import '../../../../core/cache/cache_policy.dart';
 import '../../../../core/cache/cache_store.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../domain/entities/categories_strip_payload.dart';
 import '../models/category_model.dart';
 
 /// Remote data source for Categories.
@@ -25,6 +24,51 @@ class CategoryRemoteDatasource {
     required CacheStore cacheStore,
   }) : _client = client,
        _cacheStore = cacheStore;
+
+  /// Fetches categories strip payload.
+  Future<CategoriesStripPayload> getCategoriesStrip({
+    bool forceRefresh = false,
+  }) async {
+    final cacheKey = CachePolicy.key(CacheKey.categoriesStrip);
+    final preferCache = !forceRefresh;
+
+    final cached = preferCache
+        ? await _cacheStore.readJsonWithMeta(cacheKey)
+        : null;
+
+    if (preferCache &&
+        cached != null &&
+        cached.isFresh(CachePolicy.ttl(CacheKey.categoriesStrip))) {
+      final payloadMap = _extractItem(cached.data['payload']);
+      if (payloadMap != null) {
+        unawaited(_refreshCategoriesStripSilently());
+        return CategoriesStripPayload.fromJson(payloadMap);
+      }
+    }
+
+    try {
+      return await _fetchAndCacheCategoriesStrip(
+        cacheKey,
+        forceRefresh: forceRefresh,
+      );
+    } catch (_) {
+      final fallbackCache = await _cacheStore.readJsonWithMeta(cacheKey);
+      if (fallbackCache != null) {
+        final payloadMap = _extractItem(fallbackCache.data['payload']);
+        if (payloadMap != null) {
+          return CategoriesStripPayload.fromJson(payloadMap);
+        }
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> clearCategoriesStripCache() async {
+    await _cacheStore.delete(CachePolicy.key(CacheKey.categoriesStrip));
+    await _cacheStore.delete(
+      CachePolicy.key(CacheKey.categoriesList, suffix: 'strip_payload'),
+    );
+  }
 
   /// Fetches all categories.
   Future<List<CategoryModel>> getCategories({bool preferCache = true}) async {
@@ -48,7 +92,7 @@ class CategoryRemoteDatasource {
       final payload = await _normalizeCategoriesPayload(response.data);
 
       await _cacheStore.saveJson(cacheKey, {
-        'payload': _jsonSafe(payload),
+        'payload': payload,
       }, DateTime.now());
 
       return _parseCategoryList(payload);
@@ -58,7 +102,7 @@ class CategoryRemoteDatasource {
         final payload = await _normalizeCategoriesPayload(fallbackPayload);
 
         await _cacheStore.saveJson(cacheKey, {
-          'payload': _jsonSafe(payload),
+          'payload': payload,
         }, DateTime.now());
 
         return _parseCategoryList(payload);
@@ -95,7 +139,7 @@ class CategoryRemoteDatasource {
       );
 
       await _cacheStore.saveJson(cacheKey, {
-        'payload': _jsonSafe(response.data),
+        'payload': response.data,
       }, DateTime.now());
 
       final item = _extractItem(response.data);
@@ -139,11 +183,48 @@ class CategoryRemoteDatasource {
       );
       final payload = await _normalizeCategoriesPayload(response.data);
       await _cacheStore.saveJson(_categoriesCacheKey, {
-        'payload': _jsonSafe(payload),
+        'payload': payload,
       }, DateTime.now());
     } catch (_) {
       // Keep stale cache when background refresh fails.
     }
+  }
+
+  Future<void> _refreshCategoriesStripSilently() async {
+    try {
+      await _fetchAndCacheCategoriesStrip(
+        CachePolicy.key(CacheKey.categoriesStrip),
+      );
+    } catch (_) {
+      // Keep stale cache when background refresh fails.
+    }
+  }
+
+  Future<CategoriesStripPayload> _fetchAndCacheCategoriesStrip(
+    String cacheKey, {
+    bool forceRefresh = false,
+  }) async {
+    final response = await _client.get(
+      Endpoints.homeCategoriesStrip(),
+      queryParameters: forceRefresh ? const {'nocache': '1'} : null,
+      options: _publicNoCacheOptions,
+    );
+
+    final payloadMap = _extractItem(response.data);
+    if (payloadMap == null) {
+      throw const FormatException('Invalid categories strip payload shape');
+    }
+
+    final version = (payloadMap['version'] ?? '').toString();
+    await _cacheStore.saveJsonWithMeta(
+      cacheKey,
+      {'payload': response.data},
+      savedAt: DateTime.now(),
+      version: version,
+      ttlSeconds: CachePolicy.ttl(CacheKey.categoriesStrip).inSeconds,
+    );
+
+    return CategoriesStripPayload.fromJson(payloadMap);
   }
 
   Future<List<dynamic>> _fetchStoreCategories() async {
@@ -408,10 +489,6 @@ class CategoryRemoteDatasource {
     return null;
   }
 
-  dynamic _jsonSafe(dynamic payload) {
-    return jsonDecode(jsonEncode(payload));
-  }
-
   void _logParseError({
     required String where,
     required Object error,
@@ -436,6 +513,3 @@ class CategoryRemoteDatasource {
     }
   }
 }
-
-
-

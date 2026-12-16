@@ -34,6 +34,3 @@ class LexiHorizontalStripSkeleton extends StatelessWidget {
     );
   }
 }
-
-
-

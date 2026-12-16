@@ -12,6 +12,7 @@ class CategoryModel with _$CategoryModel {
   const factory CategoryModel({
     required int id,
     required String name,
+    String? slug,
 
     /// Category image URL (optional).
     String? image,
@@ -27,12 +28,31 @@ class CategoryModel with _$CategoryModel {
 
     /// Custom sort order.
     @Default(0) int sortOrder,
+
+    /// Custom background color for circle on home screen.
+    String? backgroundColor,
+
+    /// Custom background color for inner circle (behind icon/image) on home screen.
+    String? circleBackgroundColor,
+
+    /// Custom accent color for icon/text on home screen.
+    String? accentColor,
+
+    /// Custom card background color.
+    String? cardBackgroundColor,
+
+    /// Custom text color.
+    String? textColor,
+
+    /// Custom card border color.
+    String? borderColor,
   }) = _CategoryModel;
 
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
     return CategoryModel(
       id: parseInt(json['id']),
       name: TextNormalizer.normalize(json['name']),
+      slug: json['slug'] as String?,
       image: _parseImage(json['image_url'] ?? json['image']),
       count: parseInt(json['count']),
       parentId: parseInt(
@@ -48,6 +68,23 @@ class CategoryModel with _$CategoryModel {
             json['order_index'] ??
             json['sort_order'],
       ),
+      backgroundColor:
+          json['strip_background_color'] as String? ??
+          json['background_color'] as String?,
+      circleBackgroundColor:
+          json['strip_circle_background_color'] as String? ??
+          json['circle_background_color'] as String?,
+      accentColor:
+          json['strip_accent_color'] as String? ??
+          json['accent_color'] as String?,
+      cardBackgroundColor:
+          json['strip_card_background_color'] as String? ??
+          json['card_background_color'] as String?,
+      textColor:
+          json['strip_text_color'] as String? ?? json['text_color'] as String?,
+      borderColor:
+          json['strip_border_color'] as String? ??
+          json['border_color'] as String?,
     );
   }
 }
@@ -73,6 +110,3 @@ String? _parseImage(dynamic raw) {
 String _normalizeUrl(String url) {
   return normalizeHttpUrl(url);
 }
-
-
-

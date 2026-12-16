@@ -4,6 +4,3 @@ abstract class AdminAuthRepository {
   Future<AdminUser> login(String email, String password);
   Future<AdminUser> getCurrentUser();
 }
-
-
-

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/constants/endpoints.dart';
 import '../../../core/device/device_id_provider.dart';
+import '../../../core/network/dio_exception_mapper.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/session/app_session.dart';
@@ -338,12 +339,17 @@ class NotificationApi {
       if (note != null && note.isNotEmpty) 'note': note,
     };
 
-    final response = await _client.post(
-      Endpoints.adminOrderDecision(orderId),
-      data: body,
-      options: Options(extra: const {'requiresAuth': true}),
-      cancelToken: cancelToken,
-    );
+    late final Response<dynamic> response;
+    try {
+      response = await _client.post(
+        Endpoints.adminOrderDecision(orderId),
+        data: body,
+        options: Options(extra: const {'requiresAuth': true}),
+        cancelToken: cancelToken,
+      );
+    } on DioException catch (error) {
+      throw DioExceptionMapper.fromDioException(error);
+    }
 
     final map = extractMap(response.data);
     final payload = map['data'] is Map<String, dynamic>
@@ -377,6 +383,3 @@ class NotificationApi {
     }
   }
 }
-
-
-

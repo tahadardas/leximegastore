@@ -54,10 +54,7 @@ class AppTextField extends StatelessWidget {
       autofocus: autofocus,
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
-      textDirection: TextDirection.rtl,
+      textDirection: Directionality.of(context),
     );
   }
 }
-
-
-

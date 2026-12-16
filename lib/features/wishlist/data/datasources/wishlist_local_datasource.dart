@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -86,7 +87,7 @@ class WishlistLocalDatasource {
   ProductEntity _placeholder(int productId) {
     return ProductEntity(
       id: productId,
-      name: 'منتج #$productId',
+      name: appL10n.product(productId),
       price: 0,
       regularPrice: 0,
       salePrice: null,
@@ -196,6 +197,3 @@ class WishlistLocalDatasource {
     await prefs.remove(_storageKey);
   }
 }
-
-
-

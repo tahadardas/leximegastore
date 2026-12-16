@@ -90,7 +90,7 @@ class Lexi_Security
 
     /**
      * REST permission callback: current user must be logged in AND
-     * have either 'manage_woocommerce' or 'administrator' capability.
+     * have store/admin capabilities.
      *
      * Works with WordPress session cookies and JWT Auth plugins
      * (the JWT plugin sets the current user from the Authorization header
@@ -106,8 +106,21 @@ class Lexi_Security
             );
         }
 
-        return current_user_can('manage_woocommerce')
-            || current_user_can('administrator');
+        if (current_user_can('manage_woocommerce') || current_user_can('manage_options')) {
+            return true;
+        }
+
+        $user = wp_get_current_user();
+        $roles = is_array($user->roles) ? $user->roles : array();
+        if (in_array('administrator', $roles, true) || in_array('shop_manager', $roles, true)) {
+            return true;
+        }
+
+        return new WP_Error(
+            'rest_forbidden',
+            'ليست لديك صلاحية الوصول إلى لوحة التحكم.',
+            array('status' => 403)
+        );
     }
 
     /**
@@ -145,6 +158,32 @@ class Lexi_Security
     /* ── Sanitization ──────────────────────────────────────── */
 
     /**
+     * Canonical key used ONLY to compare two phone numbers.
+     *
+     * Tolerates Arabic-Indic digits, spaces, "+963"/"00963" prefixes and a
+     * missing leading zero, so "0933 123 456", "+963933123456" and
+     * "933123456" all yield the same key. Never store or display this value.
+     */
+    public static function phone_match_key(string $phone): string
+    {
+        $phone = strtr($phone, array(
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+        ));
+        $digits = (string) preg_replace('/\D+/', '', $phone);
+        if (0 === strpos($digits, '00963')) {
+            $digits = substr($digits, 5);
+        } elseif (0 === strpos($digits, '963')) {
+            $digits = substr($digits, 3);
+        }
+        $digits = ltrim($digits, '0');
+
+        return strlen($digits) >= 8 ? $digits : '';
+    }
+
+    /**
      * Normalize a Syrian phone number to digits-only, stripping +963 / 00963.
      *
      * @param string $phone Raw phone input.
@@ -156,6 +195,99 @@ class Lexi_Security
         // Strip international prefix.
         $phone = preg_replace('/^(\+963|00963)/', '0', $phone);
         return $phone;
+    }
+
+    /**
+     * Validate an uploaded file using server-side type detection.
+     *
+     * @param array $file          One entry from WP_REST_Request::get_file_params().
+     * @param array $allowed_mimes Either ext=>mime map or a list of MIME strings.
+     * @param int   $max_bytes     Maximum accepted file size.
+     * @return array|WP_Error {mime, ext, size, mimes} on success.
+     */
+    public static function validate_uploaded_file_type(array $file, array $allowed_mimes, int $max_bytes)
+    {
+        $tmp_name = isset($file['tmp_name']) ? (string) $file['tmp_name'] : '';
+        $name = isset($file['name']) ? sanitize_file_name((string) $file['name']) : '';
+
+        if ('' === $tmp_name || '' === $name || !file_exists($tmp_name)) {
+            return new WP_Error('invalid_upload', 'ملف الرفع غير صالح.');
+        }
+
+        $actual_size = (int) @filesize($tmp_name);
+        if ($actual_size <= 0) {
+            $actual_size = (int) ($file['size'] ?? 0);
+        }
+        if ($actual_size <= 0) {
+            return new WP_Error('empty_file', 'الملف فارغ أو غير قابل للقراءة.');
+        }
+        if ($max_bytes > 0 && $actual_size > $max_bytes) {
+            return new WP_Error('file_too_large', 'حجم الملف يتجاوز الحد المسموح.');
+        }
+
+        if (function_exists('is_uploaded_file') && !is_uploaded_file($tmp_name)) {
+            return new WP_Error('invalid_upload_source', 'مصدر ملف الرفع غير موثوق.');
+        }
+
+        $mimes = self::normalize_allowed_mimes($allowed_mimes);
+        if (empty($mimes)) {
+            return new WP_Error('invalid_mime_policy', 'سياسة أنواع الملفات غير صالحة.');
+        }
+
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        $checked = wp_check_filetype_and_ext($tmp_name, $name, $mimes);
+        $mime = isset($checked['type']) ? (string) $checked['type'] : '';
+        $ext = isset($checked['ext']) ? (string) $checked['ext'] : '';
+
+        if ('' === $mime || '' === $ext || !in_array($mime, array_values($mimes), true)) {
+            return new WP_Error('invalid_file_type', 'نوع الملف غير مدعوم أو لا يطابق محتوى الملف.');
+        }
+
+        if ('svg' === strtolower($ext) || 'image/svg+xml' === strtolower($mime)) {
+            return new WP_Error('invalid_file_type', 'ملفات SVG غير مسموحة.');
+        }
+
+        return array(
+            'mime' => $mime,
+            'ext' => $ext,
+            'size' => $actual_size,
+            'mimes' => $mimes,
+        );
+    }
+
+    /**
+     * @param array $allowed_mimes
+     * @return array<string,string>
+     */
+    private static function normalize_allowed_mimes(array $allowed_mimes): array
+    {
+        $known = array(
+            'jpg|jpeg|jpe' => 'image/jpeg',
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            'gif' => 'image/gif',
+            'pdf' => 'application/pdf',
+        );
+
+        $mimes = array();
+        foreach ($allowed_mimes as $key => $value) {
+            $mime = trim((string) $value);
+            if ('' === $mime) {
+                continue;
+            }
+            if (is_string($key) && '' !== trim($key) && !is_numeric($key)) {
+                $mimes[trim($key)] = $mime;
+                continue;
+            }
+            foreach ($known as $ext => $known_mime) {
+                if ($known_mime === $mime) {
+                    $mimes[$ext] = $mime;
+                    break;
+                }
+            }
+        }
+
+        return $mimes;
     }
 
     /* ── Signed URLs (HMAC, time-limited) ──────────────────── */

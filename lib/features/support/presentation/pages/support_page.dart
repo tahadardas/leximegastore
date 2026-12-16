@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../controllers/support_controller.dart';
 import '../../domain/entities/support_ticket.dart';
+import '../../../../l10n/l10n.dart';
 
 class SupportPage extends ConsumerWidget {
   const SupportPage({super.key});
@@ -14,7 +15,7 @@ class SupportPage extends ConsumerWidget {
     final ticketsState = ref.watch(supportControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('تذاكر الدعم الفني')),
+      appBar: AppBar(title: Text(context.l10n.supportTicketsTitle)),
       body: ticketsState.when(
         data: (tickets) {
           if (tickets.isEmpty) {
@@ -24,11 +25,11 @@ class SupportPage extends ConsumerWidget {
                 children: [
                   const Icon(Icons.support_agent, size: 64, color: Colors.grey),
                   const SizedBox(height: 16),
-                  const Text('لا توجد تذاكر حالياً'),
+                  Text(context.l10n.supportNoTicketsNow),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () => context.push('/support/create'),
-                    child: const Text('إنشاء تذكرة جديدة'),
+                    child: Text(context.l10n.supportCreateNewTicket),
                   ),
                 ],
               ),
@@ -53,12 +54,12 @@ class SupportPage extends ConsumerWidget {
             children: [
               const Icon(Icons.error_outline, size: 48, color: Colors.red),
               const SizedBox(height: 16),
-              Text('حدث خطأ: $error'),
+              Text(context.l10n.commonErrorWithDetails(error)),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () =>
                     ref.read(supportControllerProvider.notifier).refresh(),
-                child: const Text('إعادة المحاولة'),
+                child: Text(context.l10n.commonRetry),
               ),
             ],
           ),
@@ -156,6 +157,3 @@ class _TicketListTile extends StatelessWidget {
     }
   }
 }
-
-
-

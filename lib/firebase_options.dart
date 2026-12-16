@@ -60,11 +60,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCFCvjUQNFGIl1LJXvKppg1z7XGnIunV_c',
-    appId: '1:753453474251:ios:80bfaeac5c3600b1f4d64e',
+    appId: '1:753453474251:ios:6694443caefb38b0f4d64e',
     messagingSenderId: '753453474251',
     projectId: 'leximeganew',
     storageBucket: 'leximeganew.firebasestorage.app',
-    iosBundleId: 'com.leximegastore.leximegastore',
+    iosBundleId: 'com.exa.lexiMegaStore',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -86,6 +86,3 @@ class DefaultFirebaseOptions {
     measurementId: 'G-RHZ8V33XPR',
   );
 }
-
-
-

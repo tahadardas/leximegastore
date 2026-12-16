@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
@@ -30,6 +31,7 @@ import '../../domain/entities/invoice_document.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/order_address.dart';
 import '../utils/invoice_pdf_exporter.dart';
+import '../../../../l10n/l10n.dart';
 
 typedef InvoiceParams = ({String orderId, String type, String? phone});
 
@@ -45,7 +47,7 @@ final _invoiceOrderProvider = FutureProvider.family.autoDispose<Order, String>((
 ) {
   final parsedId = int.tryParse(orderId.trim());
   if (parsedId == null || parsedId <= 0) {
-    throw const FormatException('معرف الطلب غير صالح.');
+    throw FormatException(appL10n.invalidOrderId);
   }
 
   final repo = ref.watch(orderRepositoryProvider);
@@ -103,7 +105,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: LexiAppBar(
-        title: 'الفاتورة',
+        title: context.l10n.invoiceTitle,
         actions: [
           invoiceAsync.when(
             data: (data) => Row(
@@ -116,7 +118,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.ios_share_outlined),
-                  tooltip: 'مشاركة PDF',
+                  tooltip: context.l10n.invoiceSharePdf,
                   onPressed: _isDownloading || _isSharing
                       ? null
                       : () => _sharePdf(data),
@@ -128,7 +130,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.download_for_offline_outlined),
-                  tooltip: 'تحميل PDF',
+                  tooltip: context.l10n.invoiceDownloadPdf,
                   onPressed: _isDownloading || _isSharing
                       ? null
                       : () => _downloadPdf(data),
@@ -263,7 +265,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
       return _buildModernInvoice(order);
     }
 
-    return const Center(child: Text('صيغة الفاتورة غير مدعومة'));
+    return Center(child: Text(context.l10n.unsupportedInvoiceFormat));
   }
 
   Order? _tryBuildOrderFromInvoiceData(String rawData) {
@@ -625,7 +627,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
     final courierPhone = _displayInfo(order.courierPhone);
 
     return Directionality(
-      textDirection: ui.TextDirection.rtl,
+      textDirection: Directionality.of(context),
       child: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -720,7 +722,9 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                       ),
                       const SizedBox(height: LexiSpacing.s12),
                       Text(
-                        'فاتورة الطلب #${_displayOrderNumber(order)}',
+                        context.l10n.invoiceOrderTitle(
+                          _displayOrderNumber(order),
+                        ),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 23,
@@ -776,7 +780,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                       SizedBox(
                         width: cardWidth,
                         child: _MetricCard(
-                          title: 'الإجمالي',
+                          title: context.l10n.commonTotal,
                           value: _money(order.total, currency: currency),
                           valueColor: LexiColors.brandPrimary,
                           icon: Icons.payments_outlined,
@@ -786,7 +790,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                       SizedBox(
                         width: cardWidth,
                         child: _MetricCard(
-                          title: 'المنتجات',
+                          title: context.l10n.searchProducts,
                           value: '${order.resolvedItemCount}',
                           icon: Icons.inventory_2_outlined,
                           accentColor: const Color(0xFF0EA5E9),
@@ -795,7 +799,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                       SizedBox(
                         width: cardWidth,
                         child: _MetricCard(
-                          title: 'طريقة الدفع',
+                          title: context.l10n.invoicePaymentMethod,
                           value: _paymentLabel(order.paymentMethod),
                           icon: Icons.account_balance_wallet_outlined,
                           accentColor: const Color(0xFF22C55E),
@@ -807,21 +811,24 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
               ),
               const SizedBox(height: LexiSpacing.s16),
               _InvoiceInfoCard(
-                title: 'بيانات المشتري',
+                title: context.l10n.invoiceBuyerData,
                 icon: Icons.person_outline_rounded,
                 rows: [
-                  (label: 'الاسم', value: customerName),
-                  (label: 'الهاتف', value: customerPhone),
-                  (label: 'العنوان', value: customerAddress),
+                  (label: context.l10n.profileName, value: customerName),
+                  (label: context.l10n.profilePhone, value: customerPhone),
+                  (label: context.l10n.authAddress, value: customerAddress),
                 ],
               ),
               const SizedBox(height: LexiSpacing.s12),
               _InvoiceInfoCard(
-                title: 'بيانات المندوب',
+                title: context.l10n.invoiceCourierData,
                 icon: Icons.local_shipping_outlined,
                 rows: [
-                  (label: 'اسم المندوب', value: courierName),
-                  (label: 'هاتف المندوب', value: courierPhone),
+                  (label: context.l10n.invoiceCourierName, value: courierName),
+                  (
+                    label: context.l10n.invoiceCourierPhone,
+                    value: courierPhone,
+                  ),
                 ],
               ),
               const SizedBox(height: LexiSpacing.s16),
@@ -844,15 +851,15 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.receipt_long_outlined,
                           size: 20,
                           color: LexiColors.textPrimary,
                         ),
                         const SizedBox(width: LexiSpacing.s8),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'بنود الفاتورة',
+                            context.l10n.invoiceItems,
                             style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
@@ -871,8 +878,10 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            '${order.resolvedItemCount} منتج',
-                            style: const TextStyle(
+                            context.l10n.invoiceItemsCount(
+                              order.resolvedItemCount,
+                            ),
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               fontFamily: 'Cairo',
@@ -892,8 +901,8 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
-                        child: const Text(
-                          'لا توجد بنود متاحة لهذه الفاتورة.',
+                        child: Text(
+                          context.l10n.invoiceNoItems,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -936,12 +945,12 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                                     ? LexiNetworkImage(
                                         imageUrl: item.image,
                                         fit: BoxFit.cover,
-                                        errorWidget: const Icon(
+                                        errorWidget: Icon(
                                           Icons.image_not_supported_outlined,
                                           color: LexiColors.neutral500,
                                         ),
                                       )
-                                    : const Icon(
+                                    : Icon(
                                         Icons.shopping_bag_outlined,
                                         color: LexiColors.neutral500,
                                       ),
@@ -952,10 +961,12 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      itemName.isEmpty ? 'منتج' : itemName,
+                                      itemName.isEmpty
+                                          ? context.l10n.commonProduct
+                                          : itemName,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         height: 1.35,
                                         fontWeight: FontWeight.w800,
@@ -978,8 +989,11 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                                     ],
                                     const SizedBox(height: LexiSpacing.s4),
                                     Text(
-                                      'الكمية: ${item.qty}  •  سعر الوحدة: ${_money(item.price, currency: currency)}',
-                                      style: const TextStyle(
+                                      context.l10n.invoiceQtyUnitPrice(
+                                        item.qty,
+                                        _money(item.price, currency: currency),
+                                      ),
+                                      style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w500,
                                         fontFamily: 'Cairo',
@@ -1004,7 +1018,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                                 ),
                                 child: Text(
                                   _money(item.lineTotal, currency: currency),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
                                     fontFamily: 'Cairo',
@@ -1042,18 +1056,18 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                 child: Column(
                   children: [
                     _TotalRow(
-                      label: 'المجموع الفرعي',
+                      label: context.l10n.commonSubtotal,
                       value: _money(order.subtotal, currency: currency),
                     ),
                     const SizedBox(height: LexiSpacing.s8),
                     _TotalRow(
-                      label: 'الشحن',
+                      label: context.l10n.commonShipping,
                       value: _money(order.shippingCost, currency: currency),
                     ),
                     if ((order.discountTotal ?? 0) > 0) ...[
                       const SizedBox(height: LexiSpacing.s8),
                       _TotalRow(
-                        label: 'الخصم',
+                        label: context.l10n.invoiceDiscount,
                         value: _money(
                           order.discountTotal ?? 0,
                           currency: currency,
@@ -1063,11 +1077,11 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                     if ((order.tax ?? 0) > 0) ...[
                       const SizedBox(height: LexiSpacing.s8),
                       _TotalRow(
-                        label: 'الضريبة',
+                        label: context.l10n.invoiceTax,
                         value: _money(order.tax ?? 0, currency: currency),
                       ),
                     ],
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: LexiSpacing.s12),
                       child: Divider(height: 1, color: LexiColors.neutral200),
                     ),
@@ -1085,7 +1099,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                         ),
                       ),
                       child: _TotalRow(
-                        label: 'الإجمالي النهائي',
+                        label: context.l10n.invoiceFinalTotal,
                         value: _money(order.total, currency: currency),
                         emphasized: true,
                       ),
@@ -1108,8 +1122,8 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'التحقق من صحة الفاتورة',
+                    Text(
+                      context.l10n.invoiceVerifyTitle,
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
@@ -1118,8 +1132,8 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                       ),
                     ),
                     const SizedBox(height: LexiSpacing.s8),
-                    const Text(
-                      'يمكنك مسح رمز QR للتحقق من الفاتورة إلكترونياً.',
+                    Text(
+                      context.l10n.invoiceVerifyScan,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
@@ -1145,18 +1159,18 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                               data: verificationUrl,
                               size: 108,
                               backgroundColor: Colors.white,
-                              eyeStyle: const QrEyeStyle(
+                              eyeStyle: QrEyeStyle(
                                 eyeShape: QrEyeShape.square,
                                 color: LexiColors.textPrimary,
                               ),
-                              dataModuleStyle: const QrDataModuleStyle(
+                              dataModuleStyle: QrDataModuleStyle(
                                 dataModuleShape: QrDataModuleShape.square,
                                 color: LexiColors.textPrimary,
                               ),
                             ),
                           );
-                          final textBlock = const Text(
-                            'رمز QR مخصص للتحقق من الفاتورة.\nيمكنك فتح صفحة التحقق مباشرة من الزر أدناه.',
+                          final textBlock = Text(
+                            context.l10n.invoiceQrNote,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
@@ -1193,8 +1207,8 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                           onPressed: () =>
                               _openVerificationLink(verificationUrl),
                           icon: const Icon(Icons.open_in_new_rounded),
-                          label: const Text(
-                            'فتح صفحة التحقق',
+                          label: Text(
+                            context.l10n.invoiceOpenVerify,
                             style: TextStyle(fontFamily: 'Cairo'),
                           ),
                           style: ElevatedButton.styleFrom(
@@ -1208,8 +1222,8 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                         ),
                       ),
                     ] else
-                      const Text(
-                        'رابط التحقق غير متوفر لهذه الفاتورة حالياً.',
+                      Text(
+                        context.l10n.invoiceVerifyUnavailable,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
@@ -1231,8 +1245,8 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
-                child: const Text(
-                  'هذه الفاتورة من متجر Lexi Mega Store وهي لا تحتاج إلى توقيع لأنها موقعة إلكترونياً.',
+                child: Text(
+                  context.l10n.invoiceSignatureNote,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -1252,7 +1266,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
 
   Widget _buildUrlFallback(String url) {
     return Directionality(
-      textDirection: ui.TextDirection.rtl,
+      textDirection: Directionality.of(context),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(LexiSpacing.s16),
@@ -1267,14 +1281,14 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.receipt_long_outlined,
                   size: 36,
                   color: LexiColors.textPrimary,
                 ),
                 const SizedBox(height: LexiSpacing.s12),
-                const Text(
-                  'تعذر عرض الفاتورة داخل التطبيق.',
+                Text(
+                  context.l10n.invoiceCannotDisplay,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -1282,8 +1296,8 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                   ),
                 ),
                 const SizedBox(height: LexiSpacing.s8),
-                const Text(
-                  'يمكنك فتح الفاتورة في المتصفح.',
+                Text(
+                  context.l10n.invoiceOpenInBrowserHint,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -1295,8 +1309,8 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
                 ElevatedButton.icon(
                   onPressed: () => _openVerificationLink(url),
                   icon: const Icon(Icons.open_in_browser_outlined),
-                  label: const Text(
-                    'فتح في المتصفح',
+                  label: Text(
+                    context.l10n.invoiceOpenInBrowser,
                     style: TextStyle(fontFamily: 'Cairo'),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -1320,7 +1334,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(LexiSpacing.s16),
       child: Directionality(
-        textDirection: ui.TextDirection.rtl,
+        textDirection: Directionality.of(context),
         child: Container(
           padding: const EdgeInsets.all(LexiSpacing.s12),
           decoration: BoxDecoration(
@@ -1341,7 +1355,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
               'html': Style(
                 margin: Margins.zero,
                 padding: HtmlPaddings.zero,
-                direction: ui.TextDirection.rtl,
+                direction: Directionality.of(context),
                 fontFamily: 'Cairo',
                 color: LexiColors.textPrimary,
               ),
@@ -1422,7 +1436,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: Text('تعذر تحميل الفاتورة: $e'),
+          content: Text(context.l10n.invoiceDownloadFailed(e)),
           backgroundColor: LexiColors.error,
         ),
       );
@@ -1447,7 +1461,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: Text('تعذرت مشاركة الفاتورة: $e'),
+          content: Text(context.l10n.invoiceShareFailed(e)),
           backgroundColor: LexiColors.error,
         ),
       );
@@ -1557,7 +1571,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
   Future<Order> _loadOrderForPdf() {
     final parsedId = int.tryParse(widget.orderId.trim());
     if (parsedId == null || parsedId <= 0) {
-      throw const FormatException('معرف الطلب غير صالح.');
+      throw FormatException(context.l10n.invalidOrderId);
     }
 
     return ref.read(orderRepositoryProvider).myOrderDetails(parsedId);
@@ -1711,7 +1725,9 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
   }
 
   Future<Uint8List> _buildEmergencyPdfBytes(Order order) async {
-    final pdf = pw.Document(title: 'فاتورة ${_displayOrderNumber(order)}');
+    final pdf = pw.Document(
+      title: context.l10n.invoice(_displayOrderNumber(order)),
+    );
     final createdAt = DateFormat(
       'yyyy-MM-dd HH:mm',
     ).format(order.date.toLocal());
@@ -1729,17 +1745,19 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
               style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 8),
-            pw.Text('فاتورة #${_displayOrderNumber(order)}'),
-            pw.Text('الحالة: ${order.status}'),
-            pw.Text('التاريخ: $createdAt'),
+            pw.Text(context.l10n.invoice2(_displayOrderNumber(order))),
+            pw.Text(context.l10n.status(order.status)),
+            pw.Text(context.l10n.date(createdAt)),
             pw.SizedBox(height: 10),
             pw.Text(
-              'الإجمالي: ${_money(order.total, currency: _currencyCode(order))}',
+              context.l10n.total(
+                _money(order.total, currency: _currencyCode(order)),
+              ),
             ),
             if (verificationUrl.isNotEmpty) ...[
               pw.SizedBox(height: 12),
               pw.Text(
-                'التحقق من الفاتورة',
+                context.l10n.verifyInvoice,
                 style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
               ),
               pw.SizedBox(height: 8),
@@ -1751,7 +1769,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
               ),
               pw.SizedBox(height: 4),
               pw.Text(
-                'امسح رمز QR للتحقق',
+                context.l10n.scanTheQrCodeToVerify,
                 style: const pw.TextStyle(
                   fontSize: 9,
                   color: PdfColors.grey700,
@@ -1785,17 +1803,17 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
   String _invoiceTypeLabel(Order order) {
     final normalizedType = widget.type.trim().toLowerCase();
     if (normalizedType == 'final') {
-      return 'فاتورة نهائية';
+      return context.l10n.finalInvoice;
     }
     if (normalizedType == 'provisional' || normalizedType == 'proforma') {
-      return 'فاتورة مبدئية';
+      return context.l10n.proformaInvoice;
     }
 
     final status = order.status.trim().toLowerCase();
     if (status == 'processing' || status == 'completed') {
-      return 'فاتورة نهائية';
+      return context.l10n.finalInvoice;
     }
-    return 'فاتورة مبدئية';
+    return context.l10n.proformaInvoice;
   }
 
   _InvoiceStatusMeta _statusMeta(String rawStatus) {
@@ -1803,28 +1821,49 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
     switch (status) {
       case 'completed':
       case 'delivered':
-        return const _InvoiceStatusMeta('مكتمل', LexiColors.success);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusCompleted,
+          LexiColors.success,
+        );
       case 'processing':
-        return const _InvoiceStatusMeta('قيد المعالجة', LexiColors.info);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusProcessing,
+          LexiColors.info,
+        );
       case 'out-for-delivery':
-        return const _InvoiceStatusMeta('خرج للتسليم', LexiColors.info);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusOutForDelivery,
+          LexiColors.info,
+        );
       case 'pending-verification':
       case 'on-hold':
-        return const _InvoiceStatusMeta(
-          'بانتظار التحقق من الدفع',
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusAwaitingPayment,
           LexiColors.warning,
         );
       case 'pending':
-        return const _InvoiceStatusMeta('قيد الانتظار', LexiColors.warning);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusPending,
+          LexiColors.warning,
+        );
       case 'cancelled':
-        return const _InvoiceStatusMeta('ملغي', LexiColors.error);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusCancelled,
+          LexiColors.error,
+        );
       case 'failed':
-        return const _InvoiceStatusMeta('فشل', LexiColors.error);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusFailed,
+          LexiColors.error,
+        );
       case 'refunded':
-        return const _InvoiceStatusMeta('مسترجع', LexiColors.neutral500);
+        return _InvoiceStatusMeta(
+          context.l10n.orderStatusRefunded,
+          LexiColors.neutral500,
+        );
       default:
         return _InvoiceStatusMeta(
-          status.isEmpty ? 'غير معروف' : status,
+          status.isEmpty ? context.l10n.commonUnknown : status,
           LexiColors.neutral500,
         );
     }
@@ -1833,11 +1872,13 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
   String _paymentLabel(PaymentMethod? method) {
     switch (method) {
       case PaymentMethod.cod:
-        return 'عند الاستلام';
+        return context.l10n.cashOnDelivery;
       case PaymentMethod.shamCash:
-        return 'شام كاش';
+        return context.l10n.shamCash;
+      case PaymentMethod.shamCashElectronic:
+        return context.l10n.electronicMethod;
       case null:
-        return 'غير محدد';
+        return context.l10n.notSpecified;
     }
   }
 
@@ -1849,10 +1890,10 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
     return currency.toUpperCase();
   }
 
-  String _displayInfo(String raw, {String fallback = 'غير متوفر'}) {
+  String _displayInfo(String raw, {String? fallback}) {
     final normalized = TextNormalizer.normalize(raw).trim();
     if (normalized.isEmpty) {
-      return fallback;
+      return fallback ?? appL10n.notAvailable;
     }
     return normalized;
   }
@@ -1873,7 +1914,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('رابط غير صالح.'),
+          content: Text(context.l10n.invoiceInvalidLink),
           backgroundColor: LexiColors.error,
         ),
       );
@@ -1885,7 +1926,7 @@ class _InvoiceViewerPageState extends ConsumerState<InvoiceViewerPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('تعذر فتح الرابط.'),
+          content: Text(context.l10n.invoiceOpenLinkFailed),
           backgroundColor: LexiColors.error,
         ),
       );
@@ -1982,7 +2023,7 @@ class _InvoiceInfoCard extends StatelessWidget {
               const SizedBox(width: LexiSpacing.s8),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   fontFamily: 'Cairo',
@@ -2020,7 +2061,7 @@ class _InvoiceInfoCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       row.value,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         fontFamily: 'Cairo',
@@ -2031,7 +2072,7 @@ class _InvoiceInfoCard extends StatelessWidget {
                   const SizedBox(width: LexiSpacing.s8),
                   Text(
                     '${row.label}:',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       fontFamily: 'Cairo',
@@ -2098,7 +2139,7 @@ class _MetricCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     fontFamily: 'Cairo',
@@ -2176,6 +2217,3 @@ class _TotalRow extends StatelessWidget {
     );
   }
 }
-
-
-

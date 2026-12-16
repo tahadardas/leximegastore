@@ -11,6 +11,8 @@ class Lexi_Routes_Checkout
 {
     private const LOG_SOURCE = 'lexi-api';
     private const ATTACH_TOKEN_TTL_SECONDS = 15 * MINUTE_IN_SECONDS;
+    private const STOCK_HOLD_MINUTES = 10;
+    private const MAX_ORDERS_PER_WINDOW = 10;
 
     /**
      * Register checkout routes.
@@ -50,7 +52,248 @@ class Lexi_Routes_Checkout
         return self::create_order_from_payload($payload);
     }
 
+    /**
+     * Idempotent entry point shared by both checkout routes.
+     */
     private static function create_order_from_payload(array $body): WP_REST_Response
+    {
+        $key = trim((string) ($body['idempotency_key'] ?? ''));
+        if ('' !== $key && !Lexi_Checkout_Idempotency::is_valid_key($key)) {
+            return Lexi_Security::error('invalid_idempotency_key', 'معرف محاولة الطلب غير صالح.', 422);
+        }
+
+        $phone = Lexi_Security::sanitize_phone((string) ($body['customer']['phone'] ?? ''));
+        $scope = Lexi_Checkout_Idempotency::scope(
+            trim((string) ($body['checkout_session'] ?? '')),
+            is_user_logged_in() ? (int) get_current_user_id() : 0,
+            $phone
+        );
+        $attempt = Lexi_Checkout_Idempotency::begin($scope, $key, Lexi_Checkout_Idempotency::payload_hash($body));
+
+        if ('error' === $attempt['status']) {
+            self::log_error('[CHECKOUT] idempotency registry unavailable');
+            return Lexi_Security::error('checkout_unavailable', 'تعذر إنشاء الطلب حالياً. حاول مرة أخرى.', 503);
+        }
+        if ('conflict' === $attempt['status']) {
+            return Lexi_Security::error(
+                'idempotency_conflict',
+                'تغيرت بيانات الطلب بعد إرساله. راجع طلباتي قبل المتابعة.',
+                409,
+                array('order_id' => (int) $attempt['order_id'])
+            );
+        }
+        if ('in_progress' === $attempt['status']) {
+            $response = Lexi_Security::error(
+                'checkout_in_progress',
+                'طلبك قيد المعالجة. انتظر لحظات ثم حاول مرة أخرى.',
+                409
+            );
+            $response->header('Retry-After', '5');
+            return $response;
+        }
+        if ('replay' === $attempt['status']) {
+            return self::replay_response($attempt);
+        }
+
+        if ('resume' === $attempt['status'] && $attempt['order_id'] > 0) {
+            $previous = wc_get_order($attempt['order_id']);
+            if ($previous instanceof WC_Order) {
+                if (self::is_committed_order($previous)) {
+                    return self::finish_resumed_order($attempt, $previous, $body);
+                }
+                // Half-built order that was never acknowledged to the customer.
+                wc_maybe_increase_stock_levels((int) $previous->get_id());
+                $previous->delete(false);
+            }
+        }
+
+        $rate_key = 'lexi_checkout_rl_' . substr(hash('sha256', $phone), 0, 32);
+        $recent_orders = (int) get_transient($rate_key);
+        if ($recent_orders >= self::MAX_ORDERS_PER_WINDOW) {
+            Lexi_Checkout_Idempotency::release($attempt);
+            $response = Lexi_Security::error('rate_limited', 'تم تجاوز عدد المحاولات. حاول لاحقاً.', 429);
+            $response->header('Retry-After', (string) (10 * MINUTE_IN_SECONDS));
+            return $response;
+        }
+
+        $response = self::execute_checkout($body, $attempt);
+        if (201 !== (int) $response->get_status()) {
+            Lexi_Checkout_Idempotency::release($attempt);
+            return $response;
+        }
+
+        set_transient($rate_key, $recent_orders + 1, 10 * MINUTE_IN_SECONDS);
+        self::record_completed_attempt($attempt, $response);
+
+        return $response;
+    }
+
+    /** Anything past "pending" was accepted and may already have moved stock. */
+    private static function is_committed_order(WC_Order $order): bool
+    {
+        // Electronic orders stay "pending" until paid; a bill makes them real.
+        if ((int) $order->get_meta(Lexi_ShamCash_Payments::META_ATTEMPT) > 0) {
+            return true;
+        }
+        return !in_array((string) $order->get_status(), array('pending', 'auto-draft', 'checkout-draft', 'trash'), true);
+    }
+
+    private static function record_completed_attempt(array $attempt, WP_REST_Response $response): void
+    {
+        $envelope = (array) $response->get_data();
+        $data = isset($envelope['data']) && is_array($envelope['data']) ? $envelope['data'] : array();
+        // The attach token is a one-time secret and is re-issued on replay.
+        unset($data['attach_device'], $data['next_action']['attach_device']);
+
+        Lexi_Checkout_Idempotency::complete($attempt, (int) ($data['order_id'] ?? 0), $data);
+    }
+
+    private static function replay_response(array $attempt): WP_REST_Response
+    {
+        $data = is_array($attempt['response']) ? $attempt['response'] : array();
+        if (empty($data)) {
+            return Lexi_Security::error('checkout_failed', 'تعذر استرجاع الطلب السابق. راجع طلباتي.', 409);
+        }
+
+        $order = wc_get_order((int) $attempt['order_id']);
+        if ($order instanceof WC_Order) {
+            $data = self::with_attach_payload($order, $data);
+        }
+
+        return Lexi_Security::success($data, 201);
+    }
+
+    private static function finish_resumed_order(array $attempt, WC_Order $order, array $body): WP_REST_Response
+    {
+        $delivery_location = self::prepare_delivery_location(
+            isset($body['delivery_location']) && is_array($body['delivery_location']) ? $body['delivery_location'] : array(),
+            (string) $order->get_billing_address_1(),
+            (string) $order->get_customer_note(),
+            (string) $order->get_billing_city()
+        );
+        if ($delivery_location instanceof WP_REST_Response) {
+            Lexi_Checkout_Idempotency::release($attempt);
+            return $delivery_location;
+        }
+
+        $data = self::build_success_data($order, self::order_method($order), $delivery_location);
+        Lexi_Checkout_Idempotency::complete($attempt, (int) $order->get_id(), $data);
+
+        return Lexi_Security::success(self::with_attach_payload($order, $data), 201);
+    }
+
+    private static function order_method(WC_Order $order): string
+    {
+        if (Lexi_Order_Flow::is_electronic_order($order)) {
+            return Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC;
+        }
+        return Lexi_Order_Flow::is_shamcash_order($order) ? Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH : 'cod';
+    }
+
+    private static function with_attach_payload(WC_Order $order, array $data): array
+    {
+        $token_data = self::issue_attach_token($order);
+        $order->save();
+        $attach_payload = self::build_attach_payload($order, $token_data);
+        if ('upload_proof' === ($data['next_action']['type'] ?? '')) {
+            $data['next_action']['proof_token'] = Lexi_Proof_Access::order_token($order);
+        }
+        $data['next_action']['attach_device'] = $attach_payload;
+        $data['attach_device'] = $attach_payload;
+
+        return $data;
+    }
+
+    /**
+     * Response body for an accepted order, without the one-time attach token.
+     */
+    private static function build_success_data(WC_Order $order, string $method, array $delivery_location): array
+    {
+        $next_action = array('type' => 'done');
+        $public_status = (string) $order->get_status();
+
+        if (Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC === $method) {
+            $next_action = self::electronic_next_action($order);
+        } elseif ('cod' !== $method) {
+            $public_status = 'pending-verification';
+            $next_action = array(
+                'type' => 'upload_proof',
+                'upload_url' => '/wp-json/' . LEXI_API_NAMESPACE . '/payments/shamcash/proof',
+                'upload_endpoint' => '/wp-json/' . LEXI_API_NAMESPACE . '/payments/shamcash/proof',
+                'account_name' => get_option('lexi_shamcash_account_name', ''),
+                'qr_value' => get_option('lexi_shamcash_qr_value', ''),
+                'barcode_value' => get_option('lexi_shamcash_barcode_value', ''),
+                'instructions_ar' => get_option(
+                    'lexi_shamcash_instructions_ar',
+                    'يرجى كتابة رقم الطلب في ملاحظات التحويل ثم رفع صورة الإيصال.'
+                ),
+            );
+        }
+
+        return array(
+            'order_id' => (int) $order->get_id(),
+            'order_number' => (string) $order->get_order_number(),
+            'status' => $public_status,
+            'total' => (float) $order->get_total(),
+            'currency' => (string) $order->get_currency(),
+            'next_action' => $next_action,
+            'delivery_location' => self::delivery_location_response_payload($delivery_location),
+        );
+    }
+
+    /**
+     * Open (or find) the bill for an electronic order. The order stays valid if
+     * the provider cannot be reached: the app can resume from its status.
+     *
+     * @return array<string,mixed>
+     */
+    private static function electronic_next_action(WC_Order $order): array
+    {
+        $attempt = Lexi_ShamCash_Payments::start_attempt($order);
+        $action = array(
+            'type' => 'payment_pending',
+            'payment_id' => 0,
+            'payment_url' => '',
+            'expires_at' => 0,
+            'payment_token' => Lexi_Proof_Access::order_token($order),
+        );
+        if (is_wp_error($attempt)) {
+            self::log_error('[CHECKOUT] Electronic payment not started: ' . $attempt->get_error_code());
+            return $action;
+        }
+
+        $payload = Lexi_Routes_ShamCash::payload($attempt);
+        $action['payment_id'] = $payload['payment_id'];
+        $action['payment_url'] = $payload['payment_url'];
+        $action['expires_at'] = $payload['expires_at'];
+        if ('' !== $payload['payment_url']) {
+            $action['type'] = 'open_payment_url';
+        }
+
+        return $action;
+    }
+
+    /**
+     * Atomic hold on the ordered quantities while the order is still pending.
+     */
+    private static function reserve_stock(WC_Order $order): ?WP_REST_Response
+    {
+        $class = '\Automattic\WooCommerce\Checkout\Helpers\ReserveStock';
+        if (!class_exists($class)) {
+            return null;
+        }
+
+        try {
+            (new $class())->reserve_stock_for_order($order, self::STOCK_HOLD_MINUTES);
+        } catch (\Exception $e) {
+            self::log_error('[CHECKOUT] stock reservation refused: ' . $e->getMessage());
+            return Lexi_Security::error('out_of_stock', 'الكمية المطلوبة لم تعد متوفرة بالمخزون.', 422);
+        }
+
+        return null;
+    }
+
+    private static function execute_checkout(array $body, array $attempt): WP_REST_Response
     {
         $customer = isset($body['customer']) && is_array($body['customer']) ? $body['customer'] : array();
         $address = isset($body['address']) && is_array($body['address']) ? $body['address'] : array();
@@ -70,6 +313,33 @@ class Lexi_Routes_Checkout
 
         if ('' === $name || '' === $phone || $city_id <= 0 || empty($items) || '' === $method) {
             return Lexi_Security::error('missing_fields', 'يرجى إكمال بيانات الطلب قبل المتابعة.', 422);
+        }
+
+        if (Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH === $method) {
+            $shamcash_enabled = 'yes' === (string) get_option('lexi_shamcash_enabled', 'yes');
+            $shamcash_qr = trim((string) get_option('lexi_shamcash_qr_value', ''));
+            $shamcash_barcode = trim((string) get_option('lexi_shamcash_barcode_value', ''));
+
+            if (!$shamcash_enabled || '' === $shamcash_qr || '' === $shamcash_barcode) {
+                return Lexi_Security::error(
+                    'payment_not_configured',
+                    'طريقة الدفع شام كاش غير متاحة حالياً لأن إعداداتها غير مكتملة.',
+                    503
+                );
+            }
+        }
+
+        $electronic = Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC === $method;
+        if ($electronic) {
+            // Old app builds cannot open a hosted payment page.
+            $capabilities = (array) ($body['client_capabilities'] ?? array());
+            $currency = function_exists('get_woocommerce_currency') ? (string) get_woocommerce_currency() : '';
+            if (
+                !in_array('open_payment_url', $capabilities, true)
+                || !Lexi_ShamCash_Payments::is_available($currency)
+            ) {
+                return Lexi_Security::error('payment_not_available', 'الدفع الإلكتروني غير متاح حالياً.', 503);
+            }
         }
 
         $city = Lexi_Shipping_Cities::get_by_id($city_id);
@@ -103,6 +373,7 @@ class Lexi_Routes_Checkout
             array('source' => self::LOG_SOURCE)
         );
 
+        $order = null;
         try {
             $order = wc_create_order();
             if (is_wp_error($order)) {
@@ -110,9 +381,12 @@ class Lexi_Routes_Checkout
                 return Lexi_Security::error('checkout_failed', 'تعذر إنشاء الطلب حالياً. حاول مرة أخرى.', 500);
             }
 
+            Lexi_Checkout_Idempotency::bind_order($attempt, (int) $order->get_id());
+
             foreach ($prepared_items as $line) {
                 $order->add_product($line['product'], (int) $line['qty']);
             }
+            $subtotal_before_discount = self::prepared_items_subtotal($prepared_items);
 
             $customer_id = is_user_logged_in() ? get_current_user_id() : 0;
             if ($customer_id > 0) {
@@ -142,10 +416,7 @@ class Lexi_Routes_Checkout
 
             $shipping_item = new WC_Order_Item_Shipping();
             $shipping_item->set_method_title('شحن إلى ' . (string) $city['name']);
-            $shipping_item->set_method_id('lexi_city_shipping');
-            $shipping_item->set_total((float) $city['price']);
-            $shipping_item->set_total((float) $city['price']);
-            $order->add_item($shipping_item);
+            $shipping_item->set_method_id('lexi_city_shipping_removed_before_coupon');
 
             // Apply Coupon
             $coupon_code = sanitize_text_field((string) ($body['coupon'] ?? ''));
@@ -183,10 +454,26 @@ class Lexi_Routes_Checkout
             if ('cod' === $method) {
                 $order->set_payment_method('cod');
                 $order->set_payment_method_title('الدفع عند الاستلام');
+            } elseif ($electronic) {
+                $order->set_payment_method(Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC);
+                $order->set_payment_method_title('شام كاش (دفع إلكتروني)');
             } else {
                 $order->set_payment_method(Lexi_Order_Flow::canonical_shamcash_payment_id());
                 $order->set_payment_method_title('شام كاش');
             }
+
+            $order->calculate_totals(false);
+            $subtotal_after_discount = max(0.0, $subtotal_before_discount - (float) $order->get_discount_total());
+            $shipping_rule = Lexi_Shipping_Settings::evaluate(
+                (float) $city['price'],
+                $subtotal_before_discount,
+                $subtotal_after_discount
+            );
+            $shipping_item = new WC_Order_Item_Shipping();
+            $shipping_item->set_method_title('Shipping to ' . (string) $city['name']);
+            $shipping_item->set_method_id('lexi_city_shipping');
+            $shipping_item->set_total((float) $shipping_rule['rate']);
+            $order->add_item($shipping_item);
 
             $order->update_meta_data('_lexi_phone', $phone);
             if ('' !== $device_token) {
@@ -195,7 +482,11 @@ class Lexi_Routes_Checkout
             $order->update_meta_data('_lexi_payment_method', $method);
             $order->update_meta_data('_lexi_city_id', (int) $city_id);
             $order->update_meta_data('_lexi_city_name', (string) $city['name']);
-            $order->update_meta_data('_lexi_shipping_price', (float) $city['price']);
+            $order->update_meta_data('_lexi_shipping_price', (float) $shipping_rule['rate']);
+            $order->update_meta_data('_lexi_free_shipping_applied', (bool) $shipping_rule['free_shipping_applied'] ? 'yes' : 'no');
+            $order->update_meta_data('_lexi_free_shipping_threshold', (float) $shipping_rule['free_shipping_threshold']);
+            $order->update_meta_data('_lexi_shipping_price_original', (float) $shipping_rule['original_rate']);
+            $order->update_meta_data('_lexi_shipping_price_final', (float) $shipping_rule['rate']);
 
             // Backward compatibility for previous app/admin screens.
             $order->update_meta_data('_lexi_shipping_city_id', (int) $city_id);
@@ -203,6 +494,10 @@ class Lexi_Routes_Checkout
             self::save_delivery_location_meta($order, $delivery_location);
 
             $order->update_meta_data('_lexi_source', 'flutter_app');
+            // Only clients that send an idempotency key know about the token.
+            if ('' !== trim((string) ($body['idempotency_key'] ?? ''))) {
+                $order->update_meta_data(Lexi_Proof_Access::META_TOKEN_REQUIRED, 'yes');
+            }
             $order->update_meta_data('_lexi_created_at', current_time('mysql'));
             if (Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH === $method) {
                 $order->update_meta_data('_lexi_decision', 'pending');
@@ -211,6 +506,12 @@ class Lexi_Routes_Checkout
             $order->calculate_totals();
             $order->save();
             self::log_order_state($order, 'after_initial_save');
+
+            $reservation_error = self::reserve_stock($order);
+            if (null !== $reservation_error) {
+                $order->delete(true);
+                return $reservation_error;
+            }
 
             if (class_exists('Lexi_Order_Events')) {
                 Lexi_Order_Events::log(
@@ -235,53 +536,40 @@ class Lexi_Routes_Checkout
             if ('cod' === $method) {
                 $order->update_status('processing', 'طلب جديد - الدفع عند الاستلام.');
                 Lexi_Notifications::notify_admin_new_cod_order($order);
-                $next_action = array('type' => 'done');
+            } elseif ($electronic) {
+                // Unpaid: hold the stock, announce nothing until money arrives.
+                $order->update_status('pending', 'بانتظار الدفع الإلكتروني.');
+                wc_maybe_reduce_stock_levels((int) $order->get_id());
+                wc_release_stock_for_order($order);
             } else {
                 $order->update_status(
                     Lexi_Order_Flow::pending_verification_storage_status(),
                     'طلب شام كاش بانتظار رفع إيصال الدفع.'
                 );
+                // WooCommerce does not know the custom status, so hold the
+                // stock explicitly (once: it flags _order_stock_reduced).
+                wc_maybe_reduce_stock_levels((int) $order->get_id());
+                wc_release_stock_for_order($order);
                 if (class_exists('Lexi_Emails')) {
                     Lexi_Emails::send_internal_order_email_once($order, 'checkout_shamcash_created');
                     Lexi_Emails::trigger_new_order_email((int) $order->get_id());
                 }
-                $next_action = array(
-                    'type' => 'upload_proof',
-                    'upload_url' => '/wp-json/' . LEXI_API_NAMESPACE . '/payments/shamcash/proof',
-                    'upload_endpoint' => '/wp-json/' . LEXI_API_NAMESPACE . '/payments/shamcash/proof',
-                    'account_name' => get_option('lexi_shamcash_account_name', ''),
-                    'qr_value' => get_option('lexi_shamcash_qr_value', ''),
-                    'barcode_value' => get_option('lexi_shamcash_barcode_value', ''),
-                    'instructions_ar' => get_option(
-                        'lexi_shamcash_instructions_ar',
-                        'يرجى كتابة رقم الطلب في ملاحظات التحويل ثم رفع صورة الإيصال.'
-                    ),
-                );
             }
 
-            $attach_token_data = self::issue_attach_token($order);
-            $order->save();
+            $data = self::build_success_data($order, $method, $delivery_location);
             self::log_order_state($order, 'before_response');
-            $attach_payload = self::build_attach_payload($order, $attach_token_data);
-            $next_action['attach_device'] = $attach_payload;
 
-            $public_status = (string) $order->get_status();
-            if ('sham_cash' === $method) {
-                $public_status = 'pending-verification';
-            }
-
-            return Lexi_Security::success(array(
-                'order_id' => (int) $order->get_id(),
-                'order_number' => (string) $order->get_order_number(),
-                'status' => $public_status,
-                'total' => (float) $order->get_total(),
-                'currency' => (string) $order->get_currency(),
-                'next_action' => $next_action,
-                'attach_device' => $attach_payload,
-                'delivery_location' => self::delivery_location_response_payload($delivery_location),
-            ), 201);
+            return Lexi_Security::success(self::with_attach_payload($order, $data), 201);
         } catch (\Throwable $e) {
             self::log_error('[CHECKOUT] Exception: ' . $e->getMessage());
+            if ($order instanceof WC_Order) {
+                if (self::is_committed_order($order)) {
+                    // The order exists and was accepted: a retry must not create another.
+                    $data = self::build_success_data($order, $method, $delivery_location);
+                    return Lexi_Security::success(self::with_attach_payload($order, $data), 201);
+                }
+                $order->delete(true);
+            }
             return Lexi_Security::error('checkout_failed', 'تعذر إنشاء الطلب حالياً. حاول مرة أخرى.', 500);
         }
     }
@@ -325,6 +613,9 @@ class Lexi_Routes_Checkout
             ),
             'items' => $normalized_items,
             'payment_method' => $method,
+            'coupon' => (string) ($legacy['coupon'] ?? ''),
+            'idempotency_key' => (string) ($legacy['idempotency_key'] ?? ''),
+            'checkout_session' => (string) ($legacy['checkout_session'] ?? ''),
             'device_token' => (string) ($legacy['device_token'] ?? ''),
             'delivery_location' => isset($legacy['delivery_location']) && is_array($legacy['delivery_location'])
                 ? $legacy['delivery_location']
@@ -333,12 +624,14 @@ class Lexi_Routes_Checkout
     }
 
     /**
+     * Validate cart lines and merge duplicates of the same product/variation.
+     *
      * @param array<int, mixed> $items
      * @return array<int, array<string, mixed>>|WP_REST_Response
      */
     private static function prepare_items(array $items)
     {
-        $prepared = array();
+        $lines = array();
 
         foreach ($items as $item) {
             if (!is_array($item)) {
@@ -347,15 +640,55 @@ class Lexi_Routes_Checkout
 
             $product_id = absint($item['product_id'] ?? 0);
             $variation_id = absint($item['variation_id'] ?? 0);
-            $qty = max(1, absint($item['qty'] ?? 1));
+            $raw_qty = $item['qty'] ?? 1;
+            if (!is_numeric($raw_qty) || (float) $raw_qty < 1 || (float) $raw_qty !== floor((float) $raw_qty)) {
+                return Lexi_Security::error('invalid_quantity', 'الكمية المطلوبة غير صالحة.', 422);
+            }
 
             if ($product_id <= 0) {
                 return Lexi_Security::error('invalid_items', 'أحد المنتجات غير صالح.', 422);
             }
 
-            $product = $variation_id > 0 ? wc_get_product($variation_id) : wc_get_product($product_id);
-            if (!$product || !($product instanceof WC_Product)) {
+            $key = $product_id . ':' . $variation_id;
+            if (!isset($lines[$key])) {
+                $lines[$key] = array('product_id' => $product_id, 'variation_id' => $variation_id, 'qty' => 0);
+            }
+            $lines[$key]['qty'] += (int) $raw_qty;
+        }
+
+        if (empty($lines)) {
+            return Lexi_Security::error('empty_cart', 'السلة فارغة.', 422);
+        }
+
+        $prepared = array();
+        $stock_demand = array();
+
+        foreach ($lines as $line) {
+            $parent_product = wc_get_product($line['product_id']);
+            if (!$parent_product instanceof WC_Product || 'publish' !== $parent_product->get_status()) {
                 return Lexi_Security::error('invalid_items', 'أحد المنتجات غير متاح حالياً.', 422);
+            }
+
+            if ($parent_product->is_type('variable') && $line['variation_id'] <= 0) {
+                return Lexi_Security::error(
+                    'variation_required',
+                    'يرجى اختيار النوع قبل إضافة المنتج إلى السلة.',
+                    422
+                );
+            }
+
+            $product = $parent_product;
+            if ($line['variation_id'] > 0) {
+                $variation = wc_get_product($line['variation_id']);
+                if (!$variation instanceof WC_Product || !$variation->is_type('variation') || 'publish' !== $variation->get_status()) {
+                    return Lexi_Security::error('invalid_variation', 'الخيار المحدد غير صالح.', 422);
+                }
+
+                if ((int) $variation->get_parent_id() !== $line['product_id']) {
+                    return Lexi_Security::error('invalid_variation', 'الخيار المحدد لا يتبع هذا المنتج.', 422);
+                }
+
+                $product = $variation;
             }
 
             if (!$product->is_in_stock()) {
@@ -369,21 +702,50 @@ class Lexi_Routes_Checkout
             }
 
             // Keep checkout totals correct even when Woo _price is stale/zero.
-            if ((float) $product->get_price() <= 0 && $price > 0) {
+            if ((float) $product->get_price() <= 0) {
                 $product->set_price((string) $price);
+            }
+
+            if (!$product->is_purchasable()) {
+                return Lexi_Security::error('invalid_items', 'أحد المنتجات غير متاح للشراء حالياً.', 422);
+            }
+
+            if ($product->is_sold_individually() && $line['qty'] > 1) {
+                return Lexi_Security::error('sold_individually', 'هذا المنتج يباع بقطعة واحدة لكل طلب.', 422);
+            }
+
+            // Variations may share the parent's stock, so check the combined demand.
+            $managed_id = (int) $product->get_stock_managed_by_id();
+            $stock_demand[$managed_id] = ($stock_demand[$managed_id] ?? 0) + $line['qty'];
+            if ($product->managing_stock() && !$product->has_enough_stock($stock_demand[$managed_id])) {
+                return Lexi_Security::error(
+                    'insufficient_stock',
+                    'الكمية المطلوبة أكبر من المتوفر بالمخزون.',
+                    422,
+                    array('product_id' => $line['product_id'], 'variation_id' => $line['variation_id'])
+                );
             }
 
             $prepared[] = array(
                 'product' => $product,
-                'qty' => $qty,
+                'qty' => $line['qty'],
             );
         }
 
-        if (empty($prepared)) {
-            return Lexi_Security::error('empty_cart', 'السلة فارغة.', 422);
+        return $prepared;
+    }
+
+    private static function prepared_items_subtotal(array $prepared_items): float
+    {
+        $subtotal = 0.0;
+        foreach ($prepared_items as $line) {
+            if (!is_array($line) || empty($line['product']) || !($line['product'] instanceof WC_Product)) {
+                continue;
+            }
+            $subtotal += max(0.0, (float) $line['product']->get_price()) * max(1, (int) ($line['qty'] ?? 1));
         }
 
-        return $prepared;
+        return $subtotal;
     }
 
     /**
@@ -588,7 +950,12 @@ class Lexi_Routes_Checkout
     private static function normalize_payment_method(string $raw): string
     {
         $value = Lexi_Order_Flow::normalize_payment_method($raw);
-        if (in_array($value, array('cod', Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH), true)) {
+        $accepted = array(
+            'cod',
+            Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH,
+            Lexi_Order_Flow::PAYMENT_METHOD_SHAMCASH_ELECTRONIC,
+        );
+        if (in_array($value, $accepted, true)) {
             return $value;
         }
 

@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/cache/cache_store.dart';
@@ -20,6 +21,7 @@ final productRemoteDatasourceProvider = Provider<ProductRemoteDatasource>((
 
 // ?"??"? Repository ?"??"?
 final productRepositoryProvider = Provider<ProductRepository>((ref) {
+  ref.watch(contentLanguageProvider);
   return ProductRepositoryImpl(
     datasource: ref.watch(productRemoteDatasourceProvider),
   );
@@ -52,7 +54,6 @@ final productsControllerProvider =
 
 class ProductsController
     extends AutoDisposeFamilyAsyncNotifier<ProductListResult, String> {
-  static const Duration _minimumLoadingDuration = Duration(milliseconds: 650);
   static const ProductListResult _emptyResult = ProductListResult(
     products: [],
     total: 0,
@@ -191,7 +192,7 @@ class ProductsController
     final requestId = ++_activeRequestId;
     state = const AsyncLoading();
     try {
-      final fresh = await _fetchWithMinimumDelay(preferCache: false);
+      final fresh = await _fetch(preferCache: false);
       if (requestId != _activeRequestId) {
         return;
       }
@@ -203,20 +204,4 @@ class ProductsController
       state = AsyncError(error, stackTrace);
     }
   }
-
-  Future<ProductListResult> _fetchWithMinimumDelay({bool? preferCache}) async {
-    final startedAt = DateTime.now();
-    try {
-      return await _fetch(preferCache: preferCache ?? _params.preferCache);
-    } finally {
-      final elapsed = DateTime.now().difference(startedAt);
-      final remaining = _minimumLoadingDuration - elapsed;
-      if (remaining > Duration.zero) {
-        await Future<void>.delayed(remaining);
-      }
-    }
-  }
 }
-
-
-

@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'package:dio/dio.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -167,7 +168,7 @@ class ProductRepositoryImpl implements ProductRepository {
     final normalizedSearch = (search ?? '').trim().toLowerCase();
     final normalizedBrandName = (brandName ?? '').trim().toLowerCase();
     final normalizedSort = (sort ?? '').trim().toLowerCase();
-    return 'page:$page|per_page:$perPage|search:$normalizedSearch|category:${categoryId ?? 0}|brand:${brandId ?? 0}|brand_name:$normalizedBrandName|sort:$normalizedSort';
+    return 'page:$page|per_page:$perPage|search:$normalizedSearch|category:${categoryId ?? 0}|brand:${brandId ?? 0}|brand_name:$normalizedBrandName|sort:$normalizedSort${ContentLanguage.cacheSuffix}';
   }
 
   void _evictExpiredMemoryCache(DateTime now) {
@@ -203,6 +204,3 @@ class _ProductListMemoryCacheEntry {
     required this.expiresAt,
   });
 }
-
-
-

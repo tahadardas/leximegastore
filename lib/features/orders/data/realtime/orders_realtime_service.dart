@@ -265,6 +265,3 @@ final ordersRealtimeBootstrapProvider = Provider<void>((ref) {
     unawaited(service.prime());
   }
 });
-
-
-

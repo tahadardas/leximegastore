@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,17 +44,16 @@ class AdminAuthRepositoryImpl implements AdminAuthRepository {
       await _store.deleteAdminUserJson();
 
       if (e.data == 'jwt_auth_bad_config') {
-        throw const ServerException(
-          message:
-              'خطأ إعداد JWT على السيرفر. تأكد من JWT_AUTH_SECRET_KEY وتمرير Authorization header.',
+        throw ServerException(
+          message: appL10n.serverJwtSetupErrorCheckJwt,
           statusCode: 403,
           data: 'jwt_auth_bad_config',
         );
       }
 
       if (e.statusCode == 401 || e.statusCode == 403) {
-        throw const ServerException(
-          message: 'هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم.',
+        throw ServerException(
+          message: appL10n.thisAccountIsNotAllowedTo,
           statusCode: 403,
         );
       }
@@ -81,6 +81,3 @@ class AdminAuthRepositoryImpl implements AdminAuthRepository {
     return mergedUser;
   }
 }
-
-
-

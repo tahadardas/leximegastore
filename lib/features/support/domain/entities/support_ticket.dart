@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'support_message.dart';
 import '../../../../core/utils/text_normalizer.dart';
 
@@ -25,7 +26,7 @@ class SupportTicket {
   final bool firstResponseOverdue;
   final bool resolutionOverdue;
 
-  const SupportTicket({
+  SupportTicket({
     required this.id,
     required this.ticketNumber,
     required this.subject,
@@ -39,15 +40,16 @@ class SupportTicket {
     this.lastMessageAt,
     this.statusLabelAr = '',
     this.priority = 'normal',
-    this.priorityLabelAr = 'عادي',
+    String? priorityLabelAr,
     this.category = 'general',
-    this.categoryLabelAr = 'عام',
+    String? categoryLabelAr,
     this.assignedUserId,
     this.tags = const [],
     this.name = '',
     this.firstResponseOverdue = false,
     this.resolutionOverdue = false,
-  });
+  }) : priorityLabelAr = priorityLabelAr ?? appL10n.normal,
+       categoryLabelAr = categoryLabelAr ?? appL10n.general;
 
   factory SupportTicket.fromJson(Map<String, dynamic> json) {
     int toInt(dynamic value) {
@@ -106,11 +108,11 @@ class SupportTicket {
       statusLabelAr: TextNormalizer.normalize(json['status_label_ar']),
       priority: (json['priority'] ?? 'normal').toString(),
       priorityLabelAr: TextNormalizer.normalize(
-        json['priority_label_ar'] ?? 'عادي',
+        json['priority_label_ar'] ?? appL10n.normal,
       ),
       category: (json['category'] ?? 'general').toString(),
       categoryLabelAr: TextNormalizer.normalize(
-        json['category_label_ar'] ?? 'عام',
+        json['category_label_ar'] ?? appL10n.general,
       ),
       assignedUserId: assigned > 0 ? assigned : null,
       tags: parseTags(json['tags'] ?? json['tags_text']),
@@ -204,6 +206,3 @@ class TicketDetails {
     );
   }
 }
-
-
-

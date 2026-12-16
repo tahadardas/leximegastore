@@ -3,9 +3,9 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  app_links_linux
   file_selector_linux
   flutter_secure_storage_linux
-  gtk
   printing
   sentry_flutter
   syncfusion_pdfviewer_linux

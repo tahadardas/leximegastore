@@ -1,3 +1,4 @@
+import '../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -114,7 +115,8 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
       return;
     }
 
-    final cacheKey = normalizeSearchQueryKey(query);
+    final cacheKey =
+        '${normalizeSearchQueryKey(query)}${ContentLanguage.cacheSuffix}';
     final cached = _suggestionCache[cacheKey];
     if (cached != null) {
       state = state.copyWith(
@@ -213,7 +215,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
       return;
     }
 
-    final hasMore = state.resultsPage < state.resultsTotalPages;
+    final hasMore = state.resultsNextPage != null;
     if (!reset) {
       if (state.isLoadingResults || state.isLoadingMoreResults || !hasMore) {
         return;
@@ -225,7 +227,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
     }
 
     final requestVersion = ++_resultsVersion;
-    final targetPage = reset ? 1 : (state.resultsPage + 1);
+    final targetPage = reset ? 1 : state.resultsNextPage!;
     final cancelToken = CancelToken();
     _resultsCancelToken = cancelToken;
 
@@ -237,6 +239,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
         results: const <ProductEntity>[],
         resultsPage: 0,
         resultsTotalPages: 1,
+        resultsNextPage: null,
         resultsTotal: 0,
         resultsSort: normalizedSort,
         resultsMessage: null,
@@ -273,6 +276,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
         results: merged,
         resultsPage: response.page,
         resultsTotalPages: response.totalPages,
+        resultsNextPage: response.nextPage,
         resultsTotal: response.total,
         isLoadingResults: false,
         isLoadingMoreResults: false,
@@ -327,6 +331,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
       results: const <ProductEntity>[],
       resultsPage: 0,
       resultsTotalPages: 1,
+      resultsNextPage: null,
       resultsTotal: 0,
       resultsMessage: null,
       phase: SearchPhase.idle,
@@ -468,6 +473,7 @@ class SearchState {
   final List<ProductEntity> results;
   final int resultsPage;
   final int resultsTotalPages;
+  final int? resultsNextPage;
   final int resultsTotal;
   final String resultsSort;
   final String? resultsMessage;
@@ -488,6 +494,7 @@ class SearchState {
     this.results = const <ProductEntity>[],
     this.resultsPage = 0,
     this.resultsTotalPages = 1,
+    this.resultsNextPage,
     this.resultsTotal = 0,
     this.resultsSort = 'relevance',
     this.resultsMessage,
@@ -509,6 +516,7 @@ class SearchState {
     List<ProductEntity>? results,
     int? resultsPage,
     int? resultsTotalPages,
+    Object? resultsNextPage = _noValue,
     int? resultsTotal,
     String? resultsSort,
     Object? resultsMessage = _noValue,
@@ -531,6 +539,9 @@ class SearchState {
       results: results ?? this.results,
       resultsPage: resultsPage ?? this.resultsPage,
       resultsTotalPages: resultsTotalPages ?? this.resultsTotalPages,
+      resultsNextPage: identical(resultsNextPage, _noValue)
+          ? this.resultsNextPage
+          : resultsNextPage as int?,
       resultsTotal: resultsTotal ?? this.resultsTotal,
       resultsSort: resultsSort ?? this.resultsSort,
       resultsMessage: identical(resultsMessage, _noValue)
@@ -539,6 +550,3 @@ class SearchState {
     );
   }
 }
-
-
-

@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -83,18 +84,27 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
             ),
             child: Row(
               children: [
-                _FilterChip(label: 'الكل', status: null),
+                _FilterChip(label: context.l10n.all, status: null),
                 const SizedBox(width: 8),
                 _FilterChip(
-                  label: 'بانتظار التحقق',
+                  label: context.l10n.orderStatusAwaitingVerification,
                   status: 'pending-verification',
                 ), // Matches dashboard/plugin
                 const SizedBox(width: 8),
-                _FilterChip(label: 'قيد المعالجة', status: 'processing'),
+                _FilterChip(
+                  label: context.l10n.orderStatusProcessing,
+                  status: 'processing',
+                ),
                 const SizedBox(width: 8),
-                _FilterChip(label: 'مكتمل', status: 'completed'),
+                _FilterChip(
+                  label: context.l10n.orderStatusCompleted,
+                  status: 'completed',
+                ),
                 const SizedBox(width: 8),
-                _FilterChip(label: 'ملغي', status: 'cancelled'),
+                _FilterChip(
+                  label: context.l10n.orderStatusCancelled,
+                  status: 'cancelled',
+                ),
               ],
             ),
           ),
@@ -136,7 +146,7 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
                     ),
                   )
                 : orders.isEmpty
-                ? const Center(child: Text('لا توجد طلبات'))
+                ? Center(child: Text(context.l10n.noOrders))
                 : ListView.separated(
                     controller: _scrollController,
                     padding: const EdgeInsets.all(LexiSpacing.md),
@@ -206,20 +216,20 @@ class _AdminOrderCard extends StatelessWidget {
       case 'on-hold':
       case 'pending-verification':
         statusColor = Colors.orange;
-        statusText = 'بانتظار التحقق';
+        statusText = context.l10n.orderStatusAwaitingVerification;
         break;
       case 'processing':
         statusColor = Colors.blue;
-        statusText = 'قيد المعالجة';
+        statusText = context.l10n.orderStatusProcessing;
         break;
       case 'completed':
         statusColor = Colors.green;
-        statusText = 'مكتمل';
+        statusText = context.l10n.orderStatusCompleted;
         break;
       case 'cancelled':
       case 'failed':
         statusColor = Colors.red;
-        statusText = 'ملغي/فشل';
+        statusText = context.l10n.cancelledFailed;
         break;
       default:
         statusColor = Colors.grey;
@@ -241,7 +251,7 @@ class _AdminOrderCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'طلب #${order.orderNumber}',
+                    context.l10n.order(order.orderNumber),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -315,8 +325,8 @@ class _AdminOrderCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     order.paymentMethod == 'cod'
-                        ? 'الدفع عند الاستلام'
-                        : 'شام كاش',
+                        ? context.l10n.checkoutCod
+                        : context.l10n.shamCash,
                     style: const TextStyle(fontSize: 12),
                   ),
                 ],
@@ -338,6 +348,3 @@ class _AdminOrderCard extends StatelessWidget {
     }
   }
 }
-
-
-

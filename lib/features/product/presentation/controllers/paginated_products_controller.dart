@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -155,6 +156,7 @@ class PaginatedProductsController
 
   @override
   PaginatedProductsState build(PaginatedProductsQuery arg) {
+    ref.watch(contentLanguageProvider);
     final keepAliveLink = ref.keepAlive();
     final timer = Timer(const Duration(minutes: 5), keepAliveLink.close);
     ref.onDispose(timer.cancel);
@@ -190,16 +192,33 @@ class PaginatedProductsController
     );
 
     try {
-      // Always hit network first for page 1 to avoid stale cache values
-      // incorrectly freezing pagination (e.g. totalPages/hasMore drift).
-      // Datasource still falls back to cache automatically on request failure.
-      final result = await _fetchPage(page: 1, preferCache: false);
+      // Paint a valid cached first page immediately, then replace it with a
+      // fresh network page in the background. This avoids making every page
+      // opening wait for the WordPress bootstrap latency.
+      final result = await _fetchPage(page: 1, preferCache: true);
       if (requestId != _activeRequestId) {
         return;
       }
 
       final uniqueItems = _dedupeProducts(result.products);
       _pages[1] = uniqueItems;
+
+      // Paint the first network page immediately. Home-feed diversity
+      // enrichment may require extra requests, but it must never block the
+      // first useful frame or make a healthy API feel slow.
+      state = state.copyWith(
+        items: _applyHomeRankingIfNeeded(uniqueItems),
+        currentPage: uniqueItems.isEmpty ? 0 : 1,
+        totalPages: result.totalPages > 0 ? result.totalPages : 1,
+        totalItems: result.total > 0 ? result.total : uniqueItems.length,
+        hasMore: _resolveHasMore(
+          result: result,
+          page: 1,
+          pageItemsCount: uniqueItems.length,
+          loadedItemsCount: uniqueItems.length,
+        ),
+        errorInitial: () => null,
+      );
 
       var mergedItems = uniqueItems;
       var lastResult = result;
@@ -297,6 +316,9 @@ class PaginatedProductsController
         hasMore: hasMore,
         errorInitial: () => null,
       );
+      if (result.fromCache) {
+        unawaited(refreshSilently(forceRefresh: true));
+      }
     } catch (error) {
       if (requestId != _activeRequestId) {
         return;
@@ -316,7 +338,7 @@ class PaginatedProductsController
     await loadInitial();
   }
 
-  Future<void> refreshSilently() async {
+  Future<void> refreshSilently({bool forceRefresh = false}) async {
     if (state.isLoadingInitial || state.isLoadingNext) {
       return;
     }
@@ -324,7 +346,7 @@ class PaginatedProductsController
     final requestId = ++_activeRequestId;
 
     try {
-      final result = await _fetchPage(page: 1, preferCache: false);
+      final result = await _fetchPage(page: 1, preferCache: !forceRefresh);
       if (requestId != _activeRequestId) {
         return;
       }
@@ -593,6 +615,3 @@ class PaginatedProductsController
     return 'unknown:${item.id}';
   }
 }
-
-
-

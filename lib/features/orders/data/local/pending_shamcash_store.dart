@@ -128,6 +128,3 @@ class PendingShamCashStore {
     await prefs.remove(_storageKey);
   }
 }
-
-
-

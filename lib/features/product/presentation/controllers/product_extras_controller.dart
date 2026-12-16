@@ -1,3 +1,5 @@
+import '../../../../core/localization/content_language.dart';
+import '../../../../l10n/l10n_global.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,11 +17,13 @@ final productExtrasApiProvider = Provider<ProductExtrasApi>((ref) {
 
 final productDetailsExtrasProvider = FutureProvider.family
     .autoDispose<ProductDetailsExtras, int>((ref, id) async {
+      ref.watch(contentLanguageProvider);
       return ref.read(productExtrasApiProvider).fetchExtras(id);
     });
 
 final similarProductsProvider = FutureProvider.family
     .autoDispose<List<ProductEntity>, int>((ref, id) async {
+      ref.watch(contentLanguageProvider);
       return ref.read(productExtrasApiProvider).fetchSimilar(id);
     });
 
@@ -131,11 +135,8 @@ class ProductExtrasApi {
     } catch (e) {
       return ArabicErrorMapper.map(
         e,
-        fallback: 'تعذر إرسال التقييم حالياً. حاول لاحقاً.',
+        fallback: appL10n.couldNotSubmitTheReviewRight,
       );
     }
   }
 }
-
-
-
