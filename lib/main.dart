@@ -1,3 +1,4 @@
+import 'core/localization/app_locale_controller.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -61,6 +62,9 @@ Future<void> main() async {
   await bootstrap();
   await Hive.initFlutter();
   await CacheStore.instance.init();
+  // Local read only: a stored English choice is known before the first
+  // request, so no Arabic content is fetched first.
+  await AppLocaleController.restoreBeforeStartup();
   await AppLogger.initialize();
   configureRelativeTimeLocales();
 
@@ -84,7 +88,13 @@ Future<void> main() async {
   // A plain Dio is intentional here: AuthService only handles pre-auth
   // endpoints (login, register, token refresh) that don't need JWT injection
   // or retry logic. All post-auth API calls go through DioClient (Riverpod).
-  final dio = Dio();
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 12),
+      sendTimeout: const Duration(seconds: 12),
+      receiveTimeout: const Duration(seconds: 25),
+    ),
+  );
   dio.interceptors.add(NetworkLoggingInterceptor());
   const storage = FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
@@ -109,8 +119,6 @@ Future<void> main() async {
     appSession: appSession,
     authSessionController: authSessionController,
   );
-  await appBootService.boot();
-
   runApp(
     ProviderScope(
       overrides: [
@@ -125,7 +133,8 @@ Future<void> main() async {
       child: const LexiMegaStoreApp(),
     ),
   );
+
+  // Session validation may perform network requests. Start it only after the
+  // widget tree is attached so a slow backend cannot delay the first frame.
+  unawaited(appBootService.boot());
 }
-
-
-

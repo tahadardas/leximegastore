@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:go_router/go_router.dart';
 
-import '../../../../design_system/lexi_tokens.dart';
-import '../../../../design_system/lexi_typography.dart';
+import 'package:lexi_mega_store/design_system/lexi_tokens.dart';
+import 'package:lexi_mega_store/design_system/lexi_typography.dart';
 
 class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -34,26 +34,19 @@ class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     Widget? resolvedLeading = leading;
     if (resolvedLeading == null && !canPop && showLogo && !hasDrawer) {
-      resolvedLeading = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(LexiRadius.sm),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                final router = GoRouter.of(context);
-                router.go('/');
-              },
-              child: Image.asset(
-                'assets/images/logo_long.jpg',
-                width: 120, // Adjusted for long logo
-                height: 36,
-                fit: BoxFit
-                    .contain, // Changed to contain to preserve aspect ratio
-              ),
-            ),
-          ),
+      // Opened from a link or notification: there is no previous page, so give
+      // a clear way to reach the home screen (the wide logo was squashed into
+      // the narrow leading slot).
+      resolvedLeading = IconButton(
+        onPressed: () => GoRouter.of(context).go('/'),
+        icon: Icon(
+          Icons.home_rounded,
+          size: LexiIconSizes.sm,
+          color: LexiColors.textPrimary,
+        ),
+        constraints: const BoxConstraints(
+          minWidth: LexiTouchTargets.min,
+          minHeight: LexiTouchTargets.min,
         ),
       );
     }
@@ -66,10 +59,13 @@ class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
           }
           navigator.maybePop();
         },
-        icon: const Icon(
-          Icons.chevron_right,
+        icon: Icon(
+          // Points toward the "back" side in both RTL (right) and LTR (left).
+          Directionality.of(context) == TextDirection.rtl
+              ? Icons.chevron_right
+              : Icons.chevron_left,
           size: LexiIconSizes.sm,
-          color: LexiColors.brandBlack,
+          color: LexiColors.textPrimary,
         ),
         constraints: const BoxConstraints(
           minWidth: LexiTouchTargets.min,
@@ -80,19 +76,19 @@ class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       toolbarHeight: 64,
-      backgroundColor: backgroundColor ?? LexiColors.brandWhite,
-      foregroundColor: LexiColors.brandBlack,
+      backgroundColor: backgroundColor ?? LexiColors.surface,
+      foregroundColor: LexiColors.textPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: centerTitle,
       leading: resolvedLeading,
-      iconTheme: const IconThemeData(color: LexiColors.brandBlack),
+      iconTheme: IconThemeData(color: LexiColors.textPrimary),
       title: Text(
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: LexiTypography.h3.copyWith(
-          color: LexiColors.brandBlack,
+          color: LexiColors.textPrimary,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -113,6 +109,3 @@ class LexiAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(showBottomAccent ? 66 : 64);
 }
-
-
-

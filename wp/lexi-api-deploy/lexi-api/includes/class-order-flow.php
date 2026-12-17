@@ -12,6 +12,8 @@ class Lexi_Order_Flow
     public const PAYMENT_METHOD_COD = 'cod';
     public const PAYMENT_METHOD_SHAMCASH = 'sham_cash';
     public const PAYMENT_METHOD_SHAMCASH_LEGACY = 'shamcash';
+    /** Provider-verified ShamCash; never enters the proof-based workflow. */
+    public const PAYMENT_METHOD_SHAMCASH_ELECTRONIC = 'sham_cash_electronic';
 
     public const STATUS_PENDING_VERIFICATION = 'pending-verification';
     public const STATUS_PENDING_VERIFICATION_LEGACY = 'pending-verificat';
@@ -61,12 +63,21 @@ class Lexi_Order_Flow
 
     public static function resolve_order_payment_method(WC_Order $order): string
     {
-        $meta = (string) $order->get_meta('_lexi_payment_method');
-        if (trim($meta) !== '') {
-            return self::normalize_payment_method($meta);
+        // WooCommerce's payment_method field is the canonical source. Older
+        // app builds also wrote a custom meta value which can become stale
+        // after an order is edited or migrated. Prefer a recognized native
+        // value so a COD order can never be mistaken for ShamCash.
+        $native = self::normalize_payment_method((string) $order->get_payment_method());
+        if (in_array($native, array(self::PAYMENT_METHOD_COD, self::PAYMENT_METHOD_SHAMCASH, self::PAYMENT_METHOD_SHAMCASH_ELECTRONIC), true)) {
+            return $native;
         }
 
-        return self::normalize_payment_method((string) $order->get_payment_method());
+        $meta = self::normalize_payment_method((string) $order->get_meta('_lexi_payment_method'));
+        if (in_array($meta, array(self::PAYMENT_METHOD_COD, self::PAYMENT_METHOD_SHAMCASH), true)) {
+            return $meta;
+        }
+
+        return '' !== $native ? $native : $meta;
     }
 
     public static function is_shamcash_order(WC_Order $order): bool
@@ -74,9 +85,50 @@ class Lexi_Order_Flow
         return self::resolve_order_payment_method($order) === self::PAYMENT_METHOD_SHAMCASH;
     }
 
+    public static function is_electronic_order(WC_Order $order): bool
+    {
+        return self::resolve_order_payment_method($order) === self::PAYMENT_METHOD_SHAMCASH_ELECTRONIC;
+    }
+
     public static function is_cod_order(WC_Order $order): bool
     {
         return self::resolve_order_payment_method($order) === self::PAYMENT_METHOD_COD;
+    }
+
+    /**
+     * Resolve a ShamCash proof URL across current and legacy metadata.
+     *
+     * Some historical uploads stored the attachment id successfully but the
+     * derived URL meta was left empty. Treating those orders as proof-less
+     * causes a false 422 response in the admin approval flow.
+     */
+    public static function resolve_shamcash_proof_url(WC_Order $order): string
+    {
+        foreach (array('_lexi_shamcash_proof_url', '_lexi_payment_proof_url') as $meta_key) {
+            $url = trim((string) $order->get_meta($meta_key));
+            if ('' !== $url) {
+                return function_exists('esc_url_raw') ? esc_url_raw($url) : $url;
+            }
+        }
+
+        if (!function_exists('wp_get_attachment_url')) {
+            return '';
+        }
+
+        foreach (array('_lexi_shamcash_proof_attachment_id', '_lexi_payment_proof_id') as $meta_key) {
+            $attachment_id = (int) $order->get_meta($meta_key);
+            if ($attachment_id <= 0) {
+                continue;
+            }
+
+            $url = wp_get_attachment_url($attachment_id);
+            if (is_string($url) && '' !== trim($url)) {
+                $url = trim($url);
+                return function_exists('esc_url_raw') ? esc_url_raw($url) : $url;
+            }
+        }
+
+        return '';
     }
 
     public static function normalize_public_status(string $raw): string

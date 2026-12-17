@@ -57,6 +57,3 @@ class LoadingBodyStack extends StatelessWidget {
     );
   }
 }
-
-
-

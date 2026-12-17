@@ -5,17 +5,20 @@ import 'lexi_typography.dart';
 
 abstract class LexiTheme {
   static ThemeData get light {
-    final scheme = const ColorScheme.light(
+    final dark = LexiColors.isDark;
+    final base = dark ? const ColorScheme.dark() : const ColorScheme.light();
+    final scheme = base.copyWith(
       primary: LexiColors.brandPrimary,
-      secondary: LexiColors.brandBlack,
+      secondary: LexiColors.textPrimary,
       surface: LexiColors.surface,
       error: LexiColors.error,
       onPrimary: LexiColors.brandBlack,
-      onSecondary: LexiColors.brandWhite,
+      onSecondary: LexiColors.surface,
       onSurface: LexiColors.textPrimary,
       onError: LexiColors.brandWhite,
     );
-    final baseText = Typography.material2021().black;
+    final typography = Typography.material2021();
+    final baseText = dark ? typography.white : typography.black;
     final textTheme = baseText.copyWith(
       displayLarge: LexiTypography.h1,
       displayMedium: LexiTypography.h2,
@@ -51,17 +54,17 @@ abstract class LexiTheme {
         centerTitle: false,
         titleTextStyle: LexiTypography.h3,
       ),
-      iconTheme: const IconThemeData(
-        color: LexiColors.brandBlack,
+      iconTheme: IconThemeData(
+        color: LexiColors.textPrimary,
         size: LexiIconSizes.lg,
       ),
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: LexiColors.borderSubtle,
         thickness: 1,
         space: 1,
       ),
-      listTileTheme: const ListTileThemeData(
-        iconColor: LexiColors.brandBlack,
+      listTileTheme: ListTileThemeData(
+        iconColor: LexiColors.textPrimary,
         textColor: LexiColors.textPrimary,
         contentPadding: EdgeInsets.symmetric(
           horizontal: LexiSpacing.s16,
@@ -79,7 +82,7 @@ abstract class LexiTheme {
           borderRadius: BorderRadius.circular(LexiRadius.card),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: LexiColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
@@ -101,7 +104,7 @@ abstract class LexiTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LexiRadius.button),
-          borderSide: const BorderSide(color: LexiColors.borderSubtle),
+          borderSide: BorderSide(color: LexiColors.borderSubtle),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LexiRadius.button),
@@ -137,13 +140,13 @@ abstract class LexiTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: LexiColors.brandBlack,
+          foregroundColor: LexiColors.textPrimary,
           minimumSize: const Size(64, LexiTouchTargets.comfortable),
           padding: const EdgeInsets.symmetric(
             horizontal: LexiSpacing.s16,
             vertical: LexiSpacing.s12,
           ),
-          side: const BorderSide(color: LexiColors.borderStrong),
+          side: BorderSide(color: LexiColors.borderStrong),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(LexiRadius.button),
           ),
@@ -152,7 +155,7 @@ abstract class LexiTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: LexiColors.brandBlack,
+          foregroundColor: LexiColors.textPrimary,
           textStyle: LexiTypography.button,
           minimumSize: const Size(0, LexiTouchTargets.min),
           padding: const EdgeInsets.symmetric(
@@ -163,7 +166,7 @@ abstract class LexiTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: LexiColors.brandBlack,
+        backgroundColor: dark ? const Color(0xFF2C2C2C) : LexiColors.brandBlack,
         contentTextStyle: LexiTypography.body.copyWith(
           color: LexiColors.brandWhite,
         ),
@@ -174,7 +177,7 @@ abstract class LexiTheme {
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: LexiColors.brandPrimary,
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: LexiColors.surface,
         selectedItemColor: LexiColors.brandPrimary,
         unselectedItemColor: LexiColors.textMuted,
@@ -211,6 +214,3 @@ class _LexiShadowExt extends ThemeExtension<_LexiShadowExt> {
     return const _LexiShadowExt();
   }
 }
-
-
-

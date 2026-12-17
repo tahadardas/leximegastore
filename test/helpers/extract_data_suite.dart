@@ -8,7 +8,9 @@ dynamic extractData(dynamic json) {
 void extractDataTests() {
   group('extractData', () {
     test('returns data from wrapped response', () {
-      final result = extractData({'data': {'id': 1}});
+      final result = extractData({
+        'data': {'id': 1},
+      });
       expect(result, {'id': 1});
     });
 

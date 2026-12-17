@@ -1,9 +1,13 @@
+import '../../features/payment/presentation/pages/sham_cash_electronic_payment_page.dart';
+import '../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app_routes.dart';
 import 'app_lock_guard.dart';
+import 'route_access_policy.dart';
+import '../../core/analytics/screen_tracker.dart';
 import '../../design_system/lexi_motion.dart';
 import '../../core/auth/auth_session_controller.dart';
 import '../../core/deeplink/share_links.dart';
@@ -13,6 +17,7 @@ import '../../features/auth/presentation/pages/unified_login_page.dart';
 import '../../features/auth/presentation/pages/customer_register_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/home/presentation/pages/discovery_tab_products_page.dart';
 import '../../features/admin/presentation/pages/dashboard_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 
@@ -192,7 +197,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.read(appSessionProvider);
   final legalConsent = ref.read(legalConsentServiceProvider);
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutePaths.home,
     refreshListenable: Listenable.merge([authSession, appLock, legalConsent]),
@@ -528,15 +533,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         name: AppRouteNames.products,
         path: AppRoutePaths.products,
-        pageBuilder: (context, state) => _fadeSlidePage(
-          state,
-          const ProductsListingPage(
-            title: 'جميع المنتجات',
-            filterType: ProductsListingFilterType.home,
-            initialSort: 'newest',
-          ),
-          fallbackRouteName: AppRouteNames.home,
-        ),
+        pageBuilder: (context, state) {
+          final title = (state.uri.queryParameters['title'] ?? '').trim();
+          final sort = (state.uri.queryParameters['sort'] ?? '').trim();
+          return _fadeSlidePage(
+            state,
+            ProductsListingPage(
+              title: title.isEmpty ? context.l10n.homeAllProducts : title,
+              filterType: ProductsListingFilterType.home,
+              initialSort: sort.isEmpty ? 'newest' : sort,
+            ),
+            fallbackRouteName: AppRouteNames.home,
+          );
+        },
       ),
       GoRoute(
         name: AppRouteNames.product,
@@ -581,7 +590,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
           final title =
               (state.uri.queryParameters['title'] ?? '').trim().isEmpty
-              ? 'منتجات التصنيف'
+              ? context.l10n.categoryProducts
               : state.uri.queryParameters['title']!;
           final sort = (state.uri.queryParameters['sort'] ?? '').trim();
           final search = (state.uri.queryParameters['search'] ?? '').trim();
@@ -606,8 +615,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final title =
               (state.uri.queryParameters['title'] ?? '').trim().isEmpty
               ? (brandName.isEmpty
-                    ? 'منتجات العلامة التجارية'
-                    : 'منتجات $brandName')
+                    ? context.l10n.brandProducts
+                    : context.l10n.products(brandName))
               : state.uri.queryParameters['title']!;
           final sort = (state.uri.queryParameters['sort'] ?? '').trim();
           final search = (state.uri.queryParameters['search'] ?? '').trim();
@@ -620,6 +629,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               initialSort: sort.isEmpty ? 'manual' : sort,
               initialSearch: search,
             ),
+            fallbackRouteName: AppRouteNames.home,
+          );
+        },
+      ),
+      GoRoute(
+        name: AppRouteNames.discoveryTabProducts,
+        path: AppRoutePaths.discoveryTabProductsTemplate,
+        pageBuilder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          final title =
+              (state.uri.queryParameters['title'] ?? '').trim().isEmpty
+              ? context.l10n.homeNewArrivals
+              : state.uri.queryParameters['title']!;
+          final key = (state.uri.queryParameters['key'] ?? '').trim();
+          return _fadeSlidePage(
+            state,
+            DiscoveryTabProductsPage(tabId: id, title: title, tabKey: key),
             fallbackRouteName: AppRouteNames.home,
           );
         },
@@ -707,7 +733,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutePaths.supportChatTemplate,
         pageBuilder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
-          final token = (state.uri.queryParameters['token'] ?? '').trim();
+          final token = (state.extra is String ? state.extra as String : '')
+              .trim();
           return _fadeSlidePage(
             state,
             SupportTicketChatPage(ticketId: id, token: token),
@@ -733,7 +760,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           }
 
           if (!ShareLinks.requiresAuthType(target.type)) {
-            return inAppPath;
+            // Keep query parameters (for example the title of a discovery tab).
+            final query = state.uri.queryParameters;
+            return query.isEmpty
+                ? inAppPath
+                : Uri(path: inAppPath, queryParameters: query).toString();
           }
 
           final authStatus = authSession.state.status;
@@ -870,6 +901,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        name: AppRouteNames.shamCashElectronicPayment,
+        path: AppRoutePaths.shamCashElectronicPayment,
+        pageBuilder: (context, state) => _fadeSlidePage(
+          state,
+          ShamCashElectronicPaymentPage(
+            orderId: state.uri.queryParameters['order'] ?? '',
+          ),
+          fallbackRouteName: AppRouteNames.home,
+        ),
+      ),
+      GoRoute(
         name: AppRouteNames.shamCashPayment,
         path: AppRoutePaths.shamCashPayment,
         pageBuilder: (context, state) {
@@ -942,13 +984,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isSplash = state.uri.path == AppRoutePaths.splash;
       final isHome = state.uri.path == AppRoutePaths.home;
       final isProfileRoot = state.uri.path == AppRoutePaths.profile;
-      final isAdminRoute = state.uri.path.startsWith('/admin');
+      final isAdminRoute = RouteAccessPolicy.requiresAdmin(state.uri.path);
       final isDeliveryRoute = state.uri.path.startsWith('/delivery');
       final isSecurityRoute = state.uri.path.startsWith('/security');
       final isShareEntry = state.uri.path.startsWith('/${ShareLinks.segment}/');
 
       if (authState.status == AuthSessionStatus.unknown) {
-        return isHome ||
+        return RouteAccessPolicy.canOpenWhileAuthInitializing(currentPath) ||
+                isHome ||
                 isProfileRoot ||
                 isLoggingIn ||
                 isRegistering ||
@@ -1003,7 +1046,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
   );
+  trackScreens(router);
+  return router;
 });
-
-
-

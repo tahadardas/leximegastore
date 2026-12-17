@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,12 +6,14 @@ import '../../../../config/constants/endpoints.dart';
 import '../../../../core/cache/cache_store.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/utils/safe_parsers.dart';
+import '../../domain/entities/shipping_settings.dart';
 import '../models/city_model.dart';
 
 final shippingRemoteDatasourceProvider = Provider<ShippingRemoteDatasource>((
   ref,
 ) {
   final dio = ref.watch(dioClientProvider);
+  ref.watch(contentLanguageProvider);
   return ShippingRemoteDatasourceImpl(
     dioClient: dio,
     cacheStore: ref.watch(cacheStoreProvider),
@@ -19,11 +22,13 @@ final shippingRemoteDatasourceProvider = Provider<ShippingRemoteDatasource>((
 
 abstract class ShippingRemoteDatasource {
   Future<List<CityModel>> getCities();
-  Future<double> getShippingRate(String cityId);
+  Future<ShippingSettings> getShippingSettings();
+  Future<double> getShippingRate(String cityId, {double? cartSubtotal});
 }
 
 class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
-  static const String _citiesCacheKey = 'shipping:cities:v1';
+  static String _citiesCacheKey(ContentRequestContext ctx) =>
+      'shipping:cities:v2:${ctx.languageCode}';
   static const Duration _citiesDiskTtl = Duration(hours: 24);
   static const Duration _citiesMemoryTtl = Duration(minutes: 20);
   static const Duration _shippingRateTtl = Duration(minutes: 10);
@@ -31,9 +36,13 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
   final DioClient _dioClient;
   final CacheStore _cacheStore;
 
-  List<CityModel>? _citiesMemoryCache;
-  DateTime? _citiesMemoryCachedAt;
-  Future<List<CityModel>>? _citiesInFlight;
+  // Memory cache and in-flight request are kept per language, so a request
+  // for one language can never serve or populate the other.
+  final Map<String, List<CityModel>> _citiesMemoryCache =
+      <String, List<CityModel>>{};
+  final Map<String, DateTime> _citiesMemoryCachedAt = <String, DateTime>{};
+  final Map<String, Future<List<CityModel>>> _citiesInFlight =
+      <String, Future<List<CityModel>>>{};
   final Map<String, _ShippingRateCacheEntry> _rateCache =
       <String, _ShippingRateCacheEntry>{};
 
@@ -45,40 +54,59 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
 
   @override
   Future<List<CityModel>> getCities() async {
+    final ctx = ContentLanguage.capture();
+    final lang = ctx.languageCode;
     final now = DateTime.now();
-    final memory = _citiesMemoryCache;
-    final memoryAt = _citiesMemoryCachedAt;
+    final memory = _citiesMemoryCache[lang];
+    final memoryAt = _citiesMemoryCachedAt[lang];
     if (memory != null &&
         memoryAt != null &&
         now.difference(memoryAt) <= _citiesMemoryTtl) {
       return memory;
     }
 
-    final inFlight = _citiesInFlight;
+    final inFlight = _citiesInFlight[lang];
     if (inFlight != null) {
       return inFlight;
     }
 
-    final future = _loadCities(now);
-    _citiesInFlight = future;
+    final future = _loadCities(now, ctx);
+    _citiesInFlight[lang] = future;
     try {
       return await future;
     } finally {
-      if (identical(_citiesInFlight, future)) {
-        _citiesInFlight = null;
+      if (identical(_citiesInFlight[lang], future)) {
+        _citiesInFlight.remove(lang);
       }
     }
   }
 
   @override
-  Future<double> getShippingRate(String cityId) async {
+  Future<ShippingSettings> getShippingSettings() async {
+    try {
+      final response = await _dioClient.get(
+        Endpoints.shippingSettings(),
+        options: Options(extra: const {'requiresAuth': false}),
+        contentContext: ContentLanguage.capture(),
+      );
+      return ShippingSettings.fromJson(extractMap(response.data));
+    } catch (_) {
+      return ShippingSettings.fallback();
+    }
+  }
+
+  @override
+  Future<double> getShippingRate(String cityId, {double? cartSubtotal}) async {
     final normalizedCityId = cityId.trim();
     if (normalizedCityId.isEmpty) {
       return 0.0;
     }
 
     final now = DateTime.now();
-    final cached = _rateCache[normalizedCityId];
+    final cacheKey = cartSubtotal == null
+        ? normalizedCityId
+        : '$normalizedCityId:${cartSubtotal.toStringAsFixed(2)}';
+    final cached = _rateCache[cacheKey];
     if (cached != null && now.difference(cached.savedAt) <= _shippingRateTtl) {
       return cached.rate;
     }
@@ -86,7 +114,10 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
     try {
       final response = await _dioClient.get(
         Endpoints.shippingRate(),
-        queryParameters: {'city_id': normalizedCityId},
+        queryParameters: {
+          'city_id': normalizedCityId,
+          'cart_subtotal': ?cartSubtotal,
+        },
         options: Options(extra: const {'requiresAuth': false}),
       );
 
@@ -94,18 +125,26 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
       final rate = parseDouble(
         map['rate'] ?? map['price'] ?? map['shipping_rate'],
       );
+      final freeShippingApplied =
+          map['free_shipping_applied'] == true ||
+          map['free_shipping_applied']?.toString() == '1' ||
+          map['free_shipping_applied']?.toString().toLowerCase() == 'true';
       if (rate > 0) {
-        _rateCache[normalizedCityId] = _ShippingRateCacheEntry(
+        _rateCache[cacheKey] = _ShippingRateCacheEntry(
           rate: rate,
           savedAt: now,
         );
         return rate;
       }
 
+      _rateCache[cacheKey] = _ShippingRateCacheEntry(rate: rate, savedAt: now);
+      if (freeShippingApplied) {
+        return 0.0;
+      }
       final local = _resolveLocalCityPrice(normalizedCityId);
       return local > 0 ? local : rate;
     } catch (_) {
-      final stale = _rateCache[normalizedCityId];
+      final stale = _rateCache[cacheKey];
       if (stale != null && stale.rate > 0) {
         return stale.rate;
       }
@@ -117,20 +156,23 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
     }
   }
 
-  Future<List<CityModel>> _loadCities(DateTime now) async {
-    final diskCache = await _readCachedCities();
+  Future<List<CityModel>> _loadCities(
+    DateTime now,
+    ContentRequestContext ctx,
+  ) async {
+    final diskCache = await _readCachedCities(ctx);
     if (diskCache != null &&
         now.difference(diskCache.savedAt) <= _citiesDiskTtl &&
         diskCache.rows.isNotEmpty) {
-      _rememberCities(diskCache.rows, diskCache.savedAt);
+      _rememberCities(diskCache.rows, diskCache.savedAt, ctx);
       return diskCache.rows;
     }
 
     try {
-      final remoteRows = await _fetchRemoteCities();
+      final remoteRows = await _fetchRemoteCities(ctx);
       if (remoteRows.isNotEmpty) {
-        await _saveCitiesCache(remoteRows, now);
-        _rememberCities(remoteRows, now);
+        await _saveCitiesCache(remoteRows, now, ctx);
+        _rememberCities(remoteRows, now, ctx);
         return remoteRows;
       }
     } catch (_) {
@@ -138,19 +180,20 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
     }
 
     if (diskCache != null && diskCache.rows.isNotEmpty) {
-      _rememberCities(diskCache.rows, diskCache.savedAt);
+      _rememberCities(diskCache.rows, diskCache.savedAt, ctx);
       return diskCache.rows;
     }
 
     final fallback = _fallbackCities();
-    _rememberCities(fallback, now);
+    _rememberCities(fallback, now, ctx);
     return fallback;
   }
 
-  Future<List<CityModel>> _fetchRemoteCities() async {
+  Future<List<CityModel>> _fetchRemoteCities(ContentRequestContext ctx) async {
     final response = await _dioClient.get(
       Endpoints.shippingCities(),
       options: Options(extra: const {'requiresAuth': false}),
+      contentContext: ctx,
     );
 
     final list = extractList(response.data);
@@ -164,8 +207,8 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
         .toList(growable: false);
   }
 
-  Future<_CachedCities?> _readCachedCities() async {
-    final cached = await _cacheStore.readJson(_citiesCacheKey);
+  Future<_CachedCities?> _readCachedCities(ContentRequestContext ctx) async {
+    final cached = await _cacheStore.readJson(_citiesCacheKey(ctx));
     if (cached == null) {
       return null;
     }
@@ -190,27 +233,40 @@ class ShippingRemoteDatasourceImpl implements ShippingRemoteDatasource {
     return _CachedCities(rows: rows, savedAt: cached.savedAt);
   }
 
-  Future<void> _saveCitiesCache(List<CityModel> rows, DateTime now) async {
-    await _cacheStore.saveJson(_citiesCacheKey, {
-      'rows': rows
-          .map(
-            (city) => <String, dynamic>{
-              'id': city.id,
-              'name': city.name,
-              'price': city.price,
-            },
-          )
-          .toList(growable: false),
-    }, now);
+  Future<void> _saveCitiesCache(
+    List<CityModel> rows,
+    DateTime now,
+    ContentRequestContext ctx,
+  ) async {
+    await _cacheStore.saveJsonWithMeta(
+      _citiesCacheKey(ctx),
+      {
+        'rows': rows
+            .map(
+              (city) => <String, dynamic>{
+                'id': city.id,
+                'name': city.name,
+                'price': city.price,
+              },
+            )
+            .toList(growable: false),
+      },
+      savedAt: now,
+      locale: ctx.languageCode,
+    );
   }
 
-  void _rememberCities(List<CityModel> rows, DateTime savedAt) {
-    _citiesMemoryCache = List<CityModel>.unmodifiable(rows);
-    _citiesMemoryCachedAt = savedAt;
+  void _rememberCities(
+    List<CityModel> rows,
+    DateTime savedAt,
+    ContentRequestContext ctx,
+  ) {
+    _citiesMemoryCache[ctx.languageCode] = List<CityModel>.unmodifiable(rows);
+    _citiesMemoryCachedAt[ctx.languageCode] = savedAt;
   }
 
   double _resolveLocalCityPrice(String cityId) {
-    final rows = _citiesMemoryCache;
+    final rows = _citiesMemoryCache[ContentLanguage.capture().languageCode];
     if (rows == null || rows.isEmpty) {
       return 0.0;
     }
@@ -244,6 +300,3 @@ class _ShippingRateCacheEntry {
 
   const _ShippingRateCacheEntry({required this.rate, required this.savedAt});
 }
-
-
-

@@ -14,6 +14,7 @@ abstract final class ShareLinkTypes {
   static const String category = 'c';
   static const String brand = 'b';
   static const String ticket = 't';
+  static const String discovery = 'd';
 }
 
 abstract final class ShareLinks {
@@ -57,25 +58,15 @@ abstract final class ShareLinks {
     required String baseUrl,
     required String productRef,
   }) {
-    final rawBase = baseUrl.trim();
-    if (rawBase.isEmpty) {
-      throw ArgumentError('baseUrl is required');
-    }
-
-    final normalizedBase = rawBase.contains('://')
-        ? rawBase
-        : 'https://$rawBase';
-    final baseUri = Uri.parse(normalizedBase);
-
     final normalizedRef = productRef.trim();
     if (normalizedRef.isEmpty) {
       throw ArgumentError('productRef is required');
     }
 
-    return baseUri.replace(
-      pathSegments: <String>[productSegment, normalizedRef],
-      queryParameters: null,
-      fragment: null,
+    return buildCanonical(
+      baseUrl: baseUrl,
+      type: ShareLinkTypes.product,
+      id: normalizedRef,
     );
   }
 
@@ -86,7 +77,10 @@ abstract final class ShareLinks {
       return AppRoutePaths.home;
     }
 
-    return Uri(pathSegments: [segment, normalizedType, normalizedId]).path;
+    // Must be an absolute path ("/s/p/123"). Uri(pathSegments: ...).path has no
+    // leading slash, which made go_router throw a RangeError and left the app
+    // on the home screen when opened from a shared link.
+    return '/${[segment, normalizedType, normalizedId].map(Uri.encodeComponent).join('/')}';
   }
 
   static ShareLinkTarget? parseUri(Uri uri) {
@@ -165,6 +159,10 @@ abstract final class ShareLinks {
         final categoryId = _positiveInt(target.id);
         if (categoryId == null) return null;
         return AppRoutePaths.categoryProducts(categoryId);
+      case ShareLinkTypes.discovery:
+        final tabId = _positiveInt(target.id);
+        if (tabId == null) return null;
+        return '/discovery-tabs/$tabId/products';
       case ShareLinkTypes.brand:
         final brandId = _positiveInt(target.id);
         if (brandId == null) return null;
@@ -198,6 +196,3 @@ abstract final class ShareLinks {
     return value.trim().toLowerCase();
   }
 }
-
-
-

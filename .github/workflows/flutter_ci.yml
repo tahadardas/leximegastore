@@ -22,7 +22,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.31.0'
+          flutter-version: '3.44.0'
           channel: 'stable'
           cache: true
 
@@ -52,6 +52,30 @@ jobs:
           files: coverage/lcov.info
           fail_ci_if_error: false
 
+  php-checks:
+    name: PHP syntax & tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: PHP syntax check
+        run: |
+          find wp -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Run plugin tests
+        run: |
+          for t in wp/tests/*_test.php; do
+            echo "== $t"
+            php "$t" || exit 1
+          done
+
   build-release:
     name: Build Release AAB
     runs-on: ubuntu-latest
@@ -65,7 +89,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.31.0'
+          flutter-version: '3.44.0'
           channel: 'stable'
           cache: true
 
@@ -99,6 +123,7 @@ jobs:
         run: >
           flutter build appbundle --release
           --dart-define=APP_ENV=production
+          --dart-define=APP_VERSION=2.0.0+6
           --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }}
 
       - name: Upload AAB artifact

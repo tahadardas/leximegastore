@@ -18,14 +18,30 @@ import '../../app/router/app_routes.dart';
 import '../../config/constants/endpoints.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/network/dio_client.dart';
+import '../utils/text_normalizer.dart';
 import '../session/app_session.dart';
 import '../storage/secure_store.dart';
 import '../auth/auth_session_controller.dart';
 import '../device/device_id_provider.dart';
+import '../localization/app_locale_controller.dart';
 import '../../features/quick_offers/data/repositories/quick_offers_repository.dart';
 import '../../features/quick_offers/presentation/controllers/quick_offers_controller.dart';
+import '../../features/home/data/datasources/home_sections_remote_datasource.dart';
+import '../../features/home/presentation/controllers/home_ad_banners_controller.dart';
+import '../../features/home/presentation/controllers/home_sections_controller.dart';
+import '../../features/brands/presentation/controllers/brands_controller.dart';
+import '../../features/brands/data/datasources/brands_remote_datasource.dart';
+import '../../features/categories/presentation/controllers/categories_strip_controller.dart';
+import '../../features/categories/presentation/controllers/categories_controller.dart';
+import '../../core/cache/cache_policy.dart';
+import '../../core/cache/cache_store.dart';
+import '../../core/logging/logging_config.dart';
 import 'device_token_store.dart';
 import 'notification_contract.dart';
+import 'apple_push_token_gate.dart';
+import 'local_notification_configuration.dart';
+import 'notification_deep_link_resolver.dart';
+import 'notification_id_generator.dart';
 
 const _kCourierSoundResource = 'courier_assignment_ringtone';
 const _kPendingNotificationResponsesPrefsKey =
@@ -43,12 +59,95 @@ final firebasePushBootstrapProvider = FutureProvider<void>((ref) async {
 
 final FlutterLocalNotificationsPlugin _localNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
+final NotificationIdGenerator _customerNotificationIds =
+    NotificationIdGenerator();
 
 bool _localNotificationsInitialized = false;
 bool _backgroundHandlersRegistered = false;
 
 final StreamController<NotificationResponse> _notificationResponseController =
     StreamController<NotificationResponse>.broadcast();
+
+bool _isSilentMaintenanceMessage(Map<String, dynamic> data) {
+  final type = '${data['type'] ?? ''}'.trim();
+  if (type == NotificationTypes.quickOffersUpdated ||
+      type == NotificationTypes.homeSectionsUpdated ||
+      type == NotificationTypes.homeCategoriesStripUpdated ||
+      type == NotificationTypes.brandsUpdated) {
+    return true;
+  }
+  final silent = '${data['silent'] ?? ''}'.trim().toLowerCase();
+  if (silent == '1' || silent == 'true') {
+    return true;
+  }
+  final display = '${data['display'] ?? ''}'.trim().toLowerCase();
+  if (display == 'false' || display == '0') {
+    return true;
+  }
+  return false;
+}
+
+bool _shouldShowLocalNotificationForRemoteMessage(
+  RemoteMessage message, {
+  required bool isBackground,
+}) {
+  final data = message.data.map(
+    (key, value) => MapEntry(key.toString(), '$value'),
+  );
+  final type = (data['type'] ?? '').trim();
+  if (type == NotificationTypes.courierAssignment) {
+    return true;
+  }
+  if (_isSilentMaintenanceMessage(data)) {
+    return false;
+  }
+  if (isBackground && message.notification != null) {
+    return false;
+  }
+  final title = TextNormalizer.normalize(
+    message.notification?.title?.trim().isNotEmpty == true
+        ? message.notification!.title!.trim()
+        : (data['title'] ?? data['title_ar'] ?? '').trim(),
+  );
+  final body = TextNormalizer.normalize(
+    message.notification?.body?.trim().isNotEmpty == true
+        ? message.notification!.body!.trim()
+        : (data['body'] ?? data['body_ar'] ?? '').trim(),
+  );
+  if (title.isEmpty && body.isEmpty) {
+    return false;
+  }
+  return true;
+}
+
+void _logIncomingFcmMessage(
+  RemoteMessage message, {
+  required bool isBackground,
+  required bool willShowLocal,
+}) {
+  if (!kDebugMode) {
+    return;
+  }
+  final data = message.data;
+  final type = '${data['type'] ?? ''}'.trim();
+  final openMode = '${data['open_mode'] ?? ''}'.trim();
+  final deepLink = '${data['deep_link'] ?? ''}'.trim();
+  final hasDeepLink = deepLink.isNotEmpty;
+  final hasNotificationPayload = message.notification != null;
+  final isSilent = _isSilentMaintenanceMessage(
+    data.map((key, value) => MapEntry(key.toString(), '$value')),
+  );
+
+  AppLogger.info(
+    '[FCM Diagnostics] Received message (isBackground: $isBackground):\n'
+    '  type: $type\n'
+    '  open_mode: $openMode\n'
+    '  has_deep_link: $hasDeepLink\n'
+    '  has_notification_payload: $hasNotificationPayload\n'
+    '  is_silent: $isSilent\n'
+    '  will_show_local_notification: $willShowLocal',
+  );
+}
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -58,7 +157,20 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     await _ensureLocalNotificationsInitialized();
-    await _showLocalNotificationFromRemoteMessage(message);
+
+    final willShow = _shouldShowLocalNotificationForRemoteMessage(
+      message,
+      isBackground: true,
+    );
+    _logIncomingFcmMessage(
+      message,
+      isBackground: true,
+      willShowLocal: willShow,
+    );
+
+    if (willShow) {
+      await _showLocalNotificationFromRemoteMessage(message);
+    }
   } catch (error, stackTrace) {
     await AppLogger.error(
       'FCM background message handler failed',
@@ -97,19 +209,16 @@ Future<void> _ensureLocalNotificationsInitialized() async {
   if (_localNotificationsInitialized) {
     return;
   }
-  _localNotificationsInitialized = true;
-
-  const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-  const initSettings = InitializationSettings(android: androidSettings);
 
   await _localNotificationsPlugin.initialize(
-    initSettings,
+    localNotificationsInitializationSettings,
     onDidReceiveNotificationResponse: (response) {
       _notificationResponseController.add(response);
     },
     onDidReceiveBackgroundNotificationResponse:
         onDidReceiveBackgroundNotificationResponse,
   );
+  _localNotificationsInitialized = true;
 
   final androidImplementation = _localNotificationsPlugin
       .resolvePlatformSpecificImplementation<
@@ -119,14 +228,6 @@ Future<void> _ensureLocalNotificationsInitialized() async {
   if (androidImplementation == null) {
     return;
   }
-
-  const customerChannel = AndroidNotificationChannel(
-    NotificationChannels.customerDefaultId,
-    'Customer Updates',
-    description: 'General customer order updates.',
-    importance: Importance.defaultImportance,
-    playSound: true,
-  );
 
   final courierChannel = AndroidNotificationChannel(
     NotificationChannels.courierAssignmentId,
@@ -139,7 +240,9 @@ Future<void> _ensureLocalNotificationsInitialized() async {
     vibrationPattern: Int64List.fromList(<int>[0, 700, 400, 900, 300, 1200]),
   );
 
-  await androidImplementation.createNotificationChannel(customerChannel);
+  await androidImplementation.createNotificationChannel(
+    customerAndroidNotificationChannel,
+  );
   await androidImplementation.createNotificationChannel(courierChannel);
 }
 
@@ -150,12 +253,17 @@ Future<void> _showLocalNotificationFromRemoteMessage(
     (key, value) => MapEntry(key.toString(), '$value'),
   );
   final type = (data['type'] ?? '').trim();
-  final title = message.notification?.title?.trim().isNotEmpty == true
-      ? message.notification!.title!.trim()
-      : (data['title'] ?? data['title_ar'] ?? '').trim();
-  final body = message.notification?.body?.trim().isNotEmpty == true
-      ? message.notification!.body!.trim()
-      : (data['body'] ?? data['body_ar'] ?? '').trim();
+  final title = TextNormalizer.normalize(
+    message.notification?.title?.trim().isNotEmpty == true
+        ? message.notification!.title!.trim()
+        : (data['title'] ?? data['title_ar'] ?? '').trim(),
+  );
+  final body = TextNormalizer.normalize(
+    message.notification?.body?.trim().isNotEmpty == true
+        ? message.notification!.body!.trim()
+        : (data['body'] ?? data['body_ar'] ?? '').trim(),
+  );
+  _logNotificationTextDebug('remote-message', title: title, body: body);
 
   if (type == NotificationTypes.courierAssignment) {
     final assignment = CourierAssignmentPayload.fromMap(
@@ -178,24 +286,26 @@ Future<void> _showCustomerLocalNotification({
   required String body,
   required Map<String, dynamic> data,
 }) async {
-  final id = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  final trimmedTitle = title.trim();
+  final trimmedBody = body.trim();
+
+  if (trimmedTitle.isEmpty && trimmedBody.isEmpty) {
+    return;
+  }
+
+  final displayTitle = trimmedTitle.isEmpty ? 'Lexi Mega Store' : trimmedTitle;
+  final displayBody = trimmedBody;
+
+  final id = _customerNotificationIds.next();
   final details = NotificationDetails(
-    android: AndroidNotificationDetails(
-      NotificationChannels.customerDefaultId,
-      'Customer Updates',
-      channelDescription: 'General customer order updates.',
-      importance: Importance.defaultImportance,
-      priority: Priority.defaultPriority,
-      category: AndroidNotificationCategory.message,
-      visibility: NotificationVisibility.private,
-      playSound: true,
-    ),
+    android: customerAndroidNotificationDetails,
+    iOS: customerDarwinNotificationDetails,
   );
 
   await _localNotificationsPlugin.show(
     id,
-    title.isEmpty ? 'تحديث جديد' : title,
-    body.isEmpty ? 'يوجد إشعار جديد' : body,
+    displayTitle,
+    displayBody,
     details,
     payload: jsonEncode(data),
   );
@@ -210,6 +320,7 @@ Future<void> _showCourierAssignmentLocalNotification({
     android: AndroidNotificationDetails(
       NotificationChannels.courierAssignmentId,
       'Courier Assignment Alerts',
+      icon: 'ic_stat_lexi',
       channelDescription: 'Urgent courier assignment decisions.',
       importance: Importance.max,
       priority: Priority.max,
@@ -236,6 +347,7 @@ Future<void> _showCourierAssignmentLocalNotification({
         ),
       ],
     ),
+    iOS: courierDarwinNotificationDetails,
   );
 
   final safeOrderId = payload.orderId > 0
@@ -243,10 +355,29 @@ Future<void> _showCourierAssignmentLocalNotification({
       : DateTime.now().millisecondsSinceEpoch ~/ 1000;
   await _localNotificationsPlugin.show(
     safeOrderId,
-    title.isEmpty ? 'طلب توصيل جديد' : title,
-    body.isEmpty ? 'يوجد طلب جديد بانتظار قرارك' : body,
+    title.isEmpty
+        ? '\u0637\u0644\u0628 \u062a\u0648\u0635\u064a\u0644 \u062c\u062f\u064a\u062f'
+        : title,
+    body.isEmpty
+        ? '\u064a\u0648\u062c\u062f \u0637\u0644\u0628 \u062c\u062f\u064a\u062f \u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0642\u0631\u0627\u0631\u0643'
+        : body,
     details,
     payload: payload.toJson(),
+  );
+}
+
+void _logNotificationTextDebug(
+  String source, {
+  required String title,
+  required String body,
+}) {
+  if (!kDebugMode) {
+    return;
+  }
+  AppLogger.info(
+    '[Notifications][$source] titleCodeUnits=${title.codeUnits} '
+    'titleRunes=${title.runes.toList()} bodyCodeUnits=${body.codeUnits} '
+    'bodyRunes=${body.runes.toList()}',
   );
 }
 
@@ -280,6 +411,14 @@ class FirebasePushService {
     // Listen for auth state changes to re-register token
     _ref.listen(authSessionControllerProvider, (previous, next) {
       if (previous?.state.status != next.state.status) {
+        unawaited(_syncTokenOnAuthChange());
+      }
+    });
+
+    // The server writes each push in the language the device is showing, so
+    // tell it again whenever the user switches language.
+    _ref.listen(appLocaleProvider, (previous, next) {
+      if (previous?.languageCode != next.languageCode) {
         unawaited(_syncTokenOnAuthChange());
       }
     });
@@ -336,16 +475,10 @@ class FirebasePushService {
     }
 
     try {
-      final token = await messaging.getToken();
+      final token = await _getFcmTokenWhenPlatformReady(messaging);
       if ((token ?? '').trim().isNotEmpty) {
         final safeToken = token!.trim();
-        if (kDebugMode) {
-          AppLogger.info('--- FCM TOKEN START ---');
-          AppLogger.info(safeToken);
-          AppLogger.info('--- FCM TOKEN END ---');
-        } else {
-          AppLogger.info('FCM token acquired');
-        }
+        AppLogger.info('FCM token acquired');
         await _registerToken(safeToken);
       }
     } catch (error, stackTrace) {
@@ -441,7 +574,9 @@ class FirebasePushService {
     }
 
     try {
-      final token = await FirebaseMessaging.instance.getToken();
+      final token = await _getFcmTokenWhenPlatformReady(
+        FirebaseMessaging.instance,
+      );
       if ((token ?? '').trim().isNotEmpty) {
         await _registerToken(token!.trim());
       }
@@ -491,32 +626,86 @@ class FirebasePushService {
     );
     final type = (data['type'] ?? '').trim();
 
-    // Invalidate quick offers cache when server notifies of changes
+    // Check if silent maintenance message
+    if (_isSilentMaintenanceMessage(data)) {
+      if (type == NotificationTypes.quickOffersUpdated) {
+        _invalidateQuickOffers();
+      } else if (type == NotificationTypes.homeSectionsUpdated) {
+        _invalidateHomeSections();
+      } else if (type == NotificationTypes.homeCategoriesStripUpdated) {
+        _invalidateCategoriesStrip();
+      } else if (type == NotificationTypes.brandsUpdated) {
+        _invalidateBrands();
+      }
+      _logIncomingFcmMessage(
+        message,
+        isBackground: false,
+        willShowLocal: false,
+      );
+      return;
+    }
+
     if (type == NotificationTypes.quickOffersUpdated) {
       _invalidateQuickOffers();
+    } else if (type == NotificationTypes.homeSectionsUpdated) {
+      _invalidateHomeSections();
+    } else if (type == NotificationTypes.homeCategoriesStripUpdated) {
+      _invalidateCategoriesStrip();
+    } else if (type == NotificationTypes.brandsUpdated) {
+      _invalidateBrands();
+    }
+
+    final willShow = _shouldShowLocalNotificationForRemoteMessage(
+      message,
+      isBackground: false,
+    );
+    _logIncomingFcmMessage(
+      message,
+      isBackground: false,
+      willShowLocal: willShow,
+    );
+
+    if (!willShow) {
       return;
     }
 
     await _showLocalNotificationFromRemoteMessage(message);
 
-    final title = message.notification?.title?.trim().isNotEmpty == true
-        ? message.notification!.title!.trim()
-        : (data['title'] ?? data['title_ar'] ?? '').trim();
-    final body = message.notification?.body?.trim().isNotEmpty == true
-        ? message.notification!.body!.trim()
-        : (data['body'] ?? data['body_ar'] ?? '').trim();
+    final title = TextNormalizer.normalize(
+      message.notification?.title?.trim().isNotEmpty == true
+          ? message.notification!.title!.trim()
+          : (data['title'] ?? data['title_ar'] ?? '').trim(),
+    );
+    final body = TextNormalizer.normalize(
+      message.notification?.body?.trim().isNotEmpty == true
+          ? message.notification!.body!.trim()
+          : (data['body'] ?? data['body_ar'] ?? '').trim(),
+    );
+    _logNotificationTextDebug('foreground-banner', title: title, body: body);
+
+    final trimmedTitle = title.trim();
+    final trimmedBody = body.trim();
+    if (trimmedTitle.isEmpty &&
+        trimmedBody.isEmpty &&
+        type != NotificationTypes.courierAssignment) {
+      return;
+    }
+
+    final displayTitle = trimmedTitle.isEmpty
+        ? (type == NotificationTypes.courierAssignment
+              ? '\u0637\u0644\u0628 \u062a\u0648\u0635\u064a\u0644 \u062c\u062f\u064a\u062f'
+              : 'Lexi Mega Store')
+        : trimmedTitle;
+
+    final displayBody = trimmedBody.isEmpty
+        ? (type == NotificationTypes.courierAssignment
+              ? '\u064a\u0648\u062c\u062f \u0637\u0644\u0628 \u062c\u062f\u064a\u062f \u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0642\u0631\u0627\u0631\u0643'
+              : '')
+        : trimmedBody;
 
     _showInAppBanner(
-      title: title.isEmpty
-          ? (type == NotificationTypes.courierAssignment
-                ? 'طلب توصيل جديد'
-                : 'تحديث جديد')
-          : title,
-      body: body.isEmpty
-          ? (type == NotificationTypes.courierAssignment
-                ? 'يوجد طلب جديد بانتظار قرارك'
-                : 'يوجد إشعار جديد')
-          : body,
+      title: displayTitle,
+      body: displayBody,
       highPriority: type == NotificationTypes.courierAssignment,
     );
   }
@@ -524,9 +713,7 @@ class FirebasePushService {
   void _invalidateQuickOffers() {
     try {
       // 1. Clear Hive cache first
-      unawaited(
-        _ref.read(quickOffersRepositoryProvider).invalidateCache(),
-      );
+      unawaited(_ref.read(quickOffersRepositoryProvider).invalidateCache());
       // 2. Then invalidate all providers to force server refetch
       _ref.invalidate(activeQuickOffersProvider);
       _ref.invalidate(activeQuickOffersStateProvider);
@@ -535,7 +722,9 @@ class FirebasePushService {
       _ref.invalidate(quickOffersControllerProvider);
       // 3. Trigger a background refresh so cached data is replaced
       unawaited(
-        _ref.read(quickOffersControllerProvider.notifier).refreshActive(forceRefresh: true),
+        _ref
+            .read(quickOffersControllerProvider.notifier)
+            .refreshActive(forceRefresh: true),
       );
       AppLogger.info(
         '[QuickOffers] Hive cache cleared + providers invalidated via FCM',
@@ -544,6 +733,98 @@ class FirebasePushService {
       AppLogger.error(
         '[QuickOffers] FCM invalidation error',
         error,
+        stackTrace,
+      );
+    }
+  }
+
+  void _invalidateHomeSections() {
+    try {
+      // 1. Clear Hive/cache
+      unawaited(
+        _ref.read(homeSectionsRemoteDatasourceProvider).clearHomeCache(),
+      );
+      // 2. Invalidate Riverpod controllers
+      _ref.invalidate(homeSectionsControllerProvider);
+      _ref.invalidate(homeAdBannersControllerProvider);
+      _ref.invalidate(categoriesStripControllerProvider);
+      _ref.invalidate(categoriesControllerProvider);
+      _ref.invalidate(brandsControllerProvider);
+      // 3. Silently refresh home sections, categories strip, and brands
+      unawaited(
+        _ref
+            .read(homeSectionsControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
+      );
+      unawaited(
+        _ref
+            .read(categoriesStripControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
+      );
+      unawaited(
+        _ref
+            .read(brandsControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
+      );
+      AppLogger.info(
+        '[FirebasePushService] Home sections, banners, categories strip, and brands cache cleared and refreshed.',
+      );
+    } catch (e, stackTrace) {
+      AppLogger.error(
+        'Failed to invalidate home sections from push message',
+        e,
+        stackTrace,
+      );
+    }
+  }
+
+  void _invalidateCategoriesStrip() {
+    try {
+      final cacheStore = _ref.read(cacheStoreProvider);
+      unawaited(
+        cacheStore.deleteAll([
+          ...CachePolicy.keysForAllLanguages(CacheKey.categoriesStrip),
+          ...CachePolicy.keysForAllLanguages(
+            CacheKey.categoriesList,
+            suffix: 'strip_payload',
+          ),
+        ]),
+      );
+      _ref.invalidate(categoriesStripControllerProvider);
+      _ref.invalidate(categoriesControllerProvider);
+      unawaited(
+        _ref
+            .read(categoriesStripControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
+      );
+      AppLogger.info(
+        '[FirebasePushService] Categories strip cache cleared and refreshed.',
+      );
+    } catch (e, stackTrace) {
+      AppLogger.error(
+        'Failed to invalidate categories strip from push message',
+        e,
+        stackTrace,
+      );
+    }
+  }
+
+  void _invalidateBrands() {
+    try {
+      unawaited(_ref.read(brandsRemoteDataSourceProvider).clearCache());
+      _ref.invalidate(brandsControllerProvider);
+      unawaited(
+        _ref
+            .read(brandsControllerProvider.notifier)
+            .refreshSilently(forceRefresh: true),
+      );
+      AppLogger.info(
+        '[FirebasePushService] Brands cache cleared and refreshed.',
+      );
+    } catch (e, stackTrace) {
+      AppLogger.error(
+        'Failed to invalidate brands from push message',
+        e,
         stackTrace,
       );
     }
@@ -573,7 +854,9 @@ class FirebasePushService {
 
   Future<void> _syncTokenOnAuthChange() async {
     try {
-      final token = await FirebaseMessaging.instance.getToken();
+      final token = await _getFcmTokenWhenPlatformReady(
+        FirebaseMessaging.instance,
+      );
       if (token != null) {
         await _registerToken(token);
       }
@@ -621,6 +904,8 @@ class FirebasePushService {
         'platform': platform,
         'sender_id': DefaultFirebaseOptions.currentPlatform.messagingSenderId,
         'firebase_project_id': DefaultFirebaseOptions.currentPlatform.projectId,
+        'app_version': LoggingConfig.appVersion,
+        'language': AppLocaleController.current.languageCode,
         'role': role,
         ...?userId == null ? null : <String, dynamic>{'user_id': userId},
         ...?userId == null ? <String, dynamic>{'guest_id': deviceId} : null,
@@ -680,6 +965,24 @@ class FirebasePushService {
     } catch (error, stackTrace) {
       await AppLogger.error('Registering FCM token failed', error, stackTrace);
     }
+  }
+
+  Future<String?> _getFcmTokenWhenPlatformReady(
+    FirebaseMessaging messaging,
+  ) async {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final apnsReady = await waitForApplePushToken(
+        readToken: messaging.getAPNSToken,
+      );
+      if (!apnsReady) {
+        AppLogger.warn(
+          'APNs token is not available yet; FCM registration will retry on token refresh.',
+        );
+        return null;
+      }
+    }
+
+    return messaging.getToken();
   }
 
   Future<void> _registerTokenAtEndpoint({
@@ -823,20 +1126,41 @@ class FirebasePushService {
   }
 
   Future<void> _handleMessageTap(Map<String, dynamic> data) async {
-    final openMode = (data['open_mode'] ?? 'in_app').toString().trim();
+    final dataStr = data.map(
+      (key, value) => MapEntry(key.toString(), '$value'),
+    );
+    if (_isSilentMaintenanceMessage(dataStr)) {
+      return;
+    }
+
+    final openMode = (data['open_mode'] ?? 'home').toString().trim();
     final deepLink = (data['deep_link'] ?? '').toString().trim();
 
-    if (deepLink.isEmpty && openMode != 'deals') {
+    void goFallback() {
+      final session = _ref.read(appSessionProvider);
+      _ref
+          .read(appRouterProvider)
+          .go(session.isLoggedIn ? '/notifications' : '/');
+    }
+
+    final target = NotificationDeepLinkResolver.resolve(
+      openMode: openMode,
+      deepLink: deepLink,
+    );
+    if (target == null) {
+      goFallback();
       return;
     }
 
-    if (openMode == 'external') {
-      await _openExternalUrl(deepLink);
+    final externalUri = target.externalUri;
+    if (externalUri != null) {
+      await _openExternalUrl(externalUri.toString());
       return;
     }
 
-    final path = _resolveInAppPath(openMode: openMode, deepLink: deepLink);
+    final path = target.internalPath;
     if (path == null || path.isEmpty) {
+      goFallback();
       return;
     }
 
@@ -849,6 +1173,7 @@ class FirebasePushService {
         error,
         stackTrace,
       );
+      goFallback();
     }
   }
 
@@ -860,44 +1185,6 @@ class FirebasePushService {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
-  String? _resolveInAppPath({
-    required String openMode,
-    required String deepLink,
-  }) {
-    final mode = openMode.trim();
-    final value = deepLink.trim();
-
-    if (mode == 'deals') {
-      return '/deals';
-    }
-
-    if (mode == 'product') {
-      final id = int.tryParse(value);
-      if (id != null && id > 0) {
-        return '/product/$id';
-      }
-    }
-
-    if (mode == 'category') {
-      final id = int.tryParse(value);
-      if (id != null && id > 0) {
-        return '/categories/$id/products';
-      }
-    }
-
-    if (value.startsWith('/')) {
-      return value;
-    }
-
-    final uri = Uri.tryParse(value);
-    if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
-      unawaited(_openExternalUrl(value));
-      return null;
-    }
-
-    return null;
-  }
-
   void dispose() {
     _tokenRefreshSub?.cancel();
     _messageOpenSub?.cancel();
@@ -905,6 +1192,3 @@ class FirebasePushService {
     _notificationResponseSub?.cancel();
   }
 }
-
-
-

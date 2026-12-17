@@ -133,6 +133,3 @@ class CustomerAuthRepositoryImpl implements CustomerAuthRepository {
     await _store.clearCustomerSession();
   }
 }
-
-
-

@@ -2094,6 +2094,3 @@ abstract class _AdminOrdersResponse implements AdminOrdersResponse {
   _$$AdminOrdersResponseImplCopyWith<_$AdminOrdersResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
-
-
-

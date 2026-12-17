@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../core/utils/safe_parsers.dart';
@@ -73,6 +74,10 @@ class ProductModel with _$ProductModel {
     /// Product type (simple, variable, etc.)
     @JsonKey(name: 'type') @Default('simple') String type,
 
+    @JsonKey(name: 'has_options') @Default(false) bool hasOptions,
+    @JsonKey(name: 'has_variations') @Default(false) bool hasVariations,
+    @JsonKey(name: 'variations_count') @Default(0) int variationsCount,
+
     /// Product publish/create timestamp (if available from API).
     @JsonKey(name: 'created_at') DateTime? createdAt,
 
@@ -85,6 +90,19 @@ class ProductModel with _$ProductModel {
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     final type = (json['type'] ?? 'simple').toString().toLowerCase();
+    final rawVariations = json['variations'];
+    final parsedVariationsCount = parseInt(
+      json['variations_count'] ??
+          json['variationsCount'] ??
+          (rawVariations is List ? rawVariations.length : null),
+    );
+    final hasVariationAttributes = _hasVariationAttributes(json['attributes']);
+    final isVariableLike =
+        type == 'variable' ||
+        type == 'variation' ||
+        parsedVariationsCount > 0 ||
+        (rawVariations is List && rawVariations.isNotEmpty) ||
+        hasVariationAttributes;
     final storePrices = json['prices'] is Map
         ? Map<String, dynamic>.from(json['prices'] as Map)
         : const <String, dynamic>{};
@@ -220,6 +238,23 @@ class ProductModel with _$ProductModel {
             json['views_count'] ??
             json['total_views'],
       ),
+      hasOptions:
+          isVariableLike ||
+          parseBool(
+            json['has_options'] ??
+                json['hasOptions'] ??
+                json['has_variations'] ??
+                json['hasVariations'],
+          ),
+      hasVariations:
+          isVariableLike ||
+          parseBool(
+            json['has_variations'] ??
+                json['hasVariations'] ??
+                json['has_options'] ??
+                json['hasOptions'],
+          ),
+      variationsCount: parsedVariationsCount,
     );
   }
 }
@@ -349,6 +384,24 @@ String _extractBrandFromAttributes(dynamic attributes) {
   }
 
   return '';
+}
+
+bool _hasVariationAttributes(dynamic attributes) {
+  if (attributes is! List) {
+    return false;
+  }
+
+  for (final item in attributes) {
+    if (item is! Map) {
+      continue;
+    }
+    final map = Map<String, dynamic>.from(item);
+    if (parseBool(map['variation'] ?? map['is_variation'])) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 String _extractBrandFromText(String text) {
@@ -493,7 +546,7 @@ _ParsedImageCollections _parseImageCollections(
       ? detailCandidates.first
       : ProductImageSet.fromDynamic(featured);
 
-  if (!_didLogFirstImage && detailImages.isNotEmpty) {
+  if (kDebugMode && !_didLogFirstImage && detailImages.isNotEmpty) {
     _didLogFirstImage = true;
     developer.log(
       'First product image URL: ${detailImages.first}',
@@ -665,6 +718,3 @@ List<int> _parseCategoryIds(dynamic rawCategoryIds, dynamic rawCategories) {
 
   return output;
 }
-
-
-

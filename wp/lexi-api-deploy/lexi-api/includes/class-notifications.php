@@ -65,7 +65,7 @@ class Lexi_Notifications
      * @param array $args Notification data.
      * @return int|false Inserted ID or false on failure.
      */
-    public static function insert(array $args): int|false
+    public static function insert(array $args)
     {
         global $wpdb;
 
@@ -153,37 +153,36 @@ class Lexi_Notifications
         global $wpdb;
         $table = self::table_name();
 
-        // Find all unique users and device IDs from the notifications table to identify "active" targets
-        // This is a naive way to find "customers" without iterating over the entire WP Users table.
-        $targets = $wpdb->get_results(
-            "SELECT DISTINCT user_id, device_id 
-             FROM {$table} 
-             WHERE audience = 'customer' 
-             AND (user_id IS NOT NULL OR device_id IS NOT NULL)",
-            ARRAY_A
+        $safe_type = sanitize_text_field($type);
+        $safe_title = sanitize_text_field(self::normalize_text($title_ar));
+        $safe_body = sanitize_textarea_field(self::normalize_text($body_ar));
+        $encoded_data = $data_json !== null
+            ? wp_json_encode($data_json, JSON_UNESCAPED_UNICODE)
+            : null;
+        $created_at = current_time('mysql', true);
+
+        // One INSERT ... SELECT avoids a PHP loop and hundreds of individual
+        // round trips when an administrator sends a broadcast.
+        $inserted = $wpdb->query(
+            $wpdb->prepare(
+                "INSERT INTO {$table}
+                    (audience, user_id, device_id, order_id, type, title_ar, body_ar, data_json, is_read, created_at)
+                 SELECT 'customer', targets.user_id, targets.device_id, NULL, %s, %s, %s, %s, 0, %s
+                 FROM (
+                    SELECT DISTINCT user_id, device_id
+                    FROM {$table}
+                    WHERE audience = 'customer'
+                      AND (user_id IS NOT NULL OR device_id IS NOT NULL)
+                 ) AS targets",
+                $safe_type,
+                $safe_title,
+                $safe_body,
+                $encoded_data,
+                $created_at
+            )
         );
 
-        if (empty($targets)) {
-            return 0;
-        }
-
-        $count = 0;
-        foreach ($targets as $target) {
-            $inserted = self::insert([
-                'audience' => 'customer',
-                'user_id' => $target['user_id'] ? (int) $target['user_id'] : null,
-                'device_id' => $target['device_id'] ?: null,
-                'type' => $type,
-                'title_ar' => $title_ar,
-                'body_ar' => $body_ar,
-                'data_json' => $data_json,
-            ]);
-            if ($inserted) {
-                $count++;
-            }
-        }
-
-        return $count;
+        return $inserted === false ? 0 : max(0, (int) $inserted);
     }
 
     /**
@@ -363,8 +362,8 @@ class Lexi_Notifications
             return [
                 'id' => (int) $row['id'],
                 'type' => $row['type'],
-                'title_ar' => self::normalize_text($row['title_ar'] ?? ''),
-                'body_ar' => self::normalize_text($row['body_ar'] ?? ''),
+                'title_ar' => Lexi_Notification_I18n::localize(self::normalize_text($row['title_ar'] ?? '')),
+                'body_ar' => Lexi_Notification_I18n::localize(self::normalize_text($row['body_ar'] ?? '')),
                 'order_id' => $row['order_id'] ? (int) $row['order_id'] : null,
                 'is_read' => (bool) $row['is_read'],
                 'created_at' => $row['created_at'],
@@ -549,6 +548,12 @@ class Lexi_Notifications
             return strcmp((string) ($a['created_at'] ?? ''), (string) ($b['created_at'] ?? ''));
         });
 
+        foreach ($items as $index => $item) {
+            if (isset($item['message_ar'])) {
+                $items[$index]['message_ar'] = Lexi_Notification_I18n::localize((string) $item['message_ar']);
+            }
+        }
+
         return array_values($items);
     }
 
@@ -725,6 +730,11 @@ class Lexi_Notifications
 
         if (count($items) > 20) {
             $items = array_slice($items, 0, 20);
+        }
+
+        foreach ($items as $index => $item) {
+            $items[$index]['title'] = Lexi_Notification_I18n::localize((string) ($item['title'] ?? ''));
+            $items[$index]['message'] = Lexi_Notification_I18n::localize((string) ($item['message'] ?? ''));
         }
 
         return $items;

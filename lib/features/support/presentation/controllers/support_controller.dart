@@ -30,6 +30,3 @@ class SupportController extends StateNotifier<AsyncValue<List<SupportTicket>>> {
     await getTickets();
   }
 }
-
-
-

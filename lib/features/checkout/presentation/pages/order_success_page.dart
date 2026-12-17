@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/lexi_theme.dart';
 import '../../../../core/session/app_session.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../l10n/l10n.dart';
 
 class OrderSuccessPage extends ConsumerStatefulWidget {
   final String orderId;
@@ -52,7 +53,7 @@ class _OrderSuccessPageState extends ConsumerState<OrderSuccessPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LexiColors.white,
+      backgroundColor: LexiColors.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(LexiSpacing.lg),
@@ -68,7 +69,7 @@ class _OrderSuccessPageState extends ConsumerState<OrderSuccessPage> {
               ),
               const SizedBox(height: LexiSpacing.md),
               Text(
-                'تم الطلب بنجاح!',
+                context.l10n.orderSuccessTitle,
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: LexiColors.black,
@@ -77,7 +78,7 @@ class _OrderSuccessPageState extends ConsumerState<OrderSuccessPage> {
               ),
               const SizedBox(height: LexiSpacing.xs),
               Text(
-                'رقم الطلب: #${widget.orderId}',
+                context.l10n.orderSuccessNumber(widget.orderId),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: LexiColors.secondaryText,
                 ),
@@ -85,7 +86,7 @@ class _OrderSuccessPageState extends ConsumerState<OrderSuccessPage> {
               ),
               const SizedBox(height: LexiSpacing.sm),
               Text(
-                'سيتم توصيل طلبك قريباً.\nالدفع عند الاستلام.',
+                context.l10n.orderSuccessBody,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: LexiColors.secondaryText,
                 ),
@@ -93,7 +94,7 @@ class _OrderSuccessPageState extends ConsumerState<OrderSuccessPage> {
               ),
               const Spacer(),
               AppButton(
-                label: 'تتبع الطلب',
+                label: context.l10n.orderTrack,
                 icon: Icons.local_shipping_outlined,
                 onPressed: () {
                   context.go('/orders/status?order_number=${widget.orderId}');
@@ -101,7 +102,7 @@ class _OrderSuccessPageState extends ConsumerState<OrderSuccessPage> {
               ),
               const SizedBox(height: LexiSpacing.md),
               AppButton(
-                label: 'إيصال الطلب',
+                label: context.l10n.orderReceipt,
                 type: AppButtonType.secondary,
                 icon: Icons.receipt_long,
                 isLoading: _isSharing,
@@ -113,7 +114,7 @@ class _OrderSuccessPageState extends ConsumerState<OrderSuccessPage> {
                 style: TextButton.styleFrom(
                   foregroundColor: LexiColors.secondaryText,
                 ),
-                child: const Text('العودة للرئيسية'),
+                child: Text(context.l10n.commonBackHome),
               ),
               const SizedBox(height: LexiSpacing.lg),
             ],
@@ -123,6 +124,3 @@ class _OrderSuccessPageState extends ConsumerState<OrderSuccessPage> {
     );
   }
 }
-
-
-

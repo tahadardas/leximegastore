@@ -1,3 +1,4 @@
+import '../../l10n/l10n_global.dart';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -15,25 +16,24 @@ abstract class DioExceptionMapper {
     return switch (e.type) {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout => const TimeoutException(),
-      DioExceptionType.connectionError => const NetworkException(),
+      DioExceptionType.receiveTimeout => TimeoutException(),
+      DioExceptionType.connectionError => NetworkException(),
       DioExceptionType.unknown when e.error is SocketException =>
-        const NetworkException(),
-      DioExceptionType.unknown when e.response == null =>
-        const NetworkException(),
+        NetworkException(),
+      DioExceptionType.unknown when e.response == null => NetworkException(),
       DioExceptionType.unknown
           when lowerMessage.contains('xmlhttprequest') ||
               lowerMessage.contains('network') ||
               lowerMessage.contains('failed to fetch') =>
-        const NetworkException(),
+        NetworkException(),
       DioExceptionType.badResponse => _fromResponse(e.response),
-      DioExceptionType.badCertificate => const ServerException(
-        message: 'شهادة الأمان غير صالحة',
+      DioExceptionType.badCertificate => ServerException(
+        message: appL10n.invalidSecurityCertificate,
       ),
-      DioExceptionType.cancel => const ServerException(
-        message: 'تم إلغاء الطلب',
+      DioExceptionType.cancel => ServerException(
+        message: appL10n.theRequestWasCancelled,
       ),
-      _ => const UnknownException(),
+      _ => UnknownException(),
     };
   }
 
@@ -43,7 +43,7 @@ abstract class DioExceptionMapper {
     final data = response?.data;
     final htmlChallenge = looksLikeHtmlChallenge(response);
 
-    String message = 'حدث خطأ بالخادم. حاول لاحقاً.';
+    String message = appL10n.aServerErrorOccurredPleaseTry;
     String? code;
 
     if (data is Map<String, dynamic>) {
@@ -67,34 +67,33 @@ abstract class DioExceptionMapper {
     return switch (statusCode) {
       400 => ServerException(message: message, statusCode: 400, data: code),
       401 => UnauthorizedException(
-        message: message == 'حدث خطأ بالخادم. حاول لاحقاً.'
-            ? 'غير مصرح بالوصول'
+        message: message == appL10n.aServerErrorOccurredPleaseTry
+            ? appL10n.unauthorizedAccess
             : message,
         statusCode: 401,
       ),
-      403 when code == 'jwt_auth_bad_config' => const ServerException(
-        message:
-            'إعداد JWT غير صحيح على السيرفر. تأكد من wp-config.php وتمرير Authorization header.',
+      403 when code == 'jwt_auth_bad_config' => ServerException(
+        message: appL10n.theServerJwtSetupIsIncorrect,
         statusCode: 403,
         data: 'jwt_auth_bad_config',
       ),
       403 => ServerException(
         message: htmlChallenge
-            ? 'تم رفض الاتصال من مزود الحماية. جرّب تبديل الشبكة أو تعطيل Private DNS.'
-            : (message == 'حدث خطأ بالخادم. حاول لاحقاً.'
-                  ? 'ليس لديك صلاحية للوصول'
+            ? appL10n.theConnectionWasRefusedByThe
+            : (message == appL10n.aServerErrorOccurredPleaseTry
+                  ? appL10n.youDoNotHavePermissionTo
                   : message),
         statusCode: 403,
         data: code,
       ),
       404 => ServerException(
-        message: 'المورد غير موجود',
+        message: appL10n.resourceNotFound,
         statusCode: 404,
         data: code,
       ),
       422 => ServerException(message: message, statusCode: 422, data: code),
-      429 => const ServerException(
-        message: 'عدد كبير من الطلبات، حاول لاحقًا',
+      429 => ServerException(
+        message: appL10n.tooManyRequestsPleaseTryAgain,
         statusCode: 429,
       ),
       500 || 502 || 503 || 504 => ServerException(
@@ -114,7 +113,7 @@ abstract class DioExceptionMapper {
   static void validateApiResponse(ApiResponse response) {
     if (response.isError) {
       throw ServerException(
-        message: response.error?.message ?? 'خطأ غير معروف',
+        message: response.error?.message ?? appL10n.unknownError,
         statusCode: response.error?.status,
         data: response.error?.code,
       );
@@ -165,6 +164,3 @@ abstract class DioExceptionMapper {
     return false;
   }
 }
-
-
-

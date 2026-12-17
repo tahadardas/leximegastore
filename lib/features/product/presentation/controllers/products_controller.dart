@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/cache/cache_store.dart';
@@ -20,6 +21,7 @@ final productRemoteDatasourceProvider = Provider<ProductRemoteDatasource>((
 
 // ?"??"? Repository ?"??"?
 final productRepositoryProvider = Provider<ProductRepository>((ref) {
+  ref.watch(contentLanguageProvider);
   return ProductRepositoryImpl(
     datasource: ref.watch(productRemoteDatasourceProvider),
   );
@@ -52,7 +54,6 @@ final productsControllerProvider =
 
 class ProductsController
     extends AutoDisposeFamilyAsyncNotifier<ProductListResult, String> {
-  static const Duration _minimumLoadingDuration = Duration(milliseconds: 650);
   static const ProductListResult _emptyResult = ProductListResult(
     products: [],
     total: 0,
@@ -64,12 +65,29 @@ class ProductsController
     preferCache: false,
   );
   int _activeRequestId = 0;
+  bool _hasActiveQuery = false;
 
   @override
   Future<ProductListResult> build(String scopeKey) async {
-    // This controller is loaded explicitly per-screen (deals/category scope).
-    // Returning an empty baseline avoids an initial unscoped fetch race.
-    return _emptyResult;
+    // A language change rebuilds this notifier. Invalidate every request that
+    // is still in flight so an old-language answer cannot be published.
+    ref.watch(contentLanguageProvider);
+    final requestId = ++_activeRequestId;
+
+    if (!_hasActiveQuery) {
+      // Loaded explicitly per-screen (deals/category scope). Returning an
+      // empty baseline avoids an initial unscoped fetch race.
+      return _emptyResult;
+    }
+
+    // Reload the scoped query the screen already chose (category, brand,
+    // sort, search, price) in the new language, from the first page.
+    _params = _params.copyWith(page: 1, preferCache: true);
+    final fresh = await _fetch(preferCache: true);
+    if (requestId != _activeRequestId) {
+      return state.valueOrNull ?? _emptyResult;
+    }
+    return fresh;
   }
 
   Future<ProductListResult> _fetch({required bool preferCache}) {
@@ -188,10 +206,11 @@ class ProductsController
   }
 
   Future<void> _loadFresh() async {
+    _hasActiveQuery = true;
     final requestId = ++_activeRequestId;
     state = const AsyncLoading();
     try {
-      final fresh = await _fetchWithMinimumDelay(preferCache: false);
+      final fresh = await _fetch(preferCache: false);
       if (requestId != _activeRequestId) {
         return;
       }
@@ -203,20 +222,4 @@ class ProductsController
       state = AsyncError(error, stackTrace);
     }
   }
-
-  Future<ProductListResult> _fetchWithMinimumDelay({bool? preferCache}) async {
-    final startedAt = DateTime.now();
-    try {
-      return await _fetch(preferCache: preferCache ?? _params.preferCache);
-    } finally {
-      final elapsed = DateTime.now().difference(startedAt);
-      final remaining = _minimumLoadingDuration - elapsed;
-      if (remaining > Duration.zero) {
-        await Future<void>.delayed(remaining);
-      }
-    }
-  }
 }
-
-
-

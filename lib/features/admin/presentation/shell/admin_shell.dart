@@ -1,3 +1,5 @@
+import '../../../../l10n/l10n_global.dart';
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,104 +36,104 @@ class _NavGroup {
   const _NavGroup({this.header, required this.items});
 }
 
-const List<_NavGroup> _kNavGroups = [
+List<_NavGroup> get _kNavGroups => [
   _NavGroup(
     items: [
       _NavItem(
         icon: Icons.dashboard_rounded,
-        label: 'لوحة المعلومات',
+        label: appL10n.dashboard,
         route: '/admin/dashboard',
       ),
       _NavItem(
         icon: Icons.insights_rounded,
-        label: 'ذكاء المتجر',
+        label: appL10n.storeIntelligence,
         route: '/admin/intel',
         needsIntel: true,
       ),
     ],
   ),
   _NavGroup(
-    header: 'الطلبات',
+    header: appL10n.orders,
     items: [
       _NavItem(
         icon: Icons.shopping_bag_rounded,
-        label: 'الطلبات',
+        label: appL10n.orders,
         route: '/admin/orders',
       ),
       _NavItem(
         icon: Icons.account_balance_wallet_rounded,
-        label: 'شام كاش',
+        label: appL10n.shamCash,
         route: '/admin/shamcash',
         needsAdmin: true,
       ),
     ],
   ),
   _NavGroup(
-    header: 'المتجر',
+    header: appL10n.store,
     items: [
       _NavItem(
         icon: Icons.view_carousel_rounded,
-        label: 'أقسام الرئيسية',
+        label: appL10n.homeSections,
         route: '/admin/merch/home-sections',
       ),
       _NavItem(
         icon: Icons.photo_library_rounded,
-        label: 'بانرات إعلانية',
+        label: appL10n.advertisingBanners,
         route: '/admin/merch/ad-banners',
       ),
       _NavItem(
         icon: Icons.flash_on_rounded,
-        label: 'العروض السريعة',
+        label: appL10n.quickOffers,
         route: '/admin/merch/deals',
       ),
       _NavItem(
         icon: Icons.star_rounded,
-        label: 'المراجعات',
+        label: appL10n.reviews,
         route: '/admin/merch/reviews',
       ),
       _NavItem(
         icon: Icons.reorder_rounded,
-        label: 'ترتيب التصنيفات',
+        label: appL10n.categoryOrder,
         route: '/admin/merch/categories',
       ),
       _NavItem(
         icon: Icons.push_pin_rounded,
-        label: 'منتجات التصنيف',
+        label: appL10n.categoryProducts,
         route: '/admin/merch/category-products',
       ),
     ],
   ),
   _NavGroup(
-    header: 'الإدارة',
+    header: appL10n.management2,
     items: [
       _NavItem(
         icon: Icons.local_shipping_rounded,
-        label: 'الشحن',
+        label: appL10n.ticketCatShipping,
         route: '/admin/shipping/cities',
       ),
       _NavItem(
         icon: Icons.discount_rounded,
-        label: 'الكوبونات',
+        label: appL10n.coupons,
         route: '/admin/coupons',
       ),
       _NavItem(
         icon: Icons.support_agent_rounded,
-        label: 'صندوق الدعم',
+        label: appL10n.supportInbox,
         route: '/admin/support',
       ),
       _NavItem(
         icon: Icons.analytics_rounded,
-        label: 'تقارير المندوبين',
+        label: appL10n.courierReports,
         route: '/admin/couriers/reports',
       ),
       _NavItem(
         icon: Icons.campaign_rounded,
-        label: 'إرسال إشعارات',
+        label: appL10n.sendNotifications,
         route: '/admin/notifications/send',
       ),
       _NavItem(
         icon: Icons.mail_rounded,
-        label: 'إعدادات الإشعارات',
+        label: appL10n.notificationSettings,
         route: '/admin/notification-settings',
       ),
     ],
@@ -253,9 +255,9 @@ class _AdminTopBar extends StatelessWidget {
         if (path.startsWith(item.route)) return item.label;
       }
     }
-    if (path.contains('/admin/orders/')) return 'تفاصيل الطلب';
-    if (path.contains('/admin/support/')) return 'تذكرة الدعم';
-    return 'لوحة التحكم';
+    if (path.contains('/admin/orders/')) return appL10n.orderDetailsTitle;
+    if (path.contains('/admin/support/')) return appL10n.ticketSupportTicket;
+    return appL10n.controlPanel;
   }
 
   @override
@@ -266,8 +268,8 @@ class _AdminTopBar extends StatelessWidget {
       child: Container(
         height: 64,
         padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s16),
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: LexiColors.surface,
           border: Border(
             bottom: BorderSide(color: LexiColors.borderSubtle, width: 1),
           ),
@@ -293,13 +295,13 @@ class _AdminTopBar extends StatelessWidget {
             // Exit button
             TextButton.icon(
               onPressed: () => context.go('/'),
-              icon: const Icon(
+              icon: Icon(
                 Icons.storefront_rounded,
                 size: 18,
                 color: LexiColors.textSecondary,
               ),
               label: Text(
-                'العودة للمتجر',
+                context.l10n.backToTheStore,
                 style: LexiTypography.caption.copyWith(
                   color: LexiColors.textSecondary,
                   fontWeight: FontWeight.w600,
@@ -334,8 +336,8 @@ class _AdminSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: _kSidebarWidth,
-      decoration: const BoxDecoration(
-        color: Color(0xFF111827),
+      decoration: BoxDecoration(
+        color: LexiColors.brandBlack,
         boxShadow: [
           BoxShadow(
             color: Color(0x18000000),
@@ -360,11 +362,11 @@ class _AdminSidebar extends StatelessWidget {
                     color: LexiColors.primaryYellow,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       'L',
                       style: TextStyle(
-                        color: Color(0xFF111827),
+                        color: LexiColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
                       ),
@@ -387,7 +389,7 @@ class _AdminSidebar extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(color: Color(0xFF1F2937), height: 1),
+          Divider(color: LexiColors.textPrimary, height: 1),
 
           // ── Nav items ──
           Expanded(
@@ -424,7 +426,7 @@ class _AdminSidebar extends StatelessWidget {
           ),
 
           // ── Admin footer ──
-          const Divider(color: Color(0xFF1F2937), height: 1),
+          Divider(color: LexiColors.textPrimary, height: 1),
           Padding(
             padding: const EdgeInsets.all(12),
             child: Row(
@@ -490,12 +492,12 @@ class _SidebarTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color: isActive ? const Color(0xFF1F2937) : Colors.transparent,
+        color: isActive ? LexiColors.brandBlack : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
-          hoverColor: const Color(0xFF1F2937),
+          hoverColor: LexiColors.textPrimary,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
@@ -569,8 +571,8 @@ class _AdminRail extends StatelessWidget {
 
     return Container(
       width: _kRailWidth,
-      decoration: const BoxDecoration(
-        color: Color(0xFF111827),
+      decoration: BoxDecoration(
+        color: LexiColors.brandBlack,
         boxShadow: [
           BoxShadow(
             color: Color(0x18000000),
@@ -589,11 +591,11 @@ class _AdminRail extends StatelessWidget {
               color: LexiColors.primaryYellow,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'L',
                 style: TextStyle(
-                  color: Color(0xFF111827),
+                  color: LexiColors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
                 ),
@@ -601,7 +603,7 @@ class _AdminRail extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Divider(color: Color(0xFF1F2937), height: 1),
+          Divider(color: LexiColors.textPrimary, height: 1),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -691,7 +693,7 @@ class _AdminDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: const Color(0xFF111827),
+      backgroundColor: LexiColors.brandBlack,
       child: SafeArea(
         child: Column(
           children: [
@@ -707,11 +709,11 @@ class _AdminDrawer extends StatelessWidget {
                       color: LexiColors.primaryYellow,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: Text(
                         'L',
                         style: TextStyle(
-                          color: Color(0xFF111827),
+                          color: LexiColors.textPrimary,
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
                         ),
@@ -730,7 +732,7 @@ class _AdminDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(color: Color(0xFF1F2937), height: 1),
+            Divider(color: LexiColors.textPrimary, height: 1),
 
             Expanded(
               child: ListView(
@@ -771,13 +773,13 @@ class _AdminDrawer extends StatelessWidget {
               ),
             ),
 
-            const Divider(color: Color(0xFF1F2937), height: 1),
+            Divider(color: LexiColors.textPrimary, height: 1),
             // ── Exit ──
             Padding(
               padding: const EdgeInsets.all(10),
               child: _SidebarTile(
                 icon: Icons.storefront_rounded,
-                label: 'العودة للمتجر',
+                label: context.l10n.backToTheStore,
                 isActive: false,
                 onTap: () {
                   Navigator.pop(context);
@@ -791,6 +793,3 @@ class _AdminDrawer extends StatelessWidget {
     );
   }
 }
-
-
-

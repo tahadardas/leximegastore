@@ -53,6 +53,3 @@ class SubmissionLockService {
 final submissionLockServiceProvider = Provider<SubmissionLockService>((ref) {
   return SubmissionLockService();
 });
-
-
-

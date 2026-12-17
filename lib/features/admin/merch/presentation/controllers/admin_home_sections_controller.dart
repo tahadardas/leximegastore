@@ -37,6 +37,13 @@ class AdminHomeSectionsController
     required String type,
     int? termId,
     bool isActive = true,
+    String subtitleAr = '',
+    String layout = '',
+    bool showViewAll = false,
+    String viewAllUrl = '',
+    String icon = '',
+    String backgroundColor = '',
+    String accentColor = '',
   }) async {
     await ref
         .read(adminMerchRepositoryProvider)
@@ -45,6 +52,13 @@ class AdminHomeSectionsController
           type: type,
           termId: termId,
           isActive: isActive,
+          subtitleAr: subtitleAr,
+          layout: layout,
+          showViewAll: showViewAll,
+          viewAllUrl: viewAllUrl,
+          icon: icon,
+          backgroundColor: backgroundColor,
+          accentColor: accentColor,
         );
     await refresh();
   }
@@ -87,6 +101,3 @@ class AdminHomeSectionItemsController
     state = AsyncData(refreshed);
   }
 }
-
-
-

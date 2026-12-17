@@ -74,6 +74,3 @@ class AppButton extends StatelessWidget {
     return LexiButtonSize.medium;
   }
 }
-
-
-

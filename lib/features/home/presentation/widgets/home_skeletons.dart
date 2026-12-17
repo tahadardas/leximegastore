@@ -51,7 +51,7 @@ class HomeProductCardSkeleton extends StatelessWidget {
       width: 140,
       margin: const EdgeInsetsDirectional.only(end: LexiSpacing.s12),
       decoration: BoxDecoration(
-        color: LexiColors.white,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(LexiRadius.lg),
         border: Border.all(color: LexiColors.neutral200),
       ),
@@ -156,6 +156,3 @@ class HomeProductGridSkeleton extends StatelessWidget {
     );
   }
 }
-
-
-

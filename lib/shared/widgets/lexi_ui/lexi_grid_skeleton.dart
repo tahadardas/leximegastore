@@ -33,6 +33,3 @@ class LexiGridSkeleton extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -11,6 +11,7 @@ import '../../../../shared/widgets/lexi_ui/lexi_card.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_input.dart';
 import '../../../../shared/ui/lexi_alert.dart';
 import '../../data/repositories/customer_auth_repository_impl.dart';
+import '../../../../l10n/l10n.dart';
 
 class ForgotPasswordPage extends ConsumerStatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -71,7 +72,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           child: Icon(
                             _stepIcon,
                             size: 28,
-                            color: LexiColors.brandBlack,
+                            color: LexiColors.textPrimary,
                           ),
                         ),
                       ),
@@ -93,12 +94,12 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                       // — Step 0: Email —
                       if (_step == 0) ...[
                         LexiInput(
-                          label: 'البريد الإلكتروني',
+                          label: context.l10n.authEmail,
                           hint: 'email@example.com',
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           autofillHints: const [AutofillHints.email],
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.mail,
@@ -108,10 +109,10 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           ),
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return 'الرجاء إدخال البريد الإلكتروني';
+                              return context.l10n.authEmailRequired;
                             }
                             if (!v.contains('@')) {
-                              return 'بريد إلكتروني غير صالح';
+                              return context.l10n.authEmailInvalid;
                             }
                             return null;
                           },
@@ -120,11 +121,11 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                       // — Step 1: OTP code —
                       if (_step == 1) ...[
                         LexiInput(
-                          label: 'رمز التحقق',
+                          label: context.l10n.authVerificationCode,
                           hint: '000000',
                           controller: _codeController,
                           keyboardType: TextInputType.number,
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.security,
@@ -134,10 +135,10 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           ),
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return 'الرجاء إدخال رمز التحقق';
+                              return context.l10n.authCodeRequired;
                             }
                             if (v.trim().length != 6) {
-                              return 'رمز التحقق يتكون من 6 أرقام';
+                              return context.l10n.authCode6Digits;
                             }
                             return null;
                           },
@@ -146,11 +147,11 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                       // — Step 2: New password —
                       if (_step == 2) ...[
                         LexiInput(
-                          label: 'كلمة المرور الجديدة',
+                          label: context.l10n.authNewPassword,
                           hint: '******',
                           controller: _newPasswordController,
                           obscureText: _obscurePassword,
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.lock,
@@ -171,21 +172,21 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           ),
                           validator: (v) {
                             if (v == null || v.isEmpty) {
-                              return 'الرجاء إدخال كلمة المرور';
+                              return context.l10n.authEnterPassword;
                             }
                             if (v.length < 6) {
-                              return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+                              return context.l10n.authPasswordMin6;
                             }
                             return null;
                           },
                         ),
                         const SizedBox(height: LexiSpacing.md),
                         LexiInput(
-                          label: 'تأكيد كلمة المرور',
+                          label: context.l10n.authConfirmPassword,
                           hint: '******',
                           controller: _confirmPasswordController,
                           obscureText: _obscureConfirm,
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.lock,
@@ -206,10 +207,10 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                           ),
                           validator: (v) {
                             if (v == null || v.isEmpty) {
-                              return 'الرجاء تأكيد كلمة المرور';
+                              return context.l10n.authPleaseConfirmPassword;
                             }
                             if (v != _newPasswordController.text) {
-                              return 'كلمات المرور غير متطابقة';
+                              return context.l10n.authPasswordsMismatchPlural;
                             }
                             return null;
                           },
@@ -227,7 +228,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                       TextButton(
                         onPressed: () => context.go('/login'),
                         child: Text(
-                          'العودة لتسجيل الدخول',
+                          context.l10n.authBackToSignIn,
                           style: LexiTypography.bodyMd.copyWith(
                             decoration: TextDecoration.underline,
                           ),
@@ -253,21 +254,21 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   };
 
   String get _stepTitle => switch (_step) {
-    0 => 'نسيت كلمة المرور؟',
-    1 => 'أدخل رمز التحقق',
-    _ => 'كلمة مرور جديدة',
+    0 => context.l10n.authForgotPassword,
+    1 => context.l10n.authEnterVerificationCode,
+    _ => context.l10n.authNewPasswordTitle,
   };
 
   String get _stepSubtitle => switch (_step) {
-    0 => 'أدخل بريدك الإلكتروني وسنرسل لك رمز التحقق',
-    1 => 'أدخل الرمز المكون من 6 أرقام الذي أرسلناه إلى بريدك',
-    _ => 'أدخل كلمة المرور الجديدة',
+    0 => context.l10n.authForgotStep0,
+    1 => context.l10n.authForgotStep1,
+    _ => context.l10n.authForgotStep2,
   };
 
   String get _stepButtonLabel => switch (_step) {
-    0 => 'إرسال رمز التحقق',
-    1 => 'تحقق',
-    _ => 'تعيين كلمة المرور',
+    0 => context.l10n.authSendCode,
+    1 => context.l10n.authVerify,
+    _ => context.l10n.authSetPassword,
   };
 
   // ── Actions ─────────────────────────────────────────────────────
@@ -298,10 +299,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     final repo = ref.read(customerAuthRepositoryProvider);
     await repo.forgotPassword(_emailController.text.trim());
     if (mounted) {
-      await LexiAlert.success(
-        context,
-        text: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني',
-      );
+      await LexiAlert.success(context, text: context.l10n.authCodeSent);
       setState(() => _step = 1);
     }
   }
@@ -319,10 +317,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
       _newPasswordController.text,
     );
     if (mounted) {
-      await LexiAlert.success(
-        context,
-        text: 'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.',
-      );
+      await LexiAlert.success(context, text: context.l10n.authPasswordChanged);
       if (mounted) context.go('/login');
     }
   }
@@ -331,9 +326,6 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     if (error is AppFailure) {
       return error.message;
     }
-    return 'حدث خطأ. حاول مرة أخرى.';
+    return context.l10n.commonGenericError;
   }
 }
-
-
-

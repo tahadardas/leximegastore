@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/relative_time.dart';
 import '../../../../design_system/lexi_tokens.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/entities/notification_entity.dart';
 import 'notification_tile.dart';
 
@@ -9,7 +10,7 @@ import 'notification_tile.dart';
 class AdminNotificationTile extends StatefulWidget {
   final NotificationEntity notification;
   final VoidCallback? onTap;
-  final Future<void> Function(String decision, String? note)? onDecision;
+  final Future<bool> Function(String decision, String? note)? onDecision;
 
   const AdminNotificationTile({
     super.key,
@@ -32,7 +33,7 @@ class _AdminNotificationTileState extends State<AdminNotificationTile> {
 
     // If decision already made, show regular tile
     if (_decisionMade != null ||
-        widget.notification.type != NotificationType.orderCreated) {
+        !widget.notification.type.supportsAdminDecision) {
       return NotificationTile(
         notification: widget.notification,
         onTap: widget.onTap,
@@ -139,7 +140,7 @@ class _AdminNotificationTileState extends State<AdminNotificationTile> {
                     child: OutlinedButton.icon(
                       onPressed: () => _handleDecision('reject'),
                       icon: const Icon(Icons.close, size: 16),
-                      label: const Text('رفض'),
+                      label: Text(context.l10n.reject),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: LexiColors.error,
                         side: const BorderSide(color: LexiColors.error),
@@ -155,7 +156,7 @@ class _AdminNotificationTileState extends State<AdminNotificationTile> {
                     child: ElevatedButton.icon(
                       onPressed: () => _handleDecision('approve'),
                       icon: const Icon(Icons.check, size: 16),
-                      label: const Text('قبول'),
+                      label: Text(context.l10n.accept),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: LexiColors.success,
                         foregroundColor: Colors.white,
@@ -182,21 +183,29 @@ class _AdminNotificationTileState extends State<AdminNotificationTile> {
     });
 
     try {
-      await widget.onDecision!(decision, null);
+      final succeeded = await widget.onDecision!(decision, null);
+      if (!succeeded) {
+        if (mounted) {
+          setState(() {
+            _isProcessing = false;
+          });
+        }
+        return;
+      }
       if (mounted) {
         setState(() {
           _decisionMade = decision == 'approve';
           _isProcessing = false;
         });
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         setState(() {
           _isProcessing = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('حدث خطأ: $e'),
+            content: Text(context.l10n.notificationsDecisionFailed),
             backgroundColor: LexiColors.error,
           ),
         );
@@ -204,6 +213,3 @@ class _AdminNotificationTileState extends State<AdminNotificationTile> {
     }
   }
 }
-
-
-

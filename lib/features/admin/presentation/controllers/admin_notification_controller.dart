@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -67,7 +68,10 @@ class AdminNotificationController
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: _extractMessage(e, fallback: 'تعذّر تحميل إعدادات الإشعارات.'),
+        error: _extractMessage(
+          e,
+          fallback: appL10n.couldNotLoadTheNotificationSettings,
+        ),
       );
     }
   }
@@ -81,7 +85,10 @@ class AdminNotificationController
       state = state.copyWith(firebaseSettings: map, clearError: true);
     } catch (e) {
       state = state.copyWith(
-        error: _extractMessage(e, fallback: 'تعذّر تحميل إعدادات Firebase.'),
+        error: _extractMessage(
+          e,
+          fallback: appL10n.couldNotLoadTheFirebaseSettings,
+        ),
       );
       rethrow;
     }
@@ -118,7 +125,10 @@ class AdminNotificationController
     } catch (e) {
       state = state.copyWith(
         isSavingSettings: false,
-        error: _extractMessage(e, fallback: 'تعذّر حفظ إعدادات Firebase.'),
+        error: _extractMessage(
+          e,
+          fallback: appL10n.couldNotSaveTheFirebaseSettings,
+        ),
       );
       rethrow;
     }
@@ -129,6 +139,8 @@ class AdminNotificationController
     required String audience,
     required String titleAr,
     required String bodyAr,
+    String? titleEn,
+    String? bodyEn,
     required String type,
     required String openMode,
     required bool sendPush,
@@ -147,6 +159,8 @@ class AdminNotificationController
           'audience': audience,
           'title_ar': titleAr.trim(),
           'body_ar': bodyAr.trim(),
+          if ((titleEn ?? '').trim().isNotEmpty) 'title_en': titleEn!.trim(),
+          if ((bodyEn ?? '').trim().isNotEmpty) 'body_en': bodyEn!.trim(),
           'type': type.trim(),
           'open_mode': openMode.trim(),
           'send_push': sendPush,
@@ -172,7 +186,10 @@ class AdminNotificationController
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: _extractMessage(e, fallback: 'تعذّر إرسال الإشعار.'),
+        error: _extractMessage(
+          e,
+          fallback: appL10n.couldNotSendTheNotification,
+        ),
       );
       rethrow;
     }
@@ -194,7 +211,7 @@ class AdminNotificationController
       state = state.copyWith(campaigns: items, clearError: true);
     } catch (e) {
       state = state.copyWith(
-        error: _extractMessage(e, fallback: 'تعذّر تحميل سجل الحملات.'),
+        error: _extractMessage(e, fallback: appL10n.couldNotLoadTheCampaignLog),
       );
       rethrow;
     }
@@ -214,6 +231,3 @@ class AdminNotificationController
     return fallback;
   }
 }
-
-
-
