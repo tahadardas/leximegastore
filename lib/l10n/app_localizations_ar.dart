@@ -2540,6 +2540,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pleaseSignInAgain => 'يرجى تسجيل الدخول مجددًا.';
 
   @override
+  String get cartUnavailableTitle => 'بعض المنتجات لم تعد متوفرة';
+
+  @override
+  String get cartUnavailableBody =>
+      'احذفها من السلة للمتابعة. باقي سلتك يبقى كما هو.';
+
+  @override
+  String get cartUnavailableRemove => 'إزالة';
+
+  @override
   String get details => 'البيانات';
 
   @override

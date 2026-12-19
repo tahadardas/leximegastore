@@ -4748,6 +4748,24 @@ abstract class AppLocalizations {
   /// **'Please sign in again.'**
   String get pleaseSignInAgain;
 
+  /// No description provided for @cartUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items are no longer available'**
+  String get cartUnavailableTitle;
+
+  /// No description provided for @cartUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove them to continue. The rest of your cart stays as it is.'**
+  String get cartUnavailableBody;
+
+  /// No description provided for @cartUnavailableRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get cartUnavailableRemove;
+
   /// No description provided for @details.
   ///
   /// In en, this message translates to:

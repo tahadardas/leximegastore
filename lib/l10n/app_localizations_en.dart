@@ -2589,6 +2589,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseSignInAgain => 'Please sign in again.';
 
   @override
+  String get cartUnavailableTitle => 'Some items are no longer available';
+
+  @override
+  String get cartUnavailableBody =>
+      'Remove them to continue. The rest of your cart stays as it is.';
+
+  @override
+  String get cartUnavailableRemove => 'Remove';
+
+  @override
   String get details => 'Details';
 
   @override

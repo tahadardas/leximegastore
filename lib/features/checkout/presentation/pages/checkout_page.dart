@@ -28,6 +28,7 @@ import '../../../payment/domain/entities/payment_method.dart';
 import '../../../shipping/presentation/controllers/shipping_controller.dart';
 import '../../../shipping/domain/entities/city.dart';
 import '../controllers/checkout_controller.dart';
+import '../widgets/unavailable_items_notice.dart';
 import '../../../orders/data/local/pending_shamcash_store.dart';
 
 @immutable
@@ -398,6 +399,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                       totalText: CurrencyFormatter.formatAmount(total),
                     ),
                   const SizedBox(height: LexiSpacing.lg),
+                  const UnavailableItemsNotice(),
                   if (checkoutState.error != null &&
                       checkoutState.error!.trim().isNotEmpty)
                     Container(

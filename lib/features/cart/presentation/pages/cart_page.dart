@@ -19,6 +19,7 @@ import '../../../../ui/lexi_design/lexi_typography.dart';
 import '../../../../ui/widgets/lexi_safe_bottom.dart';
 import '../../../shipping/presentation/controllers/shipping_controller.dart';
 import '../../../shipping/domain/entities/shipping_settings.dart';
+import '../../../checkout/presentation/widgets/unavailable_items_notice.dart';
 import '../../domain/entities/cart_item.dart';
 import '../controllers/cart_controller.dart';
 import '../widgets/cart_ai_section.dart';
@@ -81,6 +82,12 @@ class _CartPageState extends ConsumerState<CartPage> {
             child: Column(
               key: const ValueKey('cart_content'),
               children: [
+                const Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: LexiCommercialSpacing.s12,
+                  ),
+                  child: UnavailableItemsNotice(),
+                ),
                 Expanded(
                   child: ListView.separated(
                     padding: const EdgeInsetsDirectional.fromSTEB(

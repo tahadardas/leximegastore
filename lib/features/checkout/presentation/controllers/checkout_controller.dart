@@ -10,6 +10,7 @@ import '../../../../core/ai/ai_tracker.dart';
 import '../../../../core/locks/submit_locks.dart';
 import '../../../../core/utils/safe_parsers.dart';
 import '../../../../core/utils/text_normalizer.dart';
+import '../../../../features/cart/domain/entities/cart_item.dart';
 import '../../../../features/cart/presentation/controllers/cart_controller.dart';
 import '../../../../features/orders/data/realtime/orders_realtime_service.dart';
 import '../../../../features/payment/domain/entities/payment_method.dart';
@@ -89,22 +90,28 @@ class CheckoutState {
   final bool isProcessing;
   final String? error;
 
+  /// Cart lines the server refused because the store no longer sells them.
+  final List<CartItem> unavailableItems;
+
   const CheckoutState({
     this.selectedPaymentMethod = PaymentMethod.cod,
     this.isProcessing = false,
     this.error,
+    this.unavailableItems = const [],
   });
 
   CheckoutState copyWith({
     PaymentMethod? selectedPaymentMethod,
     bool? isProcessing,
     String? error,
+    List<CartItem>? unavailableItems,
   }) {
     return CheckoutState(
       selectedPaymentMethod:
           selectedPaymentMethod ?? this.selectedPaymentMethod,
       isProcessing: isProcessing ?? this.isProcessing,
       error: error,
+      unavailableItems: unavailableItems ?? this.unavailableItems,
     );
   }
 }
@@ -138,7 +145,11 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
     onShamCash,
   }) async {
     await ref.read(submitLocksProvider).runCheckoutSubmit<void>(() async {
-      state = state.copyWith(isProcessing: true, error: null);
+      state = state.copyWith(
+        isProcessing: true,
+        error: null,
+        unavailableItems: const [],
+      );
       final attempts = ref.read(checkoutAttemptStoreProvider);
 
       try {
@@ -304,9 +315,12 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
         );
       } on DioException catch (e) {
         await _recordFailure(attempts, e);
+        final unavailable = _unavailableCartItems(e);
         state = state.copyWith(
           isProcessing: false,
-          error: _friendlyDioError(e),
+          // These have their own notice, with a button to remove each one.
+          error: unavailable.isEmpty ? _friendlyDioError(e) : null,
+          unavailableItems: unavailable,
         );
       } on FormatException catch (e) {
         state = state.copyWith(isProcessing: false, error: e.message);
@@ -337,6 +351,23 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
     } else if (code != 'checkout_in_progress') {
       await attempts.markRejected();
     }
+  }
+
+  List<CartItem> _unavailableCartItems(DioException e) {
+    final error = extractMap(extractMap(e.response?.data)['error']);
+    final refused = extractMap(error['details'])['unavailable_items'];
+    if (refused is! List) {
+      return const [];
+    }
+    final keys = {
+      for (final line in refused.map(extractMap))
+        (parseInt(line['product_id']), parseInt(line['variation_id'])),
+    };
+    final items = ref.read(cartControllerProvider).valueOrNull?.items;
+    return [
+      for (final item in items ?? const <CartItem>[])
+        if (keys.contains((item.productId, item.variationId ?? 0))) item,
+    ];
   }
 
   String _friendlyDioError(DioException e) {

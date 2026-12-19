@@ -660,14 +660,16 @@ class Lexi_Routes_Checkout
             return Lexi_Security::error('empty_cart', 'السلة فارغة.', 422);
         }
 
+        $unavailable = self::unavailable_lines_error($lines);
+        if (null !== $unavailable) {
+            return $unavailable;
+        }
+
         $prepared = array();
         $stock_demand = array();
 
         foreach ($lines as $line) {
             $parent_product = wc_get_product($line['product_id']);
-            if (!$parent_product instanceof WC_Product || 'publish' !== $parent_product->get_status()) {
-                return Lexi_Security::error('invalid_items', 'أحد المنتجات غير متاح حالياً.', 422);
-            }
 
             if ($parent_product->is_type('variable') && $line['variation_id'] <= 0) {
                 return Lexi_Security::error(
@@ -680,10 +682,6 @@ class Lexi_Routes_Checkout
             $product = $parent_product;
             if ($line['variation_id'] > 0) {
                 $variation = wc_get_product($line['variation_id']);
-                if (!$variation instanceof WC_Product || !$variation->is_type('variation') || 'publish' !== $variation->get_status()) {
-                    return Lexi_Security::error('invalid_variation', 'الخيار المحدد غير صالح.', 422);
-                }
-
                 if ((int) $variation->get_parent_id() !== $line['product_id']) {
                     return Lexi_Security::error('invalid_variation', 'الخيار المحدد لا يتبع هذا المنتج.', 422);
                 }
@@ -733,6 +731,49 @@ class Lexi_Routes_Checkout
         }
 
         return $prepared;
+    }
+
+    /**
+     * Refuse removed products (deleted, trashed or unpublished) and name every
+     * such line, so the app can offer to take exactly those out of the cart.
+     *
+     * @param array<string, array<string, int>> $lines
+     */
+    private static function unavailable_lines_error(array $lines): ?WP_REST_Response
+    {
+        $unavailable = array();
+        $code = '';
+        $message = '';
+
+        foreach ($lines as $line) {
+            $product = wc_get_product($line['product_id']);
+            if (!$product instanceof WC_Product || 'publish' !== $product->get_status()) {
+                $line_code = 'invalid_items';
+                $line_message = 'أحد المنتجات غير متاح حالياً.';
+            } else {
+                if ($line['variation_id'] <= 0) {
+                    continue;
+                }
+                $variation = wc_get_product($line['variation_id']);
+                if ($variation instanceof WC_Product && $variation->is_type('variation') && 'publish' === $variation->get_status()) {
+                    continue;
+                }
+                $line_code = 'invalid_variation';
+                $line_message = 'الخيار المحدد غير صالح.';
+            }
+
+            if ('' === $code) {
+                $code = $line_code;
+                $message = $line_message;
+            }
+            $unavailable[] = array('product_id' => $line['product_id'], 'variation_id' => $line['variation_id']);
+        }
+
+        if (empty($unavailable)) {
+            return null;
+        }
+
+        return Lexi_Security::error($code, $message, 422, array('unavailable_items' => $unavailable));
     }
 
     private static function prepared_items_subtotal(array $prepared_items): float
