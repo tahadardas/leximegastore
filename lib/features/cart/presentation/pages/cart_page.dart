@@ -19,6 +19,7 @@ import '../../../../ui/lexi_design/lexi_typography.dart';
 import '../../../../ui/widgets/lexi_safe_bottom.dart';
 import '../../../shipping/presentation/controllers/shipping_controller.dart';
 import '../../../shipping/domain/entities/shipping_settings.dart';
+import '../../../checkout/presentation/controllers/checkout_controller.dart';
 import '../../../checkout/presentation/widgets/unavailable_items_notice.dart';
 import '../../domain/entities/cart_item.dart';
 import '../controllers/cart_controller.dart';
@@ -457,7 +458,9 @@ class _CartCheckoutPanel extends ConsumerWidget {
     final selectedCity = ref.watch(selectedCityProvider);
     final shippingCost = shippingCostAsync.valueOrNull ?? 0.0;
     final total = cart.total + shippingCost;
-    final canCheckout = !shippingCostAsync.isLoading;
+    final canCheckout =
+        !shippingCostAsync.isLoading &&
+        ref.watch(unavailableCartItemsProvider).isEmpty;
 
     final eligibleSubtotal = shippingSettings.eligibleSubtotal(
       subtotalBeforeDiscount: cart.subtotal,

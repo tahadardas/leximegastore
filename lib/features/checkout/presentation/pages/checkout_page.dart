@@ -305,6 +305,8 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     _draftController.state = const CheckoutDraft();
   }
 
+  bool _checkingCart = false;
+
   void _setStep(int step) {
     setState(() => _step = step.clamp(0, 3));
     _persistDraft();
@@ -435,8 +437,9 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                               ? l10n.checkoutConfirmOrder
                               : l10n.checkoutNext,
                           icon: _step == 3 ? Icons.check : Icons.arrow_forward,
-                          isLoading: checkoutState.isProcessing,
-                          onPressed: checkoutState.isProcessing
+                          isLoading:
+                              checkoutState.isProcessing || _checkingCart,
+                          onPressed: checkoutState.isProcessing || _checkingCart
                               ? null
                               : () => _onNextStep(
                                   context,
@@ -554,6 +557,17 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
     CheckoutNotifier controller,
     String? cityId,
   ) async {
+    // Stop at once if something in the cart is no longer sold. The last step
+    // needs no check here: the server refuses the order itself.
+    if (_step < 3) {
+      if (_checkingCart) return;
+      setState(() => _checkingCart = true);
+      final refused = await controller.checkAvailability();
+      if (!context.mounted) return;
+      setState(() => _checkingCart = false);
+      if (refused.isNotEmpty) return;
+    }
+
     if (_step == 0) {
       _setStep(1);
       return;

@@ -7,22 +7,39 @@ import '../../../../l10n/l10n.dart';
 import '../../../cart/presentation/controllers/cart_controller.dart';
 import '../controllers/checkout_controller.dart';
 
-/// Names the cart lines the server refused and removes them one by one.
-/// Shows nothing once none of them is left in the cart.
-class UnavailableItemsNotice extends ConsumerWidget {
+/// Names the cart lines the store no longer sells and removes them one by one.
+/// Checks the cart each time its screen comes into view, and shows nothing when
+/// there is nothing to remove.
+class UnavailableItemsNotice extends ConsumerStatefulWidget {
   const UnavailableItemsNotice({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final refused = ref.watch(
-      checkoutControllerProvider.select((s) => s.unavailableItems),
-    );
-    final inCart = {
-      for (final item
-          in ref.watch(cartControllerProvider).valueOrNull?.items ?? const [])
-        item.cartKey,
-    };
-    final items = refused.where((e) => inCart.contains(e.cartKey)).toList();
+  ConsumerState<UnavailableItemsNotice> createState() =>
+      _UnavailableItemsNoticeState();
+}
+
+class _UnavailableItemsNoticeState
+    extends ConsumerState<UnavailableItemsNotice> {
+  bool _visible = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // False while this screen sits in a hidden tab.
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && !_visible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(checkoutControllerProvider.notifier).checkAvailability();
+        }
+      });
+    }
+    _visible = visible;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = ref.watch(unavailableCartItemsProvider);
     if (items.isEmpty) {
       return const SizedBox.shrink();
     }

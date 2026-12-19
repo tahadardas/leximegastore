@@ -353,6 +353,70 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
     }
   }
 
+  /// Asks the store about every cart line, so the customer learns about a
+  /// removed product before filling anything in. A line that cannot be checked
+  /// (offline, server error) keeps what was known about it: the server checks
+  /// again when the order is placed.
+  Future<List<CartItem>> checkAvailability() async {
+    final cart = await ref.read(cartControllerProvider.future);
+    final client = ref.read(dioClientProvider);
+    final known = {for (final item in state.unavailableItems) item.cartKey};
+
+    // Null means "could not tell". An empty set of variations means the
+    // product itself is gone.
+    final answers = <int, ({bool sold, Set<int> variations})?>{};
+    await Future.wait([
+      for (final id in {for (final item in cart.items) item.productId})
+        () async {
+          answers[id] = await _askStore(client, id);
+        }(),
+    ]);
+
+    final refused = [
+      for (final item in cart.items)
+        if (switch (answers[item.productId]) {
+          null => known.contains(item.cartKey),
+          final answer =>
+            !answer.sold ||
+                (item.variationId != null &&
+                    item.variationId! > 0 &&
+                    !answer.variations.contains(item.variationId)),
+        })
+          item,
+    ];
+    if (mounted) {
+      state = state.copyWith(error: state.error, unavailableItems: refused);
+    }
+    return refused;
+  }
+
+  Future<({bool sold, Set<int> variations})?> _askStore(
+    DioClient client,
+    int productId,
+  ) async {
+    try {
+      final response = await client.get(
+        Endpoints.productById('$productId'),
+        options: Options(extra: const {'requiresAuth': false}),
+      );
+      final data = extractMap(response.data);
+      final variations = data['variations'];
+      if (variations is! List) return null;
+      return (
+        sold: true,
+        variations: {for (final v in variations) parseInt(extractMap(v)['id'])},
+      );
+    } on DioException catch (e) {
+      final error = extractMap(extractMap(e.response?.data)['error']);
+      // Only the store saying so counts: a bare 404 can be a routing fault.
+      return error['code'] == 'product_not_found'
+          ? (sold: false, variations: <int>{})
+          : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   List<CartItem> _unavailableCartItems(DioException e) {
     final error = extractMap(extractMap(e.response?.data)['error']);
     final refused = extractMap(error['details'])['unavailable_items'];
@@ -436,6 +500,19 @@ class CheckoutNotifier extends StateNotifier<CheckoutState> {
     return text;
   }
 }
+
+/// The refused lines that are still in the cart.
+final unavailableCartItemsProvider = Provider<List<CartItem>>((ref) {
+  final refused = ref.watch(
+    checkoutControllerProvider.select((s) => s.unavailableItems),
+  );
+  final items = ref.watch(cartControllerProvider).valueOrNull?.items;
+  final keys = {for (final item in items ?? const <CartItem>[]) item.cartKey};
+  return [
+    for (final item in refused)
+      if (keys.contains(item.cartKey)) item,
+  ];
+});
 
 final checkoutControllerProvider =
     StateNotifierProvider<CheckoutNotifier, CheckoutState>((ref) {
