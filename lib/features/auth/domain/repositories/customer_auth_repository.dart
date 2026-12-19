@@ -36,6 +36,3 @@ abstract class CustomerAuthRepository {
 
   Future<void> logout();
 }
-
-
-

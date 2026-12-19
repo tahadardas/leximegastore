@@ -64,6 +64,3 @@ String? _nullableText(dynamic value) {
   final text = value?.toString().trim() ?? '';
   return text.isEmpty ? null : text;
 }
-
-
-

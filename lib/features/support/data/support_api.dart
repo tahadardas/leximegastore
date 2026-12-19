@@ -9,6 +9,7 @@ import '../../../core/network/dio_client.dart';
 import '../domain/entities/support_attachment.dart';
 import '../domain/entities/support_message.dart';
 import '../domain/entities/support_ticket.dart';
+import '../../../l10n/l10n_global.dart';
 
 final supportApiProvider = Provider<SupportApi>((ref) {
   return SupportApi(ref.watch(dioClientProvider));
@@ -60,6 +61,7 @@ class SupportAdminInboxResult {
 
 class SupportApi {
   final DioClient _dio;
+  static const _chatTokenHeader = 'X-Lexi-Chat-Token';
 
   SupportApi(this._dio);
 
@@ -143,7 +145,7 @@ class SupportApi {
       final data = extractMap(response.data);
       return data;
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر إنشاء التذكرة حالياً.');
+      throw _mapError(e, fallback: appL10n.ticketCreateFailed);
     }
   }
 
@@ -156,7 +158,7 @@ class SupportApi {
         source: 'support/my-tickets',
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر تحميل التذاكر.');
+      throw _mapError(e, fallback: appL10n.ticketsLoadFailed);
     }
   }
 
@@ -167,8 +169,7 @@ class SupportApi {
     try {
       final response = await _dio.get(
         Endpoints.supportTicket(ticketId),
-        queryParameters: {'token': token},
-        options: Options(extra: const {'requiresAuth': false}),
+        options: _chatTokenOptions(token),
       );
 
       final data = extractMap(response.data);
@@ -191,7 +192,7 @@ class SupportApi {
         attachments: attachments,
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر جلب بيانات التذكرة.');
+      throw _mapError(e, fallback: appL10n.ticketFetchFailed);
     }
   }
 
@@ -203,15 +204,15 @@ class SupportApi {
     try {
       final response = await _dio.post(
         Endpoints.supportTicketMessages(ticketId),
-        data: {'token': token, 'message': message},
-        options: Options(extra: const {'requiresAuth': false}),
+        data: {'message': message},
+        options: _chatTokenOptions(token),
       );
 
       final data = extractMap(response.data);
       final messageData = extractMap(data['message']);
       return SupportMessage.fromJson(messageData);
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر إرسال الرسالة.');
+      throw _mapError(e, fallback: appL10n.ticketSendFailed);
     }
   }
 
@@ -225,7 +226,6 @@ class SupportApi {
   }) async {
     try {
       final formData = FormData.fromMap({
-        'token': token,
         if (messageId != null && messageId > 0) 'message_id': messageId,
         'file': MultipartFile.fromBytes(
           bytes,
@@ -237,17 +237,14 @@ class SupportApi {
       final response = await _dio.post(
         Endpoints.supportTicketAttachments(ticketId),
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-          extra: const {'requiresAuth': false},
-        ),
+        options: _chatTokenOptions(token, contentType: 'multipart/form-data'),
       );
 
       final data = extractMap(response.data);
       final attachmentMap = extractMap(data['attachment']);
       return SupportAttachment.fromJson(attachmentMap);
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر رفع المرفق.');
+      throw _mapError(e, fallback: appL10n.ticketAttachmentFailed);
     }
   }
 
@@ -258,19 +255,24 @@ class SupportApi {
     String? feedback,
   }) async {
     try {
+      final cleanFeedback = (feedback ?? '').trim();
+      final payload = <String, dynamic>{};
+      if (rating != null) {
+        payload['rating'] = rating;
+      }
+      if (cleanFeedback.isNotEmpty) {
+        payload['feedback'] = cleanFeedback;
+      }
+
       final response = await _dio.post(
         Endpoints.supportTicketClose(ticketId),
-        data: {
-          'token': token,
-          'rating': ?rating,
-          if ((feedback ?? '').trim().isNotEmpty) 'feedback': feedback,
-        },
-        options: Options(extra: const {'requiresAuth': false}),
+        data: payload,
+        options: _chatTokenOptions(token),
       );
 
       return extractMap(response.data);
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر إغلاق التذكرة حالياً.');
+      throw _mapError(e, fallback: appL10n.ticketCloseFailed);
     }
   }
 
@@ -282,8 +284,8 @@ class SupportApi {
     try {
       final response = await _dio.get(
         Endpoints.supportTicketPoll(ticketId),
-        queryParameters: {'token': token, 'since_id': sinceId},
-        options: Options(extra: const {'requiresAuth': false}),
+        queryParameters: {'since_id': sinceId},
+        options: _chatTokenOptions(token),
       );
 
       final data = extractMap(response.data);
@@ -311,7 +313,7 @@ class SupportApi {
         attachments: attachments,
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر تحديث المحادثة.');
+      throw _mapError(e, fallback: appL10n.ticketRefreshFailed);
     }
   }
 
@@ -363,7 +365,7 @@ class SupportApi {
             : 1,
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر جلب صندوق الدعم.');
+      throw _mapError(e, fallback: appL10n.couldNotLoadTheSupportInbox);
     }
   }
 
@@ -390,7 +392,7 @@ class SupportApi {
         attachments: attachments,
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر جلب تفاصيل التذكرة.');
+      throw _mapError(e, fallback: appL10n.couldNotLoadTheTicketDetails);
     }
   }
 
@@ -405,7 +407,7 @@ class SupportApi {
         data: {'message': message, 'as_note': asNote},
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر إرسال الرد.');
+      throw _mapError(e, fallback: appL10n.couldNotSendTheReply);
     }
   }
 
@@ -416,7 +418,7 @@ class SupportApi {
         data: {'note': note},
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر حفظ الملاحظة.');
+      throw _mapError(e, fallback: appL10n.couldNotSaveTheNote);
     }
   }
 
@@ -430,7 +432,7 @@ class SupportApi {
         data: {'assigned_user_id': assignedUserId},
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر تعيين الموظف.');
+      throw _mapError(e, fallback: appL10n.couldNotAssignTheStaffMember);
     }
   }
 
@@ -452,7 +454,7 @@ class SupportApi {
         },
       );
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر تحديث التذكرة.');
+      throw _mapError(e, fallback: appL10n.couldNotUpdateTheTicket);
     }
   }
 
@@ -462,7 +464,7 @@ class SupportApi {
       final data = extractMap(response.data);
       return extractList(data['items']).map((e) => e.toString()).toList();
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر جلب الردود الجاهزة.');
+      throw _mapError(e, fallback: appL10n.couldNotLoadTheSavedReplies);
     }
   }
 
@@ -475,7 +477,7 @@ class SupportApi {
       final data = extractMap(response.data);
       return extractList(data['items']).map((e) => e.toString()).toList();
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر حفظ الردود الجاهزة.');
+      throw _mapError(e, fallback: appL10n.couldNotSaveTheSavedReplies);
     }
   }
 
@@ -487,7 +489,7 @@ class SupportApi {
       );
       return extractMap(response.data);
     } catch (e) {
-      throw _mapError(e, fallback: 'تعذر تحميل إحصائيات الدعم.');
+      throw _mapError(e, fallback: appL10n.couldNotLoadTheSupportStatistics);
     }
   }
 
@@ -515,7 +517,12 @@ class SupportApi {
     }
     return AppFailure(fallback);
   }
+
+  Options _chatTokenOptions(String token, {String? contentType}) {
+    return Options(
+      contentType: contentType,
+      headers: {_chatTokenHeader: token.trim()},
+      extra: const {'requiresAuth': false},
+    );
+  }
 }
-
-
-

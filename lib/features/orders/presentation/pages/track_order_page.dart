@@ -8,6 +8,7 @@ import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_app_bar.dart';
 import '../../../../design_system/lexi_tokens.dart';
 import '../controllers/order_lookup_controller.dart';
+import '../../../../l10n/l10n.dart';
 
 class TrackOrderPage extends ConsumerStatefulWidget {
   const TrackOrderPage({super.key});
@@ -44,7 +45,7 @@ class _TrackOrderPageState extends ConsumerState<TrackOrderPage> {
 
     return Scaffold(
       backgroundColor: LexiColors.neutral50,
-      appBar: const LexiAppBar(title: 'تتبع الطلب'),
+      appBar: LexiAppBar(title: context.l10n.orderTrack),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(LexiSpacing.s16),
         child: Form(
@@ -54,23 +55,23 @@ class _TrackOrderPageState extends ConsumerState<TrackOrderPage> {
             children: [
               AppTextField(
                 controller: _orderNumberController,
-                label: 'أدخل رقم الطلب',
+                label: context.l10n.trackEnterOrderLabel,
                 hint: '#12345',
                 keyboardType: TextInputType.number,
                 validator: (v) {
                   final normalized = normalizeOrderLookupInput(v ?? '');
                   if (normalized.isEmpty) {
-                    return 'الرجاء إدخال رقم الطلب';
+                    return context.l10n.trackOrderNumberRequired;
                   }
                   if (normalized.length < 3 || normalized.length > 32) {
-                    return 'رقم الطلب غير صالح';
+                    return context.l10n.trackOrderNumberInvalid;
                   }
                   return null;
                 },
               ),
               const SizedBox(height: LexiSpacing.s16),
               AppButton(
-                label: 'تتبع',
+                label: context.l10n.trackAction,
                 icon: Icons.search,
                 isLoading: state.isLoading,
                 onPressed: () {
@@ -90,12 +91,10 @@ class _TrackOrderPageState extends ConsumerState<TrackOrderPage> {
                 Container(
                   padding: const EdgeInsets.all(LexiSpacing.s16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: LexiColors.surface,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
-                    'تعذر تتبع الطلب. تحقق من الرقم وحاول مرة أخرى.',
-                  ),
+                  child: Text(context.l10n.trackFailed),
                 ),
               ],
             ],
@@ -105,6 +104,3 @@ class _TrackOrderPageState extends ConsumerState<TrackOrderPage> {
     );
   }
 }
-
-
-

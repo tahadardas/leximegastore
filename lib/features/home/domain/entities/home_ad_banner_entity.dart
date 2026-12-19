@@ -16,7 +16,7 @@ class HomeAdBannerEntity {
   /// Gradient end color hex (e.g. "FF2A2417")
   final String gradientEnd;
 
-  /// CTA button text (defaults to "تسوق الآن")
+  /// CTA button text.
   final String ctaText;
 
   /// Text color hex for title/subtitle (defaults to white)
@@ -24,6 +24,13 @@ class HomeAdBannerEntity {
 
   /// Badge background color hex (defaults to primaryYellow)
   final String badgeColorHex;
+
+  final bool showOverlay;
+  final bool showTitle;
+  final bool showSubtitle;
+  final bool showCta;
+  final bool showBadge;
+  final bool showScrim;
 
   const HomeAdBannerEntity({
     required this.id,
@@ -36,9 +43,15 @@ class HomeAdBannerEntity {
     required this.sortOrder,
     this.gradientStart = 'FF131313',
     this.gradientEnd = 'FF2A2417',
-    this.ctaText = 'تسوق الآن',
+    this.ctaText = '\u062a\u0633\u0648\u0642 \u0627\u0644\u0622\u0646',
     this.textColorHex = 'FFFFFFFF',
     this.badgeColorHex = 'FFFACB21',
+    this.showOverlay = true,
+    this.showTitle = true,
+    this.showSubtitle = true,
+    this.showCta = true,
+    this.showBadge = true,
+    this.showScrim = true,
   });
 
   static Color _parseHex(String hex, Color fallback) {
@@ -61,8 +74,7 @@ class HomeAdBannerEntity {
   Color get textColor => _parseHex(textColorHex, const Color(0xFFFFFFFF));
   Color get badgeColor => _parseHex(badgeColorHex, const Color(0xFFFACB21));
 
-  String get effectiveCtaText => ctaText.trim().isEmpty ? 'تسوق الآن' : ctaText;
+  String get effectiveCtaText => ctaText.trim().isEmpty
+      ? '\u062a\u0633\u0648\u0642 \u0627\u0644\u0622\u0646'
+      : ctaText;
 }
-
-
-

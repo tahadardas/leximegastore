@@ -121,7 +121,7 @@ class Lexi_Routes_Notifications
         register_rest_route($ns, '/admin/orders/(?P<id>\d+)/decision', array(
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => array(__CLASS__, 'admin_order_decision'),
-            'permission_callback' => array(__CLASS__, 'admin_permission'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
             'args' => array(
                 'id' => array(
                     'required' => true,
@@ -147,44 +147,62 @@ class Lexi_Routes_Notifications
         register_rest_route($ns, '/admin/notifications/send', array(
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => array(__CLASS__, 'admin_send_notification'),
-            'permission_callback' => array(__CLASS__, 'admin_permission'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
         ));
 
         register_rest_route($ns, '/admin/notify/user', array(
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => array(__CLASS__, 'admin_notify_user'),
-            'permission_callback' => array(__CLASS__, 'admin_permission'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
         ));
 
         register_rest_route($ns, '/admin/notify/courier', array(
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => array(__CLASS__, 'admin_notify_courier'),
-            'permission_callback' => array(__CLASS__, 'admin_permission'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
         ));
 
         register_rest_route($ns, '/admin/notify/order', array(
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => array(__CLASS__, 'admin_notify_order'),
-            'permission_callback' => array(__CLASS__, 'admin_permission'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
         ));
 
         register_rest_route($ns, '/admin/notifications/firebase-settings', array(
             array(
                 'methods' => WP_REST_Server::READABLE,
                 'callback' => array(__CLASS__, 'admin_get_firebase_settings'),
-                'permission_callback' => array(__CLASS__, 'admin_permission'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
             ),
             array(
                 'methods' => WP_REST_Server::EDITABLE,
                 'callback' => array(__CLASS__, 'admin_update_firebase_settings'),
-                'permission_callback' => array(__CLASS__, 'admin_permission'),
+                'permission_callback' => array('Lexi_Security', 'admin_access'),
             ),
+        ));
+
+        register_rest_route($ns, '/admin/notifications/test-config', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => array(__CLASS__, 'admin_test_firebase_config'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+        ));
+
+        register_rest_route($ns, '/admin/notifications/send-test', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => array(__CLASS__, 'admin_send_test_notification'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+        ));
+
+        register_rest_route($ns, '/admin/notifications/device-stats', array(
+            'methods' => WP_REST_Server::READABLE,
+            'callback' => array(__CLASS__, 'admin_device_stats'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
         ));
 
         register_rest_route($ns, '/admin/notifications/campaigns', array(
             'methods' => WP_REST_Server::READABLE,
             'callback' => array(__CLASS__, 'admin_list_campaigns'),
-            'permission_callback' => array(__CLASS__, 'admin_permission'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
             'args' => array(
                 'page' => array(
                     'default' => 1,
@@ -197,10 +215,31 @@ class Lexi_Routes_Notifications
             ),
         ));
 
+        register_rest_route($ns, '/admin/notifications/campaigns/(?P<id>\d+)', array(
+            'methods' => WP_REST_Server::DELETABLE,
+            'callback' => array(__CLASS__, 'admin_delete_campaign'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+            'args' => array(
+                'id' => array(
+                    'required' => true,
+                    'validate_callback' => static function ($value) {
+                        return is_numeric($value) && (int) $value > 0;
+                    },
+                    'sanitize_callback' => 'absint',
+                ),
+            ),
+        ));
+
         register_rest_route($ns, '/admin/notifications/clear-tokens', array(
             'methods' => WP_REST_Server::DELETABLE,
             'callback' => array(__CLASS__, 'admin_clear_tokens'),
-            'permission_callback' => array(__CLASS__, 'admin_permission'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
+        ));
+
+        register_rest_route($ns, '/admin/notifications/clear-invalid-tokens', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => array(__CLASS__, 'admin_clear_tokens'),
+            'permission_callback' => array('Lexi_Security', 'admin_access'),
         ));
     }
 
@@ -449,9 +488,91 @@ class Lexi_Routes_Notifications
         $body = (array) $request->get_json_params();
         $settings = Lexi_Push::save_settings($body);
 
+        if (is_wp_error($settings)) {
+            return Lexi_Security::error(
+                $settings->get_error_code(),
+                $settings->get_error_message(),
+                422
+            );
+        }
+
         return Lexi_Security::success(array_merge(
             array('message' => 'تم حفظ إعدادات Firebase بنجاح.'),
             $settings
+        ));
+    }
+
+    /**
+     * POST /admin/notifications/test-config
+     */
+    public static function admin_test_firebase_config(WP_REST_Request $request): WP_REST_Response
+    {
+        $settings = Lexi_Push::get_settings(true);
+        $ok = !empty($settings['enabled'])
+            && !empty($settings['fcm_project_id'])
+            && (empty($settings['config_warning']));
+
+        return Lexi_Security::success(array(
+            'ok' => (bool) $ok,
+            'provider' => (string) ($settings['provider'] ?? ''),
+            'project_id' => (string) ($settings['fcm_project_id'] ?? ''),
+            'has_server_key' => !empty($settings['has_server_key']),
+            'has_service_account_path' => !empty($settings['has_fcm_service_account_path']),
+            'service_account_project_id' => (string) ($settings['service_account_project_id'] ?? ''),
+            'warning' => (string) ($settings['config_warning'] ?? ''),
+            'message' => $ok ? 'إعدادات Firebase تبدو جاهزة.' : 'إعدادات Firebase تحتاج مراجعة.',
+        ));
+    }
+
+    /**
+     * POST /admin/notifications/send-test
+     */
+    public static function admin_send_test_notification(WP_REST_Request $request): WP_REST_Response
+    {
+        $user_id = get_current_user_id();
+        $body = (array) $request->get_json_params();
+        $body['target'] = 'specific_user';
+        $body['user_id'] = $user_id;
+        $body['title_ar'] = sanitize_text_field((string) ($body['title_ar'] ?? 'اختبار إشعارات Lexi'));
+        $body['body_ar'] = sanitize_text_field((string) ($body['body_ar'] ?? 'هذا إشعار اختبار من لوحة التحكم.'));
+        $body['type'] = sanitize_key((string) ($body['type'] ?? 'admin_test'));
+        $body['send_push'] = true;
+
+        $request->set_body_params($body);
+        return self::admin_send_notification($request);
+    }
+
+    /**
+     * GET /admin/notifications/device-stats
+     */
+    public static function admin_device_stats(WP_REST_Request $request): WP_REST_Response
+    {
+        global $wpdb;
+        $table = Lexi_Push::tokens_table();
+        $exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table));
+        if ($exists !== $table) {
+            return Lexi_Security::success(array(
+                'total_devices' => 0,
+                'platforms' => array(),
+                'roles' => array(),
+            ));
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $total = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $platform_rows = $wpdb->get_results("SELECT platform, COUNT(*) AS total FROM {$table} GROUP BY platform", ARRAY_A);
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $role_rows = $wpdb->get_results("SELECT role, COUNT(*) AS total FROM {$table} GROUP BY role", ARRAY_A);
+
+        return Lexi_Security::success(array(
+            'total_devices' => $total,
+            'platforms' => is_array($platform_rows) ? array_map(static function ($row) {
+                return array('platform' => (string) ($row['platform'] ?? 'unknown'), 'total' => (int) ($row['total'] ?? 0));
+            }, $platform_rows) : array(),
+            'roles' => is_array($role_rows) ? array_map(static function ($row) {
+                return array('role' => (string) ($row['role'] ?? 'unknown'), 'total' => (int) ($row['total'] ?? 0));
+            }, $role_rows) : array(),
         ));
     }
 
@@ -464,6 +585,26 @@ class Lexi_Routes_Notifications
         $per_page = min(100, max(1, (int) $request->get_param('per_page')));
 
         return Lexi_Security::success(Lexi_Push::list_campaigns($page, $per_page));
+    }
+
+    /**
+     * DELETE /admin/notifications/campaigns/{id}
+     */
+    public static function admin_delete_campaign(WP_REST_Request $request): WP_REST_Response
+    {
+        $id = (int) $request->get_param('id');
+        if ($id <= 0) {
+            return Lexi_Security::error('invalid_id', 'معرف الحملة غير صحيح.', 422);
+        }
+
+        $deleted = Lexi_Push::delete_campaign($id);
+        if (!$deleted) {
+            return Lexi_Security::error('delete_failed', 'تعذر حذف الحملة أو أنها غير موجودة.', 500);
+        }
+
+        return Lexi_Security::success(array(
+            'message' => 'تم حذف الحملة بنجاح.',
+        ));
     }
 
     /**
@@ -500,26 +641,25 @@ class Lexi_Routes_Notifications
             : false;
 
         if ($is_shamcash) {
-            $proof_url = trim((string) $order->get_meta('_lexi_shamcash_proof_url'));
-            if ('' === $proof_url) {
-                $proof_url = trim((string) $order->get_meta('_lexi_payment_proof_url'));
-            }
+            $proof_url = Lexi_Order_Flow::resolve_shamcash_proof_url($order);
 
             if ('approve' === $decision) {
                 if ('' === $proof_url) {
-                    return Lexi_Security::error('no_proof', 'Cannot approve ShamCash order without proof.', 422);
+                    return Lexi_Security::error('no_proof', 'لا يمكن قبول طلب شام كاش بدون إيصال دفع.', 422);
                 }
 
                 $new_status = 'processing';
-                $message = 'Order approved successfully.';
-                $order->set_status($new_status, 'ShamCash proof approved.');
+                $message = 'تم قبول الطلب بنجاح.';
+                $order->set_status($new_status, 'تم قبول إيصال شام كاش.');
+                $order->update_meta_data('_lexi_shamcash_proof_url', $proof_url);
+                $order->update_meta_data('_lexi_payment_proof_url', $proof_url);
                 $order->update_meta_data('_lexi_decision', 'approved');
                 $order->update_meta_data('_lexi_shamcash_verified_at', current_time('mysql'));
                 $order->update_meta_data('_lexi_shamcash_verified_by', (int) get_current_user_id());
             } else {
                 $new_status = 'failed';
-                $message = 'Order rejected.';
-                $order->set_status($new_status, 'ShamCash proof rejected.');
+                $message = 'تم رفض الطلب.';
+                $order->set_status($new_status, 'تم رفض إيصال شام كاش.');
                 $order->update_meta_data('_lexi_decision', 'rejected');
             }
 
@@ -554,9 +694,14 @@ class Lexi_Routes_Notifications
             }
         } else {
             $new_status = $decision === 'approve' ? 'processing' : 'cancelled';
+            $locked = Lexi_Payment_Guard::deny($order, $new_status);
+            if (null !== $locked) {
+                return $locked;
+            }
+
             $message = $decision === 'approve'
-                ? 'Order approved successfully.'
-                : 'Order rejected.';
+                ? 'تم قبول الطلب بنجاح.'
+                : 'تم رفض الطلب.';
 
             $order->update_status($new_status, $note);
             if ($note !== '') {
@@ -600,15 +745,29 @@ class Lexi_Routes_Notifications
         }
 
         $target = sanitize_text_field((string) ($body['target'] ?? 'broadcast'));
-        $title_ar = self::normalize_text((string) ($body['title_ar'] ?? ''));
-        $body_ar = self::normalize_text((string) ($body['body_ar'] ?? ''));
+        $title_ar = trim(self::normalize_text((string) ($body['title_ar'] ?? '')));
+        $body_ar = trim(self::normalize_text((string) ($body['body_ar'] ?? '')));
+        // Optional English wording, sent to devices running the English app.
+        $title_en = trim(self::normalize_text((string) ($body['title_en'] ?? '')));
+        $body_en = trim(self::normalize_text((string) ($body['body_en'] ?? '')));
         $user_id = absint((int) ($body['user_id'] ?? 0));
         $device_id = sanitize_text_field((string) ($body['device_id'] ?? ''));
         $type = sanitize_text_field((string) ($body['type'] ?? 'manual'));
         $audience = sanitize_text_field((string) ($body['audience'] ?? 'customer'));
         $image_url = esc_url_raw((string) ($body['image_url'] ?? ''));
         $deep_link = trim((string) ($body['deep_link'] ?? ''));
-        $open_mode = self::normalize_open_mode((string) ($body['open_mode'] ?? 'in_app'));
+        $raw_open_mode = (string) ($body['open_mode'] ?? 'home');
+        $open_mode = self::normalize_open_mode($raw_open_mode);
+
+        if (!in_array($raw_open_mode, array('in_app', 'external', 'product', 'category', 'deals', 'home', 'notifications'), true)) {
+            $open_mode = 'home';
+            $deep_link = '/';
+        }
+
+        if ($open_mode === 'in_app' && $deep_link === '') {
+            $open_mode = 'home';
+            $deep_link = '/';
+        }
         $send_push = self::to_bool($body['send_push'] ?? true);
 
         if (!in_array($target, array('broadcast', 'everyone', 'all_admins', 'specific_user', 'specific_device'), true)) {
@@ -717,23 +876,12 @@ class Lexi_Routes_Notifications
             'provider_error' => '',
         );
 
+        $targeted_count = count(
+            Lexi_Push::collect_tokens_for_target($target, $audience, $user_id, $device_id)
+        );
+        $push_result['targeted_count'] = $targeted_count;
         if ($send_push) {
-            $push_result = Lexi_Push::send_push_for_target(array(
-                'target' => $target,
-                'audience' => $audience,
-                'title_ar' => $title_ar,
-                'body_ar' => $body_ar,
-                'type' => $type,
-                'image_url' => $image_url,
-                'deep_link' => $deep_link,
-                'open_mode' => $open_mode,
-                'user_id' => $user_id,
-                'device_id' => $device_id,
-            ));
-        } else {
-            $push_result['targeted_count'] = count(
-                Lexi_Push::collect_tokens_for_target($target, $audience, $user_id, $device_id)
-            );
+            $push_result['provider_status'] = $targeted_count > 0 ? 'queued' : 'no_tokens';
         }
 
         $campaign_id = Lexi_Push::save_campaign(array(
@@ -757,8 +905,28 @@ class Lexi_Routes_Notifications
             ),
         ));
 
+        if ($send_push) {
+            $push_result = Lexi_Push::queue_push_for_target(array(
+                'campaign_id' => $campaign_id,
+                'target' => $target,
+                'audience' => $audience,
+                'title_ar' => $title_ar,
+                'body_ar' => $body_ar,
+                'title_en' => $title_en,
+                'body_en' => $body_en,
+                'type' => $type,
+                'image_url' => $image_url,
+                'deep_link' => $deep_link,
+                'open_mode' => $open_mode,
+                'user_id' => $user_id,
+                'device_id' => $device_id,
+            ));
+        }
+
         return Lexi_Security::success(array(
-            'message' => 'تم إرسال الإشعار بنجاح.',
+            'message' => $send_push
+                ? 'تمت جدولة الإشعار للإرسال في الخلفية.'
+                : 'تم حفظ الإشعار داخل التطبيق.',
             'campaign' => array(
                 'id' => $campaign_id,
                 'target' => $target,
@@ -1012,8 +1180,8 @@ class Lexi_Routes_Notifications
     private static function normalize_open_mode(string $value): string
     {
         $mode = sanitize_text_field($value);
-        if (!in_array($mode, array('in_app', 'external', 'product', 'category', 'deals'), true)) {
-            return 'in_app';
+        if (!in_array($mode, array('in_app', 'external', 'product', 'category', 'deals', 'home', 'notifications'), true)) {
+            return 'home';
         }
         return $mode;
     }

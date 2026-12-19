@@ -1,3 +1,4 @@
+import '../../core/localization/content_language.dart';
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
@@ -13,6 +14,7 @@ import '../product/domain/entities/product_mapper.dart';
 import 'search_query_normalizer.dart';
 
 final searchApiProvider = Provider<SearchApi>((ref) {
+  ref.watch(contentLanguageProvider);
   return SearchApi(ref.watch(dioClientProvider));
 });
 
@@ -20,6 +22,7 @@ class SearchApi {
   final DioClient _client;
   final Map<String, _RelevanceSearchCache> _relevanceCache =
       <String, _RelevanceSearchCache>{};
+  final Map<String, String> _resolvedRemoteQueries = <String, String>{};
   static const int _relevanceFetchPerPage = 40;
   static const int _maxRelevanceCacheEntries = 8;
   static const Map<String, List<String>> _searchSynonyms =
@@ -133,32 +136,20 @@ class SearchApi {
       );
     }
 
-    final queryParameters = <String, dynamic>{
-      'q': normalized,
-      'page': currentPage,
-      'limit': effectivePerPage,
-      'per_page': effectivePerPage,
-      'sort': effectiveSort,
-      'min_price': minPrice,
-      'max_price': maxPrice,
-      'in_stock': inStock == null ? null : (inStock ? 1 : 0),
-      'category_id': (categoryId ?? 0) > 0 ? categoryId : null,
-    }..removeWhere((_, value) => value == null);
-
     try {
-      final response = await _getWithFallback(
-        primaryPath: Endpoints.searchProducts(),
-        fallbackPath: Endpoints.search(),
-        queryParameters: queryParameters,
-        options: Options(extra: const {'requiresAuth': false}),
+      final fetched = await _fetchSearchResultsPage(
+        query: normalized,
+        page: currentPage,
+        perPage: effectivePerPage,
+        sort: effectiveSort,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        inStock: inStock,
+        categoryId: categoryId,
         cancelToken: cancelToken,
+        retryArabicVariants: currentPage == 1,
       );
-
-      final parsed = _parseSearchResultsResponse(
-        data: response.data,
-        fallbackPage: currentPage,
-        fallbackPerPage: effectivePerPage,
-      );
+      final parsed = fetched.results;
       return SearchResultsPage(
         items: parsed.items,
         page: parsed.page,
@@ -218,8 +209,8 @@ class SearchApi {
         cache.fetchedPages < cache.totalPages &&
         !(cancelToken?.isCancelled ?? false)) {
       final remotePage = cache.fetchedPages + 1;
-      final parsed = await _fetchSearchResultsPage(
-        query: query,
+      final fetched = await _fetchSearchResultsPage(
+        query: cache.remoteQuery ?? query,
         page: remotePage,
         perPage: fetchPerPage,
         sort: sort,
@@ -228,7 +219,10 @@ class SearchApi {
         inStock: inStock,
         categoryId: categoryId,
         cancelToken: cancelToken,
+        retryArabicVariants: remotePage == 1,
       );
+      cache.remoteQuery = fetched.query;
+      final parsed = fetched.results;
 
       cache.fetchedPages = math.max(cache.fetchedPages, parsed.page);
       cache.totalPages = math.max(cache.totalPages, parsed.totalPages);
@@ -261,18 +255,28 @@ class SearchApi {
     final ranked = cache.scoredById.values.toList(growable: false)
       ..sort(_compareScoredProducts);
 
-    final total = ranked.length;
-    final totalPages = total <= 0 ? 1 : (total / perPage).ceil();
+    final rankedTotal = ranked.length;
     final safePage = page <= 0 ? 1 : page;
     final start = (safePage - 1) * perPage;
-    final end = math.min(start + perPage, total);
+    final end = math.min(start + perPage, rankedTotal);
 
-    final pageItems = start >= total
+    final pageItems = start >= rankedTotal
         ? const <ProductEntity>[]
         : ranked
               .sublist(start, end)
               .map((entry) => entry.item)
               .toList(growable: false);
+    final hasBufferedNextPage = end < rankedTotal;
+    final hasRemoteNextPage = cache.fetchedPages < cache.totalPages;
+    final hasNextPage = hasBufferedNextPage || hasRemoteNextPage;
+    final localTotalPages = rankedTotal <= 0
+        ? 1
+        : (rankedTotal / perPage).ceil();
+    final totalPages = math.max(
+      localTotalPages,
+      hasNextPage ? safePage + 1 : safePage,
+    );
+    final total = math.max(cache.totalFromApi, rankedTotal);
 
     return SearchResultsPage(
       items: pageItems,
@@ -280,11 +284,74 @@ class SearchApi {
       perPage: perPage,
       total: total,
       totalPages: totalPages,
-      nextPage: safePage < totalPages ? safePage + 1 : null,
+      nextPage: hasNextPage ? safePage + 1 : null,
     );
   }
 
-  Future<_ParsedSearchResults> _fetchSearchResultsPage({
+  Future<_FetchedSearchResults> _fetchSearchResultsPage({
+    required String query,
+    required int page,
+    required int perPage,
+    required String sort,
+    double? minPrice,
+    double? maxPrice,
+    bool? inStock,
+    int? categoryId,
+    CancelToken? cancelToken,
+    bool retryArabicVariants = false,
+  }) async {
+    final queryKey = normalizeSearchQueryKey(query);
+    final rememberedQuery = _resolvedRemoteQueries[queryKey];
+    final candidates = rememberedQuery != null
+        ? <String>[rememberedQuery]
+        : retryArabicVariants
+        ? buildSearchQueryCandidates(query)
+        : <String>[query];
+    _FetchedSearchResults? firstResponse;
+
+    for (final candidate in candidates) {
+      if (cancelToken?.isCancelled ?? false) {
+        break;
+      }
+      final response = await _fetchSearchResultsPageOnce(
+        query: candidate,
+        page: page,
+        perPage: perPage,
+        sort: sort,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        inStock: inStock,
+        categoryId: categoryId,
+        cancelToken: cancelToken,
+      );
+      firstResponse ??= response;
+      if (response.results.items.isNotEmpty || response.results.total > 0) {
+        if (queryKey.isNotEmpty) {
+          if (_resolvedRemoteQueries.length >= 20 &&
+              !_resolvedRemoteQueries.containsKey(queryKey)) {
+            _resolvedRemoteQueries.remove(_resolvedRemoteQueries.keys.first);
+          }
+          _resolvedRemoteQueries[queryKey] = candidate;
+        }
+        return response;
+      }
+    }
+
+    return firstResponse ??
+        _FetchedSearchResults(
+          query: query,
+          results: _ParsedSearchResults(
+            items: const <ProductEntity>[],
+            page: page,
+            perPage: perPage,
+            total: 0,
+            totalPages: 1,
+            nextPage: null,
+          ),
+        );
+  }
+
+  Future<_FetchedSearchResults> _fetchSearchResultsPageOnce({
     required String query,
     required int page,
     required int perPage,
@@ -315,10 +382,13 @@ class SearchApi {
       cancelToken: cancelToken,
     );
 
-    return _parseSearchResultsResponse(
-      data: response.data,
-      fallbackPage: page,
-      fallbackPerPage: perPage,
+    return _FetchedSearchResults(
+      query: query,
+      results: _parseSearchResultsResponse(
+        data: response.data,
+        fallbackPage: page,
+        fallbackPerPage: perPage,
+      ),
     );
   }
 
@@ -337,6 +407,7 @@ class SearchApi {
         : (inStock ? 'instock' : 'outofstock');
     final normalizedCategory = ((categoryId ?? 0) > 0) ? categoryId : 0;
     return [
+      ContentLanguage.capture().languageCode,
       normalizedQuery,
       normalizedMinPrice,
       normalizedMaxPrice,
@@ -446,11 +517,6 @@ class SearchApi {
     }
 
     return cleaned
-        .replaceAll(RegExp('[أإآٱ]'), 'ا')
-        .replaceAll('ؤ', 'و')
-        .replaceAll('ئ', 'ي')
-        .replaceAll('ى', 'ي')
-        .replaceAll('ة', 'ه')
         .replaceAll(RegExp(r'[^0-9a-z\u0600-\u06FF\s]'), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
@@ -749,10 +815,18 @@ class _ParsedSearchResults {
   });
 }
 
+class _FetchedSearchResults {
+  final String query;
+  final _ParsedSearchResults results;
+
+  const _FetchedSearchResults({required this.query, required this.results});
+}
+
 class _RelevanceSearchCache {
   int fetchedPages = 0;
   int totalPages = 1;
   int totalFromApi = 0;
+  String? remoteQuery;
   final Map<int, _ScoredProduct> scoredById;
 
   _RelevanceSearchCache({Map<int, _ScoredProduct>? scoredById})
@@ -809,6 +883,8 @@ class SearchSuggestionProduct {
   final double rating;
   final int reviewsCount;
   final bool inStock;
+  final DateTime? saleStart;
+  final DateTime? saleEnd;
 
   const SearchSuggestionProduct({
     required this.id,
@@ -821,6 +897,8 @@ class SearchSuggestionProduct {
     required this.rating,
     required this.reviewsCount,
     required this.inStock,
+    this.saleStart,
+    this.saleEnd,
   });
 
   factory SearchSuggestionProduct.fromJson(Map<String, dynamic> json) {
@@ -835,11 +913,35 @@ class SearchSuggestionProduct {
       rating: parseDouble(json['rating']),
       reviewsCount: parseInt(json['reviews_count']),
       inStock: parseBool(json['in_stock']),
+      saleStart: _epochSeconds(json['date_on_sale_from']),
+      saleEnd: _epochSeconds(json['date_on_sale_to']),
     );
   }
 
-  bool get hasDiscount =>
-      salePrice > 0 && regularPrice > 0 && salePrice < regularPrice;
+  static DateTime? _epochSeconds(dynamic raw) {
+    final seconds = parseInt(raw);
+    return seconds > 0
+        ? DateTime.fromMillisecondsSinceEpoch(seconds * 1000)
+        : null;
+  }
+
+  /// Same rule as ProductEntity.isSaleActive: a sale whose scheduled window
+  /// has ended (or not started yet) must not be shown as a discount.
+  bool get hasDiscount {
+    if (!(salePrice > 0 && regularPrice > 0 && salePrice < regularPrice)) {
+      return false;
+    }
+    final now = DateTime.now();
+    final start = saleStart;
+    if (start != null && start.isAfter(now)) {
+      return false;
+    }
+    final end = saleEnd;
+    if (end != null && !end.isAfter(now)) {
+      return false;
+    }
+    return true;
+  }
 }
 
 class SearchSuggestionCategory {
@@ -890,6 +992,3 @@ class SearchResultsPage {
     );
   }
 }
-
-
-

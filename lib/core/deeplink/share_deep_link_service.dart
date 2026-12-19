@@ -203,12 +203,19 @@ class DeepLinkService {
       return;
     }
 
+    final location = targetLocation.startsWith('/')
+        ? targetLocation
+        : '/$targetLocation';
     final router = _ref.read(appRouterProvider);
-    if (_isSameLocation(router, targetLocation)) {
+    if (_isSameLocation(router, location)) {
       return;
     }
 
-    router.go(targetLocation);
+    try {
+      router.go(location);
+    } catch (error) {
+      debugPrint('[DeepLink] navigation failed for $location: $error');
+    }
   }
 
   bool _isDuplicateIncoming(String key) {
@@ -266,6 +273,3 @@ class _ResolvedDeepLink {
     required this.requiresAuth,
   });
 }
-
-
-

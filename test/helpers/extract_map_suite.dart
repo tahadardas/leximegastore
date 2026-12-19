@@ -22,7 +22,9 @@ void extractMapTests() {
     });
 
     test('extracts from {data: {key: val}}', () {
-      final result = extractMap({'data': {'name': 'test'}});
+      final result = extractMap({
+        'data': {'name': 'test'},
+      });
       expect(result, {'name': 'test'});
     });
 

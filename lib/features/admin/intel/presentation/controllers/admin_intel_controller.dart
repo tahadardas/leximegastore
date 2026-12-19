@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n_global.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/admin_intel_repository.dart';
@@ -124,7 +125,7 @@ class AdminIntelActionsController {
     return _ref
         .read(adminIntelRepositoryProvider)
         .createOfferDraft(
-          titleAr: 'عرض تجريبي: $productName',
+          titleAr: appL10n.flashOffer(productName),
           productIds: <int>[productId],
           type: 'flash',
         );
@@ -144,6 +145,3 @@ class AdminIntelActionsController {
         productId;
   }
 }
-
-
-

@@ -2,13 +2,14 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/dio_exception_mapper.dart';
 import '../../domain/entities/category_entity.dart';
+import '../../domain/entities/categories_strip_payload.dart';
 import '../../domain/entities/category_mapper.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../datasources/category_remote_datasource.dart';
 
 /// Concrete implementation of [CategoryRepository].
 ///
-/// Handles DTO ??' Entity mapping and DioException ??' AppException mapping.
+/// Handles DTO to Entity mapping and DioException to AppException mapping.
 class CategoryRepositoryImpl implements CategoryRepository {
   final CategoryRemoteDatasource _datasource;
 
@@ -40,7 +41,15 @@ class CategoryRepositoryImpl implements CategoryRepository {
       throw DioExceptionMapper.fromDioException(e);
     }
   }
+
+  @override
+  Future<CategoriesStripPayload> getCategoriesStrip({
+    bool forceRefresh = false,
+  }) async {
+    try {
+      return await _datasource.getCategoriesStrip(forceRefresh: forceRefresh);
+    } on DioException catch (e) {
+      throw DioExceptionMapper.fromDioException(e);
+    }
+  }
 }
-
-
-

@@ -7,6 +7,7 @@ import '../../../../core/security/app_lock_service.dart';
 import '../../../../core/session/app_session.dart';
 import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Forgot-PIN re-authentication page.
 ///
@@ -35,7 +36,7 @@ class _AppLockReauthPageState extends ConsumerState<AppLockReauthPage> {
   Future<void> _reauth() async {
     final password = _passwordController.text.trim();
     if (password.isEmpty) {
-      setState(() => _error = 'يرجى إدخال كلمة المرور.');
+      setState(() => _error = context.l10n.reauthEnterPassword);
       return;
     }
 
@@ -49,7 +50,7 @@ class _AppLockReauthPageState extends ConsumerState<AppLockReauthPage> {
       // Re-authenticate using stored email/username and provided password
       final identifier = (session.email ?? '').trim();
       if (identifier.isEmpty) {
-        setState(() => _error = 'لا يوجد حساب مسجّل حاليًا.');
+        setState(() => _error = context.l10n.reauthNoAccount);
         return;
       }
 
@@ -65,7 +66,7 @@ class _AppLockReauthPageState extends ConsumerState<AppLockReauthPage> {
       context.go(AppRoutePaths.securityEnable);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'كلمة المرور غير صحيحة. حاول مرة أخرى.');
+        setState(() => _error = context.l10n.reauthWrongPassword);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -79,7 +80,7 @@ class _AppLockReauthPageState extends ConsumerState<AppLockReauthPage> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0E1A43),
+        backgroundColor: LexiColors.brandBlack,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -104,12 +105,12 @@ class _AppLockReauthPageState extends ConsumerState<AppLockReauthPage> {
                     ),
                     const SizedBox(height: LexiSpacing.lg),
                     Text(
-                      'إعادة التحقق',
+                      context.l10n.reauthTitle,
                       style: LexiTypography.h2.copyWith(color: Colors.white),
                     ),
                     const SizedBox(height: LexiSpacing.xs),
                     Text(
-                      'أدخل كلمة مرور حسابك لإعادة إنشاء رمز PIN.',
+                      context.l10n.reauthSubtitle,
                       textAlign: TextAlign.center,
                       style: LexiTypography.bodyMd.copyWith(
                         color: Colors.white70,
@@ -163,7 +164,7 @@ class _AppLockReauthPageState extends ConsumerState<AppLockReauthPage> {
                         onChanged: (_) => setState(() {}),
                         onSubmitted: (_) => canSubmit ? _reauth() : null,
                         decoration: InputDecoration(
-                          labelText: 'كلمة المرور',
+                          labelText: context.l10n.authPassword,
                           hintText: '••••••',
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -200,7 +201,10 @@ class _AppLockReauthPageState extends ConsumerState<AppLockReauthPage> {
                                   color: LexiColors.brandBlack,
                                 ),
                               )
-                            : Text('متابعة', style: LexiTypography.labelLg),
+                            : Text(
+                                context.l10n.commonContinue,
+                                style: LexiTypography.labelLg,
+                              ),
                       ),
                     ),
                   ],
@@ -213,6 +217,3 @@ class _AppLockReauthPageState extends ConsumerState<AppLockReauthPage> {
     );
   }
 }
-
-
-

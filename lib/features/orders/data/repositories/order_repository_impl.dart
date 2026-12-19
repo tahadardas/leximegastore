@@ -45,6 +45,3 @@ class OrderRepositoryImpl implements OrderRepository {
   Future<void> refuseOrder(int orderId, String reason) =>
       _datasource.refuseOrder(orderId, reason);
 }
-
-
-

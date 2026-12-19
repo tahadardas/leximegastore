@@ -1,0 +1,25 @@
+.wc-action-button-lexi_pdf::after {
+    content: "\f497";
+}
+
+.wc-action-button-lexi_whatsapp::after,
+.wc-action-button-lexi_whatsapp_cloud::after {
+    content: "\f237";
+}
+
+.lexi-order-pdf-box {
+    display: grid;
+    gap: 8px;
+}
+
+.lexi-order-pdf-box .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.lexi-order-pdf-settings .form-table th {
+    text-align: right;
+}

@@ -1,13 +1,13 @@
 import 'dart:async';
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../../config/constants/endpoints.dart';
 import '../../../../core/cache/cache_policy.dart';
 import '../../../../core/cache/cache_store.dart';
+import '../../../../core/localization/content_language.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../domain/entities/categories_strip_payload.dart';
 import '../models/category_model.dart';
 
 /// Remote data source for Categories.
@@ -26,16 +26,74 @@ class CategoryRemoteDatasource {
   }) : _client = client,
        _cacheStore = cacheStore;
 
+  /// Fetches categories strip payload.
+  Future<CategoriesStripPayload> getCategoriesStrip({
+    bool forceRefresh = false,
+    ContentRequestContext? context,
+  }) async {
+    final ctx = context ?? ContentLanguage.capture();
+    final cacheKey = CachePolicy.key(
+      CacheKey.categoriesStrip,
+      language: ctx.languageCode,
+    );
+    final preferCache = !forceRefresh;
+
+    final cached = preferCache
+        ? await _cacheStore.readJsonWithMeta(cacheKey)
+        : null;
+
+    if (preferCache &&
+        cached != null &&
+        cached.isFresh(CachePolicy.ttl(CacheKey.categoriesStrip))) {
+      final payloadMap = _extractItem(cached.data['payload']);
+      if (payloadMap != null) {
+        unawaited(_refreshCategoriesStripSilently(ctx));
+        return CategoriesStripPayload.fromJson(payloadMap);
+      }
+    }
+
+    try {
+      return await _fetchAndCacheCategoriesStrip(
+        cacheKey,
+        ctx,
+        forceRefresh: forceRefresh,
+      );
+    } catch (_) {
+      final fallbackCache = await _cacheStore.readJsonWithMeta(cacheKey);
+      if (fallbackCache != null) {
+        final payloadMap = _extractItem(fallbackCache.data['payload']);
+        if (payloadMap != null) {
+          return CategoriesStripPayload.fromJson(payloadMap);
+        }
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> clearCategoriesStripCache() async {
+    await _cacheStore.deleteAll([
+      ...CachePolicy.keysForAllLanguages(CacheKey.categoriesStrip),
+      ...CachePolicy.keysForAllLanguages(
+        CacheKey.categoriesList,
+        suffix: 'strip_payload',
+      ),
+    ]);
+  }
+
   /// Fetches all categories.
-  Future<List<CategoryModel>> getCategories({bool preferCache = true}) async {
-    final cacheKey = _categoriesCacheKey;
+  Future<List<CategoryModel>> getCategories({
+    bool preferCache = true,
+    ContentRequestContext? context,
+  }) async {
+    final ctx = context ?? ContentLanguage.capture();
+    final cacheKey = _categoriesCacheKey(ctx);
     final cached = await _cacheStore.readJson(cacheKey);
     final hasFreshCache =
         cached != null &&
         DateTime.now().difference(cached.savedAt) <= _freshCategoriesCacheTtl;
 
     if (preferCache && hasFreshCache) {
-      unawaited(_refreshCategoriesSilently());
+      unawaited(_refreshCategoriesSilently(ctx));
       return _parseCategoryList(cached.data['payload']);
     }
 
@@ -44,22 +102,29 @@ class CategoryRemoteDatasource {
         Endpoints.categoriesPath,
         queryParameters: _categoryQueryParameters,
         options: _publicNoCacheOptions,
+        contentContext: ctx,
       );
       final payload = await _normalizeCategoriesPayload(response.data);
 
-      await _cacheStore.saveJson(cacheKey, {
-        'payload': _jsonSafe(payload),
-      }, DateTime.now());
+      await _cacheStore.saveJsonWithMeta(
+        cacheKey,
+        {'payload': payload},
+        savedAt: DateTime.now(),
+        locale: ctx.languageCode,
+      );
 
       return _parseCategoryList(payload);
     } catch (error, stackTrace) {
+      // A cancelled request (language changed) must not fall back to a
+      // generic Store API answer in another language.
+      if (error is DioException && CancelToken.isCancel(error)) {
+        Error.throwWithStackTrace(error, stackTrace);
+      }
       try {
-        final fallbackPayload = await _fetchStoreCategories();
+        // The generic Store API cannot return the translated names, so its
+        // result is shown but never cached as verified content.
+        final fallbackPayload = await _fetchStoreCategories(ctx);
         final payload = await _normalizeCategoriesPayload(fallbackPayload);
-
-        await _cacheStore.saveJson(cacheKey, {
-          'payload': _jsonSafe(payload),
-        }, DateTime.now());
 
         return _parseCategoryList(payload);
       } catch (_) {
@@ -77,8 +142,14 @@ class CategoryRemoteDatasource {
   Future<CategoryModel> getCategoryById(
     String id, {
     bool preferCache = true,
+    ContentRequestContext? context,
   }) async {
-    final cacheKey = CachePolicy.key(CacheKey.categoriesList, suffix: 'id_$id');
+    final ctx = context ?? ContentLanguage.capture();
+    final cacheKey = CachePolicy.key(
+      CacheKey.categoriesList,
+      language: ctx.languageCode,
+      suffix: 'id_$id',
+    );
     final cached = await _cacheStore.readJson(cacheKey);
 
     if (preferCache && cached != null) {
@@ -92,11 +163,15 @@ class CategoryRemoteDatasource {
       final response = await _client.get(
         Endpoints.categoryById(id),
         options: Options(extra: const {'requiresAuth': false}),
+        contentContext: ctx,
       );
 
-      await _cacheStore.saveJson(cacheKey, {
-        'payload': _jsonSafe(response.data),
-      }, DateTime.now());
+      await _cacheStore.saveJsonWithMeta(
+        cacheKey,
+        {'payload': response.data},
+        savedAt: DateTime.now(),
+        locale: ctx.languageCode,
+      );
 
       final item = _extractItem(response.data);
       if (item == null) {
@@ -130,23 +205,81 @@ class CategoryRemoteDatasource {
     }
   }
 
-  Future<void> _refreshCategoriesSilently() async {
-    try {
-      final response = await _client.get(
-        Endpoints.categoriesPath,
-        queryParameters: _categoryQueryParameters,
-        options: _publicNoCacheOptions,
-      );
-      final payload = await _normalizeCategoriesPayload(response.data);
-      await _cacheStore.saveJson(_categoriesCacheKey, {
-        'payload': _jsonSafe(payload),
-      }, DateTime.now());
-    } catch (_) {
-      // Keep stale cache when background refresh fails.
-    }
+  final Map<String, Future<void>> _refreshing = <String, Future<void>>{};
+
+  Future<void> _deduped(String key, Future<void> Function() run) {
+    return _refreshing.putIfAbsent(
+      key,
+      () => run().whenComplete(() => _refreshing.remove(key)),
+    );
   }
 
-  Future<List<dynamic>> _fetchStoreCategories() async {
+  Future<void> _refreshCategoriesSilently(ContentRequestContext ctx) {
+    return _deduped('list:${ctx.languageCode}', () async {
+      try {
+        final response = await _client.get(
+          Endpoints.categoriesPath,
+          queryParameters: _categoryQueryParameters,
+          options: _publicNoCacheOptions,
+          contentContext: ctx,
+        );
+        final payload = await _normalizeCategoriesPayload(response.data);
+        await _cacheStore.saveJsonWithMeta(
+          _categoriesCacheKey(ctx),
+          {'payload': payload},
+          savedAt: DateTime.now(),
+          locale: ctx.languageCode,
+        );
+      } catch (_) {
+        // Keep stale cache when background refresh fails.
+      }
+    });
+  }
+
+  Future<void> _refreshCategoriesStripSilently(ContentRequestContext ctx) {
+    return _deduped('strip:${ctx.languageCode}', () async {
+      try {
+        await _fetchAndCacheCategoriesStrip(
+          CachePolicy.key(CacheKey.categoriesStrip, language: ctx.languageCode),
+          ctx,
+        );
+      } catch (_) {
+        // Keep stale cache when background refresh fails.
+      }
+    });
+  }
+
+  Future<CategoriesStripPayload> _fetchAndCacheCategoriesStrip(
+    String cacheKey,
+    ContentRequestContext ctx, {
+    bool forceRefresh = false,
+  }) async {
+    final response = await _client.get(
+      Endpoints.homeCategoriesStrip(),
+      queryParameters: forceRefresh ? const {'nocache': '1'} : null,
+      options: _publicNoCacheOptions,
+      contentContext: ctx,
+    );
+
+    final payloadMap = _extractItem(response.data);
+    if (payloadMap == null) {
+      throw const FormatException('Invalid categories strip payload shape');
+    }
+
+    final version = (payloadMap['version'] ?? '').toString();
+    await _cacheStore.saveJsonWithMeta(
+      cacheKey,
+      {'payload': response.data},
+      savedAt: DateTime.now(),
+      version: version,
+      ttlSeconds: CachePolicy.ttl(CacheKey.categoriesStrip).inSeconds,
+      locale: ctx.languageCode,
+    );
+
+    return CategoriesStripPayload.fromJson(payloadMap);
+  }
+
+  Future<List<dynamic>> _fetchStoreCategories(ContentRequestContext ctx) async {
     final categories = <dynamic>[];
     var page = 1;
     var totalPages = 1;
@@ -160,6 +293,7 @@ class CategoryRemoteDatasource {
           ..._localWebCorsCacheKey,
         },
         options: _publicNoCacheOptions,
+        contentContext: ctx,
       );
 
       categories.addAll(extractList(response.data));
@@ -175,8 +309,11 @@ class CategoryRemoteDatasource {
     return categories;
   }
 
-  String get _categoriesCacheKey =>
-      CachePolicy.key(CacheKey.categoriesList, suffix: _categoriesCacheVersion);
+  String _categoriesCacheKey(ContentRequestContext ctx) => CachePolicy.key(
+    CacheKey.categoriesList,
+    language: ctx.languageCode,
+    suffix: _categoriesCacheVersion,
+  );
 
   Map<String, dynamic> get _categoryQueryParameters {
     return <String, dynamic>{
@@ -408,10 +545,6 @@ class CategoryRemoteDatasource {
     return null;
   }
 
-  dynamic _jsonSafe(dynamic payload) {
-    return jsonDecode(jsonEncode(payload));
-  }
-
   void _logParseError({
     required String where,
     required Object error,
@@ -436,6 +569,3 @@ class CategoryRemoteDatasource {
     }
   }
 }
-
-
-

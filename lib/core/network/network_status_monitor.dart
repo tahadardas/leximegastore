@@ -175,7 +175,8 @@ class _NetworkStatusSnackbarListenerState
             context,
             backgroundColor: LexiColors.error,
             icon: Icons.wifi_off_rounded,
-            message: '?? ???? ????? ?????????',
+            message:
+                '\u0644\u0627 \u064a\u0648\u062c\u062f \u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a',
             duration: const Duration(seconds: 3),
           ),
         );
@@ -187,7 +188,8 @@ class _NetworkStatusSnackbarListenerState
             context,
             backgroundColor: LexiColors.success,
             icon: Icons.wifi_rounded,
-            message: '?? ??????? ??????? ?????????',
+            message:
+                '\u062a\u0645 \u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a',
             duration: const Duration(seconds: 3),
           ),
         );
@@ -243,6 +245,3 @@ class _NetworkStatusSnackbarListenerState
     );
   }
 }
-
-
-

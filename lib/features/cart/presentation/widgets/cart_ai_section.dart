@@ -14,6 +14,8 @@ import '../../../../design_system/lexi_typography.dart';
 import '../../../wishlist/presentation/controllers/wishlist_controller.dart';
 import '../../domain/entities/cart_item.dart';
 import '../controllers/cart_controller.dart';
+import '../utils/product_cart_actions.dart';
+import '../../../../l10n/l10n.dart';
 
 class CartAISection extends ConsumerWidget {
   const CartAISection({super.key});
@@ -37,11 +39,17 @@ class CartAISection extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: LexiSpacing.s12),
-              child: Text('قد يعجبك أيضاً', style: LexiTypography.h4),
+              child: Text(
+                context.l10n.youMayAlsoLike,
+                style: LexiTypography.h4,
+              ),
             ),
             const SizedBox(height: LexiSpacing.s12),
             SizedBox(
-              height: 318,
+              height: ProductCard.resolveProductCardExtent(
+                viewportWidth: MediaQuery.sizeOf(context).width,
+                columns: 2,
+              ),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
@@ -58,14 +66,19 @@ class CartAISection extends ConsumerWidget {
                       ref.watch(cartControllerProvider).valueOrNull?.items ??
                       const <CartItem>[];
                   final cKey = '${p.id}';
-                  final cQty =
-                      cItems.where((e) => e.cartKey == cKey).firstOrNull?.qty ??
-                      0;
+                  final cQty = p.requiresOptionSelection
+                      ? 0
+                      : cItems
+                                .where((e) => e.cartKey == cKey)
+                                .firstOrNull
+                                ?.qty ??
+                            0;
 
                   return SizedBox(
                     width: 206,
                     child: ProductCard(
                       productId: p.id,
+                      density: ProductCardDensity.compact,
                       heroTag: 'cart-ai-${p.id}',
                       name: p.name,
                       descriptionSnippet: p.shortDescription.isNotEmpty
@@ -96,12 +109,16 @@ class CartAISection extends ConsumerWidget {
                       isWishlisted: isWishlisted,
                       canAddToCart: p.inStock && p.effectivePrice > 0,
                       cartQty: cQty,
-                      onIncrement: () => ref
-                          .read(cartControllerProvider.notifier)
-                          .increment(cKey),
-                      onDecrement: () => ref
-                          .read(cartControllerProvider.notifier)
-                          .decrement(cKey),
+                      onIncrement: p.requiresOptionSelection
+                          ? null
+                          : () => ref
+                                .read(cartControllerProvider.notifier)
+                                .increment(cKey),
+                      onDecrement: p.requiresOptionSelection
+                          ? null
+                          : () => ref
+                                .read(cartControllerProvider.notifier)
+                                .decrement(cKey),
                       onTap: () => context.push('/product/${p.id}'),
                       onShare: () async {
                         await ShareService.instance.shareProductById(
@@ -117,7 +134,7 @@ class CartAISection extends ConsumerWidget {
                         if (!ref.read(appSessionProvider).isLoggedIn) {
                           await LexiAlert.info(
                             context,
-                            text: 'يرجى تسجيل الدخول لإضافة تعليق',
+                            text: context.l10n.productLoginToComment,
                           );
                           return;
                         }
@@ -131,17 +148,11 @@ class CartAISection extends ConsumerWidget {
                       },
                       wishlistCount: p.wishlistCount,
                       onAddToCart: () async {
-                        await ref
-                            .read(cartControllerProvider.notifier)
-                            .addItem(
-                              CartItem(
-                                productId: p.id,
-                                name: p.name,
-                                price: p.effectivePrice,
-                                image: p.primaryImageUrl ?? p.primaryImage,
-                                qty: 1,
-                              ),
-                            );
+                        await handleProductCardAddToCart(
+                          context: context,
+                          ref: ref,
+                          product: p,
+                        );
                       },
                     ),
                   );
@@ -157,6 +168,3 @@ class CartAISection extends ConsumerWidget {
     );
   }
 }
-
-
-

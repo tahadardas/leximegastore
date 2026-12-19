@@ -10,7 +10,9 @@ void main() {
     group('QuickOfferApiException', () {
       test('product_not_found returns Arabic product message', () {
         final error = QuickOfferApiException(
-            'product_not_found', 'Product not found.');
+          'product_not_found',
+          'Product not found.',
+        );
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('غير موجود'));
         expect(result, contains('المنتج'));
@@ -18,14 +20,18 @@ void main() {
 
       test('invalid_price returns Arabic price message', () {
         final error = QuickOfferApiException(
-            'invalid_price', 'Sale price must be lower.');
+          'invalid_price',
+          'Sale price must be lower.',
+        );
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('السعر'));
       });
 
       test('create_failed returns Arabic create message', () {
         final error = QuickOfferApiException(
-            'create_failed', 'Unable to create quick offer.');
+          'create_failed',
+          'Unable to create quick offer.',
+        );
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('تعذر'));
       });
@@ -46,7 +52,9 @@ void main() {
     group('QuickOfferValidationException', () {
       test('returns validation message directly', () {
         final error = QuickOfferValidationException(
-            'salePrice', 'سعر العرض يجب أن يكون أقل من السعر الأصلي.');
+          'salePrice',
+          'سعر العرض يجب أن يكون أقل من السعر الأصلي.',
+        );
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('سعر العرض'));
       });
@@ -54,19 +62,19 @@ void main() {
 
     group('AppException types', () {
       test('UnauthorizedException returns permission message', () {
-        final error = const UnauthorizedException();
+        final error = UnauthorizedException();
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('صلاحية'));
       });
 
       test('NetworkException returns connection message', () {
-        final error = const NetworkException();
+        final error = NetworkException();
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('الاتصال'));
       });
 
       test('TimeoutException returns timeout message', () {
-        final error = const TimeoutException();
+        final error = TimeoutException();
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('مهلة'));
       });
@@ -85,6 +93,34 @@ void main() {
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('صلاحية'));
       });
+
+      test('ServerException with Map data does not crash', () {
+        final error = ServerException(
+          message: 'error',
+          statusCode: 500,
+          data: <String, dynamic>{'code': 'create_failed'},
+        );
+        final result = QuickOfferErrorMapper.toArabicMessage(error);
+        expect(result, contains('سجلات الخادم'));
+      });
+
+      test('ServerException with String data still shows 500 message', () {
+        final error = ServerException(
+          message: 'error',
+          statusCode: 500,
+          data: 'create_failed',
+        );
+        final result = QuickOfferErrorMapper.toArabicMessage(error);
+        expect(result, contains('سجلات الخادم'));
+
+        final error2 = ServerException(
+          message: 'error',
+          statusCode: 403,
+          data: 'jwt_auth_bad_config',
+        );
+        final result2 = QuickOfferErrorMapper.toArabicMessage(error2);
+        expect(result2, contains('صلاحية'));
+      });
     });
 
     group('DioException', () {
@@ -97,7 +133,7 @@ void main() {
         expect(result, contains('الاتصال'));
       });
 
-      test('badResponse 500 returns server message', () {
+      test('badResponse 500 without body returns server message', () {
         final error = DioException(
           type: DioExceptionType.badResponse,
           response: Response(
@@ -108,6 +144,46 @@ void main() {
         );
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('سجلات الخادم'));
+      });
+
+      test('badResponse 500 with error body uses server code', () {
+        final error = DioException(
+          type: DioExceptionType.badResponse,
+          response: Response(
+            statusCode: 500,
+            data: <String, dynamic>{
+              'success': false,
+              'error': <String, dynamic>{
+                'code': 'create_failed',
+                'message': 'Unable to create quick offer.',
+              },
+            },
+            requestOptions: RequestOptions(path: '/test'),
+          ),
+          requestOptions: RequestOptions(path: '/test'),
+        );
+        final result = QuickOfferErrorMapper.toArabicMessage(error);
+        expect(result, contains('تعذر إنشاء'));
+      });
+
+      test('badResponse 500 with server_error code returns Arabic', () {
+        final error = DioException(
+          type: DioExceptionType.badResponse,
+          response: Response(
+            statusCode: 500,
+            data: <String, dynamic>{
+              'success': false,
+              'error': <String, dynamic>{
+                'code': 'server_error',
+                'message': 'تعذر إنشاء العرض السريع.',
+              },
+            },
+            requestOptions: RequestOptions(path: '/test'),
+          ),
+          requestOptions: RequestOptions(path: '/test'),
+        );
+        final result = QuickOfferErrorMapper.toArabicMessage(error);
+        expect(result, contains('تعذر'));
       });
 
       test('badResponse 401 returns permission message', () {
@@ -121,6 +197,26 @@ void main() {
         );
         final result = QuickOfferErrorMapper.toArabicMessage(error);
         expect(result, contains('صلاحية'));
+      });
+
+      test('badResponse 401 with error body uses server code', () {
+        final error = DioException(
+          type: DioExceptionType.badResponse,
+          response: Response(
+            statusCode: 401,
+            data: <String, dynamic>{
+              'success': false,
+              'error': <String, dynamic>{
+                'code': 'invalid_price',
+                'message': 'Sale price must be lower.',
+              },
+            },
+            requestOptions: RequestOptions(path: '/test'),
+          ),
+          requestOptions: RequestOptions(path: '/test'),
+        );
+        final result = QuickOfferErrorMapper.toArabicMessage(error);
+        expect(result, contains('السعر'));
       });
     });
 

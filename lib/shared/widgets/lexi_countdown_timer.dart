@@ -147,6 +147,3 @@ class _LexiCountdownTimerState extends State<LexiCountdownTimer> {
     );
   }
 }
-
-
-

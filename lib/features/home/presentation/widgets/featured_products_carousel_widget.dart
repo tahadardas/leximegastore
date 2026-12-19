@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 
@@ -50,11 +51,20 @@ class FeaturedProductsCarouselWidget extends StatelessWidget {
         final viewportFraction = _viewportFractionForWidth(
           constraints.maxWidth,
         );
+        final density = constraints.maxWidth >= 700
+            ? ProductCardDensity.compact
+            : ProductCardDensity.mini;
+        final carouselHeight = density == ProductCardDensity.compact
+            ? ProductCard.resolveProductCardExtent(
+                viewportWidth: constraints.maxWidth,
+                columns: 2,
+              )
+            : 352.0;
 
         return CarouselSlider.builder(
           itemCount: displayProducts.length,
           options: CarouselOptions(
-            height: 345,
+            height: carouselHeight,
             viewportFraction: viewportFraction,
             padEnds: false,
             disableCenter: true,
@@ -66,13 +76,16 @@ class FeaturedProductsCarouselWidget extends StatelessWidget {
             final product = displayProducts[index];
             final heroTag = '$heroTagPrefix${product.id}';
             final cKey = '${product.id}';
-            final cQty =
-                cartItems.where((e) => e.cartKey == cKey).firstOrNull?.qty ?? 0;
+            final cQty = product.requiresOptionSelection
+                ? 0
+                : cartItems.where((e) => e.cartKey == cKey).firstOrNull?.qty ??
+                      0;
 
             return Padding(
               padding: const EdgeInsetsDirectional.only(end: LexiSpacing.s12),
               child: ProductCard(
                 productId: product.id,
+                density: density,
                 heroTag: heroTag,
                 name: product.name,
                 descriptionSnippet: product.shortDescription.isNotEmpty
@@ -92,14 +105,16 @@ class FeaturedProductsCarouselWidget extends StatelessWidget {
                     ? null
                     : () => onBrandTap!(product),
                 discountPercent: product.discountPercentage,
-                badgeText: product.hasDiscount ? 'خصم' : null,
+                badgeText: product.hasDiscount ? context.l10n.sale : null,
                 isWishlisted: wishlistIds.contains(product.id),
                 canAddToCart: product.inStock && product.effectivePrice > 0,
                 cartQty: cQty,
-                onIncrement: onCartIncrement != null
+                onIncrement:
+                    !product.requiresOptionSelection && onCartIncrement != null
                     ? () => onCartIncrement!(product)
                     : null,
-                onDecrement: onCartDecrement != null
+                onDecrement:
+                    !product.requiresOptionSelection && onCartDecrement != null
                     ? () => onCartDecrement!(product)
                     : null,
                 showAddToCartSuccessAlert: false,
@@ -131,6 +146,3 @@ class FeaturedProductsCarouselWidget extends StatelessWidget {
     return 0.58;
   }
 }
-
-
-

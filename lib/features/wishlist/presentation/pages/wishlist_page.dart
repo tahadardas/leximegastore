@@ -11,8 +11,10 @@ import '../../../../design_system/lexi_tokens.dart';
 import '../../../../design_system/lexi_typography.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_app_bar.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_grid_skeleton.dart';
+import '../../../../ui/widgets/lexi_safe_bottom.dart';
 import '../controllers/wishlist_controller.dart';
 import '../../../cart/presentation/controllers/cart_controller.dart';
+import '../../../cart/presentation/utils/product_cart_actions.dart';
 import 'package:lexi_mega_store/core/utils/currency_formatter.dart';
 import '../../../cart/domain/entities/cart_item.dart';
 
@@ -46,7 +48,7 @@ class WishlistPage extends ConsumerWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.heart_broken,
                       size: 64,
                       color: LexiColors.neutral300,
@@ -68,75 +70,94 @@ class WishlistPage extends ConsumerWidget {
               );
             }
 
+            final cItems =
+                ref.watch(cartControllerProvider).valueOrNull?.items ??
+                const <CartItem>[];
+            final cartQtyByKey = {
+              for (final item in cItems) item.cartKey: item.qty,
+            };
+
             return GridView.builder(
-              padding: const EdgeInsets.all(LexiSpacing.s12),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: LexiLayout.scrollPadding(
+                context,
+                start: LexiSpacing.s12,
+                top: LexiSpacing.s12,
+                end: LexiSpacing.s12,
+                bottom: LexiSpacing.s12,
+              ),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                childAspectRatio: 0.56,
                 crossAxisSpacing: LexiSpacing.s12,
                 mainAxisSpacing: LexiSpacing.s12,
+                mainAxisExtent: ProductCard.resolveProductCardExtent(
+                  viewportWidth: MediaQuery.sizeOf(context).width,
+                  columns: 2,
+                ),
               ),
               itemCount: products.length,
               itemBuilder: (context, index) {
                 final product = products[index];
-                final cItems =
-                    ref.watch(cartControllerProvider).valueOrNull?.items ??
-                    const <CartItem>[];
                 final cKey = '${product.id}';
-                final cQty =
-                    cItems.where((e) => e.cartKey == cKey).firstOrNull?.qty ??
-                    0;
-                return ProductCard(
-                  productId: product.id,
-                  name: product.name,
-                  price: CurrencyFormatter.formatAmountOrUnavailable(
-                    product.effectivePrice,
+                final cQty = product.requiresOptionSelection
+                    ? 0
+                    : cartQtyByKey[cKey] ?? 0;
+                return RepaintBoundary(
+                  child: ProductCard(
+                    requiresOptionSelection: product.requiresOptionSelection,
+                    productId: product.id,
+                    density: ProductCardDensity.compact,
+                    name: product.name,
+                    price: CurrencyFormatter.formatAmountOrUnavailable(
+                      product.effectivePrice,
+                    ),
+                    oldPrice: product.hasDiscount
+                        ? CurrencyFormatter.formatAmount(product.regularPrice)
+                        : null,
+                    imageUrls: product.effectiveCardImages,
+                    rating: product.rating,
+                    reviewsCount: product.reviewsCount,
+                    brandName: product.brandName,
+                    onBrandTap: product.brandName.trim().isNotEmpty
+                        ? () {
+                            context.push(
+                              AppRoutePaths.brandProductsFromCard(
+                                brandName: product.brandName,
+                                brandId: product.brandId,
+                              ),
+                            );
+                          }
+                        : null,
+                    discountPercent: product.discountPercentage,
+                    saleEndDate: product.saleEndDate,
+                    isWishlisted: true,
+                    canAddToCart: product.inStock && product.effectivePrice > 0,
+                    cartQty: cQty,
+                    onIncrement: product.requiresOptionSelection
+                        ? null
+                        : () => ref
+                              .read(cartControllerProvider.notifier)
+                              .increment(cKey),
+                    onDecrement: product.requiresOptionSelection
+                        ? null
+                        : () => ref
+                              .read(cartControllerProvider.notifier)
+                              .decrement(cKey),
+                    onTap: () => context.pushNamedIfNotCurrent(
+                      AppRouteNames.product,
+                      pathParameters: {'id': '${product.id}'},
+                    ),
+                    onWishlistToggle: () => ref
+                        .read(wishlistControllerProvider.notifier)
+                        .toggle(product.id, product: product),
+                    onAddToCart: () async {
+                      await handleProductCardAddToCart(
+                        context: context,
+                        ref: ref,
+                        product: product,
+                      );
+                    },
                   ),
-                  oldPrice: product.hasDiscount
-                      ? CurrencyFormatter.formatAmount(product.regularPrice)
-                      : null,
-                  imageUrls: product.effectiveCardImages,
-                  rating: product.rating,
-                  reviewsCount: product.reviewsCount,
-                  brandName: product.brandName,
-                  onBrandTap: product.brandName.trim().isNotEmpty
-                      ? () {
-                          context.push(
-                            AppRoutePaths.brandProductsFromCard(
-                              brandName: product.brandName,
-                              brandId: product.brandId,
-                            ),
-                          );
-                        }
-                      : null,
-                  discountPercent: product.discountPercentage,
-                  saleEndDate: product.saleEndDate,
-                  isWishlisted: true,
-                  canAddToCart: product.inStock && product.effectivePrice > 0,
-                  cartQty: cQty,
-                  onIncrement: () =>
-                      ref.read(cartControllerProvider.notifier).increment(cKey),
-                  onDecrement: () =>
-                      ref.read(cartControllerProvider.notifier).decrement(cKey),
-                  onTap: () => context.pushNamedIfNotCurrent(
-                    AppRouteNames.product,
-                    pathParameters: {'id': '${product.id}'},
-                  ),
-                  onWishlistToggle: () => ref
-                      .read(wishlistControllerProvider.notifier)
-                      .toggle(product.id, product: product),
-                  onAddToCart: () async {
-                    final item = CartItem(
-                      productId: product.id,
-                      name: product.name,
-                      price: product.effectivePrice,
-                      image: product.primaryImageUrl ?? product.primaryImage,
-                      qty: 1,
-                    );
-                    await ref
-                        .read(cartControllerProvider.notifier)
-                        .addItem(item);
-                  },
                 );
               },
             );
@@ -146,6 +167,3 @@ class WishlistPage extends ConsumerWidget {
     );
   }
 }
-
-
-

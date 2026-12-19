@@ -45,7 +45,7 @@ Do not use when:
 - [ ] Separate fulfillment, payment, and courier assignment state.
 - [ ] Define immutable audit/event tables.
 - [ ] Define JSON schemas for API payloads.
-- [ ] Validate canonical payment method IDs (`cod`, `shamcash`).
+- [ ] Validate canonical payment method IDs (`cod`, `sham_cash`, `sham_cash_electronic`).
 - [ ] Validate remote config versioning model.
 - [ ] Document migration impact and backfill logic.
 

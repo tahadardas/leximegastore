@@ -1,5 +1,5 @@
+import '../../../../core/localization/content_language.dart';
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -16,7 +16,7 @@ import '../models/product_model.dart';
 class ProductRemoteDatasource {
   final DioClient _client;
   final CacheStore _cacheStore;
-  static const String _listMediaCacheVersion = 'media_v2';
+  static const String _listMediaCacheVersion = 'media_v3_options_flags';
   static const String _storeProductsPath = '/wp-json/wc/store/v1/products';
   static const Duration _detailsMemoryCacheTtl = Duration(minutes: 10);
   static final Map<String, int> _slugToIdMemoryCache = <String, int>{};
@@ -43,7 +43,11 @@ class ProductRemoteDatasource {
     String? brandName,
     String? sort,
     bool preferCache = true,
+    ContentRequestContext? context,
   }) async {
+    // The language is fixed here and travels with the request, its cache
+    // keys, its in-flight key and its background refresh.
+    final ctx = context ?? ContentLanguage.capture();
     final queryParams = <String, dynamic>{'page': page, 'per_page': perPage};
     if (search != null && search.isNotEmpty) {
       queryParams['search'] = search;
@@ -63,8 +67,12 @@ class ProductRemoteDatasource {
     if (sort != null && sort.isNotEmpty) {
       queryParams['sort'] = sort;
     }
+    if (_isTimeSensitiveSort(sort)) {
+      queryParams['_lexi_t'] = DateTime.now().millisecondsSinceEpoch ~/ 5000;
+    }
 
     final (cacheKeyType, cacheKey) = _buildListCacheKey(
+      ctx: ctx,
       page: page,
       perPage: perPage,
       search: search,
@@ -74,7 +82,8 @@ class ProductRemoteDatasource {
       sort: sort,
     );
 
-    final inFlightKey = 'list:$cacheKey|prefer:${preferCache ? 1 : 0}';
+    final inFlightKey =
+        'list:${ctx.languageCode}:$cacheKey|prefer:${preferCache ? 1 : 0}';
     final existingRequest = _listInFlight[inFlightKey];
     if (existingRequest != null) {
       return existingRequest;
@@ -94,6 +103,7 @@ class ProductRemoteDatasource {
           requiredCategoryId: categoryId,
           requiredBrandId: brandId,
           requiredBrandName: normalizedBrandName,
+          memoryLanguage: ctx.languageCode,
         );
 
         // Do not short-circuit on empty cache payloads. They can be stale or from
@@ -101,6 +111,7 @@ class ProductRemoteDatasource {
         if (cachedResult.products.isNotEmpty) {
           unawaited(
             _refreshProductsSilently(
+              ctx: ctx,
               cacheKey: cacheKey,
               queryParams: queryParams,
             ),
@@ -116,11 +127,15 @@ class ProductRemoteDatasource {
           options: Options(
             extra: const <String, dynamic>{'requiresAuth': false},
           ),
+          contentContext: ctx,
         );
 
-        await _cacheStore.saveJson(cacheKey, {
-          'payload': _jsonSafe(response.data),
-        }, DateTime.now());
+        await _cacheStore.saveJsonWithMeta(
+          cacheKey,
+          {'payload': response.data},
+          savedAt: DateTime.now(),
+          locale: ctx.languageCode,
+        );
 
         return _parseProductList(
           response.data,
@@ -129,8 +144,14 @@ class ProductRemoteDatasource {
           requiredCategoryId: categoryId,
           requiredBrandId: brandId,
           requiredBrandName: normalizedBrandName,
+          memoryLanguage: ctx.languageCode,
         );
       } catch (error, stackTrace) {
+        // A cancelled request means the language changed. It must never
+        // trigger a fallback that could answer in another language.
+        if (error is DioException && CancelToken.isCancel(error)) {
+          Error.throwWithStackTrace(error, stackTrace);
+        }
         if (_canUseStoreApiFallback(error)) {
           try {
             final fallbackPayload = await _fetchProductsFromStoreApi(
@@ -141,12 +162,12 @@ class ProductRemoteDatasource {
               brandId: brandId,
               brandName: normalizedBrandName,
               sort: sort,
+              ctx: ctx,
             );
 
-            await _cacheStore.saveJson(cacheKey, {
-              'payload': _jsonSafe(fallbackPayload),
-            }, DateTime.now());
-
+            // The generic Store API has no translations, so this answer is
+            // shown but never stored as verified content of either language
+            // and never feeds the product details memory.
             return _parseProductList(
               fallbackPayload,
               requestedPage: page,
@@ -170,6 +191,7 @@ class ProductRemoteDatasource {
             requiredCategoryId: categoryId,
             requiredBrandId: brandId,
             requiredBrandName: normalizedBrandName,
+            memoryLanguage: ctx.languageCode,
           );
         }
         Error.throwWithStackTrace(error, stackTrace);
@@ -193,8 +215,10 @@ class ProductRemoteDatasource {
     String? brandName,
     String? sort,
     bool preferCache = true,
+    ContentRequestContext? context,
   }) {
     return fetchProducts(
+      context: context,
       page: page,
       perPage: perPage,
       search: search,
@@ -210,13 +234,18 @@ class ProductRemoteDatasource {
   Future<ProductModel> getProductById(
     String id, {
     bool preferCache = true,
+    ContentRequestContext? context,
   }) async {
+    final ctx = context ?? ContentLanguage.capture();
+    final lang = ctx.languageCode;
     final normalizedId = id.trim();
     final cacheKey = CachePolicy.key(
       CacheKey.productDetails,
+      language: lang,
       suffix: 'id_$normalizedId',
     );
-    final inFlightKey = 'details:$normalizedId|prefer:${preferCache ? 1 : 0}';
+    final inFlightKey =
+        'details:$lang:$normalizedId|prefer:${preferCache ? 1 : 0}';
     final existingRequest = _detailsInFlight[inFlightKey];
     if (existingRequest != null) {
       return existingRequest;
@@ -224,9 +253,11 @@ class ProductRemoteDatasource {
 
     final request = () async {
       if (preferCache) {
-        final memoryCached = _readProductDetailsMemory(normalizedId);
+        final memoryCached = _readProductDetailsMemory(normalizedId, lang);
         if (memoryCached != null) {
-          unawaited(_refreshProductDetailsSilently(normalizedId, cacheKey));
+          unawaited(
+            _refreshProductDetailsSilently(normalizedId, cacheKey, ctx),
+          );
           return memoryCached;
         }
       }
@@ -234,12 +265,12 @@ class ProductRemoteDatasource {
       final cached = await _cacheStore.readJson(cacheKey);
 
       if (preferCache && cached != null) {
-        unawaited(_refreshProductDetailsSilently(normalizedId, cacheKey));
+        unawaited(_refreshProductDetailsSilently(normalizedId, cacheKey, ctx));
         final item = _extractItem(cached.data['payload']);
         if (item != null) {
           try {
             final model = ProductModel.fromJson(item);
-            _saveProductDetailsMemory(model);
+            _saveProductDetailsMemory(model, lang);
             return model;
           } catch (e, st) {
             _logParseError(
@@ -256,11 +287,15 @@ class ProductRemoteDatasource {
         final response = await _client.get(
           Endpoints.productById(normalizedId),
           options: Options(extra: const {'requiresAuth': false}),
+          contentContext: ctx,
         );
 
-        await _cacheStore.saveJson(cacheKey, {
-          'payload': _jsonSafe(response.data),
-        }, DateTime.now());
+        await _cacheStore.saveJsonWithMeta(
+          cacheKey,
+          {'payload': response.data},
+          savedAt: DateTime.now(),
+          locale: lang,
+        );
 
         final item = _extractItem(response.data);
         if (item == null) {
@@ -274,7 +309,7 @@ class ProductRemoteDatasource {
 
         try {
           final model = ProductModel.fromJson(item);
-          _saveProductDetailsMemory(model);
+          _saveProductDetailsMemory(model, lang);
           return model;
         } catch (e, st) {
           _logParseError(
@@ -286,20 +321,21 @@ class ProductRemoteDatasource {
           rethrow;
         }
       } catch (error, stackTrace) {
+        if (error is DioException && CancelToken.isCancel(error)) {
+          Error.throwWithStackTrace(error, stackTrace);
+        }
         if (_canUseStoreApiFallback(error)) {
           try {
             final response = await _client.get(
               '$_storeProductsPath/$normalizedId',
               options: Options(extra: const {'requiresAuth': false}),
+              contentContext: ctx,
             );
-            await _cacheStore.saveJson(cacheKey, {
-              'payload': _jsonSafe(response.data),
-            }, DateTime.now());
-            final model = ProductModel.fromJson(
+            // Not cached and not remembered: the generic Store API carries
+            // no translation, so it cannot be treated as verified content.
+            return ProductModel.fromJson(
               Map<String, dynamic>.from(response.data),
             );
-            _saveProductDetailsMemory(model);
-            return model;
           } catch (_) {
             // Fall back to cached custom payload if present.
           }
@@ -309,7 +345,7 @@ class ProductRemoteDatasource {
           final item = _extractItem(cached.data['payload']);
           if (item != null) {
             final model = ProductModel.fromJson(item);
-            _saveProductDetailsMemory(model);
+            _saveProductDetailsMemory(model, lang);
             return model;
           }
         }
@@ -343,6 +379,7 @@ class ProductRemoteDatasource {
 
     final cacheKey = CachePolicy.key(
       CacheKey.productDetails,
+      language: ContentLanguage.capture().languageCode,
       suffix: 'slug_$normalizedSlug',
     );
     final cached = await _cacheStore.readJson(cacheKey);
@@ -373,6 +410,7 @@ class ProductRemoteDatasource {
     int? requiredCategoryId,
     int? requiredBrandId,
     String? requiredBrandName,
+    String? memoryLanguage,
   }) {
     final rawList = extractList(payload);
     final products = <ProductModel>[];
@@ -424,7 +462,9 @@ class ProductRemoteDatasource {
     final hasMore = resolvedTotalPages > 0
         ? resolvedPage < resolvedTotalPages
         : effectiveProducts.length >= resolvedPerPage;
-    _saveProductDetailsMemoryBulk(effectiveProducts);
+    if (memoryLanguage != null) {
+      _saveProductDetailsMemoryBulk(effectiveProducts, memoryLanguage);
+    }
 
     return ProductListResponse(
       products: effectiveProducts,
@@ -491,23 +531,38 @@ class ProductRemoteDatasource {
     return matches.isEmpty ? products : matches;
   }
 
+  final Map<String, Future<void>> _refreshing = <String, Future<void>>{};
+
   Future<void> _refreshProductsSilently({
+    required ContentRequestContext ctx,
     required String cacheKey,
     required Map<String, dynamic> queryParams,
-  }) async {
-    try {
-      final response = await _client.get(
-        Endpoints.productsPath,
-        queryParameters: queryParams,
-        options: Options(extra: const <String, dynamic>{'requiresAuth': false}),
-      );
+  }) {
+    // One background refresh per cache key; the key already contains the
+    // language, so the two languages never share a refresh.
+    return _refreshing.putIfAbsent(cacheKey, () async {
+      try {
+        final response = await _client.get(
+          Endpoints.productsPath,
+          queryParameters: queryParams,
+          options: Options(
+            extra: const <String, dynamic>{'requiresAuth': false},
+          ),
+          contentContext: ctx,
+        );
 
-      await _cacheStore.saveJson(cacheKey, {
-        'payload': _jsonSafe(response.data),
-      }, DateTime.now());
-    } catch (_) {
-      // Keep stale cache when background refresh fails.
-    }
+        await _cacheStore.saveJsonWithMeta(
+          cacheKey,
+          {'payload': response.data},
+          savedAt: DateTime.now(),
+          locale: ctx.languageCode,
+        );
+      } catch (_) {
+        // Keep stale cache when background refresh fails.
+      } finally {
+        _refreshing.remove(cacheKey);
+      }
+    });
   }
 
   Future<Map<String, dynamic>> _fetchProductsFromStoreApi({
@@ -518,6 +573,7 @@ class ProductRemoteDatasource {
     required int? brandId,
     required String? brandName,
     required String? sort,
+    required ContentRequestContext ctx,
   }) async {
     final queryParams = _buildStoreApiQueryParams(
       page: page,
@@ -533,6 +589,7 @@ class ProductRemoteDatasource {
       _storeProductsPath,
       queryParameters: queryParams,
       options: Options(extra: const <String, dynamic>{'requiresAuth': false}),
+      contentContext: ctx,
     );
 
     final items = extractList(response.data);
@@ -616,19 +673,41 @@ class ProductRemoteDatasource {
   Future<void> _refreshProductDetailsSilently(
     String id,
     String cacheKey,
+    ContentRequestContext ctx,
+  ) {
+    return _refreshing.putIfAbsent(cacheKey, () async {
+      try {
+        await _refreshProductDetailsImpl(id, cacheKey, ctx);
+      } finally {
+        _refreshing.remove(cacheKey);
+      }
+    });
+  }
+
+  Future<void> _refreshProductDetailsImpl(
+    String id,
+    String cacheKey,
+    ContentRequestContext ctx,
   ) async {
     try {
       final response = await _client.get(
         Endpoints.productById(id),
         options: Options(extra: const {'requiresAuth': false}),
+        contentContext: ctx,
       );
-      await _cacheStore.saveJson(cacheKey, {
-        'payload': _jsonSafe(response.data),
-      }, DateTime.now());
+      await _cacheStore.saveJsonWithMeta(
+        cacheKey,
+        {'payload': response.data},
+        savedAt: DateTime.now(),
+        locale: ctx.languageCode,
+      );
       final item = _extractItem(response.data);
       if (item != null) {
         try {
-          _saveProductDetailsMemory(ProductModel.fromJson(item));
+          _saveProductDetailsMemory(
+            ProductModel.fromJson(item),
+            ctx.languageCode,
+          );
         } catch (_) {
           // Ignore parse errors in background warm-up path.
         }
@@ -638,40 +717,61 @@ class ProductRemoteDatasource {
     }
   }
 
-  ProductModel? _readProductDetailsMemory(String id) {
+  /// Empties the process-wide memory caches. For tests only.
+  @visibleForTesting
+  static void clearMemoryForTest() {
+    _productDetailsMemoryCache.clear();
+    _slugToIdMemoryCache.clear();
+  }
+
+  /// The same product differs by language, so each has its own entry.
+  static String _detailsMemoryKey(String id, String language) =>
+      '$language:$id';
+
+  ProductModel? _readProductDetailsMemory(String id, String language) {
     final now = DateTime.now();
     _evictExpiredProductDetailsMemory(now);
-    final entry = _productDetailsMemoryCache[id];
+    final key = _detailsMemoryKey(id, language);
+    final entry = _productDetailsMemoryCache[key];
     if (entry == null) {
       return null;
     }
     if (entry.expiresAt.isBefore(now)) {
-      _productDetailsMemoryCache.remove(id);
+      _productDetailsMemoryCache.remove(key);
       return null;
     }
     return entry.model;
   }
 
-  void _saveProductDetailsMemory(ProductModel model) {
+  void _saveProductDetailsMemory(ProductModel model, String language) {
     if (model.id <= 0) {
       return;
     }
     final now = DateTime.now();
     _evictExpiredProductDetailsMemory(now);
-    _productDetailsMemoryCache['${model.id}'] = _ProductDetailsMemoryEntry(
+    _productDetailsMemoryCache[_detailsMemoryKey(
+      '${model.id}',
+      language,
+    )] = _ProductDetailsMemoryEntry(
       model: model,
       expiresAt: now.add(_detailsMemoryCacheTtl),
     );
   }
 
-  void _saveProductDetailsMemoryBulk(Iterable<ProductModel> products) {
+  void _saveProductDetailsMemoryBulk(
+    Iterable<ProductModel> products,
+    String language,
+  ) {
     final now = DateTime.now();
     _evictExpiredProductDetailsMemory(now);
     for (final model in products) {
       if (model.id <= 0) {
         continue;
       }
-      _productDetailsMemoryCache['${model.id}'] = _ProductDetailsMemoryEntry(
+      _productDetailsMemoryCache[_detailsMemoryKey(
+        '${model.id}',
+        language,
+      )] = _ProductDetailsMemoryEntry(
         model: model,
         expiresAt: now.add(_detailsMemoryCacheTtl),
       );
@@ -796,6 +896,7 @@ class ProductRemoteDatasource {
   }
 
   (CacheKey, String) _buildListCacheKey({
+    required ContentRequestContext ctx,
     required int page,
     required int perPage,
     required String? search,
@@ -817,7 +918,15 @@ class ProductRemoteDatasource {
     final suffix =
         '$_listMediaCacheVersion|category:${categoryId ?? 0}|brand:${brandId ?? 0}|brand_name:$normalizedBrandName|page:$page|per_page:$perPage|sort:${normalizedSort.isEmpty ? 'manual' : normalizedSort}|search:$normalizedSearch';
 
-    return (keyType, CachePolicy.key(keyType, suffix: suffix));
+    return (
+      keyType,
+      CachePolicy.key(keyType, language: ctx.languageCode, suffix: suffix),
+    );
+  }
+
+  bool _isTimeSensitiveSort(String? sort) {
+    final normalizedSort = (sort ?? '').trim().toLowerCase();
+    return normalizedSort == 'flash_deals' || normalizedSort == 'on_sale';
   }
 
   bool _canServeCachedList(CacheKey keyType, CachedJsonEntry cached) {
@@ -939,10 +1048,6 @@ class ProductRemoteDatasource {
         .replaceAll(RegExp(r'^-|-$'), '');
   }
 
-  dynamic _jsonSafe(dynamic payload) {
-    return jsonDecode(jsonEncode(payload));
-  }
-
   void _logParseError({
     required String where,
     required Object error,
@@ -1000,6 +1105,3 @@ class ProductListResponse {
     this.cachedAt,
   });
 }
-
-
-

@@ -18,6 +18,17 @@ class SecureStore {
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
   );
 
+  // ── Generic secrets ──
+
+  /// For small named secrets that are not login tokens, such as the proof of
+  /// ownership of a payment that is still open.
+  Future<String?> readValue(String key) => _storage.read(key: key);
+
+  Future<void> writeValue(String key, String value) =>
+      _storage.write(key: key, value: value);
+
+  Future<void> deleteValue(String key) => _storage.delete(key: key);
+
   // ── Access Token ──
 
   Future<String?> getAccessToken() async {
@@ -144,6 +155,3 @@ class SecureStore {
     await _storage.deleteAll();
   }
 }
-
-
-

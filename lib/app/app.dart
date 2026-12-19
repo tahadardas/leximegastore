@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import '../design_system/lexi_theme.dart';
 import 'app_keys.dart';
 import 'router/app_router.dart';
@@ -13,6 +14,8 @@ import '../core/auth/auth_session_controller.dart';
 import '../core/services/courier_location_tracker.dart';
 import '../features/notifications/data/notifications_realtime_service.dart';
 import '../core/security/app_lifecycle_observer.dart';
+import '../core/localization/app_locale_controller.dart';
+import '../core/theme/theme_mode_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../features/legal/data/legal_consent_service.dart';
 
@@ -23,6 +26,9 @@ class LexiMegaStoreApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final legalConsent = ref.watch(legalConsentServiceProvider);
+    final locale = ref.watch(appLocaleProvider);
+    final dark = ref.watch(darkModeProvider);
+    final icons = dark ? Brightness.light : Brightness.dark;
     ref.watch(pollingManagerBootstrapProvider);
     ref.watch(appLifecycleObserverProvider); // registers lifecycle observer
     ref.watch(shareDeepLinkBootstrapProvider);
@@ -51,23 +57,28 @@ class LexiMegaStoreApp extends ConsumerWidget {
     );
 
     return MaterialApp.router(
-      title: 'ليكسي ميغا ستور',
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
       theme: LexiTheme.light,
       scaffoldMessengerKey: rootScaffoldMessengerKey,
-      locale: const Locale('ar'),
+      locale: locale,
       builder: (context, child) {
         if (child == null) {
           return const SizedBox.shrink();
         }
 
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: SafeArea(
-            top: true,
-            bottom: true,
-            left: false,
-            right: false,
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: icons,
+            statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+            systemNavigationBarColor: Colors.transparent,
+            systemNavigationBarIconBrightness: icons,
+            systemStatusBarContrastEnforced: false,
+            systemNavigationBarContrastEnforced: false,
+          ),
+          child: ColoredBox(
+            color: LexiTheme.light.scaffoldBackgroundColor,
             child: NetworkStatusSnackbarListener(child: child),
           ),
         );
@@ -78,6 +89,3 @@ class LexiMegaStoreApp extends ConsumerWidget {
     );
   }
 }
-
-
-

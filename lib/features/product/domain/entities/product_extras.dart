@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import '../../../../core/utils/safe_parsers.dart';
 import '../../../../core/utils/text_normalizer.dart';
 import '../../../../core/utils/url_utils.dart';
@@ -74,7 +75,7 @@ class ProductVariationOption {
 
     return ProductVariationOption(
       id: parseInt(json['id']),
-      label: finalLabel.isEmpty ? 'نوع' : finalLabel,
+      label: finalLabel.isEmpty ? appL10n.variationTypeLabel : finalLabel,
       color: color,
       isColorType: isColorAttr,
       price: price,
@@ -174,7 +175,9 @@ class ProductReviewItem {
   factory ProductReviewItem.fromJson(Map<String, dynamic> json) {
     return ProductReviewItem(
       id: parseInt(json['id']),
-      author: (json['author'] ?? json['reviewer'] ?? 'عميل').toString().trim(),
+      author: (json['author'] ?? json['reviewer'] ?? appL10n.commonCustomer)
+          .toString()
+          .trim(),
       content: (json['content'] ?? json['comment'] ?? '').toString().trim(),
       rating: parseInt(json['rating']),
       createdAt: (json['created_at'] ?? json['date_created'] ?? '')
@@ -275,6 +278,3 @@ String? _extractVariationImageUrl(dynamic raw) {
 
   return normalizeNullableHttpUrl(raw.toString());
 }
-
-
-

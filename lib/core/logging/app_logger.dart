@@ -71,7 +71,9 @@ abstract final class AppLogger {
 
   static void info(String message, {Map<String, dynamic>? extra}) {
     final clean = sanitizeExtra(extra);
-    _logger.i(_compose(message, clean));
+    if (!kReleaseMode) {
+      _logger.i(_compose(message, clean));
+    }
 
     if (_sentryReady && clean.isNotEmpty) {
       Sentry.addBreadcrumb(
@@ -87,7 +89,9 @@ abstract final class AppLogger {
 
   static void warn(String message, {Map<String, dynamic>? extra}) {
     final clean = sanitizeExtra(extra);
-    _logger.w(_compose(message, clean));
+    if (!kReleaseMode) {
+      _logger.w(_compose(message, clean));
+    }
 
     if (_sentryReady) {
       Sentry.addBreadcrumb(
@@ -108,7 +112,9 @@ abstract final class AppLogger {
     Map<String, dynamic>? extra,
   }) async {
     final clean = sanitizeExtra(extra);
-    _logger.e(_compose(message, clean), error: error, stackTrace: stackTrace);
+    if (!kReleaseMode) {
+      _logger.e(_compose(message, clean), error: error, stackTrace: stackTrace);
+    }
 
     if (_crashlyticsReady) {
       unawaited(
@@ -251,6 +257,3 @@ abstract final class AppLogger {
     return uri.path.isEmpty ? trimmed : uri.path;
   }
 }
-
-
-

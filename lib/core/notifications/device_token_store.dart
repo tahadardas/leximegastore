@@ -19,6 +19,3 @@ class DeviceTokenStore {
     await prefs.setString(_deviceTokenKey, token.trim());
   }
 }
-
-
-

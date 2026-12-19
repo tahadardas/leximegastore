@@ -15,6 +15,3 @@ class DealsPage extends StatelessWidget {
     );
   }
 }
-
-
-

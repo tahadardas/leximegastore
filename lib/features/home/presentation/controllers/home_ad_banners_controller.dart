@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,35 +12,40 @@ final homeAdBannersControllerProvider =
     );
 
 class HomeAdBannersController extends AsyncNotifier<List<HomeAdBannerEntity>> {
-  static const Duration _minimumLoadingDuration = Duration(milliseconds: 450);
-
   @override
   FutureOr<List<HomeAdBannerEntity>> build() async {
-    return _fetchWithMinimumDelay();
+    ref.watch(contentLanguageProvider);
+    return _fetch(preferCache: true);
   }
 
-  Future<List<HomeAdBannerEntity>> _fetch() {
-    return ref.read(homeSectionsRepositoryProvider).getAdBanners();
-  }
-
-  Future<List<HomeAdBannerEntity>> _fetchWithMinimumDelay() async {
-    final startedAt = DateTime.now();
-    try {
-      return await _fetch();
-    } finally {
-      final elapsed = DateTime.now().difference(startedAt);
-      final remaining = _minimumLoadingDuration - elapsed;
-      if (remaining > Duration.zero) {
-        await Future<void>.delayed(remaining);
-      }
-    }
+  Future<List<HomeAdBannerEntity>> _fetch({bool preferCache = true}) {
+    return ref
+        .read(homeSectionsRepositoryProvider)
+        .getAdBanners(preferCache: preferCache);
   }
 
   Future<void> refresh() async {
+    final ctx = ContentLanguage.capture();
     state = const AsyncLoading();
-    state = await AsyncValue.guard(_fetchWithMinimumDelay);
+    final result = await AsyncValue.guard(() => _fetch(preferCache: false));
+    if (!ctx.isCurrent) return;
+    state = result;
+  }
+
+  Future<void> refreshSilently({bool forceRefresh = false}) async {
+    final ctx = ContentLanguage.capture();
+    final previous = state.valueOrNull;
+    final result = await AsyncValue.guard(
+      () => _fetch(preferCache: !forceRefresh),
+    );
+    if (!ctx.isCurrent) return;
+    final value = result.valueOrNull;
+    if (value != null) {
+      state = AsyncData(value);
+      return;
+    }
+    if (previous == null) {
+      state = result;
+    }
   }
 }
-
-
-

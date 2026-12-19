@@ -1,0 +1,18 @@
+{
+    "require": {
+        "mpdf/mpdf": "~8.1.0"
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.33"
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php scripts/prune-mpdf-vendor.php"
+        ],
+        "post-update-cmd": [
+            "@php scripts/prune-mpdf-vendor.php"
+        ]
+    }
+}

@@ -41,6 +41,24 @@ class Lexi_Routes_Orders
             ),
         ));
 
+        register_rest_route($ns, '/my-orders/(?P<id>\d+)/confirm-received', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => array(__CLASS__, 'confirm_received'),
+            'permission_callback' => array('Lexi_Security', 'customer_access'),
+            'args' => array(
+                'id' => array('required' => true, 'sanitize_callback' => 'absint'),
+            ),
+        ));
+
+        register_rest_route($ns, '/my-orders/(?P<id>\d+)/refuse', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => array(__CLASS__, 'refuse_order'),
+            'permission_callback' => array('Lexi_Security', 'customer_access'),
+            'args' => array(
+                'id' => array('required' => true, 'sanitize_callback' => 'absint'),
+            ),
+        ));
+
         register_rest_route($ns, '/track-order', array(
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => array(__CLASS__, 'track_order_by_number'),
@@ -299,6 +317,115 @@ class Lexi_Routes_Orders
     }
 
     /**
+     * POST /my-orders/{id}/confirm-received
+     */
+    public static function confirm_received(WP_REST_Request $request): WP_REST_Response
+    {
+        $prepared = self::load_owned_mutable_order($request);
+        if ($prepared instanceof WP_REST_Response) {
+            return $prepared;
+        }
+
+        $order = $prepared;
+        $status = self::normalize_public_status((string) $order->get_status());
+        if (self::is_terminal_customer_decision_status($status) || !self::can_customer_decide_receipt($status)) {
+            return Lexi_Security::error('invalid_order_transition', 'لا يمكن تأكيد استلام هذا الطلب بحالته الحالية.', 422);
+        }
+
+        $confirmed_at = (string) current_time('mysql');
+        $order->update_meta_data('_lexi_customer_confirmed_received', 'yes');
+        $order->update_meta_data('_lexi_customer_confirmed_received_at', $confirmed_at);
+        $order->add_order_note('أكد العميل استلام الطلب من التطبيق.');
+
+        $locked = Lexi_Payment_Guard::deny($order, 'completed');
+        if (null !== $locked) {
+            return $locked;
+        }
+
+        if ('completed' !== $status) {
+            $order->set_status('completed', 'تم تأكيد استلام الطلب من العميل.');
+        }
+        $order->save();
+
+        if (class_exists('Lexi_Order_Events')) {
+            Lexi_Order_Events::log(
+                (int) $order->get_id(),
+                'customer_confirmed_received',
+                'customer',
+                get_current_user_id(),
+                array('confirmed_at' => $confirmed_at)
+            );
+        }
+
+        return Lexi_Security::success(array(
+            'order_id' => (int) $order->get_id(),
+            'status' => self::normalize_public_status((string) $order->get_status()),
+            'confirmed_at' => $confirmed_at,
+            'order' => self::format_my_order_details($order),
+        ));
+    }
+
+    /**
+     * POST /my-orders/{id}/refuse
+     */
+    public static function refuse_order(WP_REST_Request $request): WP_REST_Response
+    {
+        $prepared = self::load_owned_mutable_order($request);
+        if ($prepared instanceof WP_REST_Response) {
+            return $prepared;
+        }
+
+        $body = $request->get_json_params();
+        if (!is_array($body)) {
+            $body = $request->get_body_params();
+        }
+        if (!is_array($body)) {
+            $body = array();
+        }
+
+        $reason = trim(sanitize_textarea_field((string) ($body['reason'] ?? $request->get_param('reason') ?? '')));
+        if ('' === $reason) {
+            return Lexi_Security::error('reason_required', 'سبب رفض الطلب مطلوب.', 422);
+        }
+
+        $order = $prepared;
+        $status = self::normalize_public_status((string) $order->get_status());
+        if (self::is_terminal_customer_decision_status($status) || !self::can_customer_decide_receipt($status)) {
+            return Lexi_Security::error('invalid_order_transition', 'لا يمكن رفض هذا الطلب بحالته الحالية.', 422);
+        }
+
+        $locked = Lexi_Payment_Guard::deny($order, 'cancelled');
+        if (null !== $locked) {
+            return $locked;
+        }
+
+        $refused_at = (string) current_time('mysql');
+        $order->update_meta_data('_lexi_customer_refused_order', 'yes');
+        $order->update_meta_data('_lexi_customer_refused_order_reason', $reason);
+        $order->update_meta_data('_lexi_customer_refused_order_at', $refused_at);
+        $order->add_order_note('رفض العميل الطلب من التطبيق. السبب: ' . $reason);
+        $order->set_status('cancelled', 'تم رفض الطلب من العميل.');
+        $order->save();
+
+        if (class_exists('Lexi_Order_Events')) {
+            Lexi_Order_Events::log(
+                (int) $order->get_id(),
+                'customer_refused_order',
+                'customer',
+                get_current_user_id(),
+                array('reason' => $reason, 'refused_at' => $refused_at)
+            );
+        }
+
+        return Lexi_Security::success(array(
+            'order_id' => (int) $order->get_id(),
+            'status' => self::normalize_public_status((string) $order->get_status()),
+            'refused_at' => $refused_at,
+            'order' => self::format_my_order_details($order),
+        ));
+    }
+
+    /**
      * POST /track-order
      * Guest-only: order-number lookup with strict rate limiting and masked fields.
      */
@@ -477,7 +604,32 @@ class Lexi_Routes_Orders
             'item_count' => (int) $order->get_item_count(),
             'payment_method' => $payment_method,
             'shipping_method' => $shipping_method,
+            'subtotal' => (float) $order->get_subtotal(),
+            'shipping_cost' => (float) $order->get_shipping_total(),
+            'items' => self::format_my_orders_list_items($order),
         );
+    }
+
+    /**
+     * Lightweight item summary for the My Orders list (names and quantities).
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    private static function format_my_orders_list_items(WC_Order $order): array
+    {
+        $items = array();
+        foreach ($order->get_items() as $item) {
+            $items[] = array(
+                'name' => Lexi_Order_Flow::format_order_item_name($item),
+                'qty' => (int) $item->get_quantity(),
+                'total' => (float) $item->get_total(),
+            );
+            if (count($items) >= 6) {
+                break;
+            }
+        }
+
+        return $items;
     }
 
     private static function format_my_order_details(WC_Order $order): array
@@ -623,7 +775,8 @@ class Lexi_Routes_Orders
         );
 
         $orders_by_id = array();
-        $push_order = function ($candidate) use (&$orders_by_id, $user_id, $user, $payment_method_filter): void {
+        $link_budget = 25;
+        $push_order = function ($candidate) use (&$orders_by_id, &$link_budget, $user_id, $user, $payment_method_filter): void {
             if (!($candidate instanceof WC_Order)) {
                 return;
             }
@@ -637,6 +790,18 @@ class Lexi_Routes_Orders
             }
 
             $orders_by_id[(int) $candidate->get_id()] = $candidate;
+
+            // Attach matched guest orders to the account so they keep showing
+            // in "My orders" regardless of later phone/email changes.
+            if (0 === (int) $candidate->get_customer_id() && $link_budget > 0) {
+                $link_budget--;
+                try {
+                    $candidate->set_customer_id($user_id);
+                    $candidate->save();
+                } catch (Throwable $e) {
+                    // Linking is best effort; the order is still listed.
+                }
+            }
         };
 
         $linked_orders = wc_get_orders(array_merge($base_args, array('customer_id' => $user_id)));
@@ -717,6 +882,52 @@ class Lexi_Routes_Orders
         }
 
         return false;
+    }
+
+    /**
+     * Load an order owned by the current customer without leaking foreign IDs.
+     *
+     * @return WC_Order|WP_REST_Response
+     */
+    private static function load_owned_mutable_order(WP_REST_Request $request)
+    {
+        $user_id = get_current_user_id();
+        if ($user_id <= 0) {
+            return Lexi_Security::error('rest_forbidden', 'بيانات الدخول غير صحيحة.', 401);
+        }
+
+        $order_id = absint($request->get_param('id'));
+        if ($order_id <= 0) {
+            return Lexi_Security::error('invalid_order_id', 'رقم الطلب غير صالح.', 422);
+        }
+
+        $order = wc_get_order($order_id);
+        if (!$order || !self::user_owns_order($order, $user_id)) {
+            return Lexi_Security::error('order_not_found', 'الطلب غير موجود.', 404);
+        }
+
+        return $order;
+    }
+
+    /**
+     * The customer may confirm or refuse receipt only once the order has left
+     * the store (out for delivery or delivered). Earlier statuses (pending,
+     * unpaid ShamCash, processing) must be handled by the store.
+     */
+    private static function can_customer_decide_receipt(string $status): bool
+    {
+        $status = self::normalize_public_status($status);
+        return in_array(
+            $status,
+            array(Lexi_Order_Flow::STATUS_OUT_FOR_DELIVERY, Lexi_Order_Flow::STATUS_DELIVERED_UNPAID),
+            true
+        );
+    }
+
+    private static function is_terminal_customer_decision_status(string $status): bool
+    {
+        $status = self::normalize_public_status($status);
+        return in_array($status, array('completed', 'cancelled', 'failed', 'refunded'), true);
     }
 
     private static function current_user_phone(int $user_id): string
@@ -1150,10 +1361,16 @@ class Lexi_Routes_Orders
             );
         }
 
-        if (!self::is_phone_match($order, $phone)) {
-            return Lexi_Security::error('phone_mismatch', 'بيانات الطلب غير صحيحة.', 403);
+        $denied = Lexi_Proof_Access::authorize(
+            $order,
+            sanitize_text_field((string) $request->get_param('proof_token')),
+            self::is_phone_match($order, $phone)
+        );
+        if (null !== $denied) {
+            return $denied;
         }
 
+        // Electronic orders are not ShamCash "proof" orders and stop here.
         if (!Lexi_Order_Flow::is_shamcash_order($order)) {
             return Lexi_Security::error('invalid_payment_method', 'هذا الطلب لا يقبل رفع إيصال شام كاش.', 422);
         }
@@ -1182,6 +1399,23 @@ class Lexi_Routes_Orders
         }
 
         $file = $files['proof_image'];
+        if (!is_array($file)) {
+            return Lexi_Security::error('invalid_upload', 'ملف الرفع غير صالح.', 422);
+        }
+        $validation = Lexi_Security::validate_uploaded_file_type(
+            $file,
+            array('image/jpeg', 'image/png', 'image/webp', 'image/gif'),
+            5 * 1024 * 1024
+        );
+        if (is_wp_error($validation)) {
+            return Lexi_Security::error(
+                $validation->get_error_code() ?: 'invalid_upload',
+                $validation->get_error_message(),
+                422
+            );
+        }
+        $file['type'] = $validation['mime'];
+        $file['size'] = $validation['size'];
         $allowed_types = array('image/jpeg', 'image/png', 'image/webp', 'image/gif');
         if (!in_array((string) $file['type'], $allowed_types, true)) {
             return Lexi_Security::error('invalid_file_type', 'نوع الملف غير مسموح.', 422);
@@ -1194,30 +1428,22 @@ class Lexi_Routes_Orders
         require_once ABSPATH . 'wp-admin/includes/file.php';
         require_once ABSPATH . 'wp-admin/includes/media.php';
 
-        $upload = wp_handle_upload($file, array('test_form' => false));
-        if (isset($upload['error'])) {
+        $upload_started_at = microtime(true);
+        $upload = Lexi_Proof_Access::store($file, (string) $validation['ext'], (array) $validation['mimes']);
+        if (function_exists('lexi_api_log_upload_timing')) {
+            lexi_api_log_upload_timing('/lexi/v1/payments/shamcash/proof', 'wp_handle_upload', $upload_started_at);
+        }
+        if (isset($upload['error']) || empty($upload['file'])) {
             return Lexi_Security::error('upload_failed', 'تعذر رفع صورة الإيصال حالياً.', 500);
         }
 
-        $attachment = array(
-            'post_mime_type' => $upload['type'],
-            'post_title' => sprintf('إثبات دفع - طلب #%d', $order_id),
-            'post_content' => '',
-            'post_status' => 'inherit',
-        );
-
-        $attach_id = wp_insert_attachment($attachment, $upload['file'], $order_id);
-        if (is_wp_error($attach_id)) {
-            return Lexi_Security::error('attach_failed', 'تعذر حفظ صورة الإيصال.', 500);
-        }
-
-        $metadata = wp_generate_attachment_metadata($attach_id, $upload['file']);
-        wp_update_attachment_metadata($attach_id, $metadata);
+        // Not a media attachment: the media library and its REST API are public.
+        $proof_file = basename((string) $upload['file']);
 
         $uploaded_at = (string) current_time('mysql');
-        $proof_url = (string) $upload['url'];
+        $proof_url = Lexi_Proof_Access::proof_url($order_id, $proof_file);
 
-        $order->update_meta_data('_lexi_shamcash_proof_attachment_id', (int) $attach_id);
+        $order->update_meta_data(Lexi_Proof_Access::META_FILE, $proof_file);
         $order->update_meta_data('_lexi_shamcash_proof_url', $proof_url);
         $order->update_meta_data('_lexi_shamcash_proof_uploaded_at', $uploaded_at);
         if ('' !== $note) {
@@ -1225,7 +1451,6 @@ class Lexi_Routes_Orders
         }
 
         // Backward compatibility keys.
-        $order->update_meta_data('_lexi_payment_proof_id', (int) $attach_id);
         $order->update_meta_data('_lexi_payment_proof_url', $proof_url);
         $order->update_meta_data('_lexi_payment_proof_date', $uploaded_at);
         if ('' !== $note) {
@@ -1267,7 +1492,7 @@ class Lexi_Routes_Orders
             'status' => 'pending-verification',
             'message_ar' => 'تم إرسال الإيصال وبانتظار التحقق',
             'payment_proof' => array(
-                'attachment_id' => (int) $attach_id,
+                'attachment_id' => 0,
                 'image_url' => $proof_url,
                 'uploaded_at' => $uploaded_at,
             ),
@@ -1797,11 +2022,18 @@ class Lexi_Routes_Orders
 
     private static function is_phone_match(WC_Order $order, string $phone): bool
     {
-        $saved = Lexi_Security::sanitize_phone((string) $order->get_meta('_lexi_phone'));
-        if ('' === $saved) {
-            $saved = Lexi_Security::sanitize_phone((string) $order->get_billing_phone());
+        $wanted = Lexi_Security::phone_match_key($phone);
+        if ('' === $wanted) {
+            return false;
         }
-        return $saved === $phone;
+
+        foreach (array((string) $order->get_meta('_lexi_phone'), (string) $order->get_billing_phone()) as $candidate) {
+            if (Lexi_Security::phone_match_key($candidate) === $wanted) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

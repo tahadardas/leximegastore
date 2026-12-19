@@ -35,7 +35,7 @@ Rules:
 
 ### ShamCash
 
-- Canonical method ID: `shamcash`.
+- Canonical method IDs: `sham_cash` (manual receipt; `shamcash` is a legacy alias) and `sham_cash_electronic` (provider-confirmed).
 - Store proof reference, verify with admin decision workflow.
 - Expose order visibility regardless of verification outcome.
 

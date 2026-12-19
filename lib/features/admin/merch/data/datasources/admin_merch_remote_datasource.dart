@@ -100,16 +100,33 @@ class AdminMerchRemoteDatasource {
     required String type,
     int? termId,
     bool isActive = true,
+    String subtitleAr = '',
+    String layout = '',
+    bool showViewAll = false,
+    String viewAllUrl = '',
+    String icon = '',
+    String backgroundColor = '',
+    String accentColor = '',
   }) async {
-    await _client.post(
-      Endpoints.adminMerchHomeSections(),
-      data: {
-        'title_ar': titleAr,
-        'type': type,
-        'term_id': ?termId,
-        'is_active': isActive,
-      },
-    );
+    final data = <String, dynamic>{
+      'title_ar': titleAr,
+      'type': type,
+      'is_active': isActive,
+      'show_view_all': showViewAll,
+      'layout': layout,
+    };
+    if (termId != null) data['term_id'] = termId;
+    if (subtitleAr.trim().isNotEmpty) data['subtitle_ar'] = subtitleAr.trim();
+    if (viewAllUrl.trim().isNotEmpty) data['view_all_url'] = viewAllUrl.trim();
+    if (icon.trim().isNotEmpty) data['icon'] = icon.trim();
+    if (backgroundColor.trim().isNotEmpty) {
+      data['background_color'] = backgroundColor.trim();
+    }
+    if (accentColor.trim().isNotEmpty) {
+      data['accent_color'] = accentColor.trim();
+    }
+
+    await _client.post(Endpoints.adminMerchHomeSections(), data: data);
   }
 
   Future<void> updateHomeSection(
@@ -119,17 +136,29 @@ class AdminMerchRemoteDatasource {
     int? termId,
     bool? isActive,
     int? sortOrder,
+    String? subtitleAr,
+    String? layout,
+    bool? showViewAll,
+    String? viewAllUrl,
+    String? icon,
+    String? backgroundColor,
+    String? accentColor,
   }) async {
-    await _client.patch(
-      Endpoints.adminMerchHomeSection(id),
-      data: {
-        'title_ar': ?titleAr,
-        'type': ?type,
-        'term_id': ?termId,
-        'is_active': ?isActive,
-        'sort_order': ?sortOrder,
-      },
-    );
+    final data = <String, dynamic>{};
+    if (titleAr != null) data['title_ar'] = titleAr;
+    if (type != null) data['type'] = type;
+    if (termId != null) data['term_id'] = termId;
+    if (isActive != null) data['is_active'] = isActive;
+    if (sortOrder != null) data['sort_order'] = sortOrder;
+    if (subtitleAr != null) data['subtitle_ar'] = subtitleAr;
+    if (layout != null) data['layout'] = layout;
+    if (showViewAll != null) data['show_view_all'] = showViewAll;
+    if (viewAllUrl != null) data['view_all_url'] = viewAllUrl;
+    if (icon != null) data['icon'] = icon;
+    if (backgroundColor != null) data['background_color'] = backgroundColor;
+    if (accentColor != null) data['accent_color'] = accentColor;
+
+    await _client.patch(Endpoints.adminMerchHomeSection(id), data: data);
   }
 
   Future<void> deleteHomeSection(int id) async {
@@ -278,6 +307,3 @@ class AdminMerchRemoteDatasource {
     );
   }
 }
-
-
-
