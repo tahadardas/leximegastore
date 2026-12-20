@@ -197,14 +197,34 @@ class Lexi_Routes_Auth
             return Lexi_Security::error('invalid_credentials', 'البريد الإلكتروني/اسم المستخدم وكلمة المرور مطلوبة.', 422);
         }
 
+        // Failed guesses only. The account ceiling holds when addresses rotate.
+        $ip = Lexi_Rate_Limit::client_ip();
+        $account = strtolower($identifier);
+        $limits = array(
+            array('login_pair', $account . '|' . $ip, 5, 15 * MINUTE_IN_SECONDS),
+            array('login_ip', $ip, 30, 15 * MINUTE_IN_SECONDS),
+            array('login_account', $account, 50, HOUR_IN_SECONDS),
+        );
+        foreach ($limits as list($bucket, $id, $limit, $window)) {
+            $retry = Lexi_Rate_Limit::retry_after($bucket, $id, $limit, $window);
+            if ($retry > 0) {
+                return Lexi_Rate_Limit::too_many($retry);
+            }
+        }
+
         $user = wp_authenticate($identifier, $password);
         if (is_wp_error($user) || !($user instanceof WP_User)) {
+            foreach ($limits as list($bucket, $id, $limit, $window)) {
+                Lexi_Rate_Limit::add($bucket, $id, $window);
+            }
             return Lexi_Security::error('invalid_credentials', 'بيانات تسجيل الدخول غير صحيحة.', 401);
         }
 
         if (self::is_deleted_account($user)) {
             return Lexi_Security::error('account_disabled', 'تم تعطيل هذا الحساب. يرجى التواصل مع الدعم.', 403);
         }
+
+        Lexi_Rate_Limit::clear('login_pair', $account . '|' . $ip);
 
         $tokens = Lexi_Auth_Tokens::issue_token_pair((int) $user->ID);
         if (is_wp_error($tokens)) {
@@ -990,6 +1010,16 @@ class Lexi_Routes_Auth
                 'يرجى الانتظار قليلاً قبل إعادة إرسال رمز التحقق.',
                 429
             );
+        }
+
+        // Each code allows five guesses, so codes are capped per day. Applied
+        // before the lookup so unknown addresses answer the same way.
+        $retry = Lexi_Rate_Limit::hit('reset_ip', Lexi_Rate_Limit::client_ip(), 20, HOUR_IN_SECONDS);
+        if (0 === $retry) {
+            $retry = Lexi_Rate_Limit::hit('reset_email', strtolower($email), 5, DAY_IN_SECONDS);
+        }
+        if ($retry > 0) {
+            return Lexi_Rate_Limit::too_many($retry);
         }
 
         // Always respond with success to avoid email enumeration.

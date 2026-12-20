@@ -123,7 +123,6 @@ jobs:
         run: >
           flutter build appbundle --release
           --dart-define=APP_ENV=production
-          --dart-define=APP_VERSION=2.0.0+6
           --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }}
 
       - name: Upload AAB artifact

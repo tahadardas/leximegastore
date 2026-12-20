@@ -431,11 +431,6 @@ class Lexi_Routes_Orders
      */
     public static function track_order_by_number(WP_REST_Request $request): WP_REST_Response
     {
-        $rate = self::enforce_track_rate_limit($request);
-        if ($rate instanceof WP_REST_Response) {
-            return $rate;
-        }
-
         $body = $request->get_json_params();
         if (!is_array($body)) {
             $body = $request->get_body_params();
@@ -446,6 +441,13 @@ class Lexi_Routes_Orders
 
         $raw_order_id = (string) ($body['order_id'] ?? $request->get_param('order_id') ?? '');
         $raw_order_number = (string) ($body['order_number'] ?? $request->get_param('order_number') ?? '');
+        // Counted before the lookup, so a miss costs as much as a hit.
+        $reference = '' !== trim($raw_order_id) ? $raw_order_id : $raw_order_number;
+        $rate = self::enforce_track_rate_limit($request, (string) preg_replace('/\D+/', '', $reference));
+        if ($rate instanceof WP_REST_Response) {
+            return $rate;
+        }
+
         $normalized_order_id = 0;
         if ('' !== trim($raw_order_id)) {
             $id_digits = preg_replace('/\D+/', '', $raw_order_id);
@@ -1012,22 +1014,7 @@ class Lexi_Routes_Orders
 
     private static function get_client_ip(): string
     {
-        $keys = array('HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR');
-        foreach ($keys as $key) {
-            if (!isset($_SERVER[$key])) {
-                continue;
-            }
-            $raw = (string) $_SERVER[$key];
-            if ('' === trim($raw)) {
-                continue;
-            }
-            $parts = explode(',', $raw);
-            $ip = trim((string) ($parts[0] ?? ''));
-            if ('' !== $ip) {
-                return $ip;
-            }
-        }
-        return 'unknown';
+        return Lexi_Rate_Limit::client_ip();
     }
 
     private static function get_device_id(WP_REST_Request $request): string
@@ -1043,59 +1030,23 @@ class Lexi_Routes_Orders
         return $device;
     }
 
-    private static function enforce_track_rate_limit(WP_REST_Request $request)
+    /**
+     * Keyed on the address alone: Device-Id is chosen by the caller. The order
+     * status page polls one order every 20 seconds, so what is kept low is the
+     * number of different orders, not the number of requests.
+     */
+    private static function enforce_track_rate_limit(WP_REST_Request $request, string $lookup)
     {
         $ip = self::get_client_ip();
-        $device = self::get_device_id($request);
-        $identity = $ip . '|' . $device;
-        $key = 'lexi_track_order_rl_' . substr(hash('sha256', $identity), 0, 32);
-
-        $window_seconds = 10 * 60;
-        $limit = 10;
-        $now = time();
-
-        $data = get_transient($key);
-        if (!is_array($data)) {
-            $data = array(
-                'count' => 0,
-                'first_ts' => $now,
-                'blocked_until' => 0,
-                'misses' => 0,
-            );
+        $retry = Lexi_Rate_Limit::hit('track_requests', $ip, 120, 10 * MINUTE_IN_SECONDS);
+        if (0 === $retry) {
+            $retry = Lexi_Rate_Limit::distinct('track_orders', $ip, $lookup, 10, 10 * MINUTE_IN_SECONDS);
+        }
+        if (0 === $retry) {
+            $retry = Lexi_Rate_Limit::distinct('track_orders_day', $ip, $lookup, 40, DAY_IN_SECONDS);
         }
 
-        $blocked_until = absint($data['blocked_until'] ?? 0);
-        if ($blocked_until > $now) {
-            $retry = $blocked_until - $now;
-            $response = Lexi_Security::error('rate_limited', 'تم تجاوز عدد المحاولات. حاول لاحقاً.', 429);
-            $response->header('Retry-After', (string) $retry);
-            return $response;
-        }
-
-        $first_ts = absint($data['first_ts'] ?? $now);
-        if (($now - $first_ts) > $window_seconds) {
-            $data['count'] = 0;
-            $data['first_ts'] = $now;
-            $data['blocked_until'] = 0;
-            $data['misses'] = 0;
-        }
-
-        $data['count'] = absint($data['count'] ?? 0) + 1;
-
-        if ($data['count'] > $limit) {
-            // Exponential-ish backoff.
-            $over = $data['count'] - $limit;
-            $backoff = min(3600, (int) pow(2, min(10, $over)));
-            $data['blocked_until'] = $now + $backoff;
-            set_transient($key, $data, $window_seconds);
-
-            $response = Lexi_Security::error('rate_limited', 'تم تجاوز عدد المحاولات. حاول لاحقاً.', 429);
-            $response->header('Retry-After', (string) $backoff);
-            return $response;
-        }
-
-        set_transient($key, $data, $window_seconds);
-        return true;
+        return $retry > 0 ? Lexi_Rate_Limit::too_many($retry) : true;
     }
 
     private static function record_track_attempt(WP_REST_Request $request, bool $hit): void
@@ -1121,53 +1072,14 @@ class Lexi_Routes_Orders
 
     private static function enforce_attach_device_rate_limit(WP_REST_Request $request, int $order_id)
     {
-        $ip = self::get_client_ip();
-        $device = self::get_device_id($request);
-        $identity = $ip . '|' . $device . '|' . $order_id;
-        $key = 'lexi_attach_device_rl_' . substr(hash('sha256', $identity), 0, 32);
+        $retry = Lexi_Rate_Limit::hit(
+            'attach_device',
+            self::get_client_ip() . '|' . $order_id,
+            8,
+            10 * MINUTE_IN_SECONDS
+        );
 
-        $window_seconds = 10 * MINUTE_IN_SECONDS;
-        $limit = 8;
-        $now = time();
-
-        $data = get_transient($key);
-        if (!is_array($data)) {
-            $data = array(
-                'count' => 0,
-                'first_ts' => $now,
-                'blocked_until' => 0,
-            );
-        }
-
-        $blocked_until = absint($data['blocked_until'] ?? 0);
-        if ($blocked_until > $now) {
-            $retry = $blocked_until - $now;
-            $response = Lexi_Security::error('rate_limited', 'تم تجاوز عدد المحاولات. حاول لاحقاً.', 429);
-            $response->header('Retry-After', (string) $retry);
-            return $response;
-        }
-
-        $first_ts = absint($data['first_ts'] ?? $now);
-        if (($now - $first_ts) > $window_seconds) {
-            $data['count'] = 0;
-            $data['first_ts'] = $now;
-            $data['blocked_until'] = 0;
-        }
-
-        $data['count'] = absint($data['count'] ?? 0) + 1;
-        if ($data['count'] > $limit) {
-            $over = $data['count'] - $limit;
-            $backoff = min(3600, (int) pow(2, min(10, $over)));
-            $data['blocked_until'] = $now + $backoff;
-            set_transient($key, $data, $window_seconds);
-
-            $response = Lexi_Security::error('rate_limited', 'تم تجاوز عدد المحاولات. حاول لاحقاً.', 429);
-            $response->header('Retry-After', (string) $backoff);
-            return $response;
-        }
-
-        set_transient($key, $data, $window_seconds);
-        return true;
+        return $retry > 0 ? Lexi_Rate_Limit::too_many($retry) : true;
     }
 
     private static function record_attach_device_abuse(WP_REST_Request $request, int $order_id, string $reason): void
@@ -1310,7 +1222,18 @@ class Lexi_Routes_Orders
                 if ('' === $phone) {
                     return Lexi_Security::error('phone_required', 'رقم الهاتف مطلوب للوصول إلى الفاتورة.', 422);
                 }
+                // Wrong phones are counted per address and per order.
+                $ip = self::get_client_ip();
+                $retry = max(
+                    Lexi_Rate_Limit::retry_after('invoice_ip', $ip, 10, 15 * MINUTE_IN_SECONDS),
+                    Lexi_Rate_Limit::retry_after('invoice_order', (string) $order_id, 20, HOUR_IN_SECONDS)
+                );
+                if ($retry > 0) {
+                    return Lexi_Rate_Limit::too_many($retry);
+                }
                 if (!self::is_phone_match($order, $phone)) {
+                    Lexi_Rate_Limit::add('invoice_ip', $ip, 15 * MINUTE_IN_SECONDS);
+                    Lexi_Rate_Limit::add('invoice_order', (string) $order_id, HOUR_IN_SECONDS);
                     return Lexi_Security::error('phone_mismatch', 'بيانات الطلب غير صحيحة.', 403);
                 }
             }

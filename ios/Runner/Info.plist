@@ -32,6 +32,8 @@
 	<string>يستخدم التطبيق Face ID لفتح الشاشة بدلًا من رمز PIN.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>نستخدم موقعك لتحديد عنوان التوصيل بدقة وتسريع وصول الطلب.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>نحتاج إلى صورك لإرفاق إيصال الدفع أو صورة الحساب أو مرفق الدعم.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

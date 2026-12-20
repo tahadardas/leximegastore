@@ -410,9 +410,12 @@ class Lexi_Notifications
             if ($user_id) {
                 $where .= ' AND user_id = %d';
                 $args[] = $user_id;
-            } elseif ($device_id) {
+            } elseif (null !== $device_id && '' !== $device_id) {
+                // "0" is a device id too; PHP would otherwise treat it as none.
                 $where .= ' AND device_id = %s';
                 $args[] = $device_id;
+            } else {
+                return 0;
             }
         } elseif ($audience === 'admin' && $user_id) {
             $where .= ' AND user_id = %d';
@@ -447,9 +450,12 @@ class Lexi_Notifications
             if ($user_id) {
                 $where .= ' AND user_id = %d';
                 $args[] = $user_id;
-            } elseif ($device_id) {
+            } elseif (null !== $device_id && '' !== $device_id) {
+                // "0" is a device id too; PHP would otherwise treat it as none.
                 $where .= ' AND device_id = %s';
                 $args[] = $device_id;
+            } else {
+                return 0;
             }
         } elseif ($audience === 'admin' && $user_id) {
             $where .= ' AND user_id = %d';

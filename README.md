@@ -31,7 +31,7 @@ flutter run --dart-define=BASE_URL=https://staging.leximega.store
 | `DEV_BASE_URL` | `https://dev.leximega.store` | Development backend URL |
 | `PROD_BASE_URL` | `https://leximega.store` | Production backend URL |
 | `SENTRY_DSN` | (empty) | Sentry DSN — enables Sentry if set |
-| `APP_VERSION` | `2.0.0+6` | Override app version for Sentry |
+| `APP_VERSION` | version in `pubspec.yaml` | Override app version for Sentry |
 
 ## Tests
 

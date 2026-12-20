@@ -7,10 +7,15 @@ $ErrorActionPreference = 'Stop'
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $distDirectory = Join-Path $projectRoot 'dist'
+# pubspec.yaml is the only place the version is written; a Flutter test keeps
+# the app's crash-report version equal to it.
+$pubspec = Get-Content -LiteralPath (Join-Path $projectRoot 'pubspec.yaml') -Raw
+if ($pubspec -notmatch '(?m)^version:\s*(\S+)') { throw 'No version found in pubspec.yaml.' }
+$version = $Matches[1]
 $apkSource = Join-Path $projectRoot 'build\app\outputs\flutter-apk\app-release.apk'
-$apkDestination = Join-Path $distDirectory 'leximegastore-2.0.1+11-release.apk'
+$apkDestination = Join-Path $distDirectory "leximegastore-$version-release.apk"
 $aabSource = Join-Path $projectRoot 'build\app\outputs\bundle\release\app-release.aab'
-$aabDestination = Join-Path $distDirectory 'leximegastore-2.0.1+11-release.aab'
+$aabDestination = Join-Path $distDirectory "leximegastore-$version-release.aab"
 $pluginSource = Join-Path $projectRoot 'wp\lexi-api-deploy\lexi-api'
 $pluginDestination = Join-Path $distDirectory 'lexi-api-1.3.32-wordpress.zip'
 $pluginStageParent = Join-Path ([IO.Path]::GetTempPath()) ("lexi-plugin-package-" + [guid]::NewGuid().ToString('N'))
@@ -26,12 +31,12 @@ try {
             throw "Flutter tests failed with exit code $LASTEXITCODE."
         }
 
-        flutter build apk --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.1+11
+        flutter build apk --release --no-pub --dart-define=APP_ENV=production
         if ($LASTEXITCODE -ne 0) {
             throw "Flutter APK build failed with exit code $LASTEXITCODE."
         }
 
-        flutter build appbundle --release --no-pub --dart-define=APP_ENV=production --dart-define=APP_VERSION=2.0.1+11
+        flutter build appbundle --release --no-pub --dart-define=APP_ENV=production
         if ($LASTEXITCODE -ne 0) {
             throw "Flutter app bundle build failed with exit code $LASTEXITCODE."
         }

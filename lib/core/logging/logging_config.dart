@@ -11,7 +11,7 @@ abstract final class LoggingConfig {
 
   static const String appVersion = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '2.0.0+6',
+    defaultValue: '2.0.1+12',
   );
 
   static bool get sentryEnabled => sentryDsn.trim().isNotEmpty;
