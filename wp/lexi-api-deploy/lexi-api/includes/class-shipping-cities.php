@@ -34,6 +34,7 @@ class Lexi_Shipping_Cities
         $sql = "CREATE TABLE {$table} (
 			id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			name       VARCHAR(255)    NOT NULL,
+			name_en    VARCHAR(255)    NOT NULL DEFAULT '',
 			price      DECIMAL(10,2)   NOT NULL DEFAULT 0,
 			is_active  TINYINT(1)      NOT NULL DEFAULT 1,
 			sort_order INT             NOT NULL DEFAULT 0,
@@ -93,7 +94,7 @@ class Lexi_Shipping_Cities
         $table = self::table_name();
 
         return $wpdb->get_results(
-            "SELECT id, name, price, sort_order FROM {$table} WHERE is_active = 1 ORDER BY sort_order ASC", // phpcs:ignore
+            "SELECT * FROM {$table} WHERE is_active = 1 ORDER BY sort_order ASC", // phpcs:ignore  (name_en may not exist until the column is added)
             ARRAY_A
         ) ?: array();
     }
@@ -133,6 +134,15 @@ class Lexi_Shipping_Cities
         return $row ?: null;
     }
 
+    /** The plugin is updated by copying files, so add the column on first write. */
+    private static function ensure_translation_column(): void
+    {
+        if ('yes' !== get_option('lexi_cities_name_en', '')) {
+            self::create_table();
+            update_option('lexi_cities_name_en', 'yes');
+        }
+    }
+
     /* ── Create ────────────────────────────────────────────── */
 
     /**
@@ -145,15 +155,17 @@ class Lexi_Shipping_Cities
     {
         global $wpdb;
 
+        self::ensure_translation_column();
         $result = $wpdb->insert(
             self::table_name(),
             array(
                 'name' => sanitize_text_field($data['name']),
+                'name_en' => sanitize_text_field($data['name_en'] ?? ''),
                 'price' => floatval($data['price']),
                 'is_active' => isset($data['is_active']) ? absint($data['is_active']) : 1,
                 'sort_order' => isset($data['sort_order']) ? absint($data['sort_order']) : 0,
             ),
-            array('%s', '%f', '%d', '%d')
+            array('%s', '%s', '%f', '%d', '%d')
         );
 
         if (!$result) {
@@ -182,6 +194,11 @@ class Lexi_Shipping_Cities
 
         if (isset($data['name'])) {
             $fields['name'] = sanitize_text_field($data['name']);
+            $formats[] = '%s';
+        }
+        if (isset($data['name_en'])) {
+            self::ensure_translation_column();
+            $fields['name_en'] = sanitize_text_field($data['name_en']);
             $formats[] = '%s';
         }
         if (isset($data['price'])) {

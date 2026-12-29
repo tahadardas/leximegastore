@@ -17,6 +17,9 @@ key.properties
 *.jks
 *.keystore
 
+# Signing certificates exported for the stores
+*.der
+
 # iOS / macOS
 ios/Pods/
 ios/.symlinks/

@@ -1165,6 +1165,3 @@ abstract class _ShamCashVerificationResult
   _$$ShamCashVerificationResultImplCopyWith<_$ShamCashVerificationResultImpl>
   get copyWith => throw _privateConstructorUsedError;
 }
-
-
-

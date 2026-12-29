@@ -15,6 +15,3 @@ class InvoiceDocument {
     this.verificationUrl = '',
   });
 }
-
-
-

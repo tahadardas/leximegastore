@@ -6,6 +6,3 @@ abstract class LexiStyleRadius {
   static const double xl = 24;
   static const double pill = 999;
 }
-
-
-

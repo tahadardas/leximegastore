@@ -7,6 +7,8 @@ defined('ABSPATH') || exit;
 
 class Lexi_Settings
 {
+    private const OPTION_APP_SETTINGS = 'lexi_app_settings';
+
     public static function init(): void
     {
         add_action('admin_menu', array(__CLASS__, 'add_admin_menu'));
@@ -51,8 +53,8 @@ class Lexi_Settings
         // Get current options
         $enabled = get_option('lexi_shamcash_enabled', 'yes');
         $account = get_option('lexi_shamcash_account_name', 'Lexi Mega Store');
-        $qr = get_option('lexi_shamcash_qr_value', 'shamcash://pay?account=lexi-store');
-        $barcode = get_option('lexi_shamcash_barcode_value', 'LEXI-STORE-001');
+        $qr = get_option('lexi_shamcash_qr_value', '');
+        $barcode = get_option('lexi_shamcash_barcode_value', '');
         $inst_ar = get_option('lexi_shamcash_instructions_ar', 'يرجى كتابة رقم الطلب في ملاحظات التحويل ثم رفع صورة الإيصال.');
         $inst_en = get_option('lexi_shamcash_instructions_en', 'Please write the order number in the transfer notes and upload the receipt.');
 
@@ -62,6 +64,34 @@ class Lexi_Settings
             <form method="post" action="">
                 <?php wp_nonce_field('lexi_save_settings', 'lexi_settings_nonce'); ?>
                 
+                <h2>المحتوى ثنائي اللغة</h2>
+                <p>
+                    <label>
+                        <input type="checkbox" name="lexi_bilingual_content_enabled" value="yes"
+                            <?php checked(get_option('lexi_bilingual_content_enabled', 'no'), 'yes'); ?> />
+                        عرض المحتوى الإنجليزي للتطبيق عند اختيار اللغة الإنجليزية
+                    </label>
+                </p>
+
+                <h2>الدفع الإلكتروني (شام كاش)</h2>
+                <p>
+                    <label>
+                        <input type="checkbox" name="lexi_shamcash_electronic_enabled" value="yes"
+                            <?php checked(get_option('lexi_shamcash_electronic_enabled', 'no'), 'yes'); ?> />
+                        إتاحة الدفع الإلكتروني للعملاء (لا يؤثر على متابعة المدفوعات القائمة)
+                    </label>
+                </p>
+                <?php if (!empty(Lexi_ShamCash_Payments::problems())): ?>
+                    <div class="notice notice-warning inline">
+                        <p>الدفع الإلكتروني غير متاح:</p>
+                        <ul>
+                            <?php foreach (Lexi_ShamCash_Payments::problems() as $problem): ?>
+                                <li><code><?php echo esc_html($problem); ?></code></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
                 <h2>إعدادات الدفع (شام كاش)</h2>
                 <table class="form-table">
                     <tr>
@@ -122,6 +152,16 @@ class Lexi_Settings
 
     private static function save_settings($data): void
     {
+        update_option(
+            'lexi_bilingual_content_enabled',
+            isset($data['lexi_bilingual_content_enabled']) ? 'yes' : 'no'
+        );
+        do_action('lexi_translations_updated', 'settings', 0);
+        update_option(
+            Lexi_ShamCash_Payments::OPTION_ENABLED,
+            isset($data['lexi_shamcash_electronic_enabled']) ? 'yes' : 'no'
+        );
+
         $enabled = isset($data['lexi_shamcash_enabled']) ? 'yes' : 'no';
         update_option('lexi_shamcash_enabled', $enabled);
 
@@ -142,5 +182,141 @@ class Lexi_Settings
         }
         
         update_option('lexi_shamcash_updated_at', gmdate('c'));
+    }
+
+    public static function default_app_settings(): array
+    {
+        return array(
+            'maintenance_mode_enabled' => false,
+            'maintenance_message_ar' => 'التطبيق تحت الصيانة حالياً. نعود قريباً.',
+            'force_update_enabled' => false,
+            'minimum_android_version' => '',
+            'minimum_ios_version' => '',
+            'latest_android_version' => '',
+            'latest_ios_version' => '',
+            'android_store_url' => '',
+            'ios_store_url' => '',
+            'support_whatsapp' => '',
+            'support_phone' => '',
+            'support_email' => '',
+            'business_hours' => '',
+            'currency_code' => 'SYP',
+            'currency_symbol_ar' => 'ل.س',
+            'default_locale' => 'ar_SY',
+            'home_auto_refresh_seconds' => 60,
+            'show_out_of_stock_products' => false,
+            'enable_guest_checkout' => true,
+            'enable_wishlist' => true,
+            'enable_reviews' => true,
+            'enable_quick_offers' => true,
+            'enable_ai_recommendations' => true,
+            'enable_categories_auto_scroll' => true,
+        );
+    }
+
+    public static function get_app_settings(): array
+    {
+        $stored = get_option(self::OPTION_APP_SETTINGS, array());
+        return self::sanitize_app_settings(is_array($stored) ? $stored : array());
+    }
+
+    public static function save_app_settings(array $settings): array
+    {
+        $normalized = self::sanitize_app_settings($settings);
+        update_option(self::OPTION_APP_SETTINGS, $normalized, false);
+
+        if (class_exists('Lexi_Merch')) {
+            Lexi_Merch::invalidate_products_list_cache();
+        }
+
+        return self::get_app_settings();
+    }
+
+    public static function get_public_app_config(): array
+    {
+        $settings = self::get_app_settings();
+
+        return array(
+            'maintenance' => array(
+                'enabled' => (bool) $settings['maintenance_mode_enabled'],
+                'message_ar' => (string) $settings['maintenance_message_ar'],
+            ),
+            'versions' => array(
+                'force_update_enabled' => (bool) $settings['force_update_enabled'],
+                'minimum_android_version' => (string) $settings['minimum_android_version'],
+                'minimum_ios_version' => (string) $settings['minimum_ios_version'],
+                'latest_android_version' => (string) $settings['latest_android_version'],
+                'latest_ios_version' => (string) $settings['latest_ios_version'],
+                'android_store_url' => (string) $settings['android_store_url'],
+                'ios_store_url' => (string) $settings['ios_store_url'],
+            ),
+            'support' => array(
+                'whatsapp' => (string) $settings['support_whatsapp'],
+                'phone' => (string) $settings['support_phone'],
+                'email' => (string) $settings['support_email'],
+                'business_hours' => (string) $settings['business_hours'],
+            ),
+            'features' => array(
+                'show_out_of_stock_products' => (bool) $settings['show_out_of_stock_products'],
+                'enable_guest_checkout' => (bool) $settings['enable_guest_checkout'],
+                'enable_wishlist' => (bool) $settings['enable_wishlist'],
+                'enable_reviews' => (bool) $settings['enable_reviews'],
+                'enable_quick_offers' => (bool) $settings['enable_quick_offers'],
+                'enable_ai_recommendations' => (bool) $settings['enable_ai_recommendations'],
+                'enable_categories_auto_scroll' => (bool) $settings['enable_categories_auto_scroll'],
+            ),
+            'ui' => array(
+                'currency_code' => (string) $settings['currency_code'],
+                'currency_symbol_ar' => (string) $settings['currency_symbol_ar'],
+                'default_locale' => (string) $settings['default_locale'],
+                'home_auto_refresh_seconds' => (int) $settings['home_auto_refresh_seconds'],
+            ),
+            'version' => class_exists('Lexi_Merch') ? (string) get_option('lexi_home_content_version', 1) : '1',
+        );
+    }
+
+    private static function sanitize_app_settings(array $settings): array
+    {
+        $defaults = self::default_app_settings();
+        $merged = array_merge($defaults, $settings);
+        $bools = array(
+            'maintenance_mode_enabled',
+            'force_update_enabled',
+            'show_out_of_stock_products',
+            'enable_guest_checkout',
+            'enable_wishlist',
+            'enable_reviews',
+            'enable_quick_offers',
+            'enable_ai_recommendations',
+            'enable_categories_auto_scroll',
+        );
+        $normalized = array();
+
+        foreach ($defaults as $key => $default) {
+            if (in_array($key, $bools, true)) {
+                $normalized[$key] = class_exists('Lexi_Merch') ? Lexi_Merch::bool_int($merged[$key] ?? $default) === 1 : !empty($merged[$key]);
+                continue;
+            }
+
+            if (in_array($key, array('android_store_url', 'ios_store_url'), true)) {
+                $normalized[$key] = esc_url_raw((string) ($merged[$key] ?? ''));
+                continue;
+            }
+
+            if ('home_auto_refresh_seconds' === $key) {
+                $normalized[$key] = min(3600, max(15, (int) ($merged[$key] ?? $default)));
+                continue;
+            }
+
+            if ('support_email' === $key) {
+                $email = sanitize_email((string) ($merged[$key] ?? ''));
+                $normalized[$key] = is_email($email) ? $email : '';
+                continue;
+            }
+
+            $normalized[$key] = sanitize_text_field((string) ($merged[$key] ?? $default));
+        }
+
+        return $normalized;
     }
 }

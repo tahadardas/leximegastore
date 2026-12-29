@@ -22,6 +22,3 @@ List<Order> _parseOrdersEntryPoint(List<Map<String, dynamic>> rawItems) {
 List<Order> _parseOrders(List<Map<String, dynamic>> rawItems) {
   return rawItems.map(Order.fromJson).toList(growable: false);
 }
-
-
-

@@ -10,6 +10,7 @@ import '../../design_system/lexi_typography.dart';
 import '../../shared/widgets/lexi_ui/lexi_skeleton.dart';
 import 'search_controller.dart';
 import 'widgets/search_product_tile.dart';
+import '../../l10n/l10n.dart';
 
 class SearchResultsScreen extends ConsumerStatefulWidget {
   final String initialQuery;
@@ -26,14 +27,12 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
 
   late final TextEditingController _queryController;
   late final FocusNode _focusNode;
-  late final ScrollController _scrollController;
 
   @override
   void initState() {
     super.initState();
     _queryController = TextEditingController(text: widget.initialQuery);
     _focusNode = FocusNode();
-    _scrollController = ScrollController()..addListener(_onScroll);
     _queryController.addListener(_onQueryTextChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -55,10 +54,8 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
   @override
   void dispose() {
     _queryController.removeListener(_onQueryTextChanged);
-    _scrollController.removeListener(_onScroll);
     _queryController.dispose();
     _focusNode.dispose();
-    _scrollController.dispose();
     super.dispose();
   }
 
@@ -66,18 +63,6 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
     if (mounted) {
       setState(() {});
     }
-  }
-
-  void _onScroll() {
-    if (!_scrollController.hasClients) {
-      return;
-    }
-
-    if (_scrollController.position.extentAfter > 260) {
-      return;
-    }
-
-    unawaited(ref.read(searchControllerProvider.notifier).loadMoreResults());
   }
 
   Future<void> _runSearch({required bool reset}) async {
@@ -106,7 +91,7 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
     final state = ref.watch(searchControllerProvider);
 
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: Directionality.of(context),
       child: Scaffold(
         backgroundColor: LexiColors.neutral100,
         body: SafeArea(
@@ -169,7 +154,7 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
               const SizedBox(height: LexiSpacing.sm),
               FilledButton(
                 onPressed: () => _runSearch(reset: true),
-                child: const Text('إعادة المحاولة'),
+                child: Text(context.l10n.commonRetry),
               ),
             ],
           ),
@@ -182,7 +167,7 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
         child: Padding(
           padding: const EdgeInsets.all(LexiSpacing.md),
           child: Text(
-            'لم يتم العثور على نتائج. جرّب كلمة مختلفة.',
+            context.l10n.searchNoResultsTryAgain,
             style: LexiTypography.bodyMd.copyWith(color: LexiColors.neutral600),
             textAlign: TextAlign.center,
           ),
@@ -190,30 +175,23 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
       );
     }
 
+    final hasFooter =
+        state.resultsNextPage != null || state.isLoadingMoreResults;
+
     return RefreshIndicator(
       onRefresh: () => _runSearch(reset: true),
       child: ListView.separated(
-        controller: _scrollController,
         padding: const EdgeInsetsDirectional.fromSTEB(
           LexiSpacing.md,
           LexiSpacing.sm,
           LexiSpacing.md,
           LexiSpacing.xl,
         ),
-        itemCount: state.results.length + (state.isLoadingMoreResults ? 1 : 0),
+        itemCount: state.results.length + (hasFooter ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: LexiSpacing.xs),
         itemBuilder: (context, index) {
           if (index >= state.results.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: LexiSpacing.md),
-              child: Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-            );
+            return _buildFooter(state);
           }
 
           final item = state.results[index];
@@ -221,9 +199,9 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
             id: item.id,
             name: item.name,
             imageUrl: item.primaryImageUrl ?? item.primaryImage,
-            price: item.price,
+            price: item.effectivePrice,
             regularPrice: item.regularPrice,
-            salePrice: item.salePrice ?? 0,
+            salePrice: item.hasDiscount ? item.salePrice ?? 0 : 0,
             rating: item.rating,
             reviewsCount: item.reviewsCount,
             inStock: item.inStock,
@@ -237,6 +215,45 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
             },
           );
         },
+      ),
+    );
+  }
+
+  /// The end of the list: the next page on request, or its placeholders.
+  Widget _buildFooter(SearchState state) {
+    if (state.isLoadingMoreResults) {
+      return const Column(
+        children: [
+          _ResultSkeletonRow(),
+          SizedBox(height: LexiSpacing.sm),
+          _ResultSkeletonRow(),
+          SizedBox(height: LexiSpacing.sm),
+          _ResultSkeletonRow(),
+        ],
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: LexiSpacing.sm),
+      child: Column(
+        children: [
+          if (state.resultsMessage != null) ...[
+            Text(
+              context.l10n.productsLoadMoreFailed,
+              style: LexiTypography.bodySm.copyWith(
+                color: LexiColors.neutral600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: LexiSpacing.xs),
+          ],
+          OutlinedButton(
+            onPressed: () => unawaited(
+              ref.read(searchControllerProvider.notifier).loadMoreResults(),
+            ),
+            child: Text(context.l10n.searchLoadMore),
+          ),
+        ],
       ),
     );
   }
@@ -273,13 +290,13 @@ class _ResultsHeaderBar extends StatelessWidget {
           IconButton(
             onPressed: onBack,
             icon: const Icon(Icons.arrow_back),
-            tooltip: 'رجوع',
+            tooltip: context.l10n.commonBack,
           ),
           Expanded(
             child: Container(
               height: 48,
               decoration: BoxDecoration(
-                color: LexiColors.brandWhite,
+                color: LexiColors.surface,
                 borderRadius: BorderRadius.circular(LexiRadius.full),
                 border: Border.all(color: LexiColors.neutral200),
               ),
@@ -291,7 +308,7 @@ class _ResultsHeaderBar extends StatelessWidget {
                 textAlignVertical: TextAlignVertical.center,
                 onSubmitted: onSubmit,
                 decoration: InputDecoration(
-                  hintText: 'ابحث عن المنتجات...',
+                  hintText: context.l10n.searchHint,
                   hintStyle: LexiTypography.bodyMd.copyWith(
                     color: LexiColors.neutral500,
                   ),
@@ -303,7 +320,7 @@ class _ResultsHeaderBar extends StatelessWidget {
                     top: 12,
                     bottom: 12,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search,
                     size: 20,
                     color: LexiColors.neutral500,
@@ -314,9 +331,9 @@ class _ResultsHeaderBar extends StatelessWidget {
                   ),
                   suffixIcon: hasValue
                       ? IconButton(
-                          tooltip: 'مسح',
+                          tooltip: context.l10n.searchClear,
                           onPressed: onClearTap,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close,
                             size: 18,
                             color: LexiColors.neutral600,
@@ -362,35 +379,35 @@ class _SortMenuPillButton extends StatelessWidget {
             .map(
               (option) => PopupMenuItem<String>(
                 value: option,
-                child: Text(_labelFor(option)),
+                child: Text(_labelFor(context, option)),
               ),
             )
             .toList(growable: false);
       },
       child: _FilterPillButton(
         icon: Icons.tune,
-        label: 'تصفية: ${_labelFor(value)}',
+        label: context.l10n.searchFilterLabel(_labelFor(context, value)),
         onTap: () {},
         interactive: false,
       ),
     );
   }
 
-  String _labelFor(String sort) {
+  String _labelFor(BuildContext context, String sort) {
     switch (sort) {
       case 'newest':
-        return 'الأحدث';
+        return context.l10n.sortNewest;
       case 'price_asc':
-        return 'السعر: من الأقل إلى الأعلى';
+        return context.l10n.sortPriceLowHigh;
       case 'price_desc':
-        return 'السعر: من الأعلى إلى الأقل';
+        return context.l10n.sortPriceHighLow;
       case 'top_rated':
-        return 'الأعلى تقييماً';
+        return context.l10n.sortTopRated;
       case 'on_sale':
-        return 'ضمن التخفيضات';
+        return context.l10n.sortOnSale;
       case 'relevance':
       default:
-        return 'الأكثر صلة';
+        return context.l10n.sortMostRelevant;
     }
   }
 }
@@ -416,7 +433,7 @@ class _FilterPillButton extends StatelessWidget {
         vertical: 6,
       ),
       decoration: BoxDecoration(
-        color: LexiColors.brandWhite,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(LexiRadius.full),
         border: Border.all(color: LexiColors.neutral200),
       ),
@@ -428,7 +445,7 @@ class _FilterPillButton extends StatelessWidget {
             label,
             style: LexiTypography.bodySm.copyWith(
               fontWeight: FontWeight.w700,
-              color: LexiColors.brandBlack,
+              color: LexiColors.textPrimary,
             ),
           ),
         ],
@@ -459,29 +476,33 @@ class _SearchResultsSkeleton extends StatelessWidget {
       padding: const EdgeInsets.all(LexiSpacing.md),
       itemCount: 8,
       separatorBuilder: (_, _) => const SizedBox(height: LexiSpacing.sm),
-      itemBuilder: (context, index) {
-        return Row(
-          children: const [
-            LexiSkeleton(width: 44, height: 44, borderRadius: 12),
-            SizedBox(width: LexiSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LexiSkeleton(height: 14, borderRadius: 8),
-                  SizedBox(height: 6),
-                  LexiSkeleton(height: 12, width: 150, borderRadius: 8),
-                  SizedBox(height: 6),
-                  LexiSkeleton(height: 12, width: 90, borderRadius: 8),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+      itemBuilder: (context, index) => const _ResultSkeletonRow(),
     );
   }
 }
 
+class _ResultSkeletonRow extends StatelessWidget {
+  const _ResultSkeletonRow();
 
-
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      children: [
+        LexiSkeleton(width: 44, height: 44, borderRadius: 12),
+        SizedBox(width: LexiSpacing.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LexiSkeleton(height: 14, borderRadius: 8),
+              SizedBox(height: 6),
+              LexiSkeleton(height: 12, width: 150, borderRadius: 8),
+              SizedBox(height: 6),
+              LexiSkeleton(height: 12, width: 90, borderRadius: 8),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

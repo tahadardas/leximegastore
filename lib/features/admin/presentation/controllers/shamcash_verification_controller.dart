@@ -1,6 +1,9 @@
+import '../../../../l10n/l10n_global.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/network/dio_exception_mapper.dart';
 import '../../data/datasources/admin_orders_datasource.dart';
 import '../../domain/entities/shamcash_order.dart';
 
@@ -166,19 +169,26 @@ class ShamCashVerificationNotifier
 
   String _friendlyError(Object error) {
     if (error is DioException) {
-      final status = error.response?.statusCode ?? 0;
-      if (status == 401 || status == 403) {
-        return 'غير مصرح بتنفيذ هذه العملية.';
+      return _friendlyError(DioExceptionMapper.fromDioException(error));
+    }
+
+    if (error is AppException) {
+      final code = (error.data ?? '').toString().trim().toLowerCase();
+      if (code == 'no_proof') {
+        return appL10n.theOrderCannotBeApprovedBefore;
       }
-      if (status == 422) {
-        return 'تعذر تنفيذ العملية. تحقق من البيانات ثم أعد المحاولة.';
+      if (error.statusCode == 401 || error.statusCode == 403) {
+        return appL10n.youAreNotAllowedToPerform;
       }
-      if (status >= 500) {
-        return 'الخدمة غير متاحة حالياً. حاول لاحقاً.';
+      if (error.statusCode == 422) {
+        return appL10n.couldNotCompleteTheActionCheck;
+      }
+      if ((error.statusCode ?? 0) >= 500) {
+        return appL10n.theServiceIsCurrentlyUnavailableTry;
       }
     }
 
-    return 'حدث خطأ غير متوقع. حاول مرة أخرى.';
+    return appL10n.anUnexpectedErrorOccurredPleaseTry;
   }
 }
 
@@ -192,6 +202,3 @@ final shamCashVerificationProvider =
         ref.read(adminOrdersRemoteDatasourceProvider),
       );
     });
-
-
-

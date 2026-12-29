@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/lexi_home_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +10,7 @@ import '../../../../design_system/lexi_typography.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_button.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_card.dart';
 import '../../data/legal_consent_service.dart';
+import '../../../../l10n/l10n.dart';
 
 class LegalConsentPage extends ConsumerStatefulWidget {
   const LegalConsentPage({super.key});
@@ -43,25 +45,16 @@ class _LegalConsentPageState extends ConsumerState<LegalConsentPage> {
       padding: const EdgeInsets.all(LexiSpacing.s16),
       children: [
         const SizedBox(height: LexiSpacing.s12),
-        Center(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(LexiRadius.sm),
-            child: Image.asset(
-              'assets/images/logo_long.jpg',
-              height: 52,
-              fit: BoxFit.contain,
-            ),
-          ),
-        ),
+        Center(child: const LexiHomeLogo(height: 72)),
         const SizedBox(height: LexiSpacing.s20),
         Text(
-          'الموافقة على الشروط والخصوصية',
+          context.l10n.legalConsentTitle,
           style: LexiTypography.h2,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: LexiSpacing.s8),
         Text(
-          'قبل استخدام التطبيق، نحتاج موافقتك على طريقة التعامل مع البيانات اللازمة لتشغيل المتجر وخدمة الطلبات.',
+          context.l10n.legalConsentIntro,
           style: LexiTypography.bodyMd.copyWith(
             color: LexiColors.textSecondary,
           ),
@@ -73,40 +66,36 @@ class _LegalConsentPageState extends ConsumerState<LegalConsentPage> {
           boxShadow: LexiShadows.cardLow,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
+            children: [
               _ConsentPoint(
                 icon: Icons.storage,
-                title: 'البيانات التي قد نجمعها',
-                body:
-                    'الاسم، رقم الهاتف، العنوان، المدينة، بيانات الطلبات، السلة، المفضلة، بيانات الدفع أو إثبات الدفع عند الحاجة، رمز إشعارات الجهاز، وبيانات تقنية وسجلات أخطاء لتحسين الاستقرار.',
+                title: context.l10n.legalDataCollectedTitle,
+                body: context.l10n.legalDataCollectedBody,
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
                 icon: Icons.help,
-                title: 'سبب جمع البيانات',
-                body:
-                    'إنشاء الحساب، إتمام الطلبات، التوصيل، الدعم، الإشعارات المتعلقة بالطلبات، تحسين الأداء، منع الأخطاء، وتأمين الحساب.',
+                title: context.l10n.legalDataWhyTitle,
+                body: context.l10n.legalDataWhyBody,
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
                 icon: Icons.lock,
-                title: 'كلمة المرور والجلسة',
-                body:
-                    'كلمة المرور لا تُعرض داخل التطبيق، ويتم التعامل مع الجلسة عبر tokens آمنة.',
+                title: context.l10n.legalPasswordTitle,
+                body: context.l10n.legalPasswordBody,
               ),
               SizedBox(height: LexiSpacing.s12),
               _ConsentPoint(
                 icon: Icons.location_on,
-                title: 'الموقع',
-                body:
-                    'لا نطلب الموقع إلا عندما تختار بنفسك استخدام موقعي لتعبئة العنوان.',
+                title: context.l10n.legalLocationTitle,
+                body: context.l10n.legalLocationBody,
               ),
             ],
           ),
         ),
         const SizedBox(height: LexiSpacing.s16),
         LexiButton(
-          label: 'أوافق وأتابع',
+          label: context.l10n.legalAgreeContinue,
           isFullWidth: true,
           isLoading: _isAccepting,
           onPressed: _isAccepting ? null : _acceptAndContinue,
@@ -116,14 +105,14 @@ class _LegalConsentPageState extends ConsumerState<LegalConsentPage> {
           children: [
             Expanded(
               child: LexiButton(
-                label: 'سياسة الخصوصية',
+                label: context.l10n.legalPrivacyPolicy,
                 type: LexiButtonType.text,
                 onPressed: () => context.push(AppRoutePaths.privacyPolicy),
               ),
             ),
             Expanded(
               child: LexiButton(
-                label: 'شروط الاستخدام',
+                label: context.l10n.legalTermsOfUse,
                 type: LexiButtonType.text,
                 onPressed: () => context.push(AppRoutePaths.termsOfUse),
               ),
@@ -218,6 +207,3 @@ class _ConsentPoint extends StatelessWidget {
     );
   }
 }
-
-
-

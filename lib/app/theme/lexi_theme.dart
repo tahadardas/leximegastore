@@ -9,13 +9,13 @@ abstract final class LexiColors {
   static const onPrimary = LexiColorsTokens.onPrimary;
   static const black = LexiColorsTokens.black;
   static const white = LexiColorsTokens.white;
-  static const lightGray = LexiColorsTokens.lightGray;
+  static Color get lightGray => LexiColorsTokens.lightGray;
   static const error = LexiColorsTokens.error;
   static const onError = LexiColorsTokens.onError;
-  static const surface = LexiColorsTokens.surface;
-  static const onSurface = LexiColorsTokens.onSurface;
-  static const outline = LexiColorsTokens.outline;
-  static const secondaryText = LexiColorsTokens.secondaryText;
+  static Color get surface => LexiColorsTokens.surface;
+  static Color get onSurface => LexiColorsTokens.onSurface;
+  static Color get outline => LexiColorsTokens.outline;
+  static Color get secondaryText => LexiColorsTokens.secondaryText;
 }
 
 abstract final class LexiColorsTokens {
@@ -23,13 +23,13 @@ abstract final class LexiColorsTokens {
   static const Color onPrimary = tokens.LexiColors.brandBlack;
   static const Color black = tokens.LexiColors.brandBlack;
   static const Color white = tokens.LexiColors.brandWhite;
-  static const Color lightGray = tokens.LexiColors.background;
+  static Color get lightGray => tokens.LexiColors.background;
   static const Color error = tokens.LexiColors.error;
   static const Color onError = tokens.LexiColors.brandWhite;
-  static const Color surface = tokens.LexiColors.surface;
-  static const Color onSurface = tokens.LexiColors.textPrimary;
-  static const Color outline = tokens.LexiColors.borderSubtle;
-  static const Color secondaryText = tokens.LexiColors.textSecondary;
+  static Color get surface => tokens.LexiColors.surface;
+  static Color get onSurface => tokens.LexiColors.textPrimary;
+  static Color get outline => tokens.LexiColors.borderSubtle;
+  static Color get secondaryText => tokens.LexiColors.textSecondary;
 }
 
 abstract final class LexiSpacing {
@@ -53,6 +53,3 @@ abstract final class LexiRadius {
 abstract final class LexiTheme {
   static ThemeData get light => ds.LexiTheme.light;
 }
-
-
-

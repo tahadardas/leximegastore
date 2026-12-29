@@ -90,6 +90,3 @@ class LexiSidebarController extends ChangeNotifier {
     super.dispose();
   }
 }
-
-
-

@@ -8,11 +8,18 @@ extension CategoryModelMapper on CategoryModel {
     return CategoryEntity(
       id: id,
       name: name,
+      slug: slug,
       image: image,
       count: count,
       parentId: parentId,
       childrenCount: childrenCount,
       sortOrder: sortOrder,
+      backgroundColor: backgroundColor,
+      circleBackgroundColor: circleBackgroundColor,
+      accentColor: accentColor,
+      cardBackgroundColor: cardBackgroundColor,
+      textColor: textColor,
+      borderColor: borderColor,
     );
   }
 }
@@ -24,14 +31,18 @@ extension CategoryEntityMapper on CategoryEntity {
     return CategoryModel(
       id: id,
       name: name,
+      slug: slug,
       image: image,
       count: count,
       parentId: parentId,
       childrenCount: childrenCount,
       sortOrder: sortOrder,
+      backgroundColor: backgroundColor,
+      circleBackgroundColor: circleBackgroundColor,
+      accentColor: accentColor,
+      cardBackgroundColor: cardBackgroundColor,
+      textColor: textColor,
+      borderColor: borderColor,
     );
   }
 }
-
-
-

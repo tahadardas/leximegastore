@@ -27,7 +27,7 @@ class RetryPolicy {
       return false;
     }
 
-    if (_isPaymentPost(request)) {
+    if (!_isSafeRetryMethod(request)) {
       return false;
     }
 
@@ -38,6 +38,24 @@ class RetryPolicy {
     final status = error.response?.statusCode ?? 0;
     return status >= 500 && status < 600;
   }
+
+  /// Whether a rejected POST may be sent again on another route.
+  ///
+  /// Money-moving requests are repeated only when they carry an idempotency
+  /// key the server enforces.
+  bool canReplayMutation(RequestOptions request) {
+    if (!_financialRoute.hasMatch(_canonicalRoute(request).toLowerCase())) {
+      return true;
+    }
+
+    final data = request.data;
+    return data is Map &&
+        (data['idempotency_key']?.toString().trim().isNotEmpty ?? false);
+  }
+
+  static final RegExp _financialRoute = RegExp(
+    r'/checkout/|/payments/|refund|collect-cod',
+  );
 
   Duration backoffForAttempt(int attemptNumber) {
     if (attemptNumber <= 1) {
@@ -65,15 +83,9 @@ class RetryPolicy {
     return route.contains('/auth/refresh');
   }
 
-  bool _isPaymentPost(RequestOptions request) {
-    if (request.method.toUpperCase() != 'POST') {
-      return false;
-    }
-    final route = _canonicalRoute(request).toLowerCase();
-    return route.contains('/payments/') ||
-        route.contains('/payment-settings') ||
-        route.contains('/checkout/create-order') ||
-        route.contains('/checkout/guest');
+  bool _isSafeRetryMethod(RequestOptions request) {
+    final method = request.method.trim().toUpperCase();
+    return method == 'GET' || method == 'HEAD' || method == 'OPTIONS';
   }
 
   String _canonicalRoute(RequestOptions request) {
@@ -102,6 +114,3 @@ final retryPolicyProvider = Provider<RetryPolicy>((ref) {
   // Allow one extra retry there without changing mobile behavior.
   return RetryPolicy(maxAttempts: kIsWeb ? 3 : 2);
 });
-
-
-

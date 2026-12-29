@@ -96,6 +96,3 @@ class AdminOrdersRepository {
     return _datasource.settleCourierAccount(courierId);
   }
 }
-
-
-

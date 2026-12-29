@@ -45,12 +45,7 @@ class QuickOfferModel {
     required this.source,
   });
 
-  static const _allowedStatuses = [
-    'draft',
-    'active',
-    'expired',
-    'cancelled',
-  ];
+  static const _allowedStatuses = ['draft', 'active', 'expired', 'cancelled'];
 
   static const _allowedDiscountTypes = ['fixed', 'percentage'];
 
@@ -62,24 +57,32 @@ class QuickOfferModel {
     final salePrice = parseDouble(json['sale_price']);
     final startsAt = _parseDateTimeStrict(json['starts_at']);
     final endsAt = _parseDateTimeStrict(json['ends_at']);
+    final createdAt = _parseDateTimeOptional(json['created_at']) ?? startsAt;
+    final updatedAt = _parseDateTimeOptional(json['updated_at']) ?? createdAt;
     final status = (json['status'] ?? '').toString().trim();
     final discountType = (json['discount_type'] ?? '').toString().trim();
+    final stockScope = _normalizeStockScope(json['stock_scope']);
 
     if (id <= 0) {
-      throw QuickOfferValidationException(
-          'id', 'Invalid or missing id: $id');
+      throw QuickOfferValidationException('id', 'Invalid or missing id: $id');
     }
     if (productId <= 0) {
       throw QuickOfferValidationException(
-          'productId', 'Invalid or missing product_id: $productId');
+        'productId',
+        'Invalid or missing product_id: $productId',
+      );
     }
     if (regularPrice <= 0) {
       throw QuickOfferValidationException(
-          'regularPrice', 'regular_price must be > 0, got $regularPrice');
+        'regularPrice',
+        'regular_price must be > 0, got $regularPrice',
+      );
     }
     if (salePrice <= 0) {
       throw QuickOfferValidationException(
-          'salePrice', 'sale_price must be > 0, got $salePrice');
+        'salePrice',
+        'sale_price must be > 0, got $salePrice',
+      );
     }
     if (salePrice >= regularPrice) {
       throw QuickOfferValidationException(
@@ -121,11 +124,11 @@ class QuickOfferModel {
       isActive: parseBool(json['is_active']),
       status: status,
       priority: parseInt(json['priority']),
-      stockScope: (json['stock_scope'] ?? 'all').toString(),
+      stockScope: stockScope,
       maxQuantityPerUser: parseIntNullable(json['max_quantity_per_user']),
       createdBy: parseInt(json['created_by']),
-      createdAt: _parseDateTimeStrict(json['created_at']),
-      updatedAt: _parseDateTimeStrict(json['updated_at']),
+      createdAt: createdAt,
+      updatedAt: updatedAt,
       source: (json['source'] ?? 'admin_app').toString(),
     );
   }
@@ -148,8 +151,8 @@ class QuickOfferModel {
     'stock_scope': stockScope,
     'max_quantity_per_user': maxQuantityPerUser,
     'created_by': createdBy,
-    'created_at': createdAt.toIso8601String(),
-    'updated_at': updatedAt.toIso8601String(),
+    'created_at': createdAt.toUtc().toIso8601String(),
+    'updated_at': updatedAt.toUtc().toIso8601String(),
     'source': source,
   };
 
@@ -200,14 +203,28 @@ class QuickOfferModel {
   }
 
   double get discountPercent {
-    if (discountType == 'percentage') return discountValue;
     if (regularPrice <= 0) return 0;
-    return ((regularPrice - salePrice) / regularPrice * 100).roundToDouble();
+    return _round2((regularPrice - salePrice) / regularPrice * 100);
+  }
+
+  double get discountAmount {
+    if (regularPrice <= 0 || salePrice <= 0 || salePrice >= regularPrice) {
+      return 0;
+    }
+    return _round2(regularPrice - salePrice);
+  }
+
+  bool get hasConsistentDiscount {
+    if (discountValue <= 0) return false;
+    final expected = discountType == 'percentage'
+        ? discountPercent
+        : discountAmount;
+    return (_round2(discountValue) - expected).abs() <= 0.02;
   }
 
   bool get isCurrentlyActive {
     if (!isActive || status != 'active') return false;
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     if (now.isBefore(startsAt) || now.isAfter(endsAt)) return false;
     return true;
   }
@@ -216,19 +233,43 @@ class QuickOfferModel {
   /// Never returns DateTime.now() as fallback.
   static DateTime _parseDateTimeStrict(dynamic value) {
     if (value is int) {
-      return DateTime.fromMillisecondsSinceEpoch(value * 1000);
+      return DateTime.fromMillisecondsSinceEpoch(value * 1000, isUtc: true);
     }
     if (value is String) {
-      final parsed = DateTime.tryParse(value);
-      if (parsed != null) return parsed;
-      final ts = int.tryParse(value);
-      if (ts != null) return DateTime.fromMillisecondsSinceEpoch(ts * 1000);
+      final trimmed = value.trim();
+      final mysqlUtc = RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$');
+      if (mysqlUtc.hasMatch(trimmed)) {
+        final parsed = DateTime.tryParse('${trimmed.replaceFirst(' ', 'T')}Z');
+        if (parsed != null) return parsed.toUtc();
+      }
+      final parsed = DateTime.tryParse(trimmed);
+      if (parsed != null) return parsed.toUtc();
+      final ts = int.tryParse(trimmed);
+      if (ts != null) {
+        return DateTime.fromMillisecondsSinceEpoch(ts * 1000, isUtc: true);
+      }
     }
     throw QuickOfferValidationException(
       'date',
       'Cannot parse datetime: $value (type: ${value?.runtimeType})',
     );
   }
+
+  static DateTime? _parseDateTimeOptional(dynamic value) {
+    if (value == null || value.toString().trim().isEmpty) return null;
+    try {
+      return _parseDateTimeStrict(value);
+    } on QuickOfferValidationException {
+      return null;
+    }
+  }
+
+  static String _normalizeStockScope(dynamic value) {
+    final scope = (value ?? 'all').toString().trim();
+    return scope == 'in_stock_only' ? scope : 'all';
+  }
+
+  static double _round2(double value) => (value * 100).roundToDouble() / 100;
 }
 
 class QuickOfferValidationException implements Exception {

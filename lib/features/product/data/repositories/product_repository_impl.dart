@@ -1,3 +1,4 @@
+import '../../../../core/localization/content_language.dart';
 import 'package:dio/dio.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -31,9 +32,11 @@ class ProductRepositoryImpl implements ProductRepository {
     String? sort,
     bool preferCache = true,
   }) async {
+    final ctx = ContentLanguage.capture();
     final isTimeSensitiveSort = _isTimeSensitiveSort(sort);
     final effectivePreferCache = isTimeSensitiveSort ? false : preferCache;
     final key = _memoryCacheKey(
+      language: ctx.languageCode,
       page: page,
       perPage: perPage,
       search: search,
@@ -63,6 +66,7 @@ class ProductRepositoryImpl implements ProductRepository {
         brandName: brandName,
         sort: sort,
         preferCache: effectivePreferCache,
+        context: ctx,
       );
       final products = response.products.map((m) => m.toEntity()).toList();
       final effectiveProducts = isTimeSensitiveSort
@@ -131,6 +135,7 @@ class ProductRepositoryImpl implements ProductRepository {
       final model = await _datasource.getProductById(
         id,
         preferCache: preferCache,
+        context: ContentLanguage.capture(),
       );
       return model.toEntity();
     } on DioException catch (e) {
@@ -156,6 +161,7 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   String _memoryCacheKey({
+    required String language,
     required int page,
     required int perPage,
     required String? search,
@@ -167,7 +173,7 @@ class ProductRepositoryImpl implements ProductRepository {
     final normalizedSearch = (search ?? '').trim().toLowerCase();
     final normalizedBrandName = (brandName ?? '').trim().toLowerCase();
     final normalizedSort = (sort ?? '').trim().toLowerCase();
-    return 'page:$page|per_page:$perPage|search:$normalizedSearch|category:${categoryId ?? 0}|brand:${brandId ?? 0}|brand_name:$normalizedBrandName|sort:$normalizedSort';
+    return 'page:$page|per_page:$perPage|search:$normalizedSearch|category:${categoryId ?? 0}|brand:${brandId ?? 0}|brand_name:$normalizedBrandName|sort:$normalizedSort|lang:$language';
   }
 
   void _evictExpiredMemoryCache(DateTime now) {
@@ -203,6 +209,3 @@ class _ProductListMemoryCacheEntry {
     required this.expiresAt,
   });
 }
-
-
-

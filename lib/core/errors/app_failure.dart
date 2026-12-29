@@ -7,6 +7,3 @@ class AppFailure {
   @override
   String toString() => message;
 }
-
-
-

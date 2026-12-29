@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../design_system/lexi_tokens.dart';
@@ -7,6 +6,7 @@ import '../../../../features/cart/domain/entities/cart_item.dart';
 import '../../../../shared/widgets/product_card.dart';
 import '../../../../shared/widgets/product_card_skeleton.dart';
 import '../../domain/entities/product_entity.dart';
+import '../../../../ui/widgets/lexi_safe_bottom.dart';
 
 class OffersMasonryGrid extends StatelessWidget {
   final ScrollController controller;
@@ -49,53 +49,56 @@ class OffersMasonryGrid extends StatelessWidget {
     final itemCount =
         products.length + (isLoadingMore ? loadingPlaceholdersCount : 0);
 
+    final cartQtyByKey = {for (final item in cartItems) item.cartKey: item.qty};
+
     return RefreshIndicator(
       color: LexiColors.brandPrimary,
       onRefresh: onRefresh,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final columns = _columnsForWidth(constraints.maxWidth);
+          final density = columns >= 3
+              ? ProductCardDensity.mini
+              : ProductCardDensity.compact;
 
-          return MasonryGridView.builder(
+          return GridView.builder(
             controller: controller,
             physics: const AlwaysScrollableScrollPhysics(
               parent: BouncingScrollPhysics(),
             ),
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              LexiSpacing.md,
-              0,
-              LexiSpacing.md,
-              20,
+            padding: LexiLayout.scrollPadding(
+              context,
+              start: LexiSpacing.md,
+              top: 0,
+              end: LexiSpacing.md,
+              bottom: 20,
             ),
-            gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
+              crossAxisSpacing: LexiSpacing.md,
+              mainAxisSpacing: LexiSpacing.md,
+              mainAxisExtent: ProductCard.resolveProductCardExtent(
+                viewportWidth: constraints.maxWidth,
+                columns: columns,
+              ),
             ),
-            mainAxisSpacing: LexiSpacing.md,
-            crossAxisSpacing: LexiSpacing.md,
             itemCount: itemCount,
             itemBuilder: (context, index) {
-              final cardHeight = _cardHeightFor(
-                index,
-                constraints.maxWidth,
-                context,
-              );
               if (index >= products.length) {
-                return SizedBox(
-                  height: cardHeight,
-                  child: const ProductCardSkeleton(),
-                );
+                return ProductCardSkeleton(density: density);
               }
 
               final product = products[index];
               final cKey = '${product.id}';
-              final cQty =
-                  cartItems.where((e) => e.cartKey == cKey).firstOrNull?.qty ??
-                  0;
-              return SizedBox(
-                height: cardHeight,
+              final cQty = product.requiresOptionSelection
+                  ? 0
+                  : cartQtyByKey[cKey] ?? 0;
+              return RepaintBoundary(
                 child: ProductCard(
+                  requiresOptionSelection: product.requiresOptionSelection,
                   productId: product.id,
-                  heroTag: 'offers-masonry-${product.id}',
+                  density: density,
+                  heroTag: 'offers-grid-${product.id}',
                   name: product.name,
                   descriptionSnippet: null,
                   price: CurrencyFormatter.formatAmountOrUnavailable(
@@ -116,12 +119,19 @@ class OffersMasonryGrid extends StatelessWidget {
                   isWishlisted: wishlistIds.contains(product.id),
                   canAddToCart: product.inStock && product.effectivePrice > 0,
                   cartQty: cQty,
-                  onIncrement: onCartIncrement != null
+                  onIncrement:
+                      !product.requiresOptionSelection &&
+                          onCartIncrement != null
                       ? () => onCartIncrement!(product)
                       : null,
-                  onDecrement: onCartDecrement != null
+                  onDecrement:
+                      !product.requiresOptionSelection &&
+                          onCartDecrement != null
                       ? () => onCartDecrement!(product)
                       : null,
+                  showDescription: false,
+                  showBrand: false,
+                  showRating: false,
                   onTap: () => onProductTap(product),
                   onWishlistToggle: () => onWishlistTap(product),
                   onAddToCart: () => onAddToCartTap(product),
@@ -149,19 +159,4 @@ class OffersMasonryGrid extends StatelessWidget {
     }
     return 2;
   }
-
-  double _cardHeightFor(int index, double maxWidth, BuildContext context) {
-    final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
-    final base = switch (maxWidth) {
-      >= 1400 => 450.0,
-      >= 1000 => 430.0,
-      >= 760 => 408.0,
-      _ => 394.0,
-    };
-    final stagger = index.isEven ? 0.0 : 12.0;
-    return (base * textScale) + stagger;
-  }
 }
-
-
-

@@ -119,6 +119,40 @@ Logs are written to: `/wp-content/debug.log`
 
 Quick Offers-specific logs are prefixed with `[Lexi QuickOffers]`.
 
+## Production Cron Requirement
+
+Scheduled quick offers use WordPress single events:
+
+- `lexi_quick_offer_activate`
+- `lexi_quick_offer_expire_one`
+
+The plugin registers both hooks to `Lexi_Quick_Offers::handle_cron_activate()` and
+`Lexi_Quick_Offers::handle_cron_expire()`, but production must not rely on
+traffic-triggered WP-Cron for minute-sensitive offers.
+
+Recommended production setup:
+
+```php
+define('DISABLE_WP_CRON', true);
+```
+
+Then add a real server cron that runs every minute:
+
+```bash
+* * * * * curl -s https://YOUR-DOMAIN.com/wp-cron.php?doing_wp_cron >/dev/null 2>&1
+```
+
+or:
+
+```bash
+* * * * * wget -q -O - https://YOUR-DOMAIN.com/wp-cron.php?doing_wp_cron >/dev/null 2>&1
+```
+
+If WooCommerce Action Scheduler is available and already monitored on the
+server, evaluate moving quick-offer activation/expiration to Action Scheduler in
+a later phase. For the current implementation, a real one-minute server cron is
+required for production-grade timing.
+
 ## Common Causes of 500 Error
 
 | Cause | Symptom | Fix |
@@ -128,6 +162,8 @@ Quick Offers-specific logs are prefixed with `[Lexi QuickOffers]`.
 | **Null `max_quantity_per_user`** (fixed) | Edge case in strict MySQL | Flutter now omits the key when null |
 | **Product ID not in WooCommerce** | `wc_get_product()` returns false | Verify product exists in WooCommerce |
 | **Permission callback failure** | Token missing or expired | Check `is_user_logged_in()` in `class-security.php` |
+| **DioException hides 500 response body** (fixed) | Dio `validateStatus` rejects 5xx, body lost | Datasource now catches DioException & extracts JSON error body from `error.response?.data` |
+| **Error mapper unsafe cast** (fixed) | `error.data as String?` crashes if data is a Map | Now uses `_extractCode()` with safe dynamic check |
 | **FCM notification hook failure** | `send_fcm_notification` throws | Check `LEXI_FCM_SERVER_KEY` is defined |
 | **Date format mismatch** | Flutter sends epoch, PHP expects string | PHP now handles both via `is_numeric()` check |
 | **`sale_price >= regular_price`** | Business rule violation | Flutter validates client-side before sending |
@@ -160,5 +196,6 @@ If validation fails, the user sees an Arabic SnackBar message and no request is 
 | 404 endpoint | مسار العروض السريعة غير متاح على الخادم. |
 | 409 conflict | يوجد عرض متعارض أو مكرر لهذا المنتج. |
 | 500+ server | حدث خطأ في الخادم أثناء حفظ العرض. يرجى مراجعة سجلات الخادم. |
+| `server_error` from PHP try/catch | تعذر إنشاء العرض السريع. يرجى مراجعة سجلات الخادم. الطلب user_id/product_id في `debug.log` |
 | Network/timeout | تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً. |
 | Fallback | تعذر حفظ العرض السريع. حاول مرة أخرى. |

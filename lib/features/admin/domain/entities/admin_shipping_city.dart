@@ -17,6 +17,3 @@ class AdminShippingCity with _$AdminShippingCity {
   factory AdminShippingCity.fromJson(Map<String, dynamic> json) =>
       _$AdminShippingCityFromJson(json);
 }
-
-
-

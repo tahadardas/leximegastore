@@ -90,6 +90,7 @@ class Lexi_AI_Core
             revenue DOUBLE NOT NULL DEFAULT 0,
             score DOUBLE NOT NULL DEFAULT 0,
             PRIMARY KEY (day, product_id),
+            INDEX lexi_product_wishlist (product_id, wishlist_add),
             INDEX idx_score (score DESC),
             INDEX idx_day (day)
         ) $charset_collate;";
@@ -1117,7 +1118,4 @@ class Lexi_AI_Core
             'view_count' => (int) $view_count,
         ];
     }
-}
-
-// Initialize
-Lexi_AI_Core::instance();
+}

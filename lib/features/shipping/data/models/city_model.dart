@@ -19,6 +19,3 @@ class CityModel {
 
   City toEntity() => City(id: id, name: name, price: price);
 }
-
-
-

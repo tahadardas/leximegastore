@@ -31,6 +31,3 @@ class OrderAddress {
   String get fullName => '$firstName $lastName'.trim();
   String get fullAddress => '$address1, $city'.trim();
 }
-
-
-

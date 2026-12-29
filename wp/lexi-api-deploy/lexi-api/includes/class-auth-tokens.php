@@ -388,6 +388,11 @@ class Lexi_Auth_Tokens
             return false;
         }
 
+        $deleted_at = trim((string) get_user_meta((int) $user->ID, 'lexi_account_deleted_at', true));
+        if ('' !== $deleted_at) {
+            return false;
+        }
+
         return !empty((array) $user->roles);
     }
 

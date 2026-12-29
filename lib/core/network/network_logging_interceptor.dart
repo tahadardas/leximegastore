@@ -328,6 +328,3 @@ class NetworkLoggingInterceptor extends Interceptor {
     return null;
   }
 }
-
-
-

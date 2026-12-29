@@ -19,6 +19,7 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$CategoryModel {
   int get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
+  String? get slug => throw _privateConstructorUsedError;
 
   /// Category image URL (optional).
   String? get image => throw _privateConstructorUsedError;
@@ -34,6 +35,24 @@ mixin _$CategoryModel {
 
   /// Custom sort order.
   int get sortOrder => throw _privateConstructorUsedError;
+
+  /// Custom background color for circle on home screen.
+  String? get backgroundColor => throw _privateConstructorUsedError;
+
+  /// Custom background color for inner circle (behind icon/image) on home screen.
+  String? get circleBackgroundColor => throw _privateConstructorUsedError;
+
+  /// Custom accent color for icon/text on home screen.
+  String? get accentColor => throw _privateConstructorUsedError;
+
+  /// Custom card background color.
+  String? get cardBackgroundColor => throw _privateConstructorUsedError;
+
+  /// Custom text color.
+  String? get textColor => throw _privateConstructorUsedError;
+
+  /// Custom card border color.
+  String? get borderColor => throw _privateConstructorUsedError;
 
   /// Create a copy of CategoryModel
   /// with the given fields replaced by the non-null parameter values.
@@ -52,11 +71,18 @@ abstract class $CategoryModelCopyWith<$Res> {
   $Res call({
     int id,
     String name,
+    String? slug,
     String? image,
     int count,
     int parentId,
     int childrenCount,
     int sortOrder,
+    String? backgroundColor,
+    String? circleBackgroundColor,
+    String? accentColor,
+    String? cardBackgroundColor,
+    String? textColor,
+    String? borderColor,
   });
 }
 
@@ -77,11 +103,18 @@ class _$CategoryModelCopyWithImpl<$Res, $Val extends CategoryModel>
   $Res call({
     Object? id = null,
     Object? name = null,
+    Object? slug = freezed,
     Object? image = freezed,
     Object? count = null,
     Object? parentId = null,
     Object? childrenCount = null,
     Object? sortOrder = null,
+    Object? backgroundColor = freezed,
+    Object? circleBackgroundColor = freezed,
+    Object? accentColor = freezed,
+    Object? cardBackgroundColor = freezed,
+    Object? textColor = freezed,
+    Object? borderColor = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -93,6 +126,10 @@ class _$CategoryModelCopyWithImpl<$Res, $Val extends CategoryModel>
                 ? _value.name
                 : name // ignore: cast_nullable_to_non_nullable
                       as String,
+            slug: freezed == slug
+                ? _value.slug
+                : slug // ignore: cast_nullable_to_non_nullable
+                      as String?,
             image: freezed == image
                 ? _value.image
                 : image // ignore: cast_nullable_to_non_nullable
@@ -113,6 +150,30 @@ class _$CategoryModelCopyWithImpl<$Res, $Val extends CategoryModel>
                 ? _value.sortOrder
                 : sortOrder // ignore: cast_nullable_to_non_nullable
                       as int,
+            backgroundColor: freezed == backgroundColor
+                ? _value.backgroundColor
+                : backgroundColor // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            circleBackgroundColor: freezed == circleBackgroundColor
+                ? _value.circleBackgroundColor
+                : circleBackgroundColor // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            accentColor: freezed == accentColor
+                ? _value.accentColor
+                : accentColor // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            cardBackgroundColor: freezed == cardBackgroundColor
+                ? _value.cardBackgroundColor
+                : cardBackgroundColor // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            textColor: freezed == textColor
+                ? _value.textColor
+                : textColor // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            borderColor: freezed == borderColor
+                ? _value.borderColor
+                : borderColor // ignore: cast_nullable_to_non_nullable
+                      as String?,
           )
           as $Val,
     );
@@ -131,11 +192,18 @@ abstract class _$$CategoryModelImplCopyWith<$Res>
   $Res call({
     int id,
     String name,
+    String? slug,
     String? image,
     int count,
     int parentId,
     int childrenCount,
     int sortOrder,
+    String? backgroundColor,
+    String? circleBackgroundColor,
+    String? accentColor,
+    String? cardBackgroundColor,
+    String? textColor,
+    String? borderColor,
   });
 }
 
@@ -155,11 +223,18 @@ class __$$CategoryModelImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? name = null,
+    Object? slug = freezed,
     Object? image = freezed,
     Object? count = null,
     Object? parentId = null,
     Object? childrenCount = null,
     Object? sortOrder = null,
+    Object? backgroundColor = freezed,
+    Object? circleBackgroundColor = freezed,
+    Object? accentColor = freezed,
+    Object? cardBackgroundColor = freezed,
+    Object? textColor = freezed,
+    Object? borderColor = freezed,
   }) {
     return _then(
       _$CategoryModelImpl(
@@ -171,6 +246,10 @@ class __$$CategoryModelImplCopyWithImpl<$Res>
             ? _value.name
             : name // ignore: cast_nullable_to_non_nullable
                   as String,
+        slug: freezed == slug
+            ? _value.slug
+            : slug // ignore: cast_nullable_to_non_nullable
+                  as String?,
         image: freezed == image
             ? _value.image
             : image // ignore: cast_nullable_to_non_nullable
@@ -191,6 +270,30 @@ class __$$CategoryModelImplCopyWithImpl<$Res>
             ? _value.sortOrder
             : sortOrder // ignore: cast_nullable_to_non_nullable
                   as int,
+        backgroundColor: freezed == backgroundColor
+            ? _value.backgroundColor
+            : backgroundColor // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        circleBackgroundColor: freezed == circleBackgroundColor
+            ? _value.circleBackgroundColor
+            : circleBackgroundColor // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        accentColor: freezed == accentColor
+            ? _value.accentColor
+            : accentColor // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        cardBackgroundColor: freezed == cardBackgroundColor
+            ? _value.cardBackgroundColor
+            : cardBackgroundColor // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        textColor: freezed == textColor
+            ? _value.textColor
+            : textColor // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        borderColor: freezed == borderColor
+            ? _value.borderColor
+            : borderColor // ignore: cast_nullable_to_non_nullable
+                  as String?,
       ),
     );
   }
@@ -202,17 +305,26 @@ class _$CategoryModelImpl implements _CategoryModel {
   const _$CategoryModelImpl({
     required this.id,
     required this.name,
+    this.slug,
     this.image,
     this.count = 0,
     this.parentId = 0,
     this.childrenCount = 0,
     this.sortOrder = 0,
+    this.backgroundColor,
+    this.circleBackgroundColor,
+    this.accentColor,
+    this.cardBackgroundColor,
+    this.textColor,
+    this.borderColor,
   });
 
   @override
   final int id;
   @override
   final String name;
+  @override
+  final String? slug;
 
   /// Category image URL (optional).
   @override
@@ -238,9 +350,33 @@ class _$CategoryModelImpl implements _CategoryModel {
   @JsonKey()
   final int sortOrder;
 
+  /// Custom background color for circle on home screen.
+  @override
+  final String? backgroundColor;
+
+  /// Custom background color for inner circle (behind icon/image) on home screen.
+  @override
+  final String? circleBackgroundColor;
+
+  /// Custom accent color for icon/text on home screen.
+  @override
+  final String? accentColor;
+
+  /// Custom card background color.
+  @override
+  final String? cardBackgroundColor;
+
+  /// Custom text color.
+  @override
+  final String? textColor;
+
+  /// Custom card border color.
+  @override
+  final String? borderColor;
+
   @override
   String toString() {
-    return 'CategoryModel(id: $id, name: $name, image: $image, count: $count, parentId: $parentId, childrenCount: $childrenCount, sortOrder: $sortOrder)';
+    return 'CategoryModel(id: $id, name: $name, slug: $slug, image: $image, count: $count, parentId: $parentId, childrenCount: $childrenCount, sortOrder: $sortOrder, backgroundColor: $backgroundColor, circleBackgroundColor: $circleBackgroundColor, accentColor: $accentColor, cardBackgroundColor: $cardBackgroundColor, textColor: $textColor, borderColor: $borderColor)';
   }
 
   @override
@@ -250,6 +386,7 @@ class _$CategoryModelImpl implements _CategoryModel {
             other is _$CategoryModelImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
+            (identical(other.slug, slug) || other.slug == slug) &&
             (identical(other.image, image) || other.image == image) &&
             (identical(other.count, count) || other.count == count) &&
             (identical(other.parentId, parentId) ||
@@ -257,7 +394,19 @@ class _$CategoryModelImpl implements _CategoryModel {
             (identical(other.childrenCount, childrenCount) ||
                 other.childrenCount == childrenCount) &&
             (identical(other.sortOrder, sortOrder) ||
-                other.sortOrder == sortOrder));
+                other.sortOrder == sortOrder) &&
+            (identical(other.backgroundColor, backgroundColor) ||
+                other.backgroundColor == backgroundColor) &&
+            (identical(other.circleBackgroundColor, circleBackgroundColor) ||
+                other.circleBackgroundColor == circleBackgroundColor) &&
+            (identical(other.accentColor, accentColor) ||
+                other.accentColor == accentColor) &&
+            (identical(other.cardBackgroundColor, cardBackgroundColor) ||
+                other.cardBackgroundColor == cardBackgroundColor) &&
+            (identical(other.textColor, textColor) ||
+                other.textColor == textColor) &&
+            (identical(other.borderColor, borderColor) ||
+                other.borderColor == borderColor));
   }
 
   @override
@@ -265,11 +414,18 @@ class _$CategoryModelImpl implements _CategoryModel {
     runtimeType,
     id,
     name,
+    slug,
     image,
     count,
     parentId,
     childrenCount,
     sortOrder,
+    backgroundColor,
+    circleBackgroundColor,
+    accentColor,
+    cardBackgroundColor,
+    textColor,
+    borderColor,
   );
 
   /// Create a copy of CategoryModel
@@ -285,17 +441,26 @@ abstract class _CategoryModel implements CategoryModel {
   const factory _CategoryModel({
     required final int id,
     required final String name,
+    final String? slug,
     final String? image,
     final int count,
     final int parentId,
     final int childrenCount,
     final int sortOrder,
+    final String? backgroundColor,
+    final String? circleBackgroundColor,
+    final String? accentColor,
+    final String? cardBackgroundColor,
+    final String? textColor,
+    final String? borderColor,
   }) = _$CategoryModelImpl;
 
   @override
   int get id;
   @override
   String get name;
+  @override
+  String? get slug;
 
   /// Category image URL (optional).
   @override
@@ -317,6 +482,30 @@ abstract class _CategoryModel implements CategoryModel {
   @override
   int get sortOrder;
 
+  /// Custom background color for circle on home screen.
+  @override
+  String? get backgroundColor;
+
+  /// Custom background color for inner circle (behind icon/image) on home screen.
+  @override
+  String? get circleBackgroundColor;
+
+  /// Custom accent color for icon/text on home screen.
+  @override
+  String? get accentColor;
+
+  /// Custom card background color.
+  @override
+  String? get cardBackgroundColor;
+
+  /// Custom text color.
+  @override
+  String? get textColor;
+
+  /// Custom card border color.
+  @override
+  String? get borderColor;
+
   /// Create a copy of CategoryModel
   /// with the given fields replaced by the non-null parameter values.
   @override
@@ -324,6 +513,3 @@ abstract class _CategoryModel implements CategoryModel {
   _$$CategoryModelImplCopyWith<_$CategoryModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
-
-
-

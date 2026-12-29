@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/constants/endpoints.dart';
+import '../localization/content_language.dart';
 import '../storage/secure_store.dart';
 import 'api_response.dart';
 import 'api_client.dart';
@@ -128,6 +129,10 @@ Map<String, dynamic> extractMap(dynamic json) {
 /// Configured Dio HTTP client for the Lexi API.
 class DioClient {
   static const String _allowHostFallbackExtraKey = 'allowHostFallback';
+  static const Set<String> _approvedHosts = {
+    'leximega.store',
+    'www.leximega.store',
+  };
 
   late final ApiClient _apiClient;
   final SecureStore secureStore;
@@ -188,8 +193,16 @@ class DioClient {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
+    ContentRequestContext? contentContext,
   }) async {
     final basePath = _normalizeBasePath(path);
+    // The language is fixed here, before any await, and is reused by the
+    // fallback requests and by the stale-response check below.
+    final context = contentContext ?? ContentLanguage.capture();
+    final language = ContentLanguage.queryFor(basePath, context: context);
+    if (language.isNotEmpty) {
+      queryParameters = <String, dynamic>{...language, ...?queryParameters};
+    }
     final resolvedOptions = _withAuthPolicy(
       method: 'GET',
       rawPath: basePath,
@@ -210,13 +223,26 @@ class DioClient {
         : normalizedPath;
     final secondaryPath = preferRawWpJsonOnWeb ? normalizedPath : fallbackPath;
 
+    void dropIfLanguageChanged(Response<dynamic> response) {
+      // A reply from an earlier language generation must not reach caches or
+      // screens, even when the language itself is the same again.
+      if (!context.isCurrent && _isLocalizedPath(basePath)) {
+        throw DioException(
+          requestOptions: response.requestOptions,
+          type: DioExceptionType.cancel,
+        );
+      }
+    }
+
     try {
-      return await _dio.get(
+      final response = await _dio.get(
         primaryPath,
         queryParameters: queryParameters,
         options: resolvedOptions,
         cancelToken: cancelToken,
       );
+      dropIfLanguageChanged(response);
+      return response;
     } on DioException catch (e) {
       if (_shouldTryWpFallbackGet(e)) {
         if (secondaryPath != null && secondaryPath != primaryPath) {
@@ -234,12 +260,14 @@ class DioClient {
             );
           }
           try {
-            return await _dio.get(
+            final secondaryResponse = await _dio.get(
               secondaryPath,
               queryParameters: queryParameters,
               options: resolvedOptions,
               cancelToken: cancelToken,
             );
+            dropIfLanguageChanged(secondaryResponse);
+            return secondaryResponse;
           } on DioException catch (_) {
             // Try host fallback below.
           }
@@ -254,6 +282,7 @@ class DioClient {
           cancelToken: cancelToken,
         );
         if (hostFallbackResponse != null) {
+          dropIfLanguageChanged(hostFallbackResponse);
           return hostFallbackResponse;
         }
       }
@@ -305,22 +334,14 @@ class DioClient {
               options: resolvedOptions,
               cancelToken: cancelToken,
             );
-          } on DioException catch (_) {
-            // Try host fallback below.
+          } on DioException catch (fallbackError) {
+            // A lost reply or a real business answer must reach the caller,
+            // not the first route's rejection.
+            if (fallbackError.response == null ||
+                !_shouldTryWpFallbackByError(fallbackError)) {
+              rethrow;
+            }
           }
-        }
-
-        final hostFallbackResponse = await _tryAlternateHostFallbackPost(
-          originalError: e,
-          normalizedPath: normalizedPath,
-          fallbackPath: fallbackPath,
-          queryParameters: queryParameters,
-          options: resolvedOptions,
-          cancelToken: cancelToken,
-          data: data,
-        );
-        if (hostFallbackResponse != null) {
-          return hostFallbackResponse;
         }
       }
       rethrow;
@@ -503,6 +524,8 @@ class DioClient {
     }
   }
 
+  bool _isLocalizedPath(String path) => ContentLanguage.isLocalized(path);
+
   String _normalizeBasePath(String path) {
     final trimmed = path.trim();
     if (trimmed.isEmpty) {
@@ -576,7 +599,14 @@ class DioClient {
   }
 
   bool _shouldTryWpFallbackPost(DioException error) {
-    return _shouldTryWpFallbackByError(error);
+    // A transport failure is ambiguous: the server may have completed the
+    // mutation before the response was lost. Replaying POST on another route
+    // could create duplicate orders, messages, notifications, or decisions.
+    if (error.response == null) {
+      return false;
+    }
+    return retryPolicy.canReplayMutation(error.requestOptions) &&
+        _shouldTryWpFallbackByError(error);
   }
 
   bool _shouldTryWpFallbackByError(DioException error) {
@@ -713,12 +743,11 @@ class DioClient {
 
     final baseUri = Uri.parse(Endpoints.baseUrl);
     final currentHost = baseUri.host.toLowerCase();
-    final hosts = <String>[];
-    if (currentHost.startsWith('www.')) {
-      hosts.add(currentHost.substring(4));
-    } else {
-      hosts.add('www.$currentHost');
+    // Only the store's own hosts may ever receive the request and its token.
+    if (!_approvedHosts.contains(currentHost)) {
+      return null;
     }
+    final hosts = _approvedHosts.where((host) => host != currentHost);
 
     final candidatePaths = <String>{
       normalizedPath,
@@ -738,78 +767,6 @@ class DioClient {
         try {
           return await _dio.get(
             altUrl,
-            queryParameters: queryParameters,
-            options: (options ?? Options()).copyWith(extra: mergedExtra),
-            cancelToken: cancelToken,
-          );
-        } on DioException {
-          continue;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  Future<Response?> _tryAlternateHostFallbackPost({
-    required DioException originalError,
-    required String normalizedPath,
-    required String? fallbackPath,
-    required Map<String, dynamic>? queryParameters,
-    required Options? options,
-    required CancelToken? cancelToken,
-    required dynamic data,
-  }) async {
-    if (!_allowHostFallback(
-      options: options,
-      request: originalError.requestOptions,
-      error: originalError,
-    )) {
-      return null;
-    }
-
-    if (kIsWeb &&
-        _requiresAuthForFallback(options, originalError.requestOptions)) {
-      return null;
-    }
-
-    final attempted =
-        (options?.extra?['host_fallback_attempted'] as bool?) == true ||
-        (originalError.requestOptions.extra['host_fallback_attempted']
-                as bool?) ==
-            true;
-    if (attempted) {
-      return null;
-    }
-
-    final baseUri = Uri.parse(Endpoints.baseUrl);
-    final currentHost = baseUri.host.toLowerCase();
-    final hosts = <String>[];
-    if (currentHost.startsWith('www.')) {
-      hosts.add(currentHost.substring(4));
-    } else {
-      hosts.add('www.$currentHost');
-    }
-
-    final candidatePaths = <String>{
-      normalizedPath,
-      if (fallbackPath != null && fallbackPath.isNotEmpty) fallbackPath,
-    };
-
-    for (final host in hosts) {
-      for (final candidatePath in candidatePaths) {
-        final altUrl = '${baseUri.scheme}://$host$candidatePath';
-        final mergedExtra = <String, dynamic>{
-          ...?options?.extra,
-          'host_fallback_attempted': true,
-          'host_fallback_from': currentHost,
-          'host_fallback_to': host,
-        };
-
-        try {
-          return await _dio.post(
-            altUrl,
-            data: data,
             queryParameters: queryParameters,
             options: (options ?? Options()).copyWith(extra: mergedExtra),
             cancelToken: cancelToken,
@@ -851,6 +808,3 @@ class DioClient {
     };
   }
 }
-
-
-

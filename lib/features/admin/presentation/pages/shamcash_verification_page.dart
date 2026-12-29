@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import '../../../../ui/widgets/lexi_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,14 @@ class _ShamCashVerificationPageState
     extends ConsumerState<ShamCashVerificationPage> {
   final ScrollController _scrollController = ScrollController();
   String _friendlyError([Object? error]) {
-    final raw = (error ?? '').toString().toLowerCase();
+    final message = (error ?? '').toString().trim();
+    final raw = message.toLowerCase();
+    if (message.isNotEmpty &&
+        message.length <= 240 &&
+        !raw.contains('exception') &&
+        !raw.contains('status code')) {
+      return message;
+    }
     if (raw.contains('401') ||
         raw.contains('forbidden') ||
         raw.contains('unauthorized') ||
@@ -107,7 +115,7 @@ class _ShamCashVerificationPageState
     }
 
     if (state.orders.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -118,7 +126,7 @@ class _ShamCashVerificationPageState
             ),
             SizedBox(height: 16),
             Text(
-              'لا توجد طلبات بانتظار التحقق',
+              context.l10n.noOrdersAwaitingVerification,
               style: TextStyle(fontSize: 18),
             ),
           ],
@@ -134,7 +142,7 @@ class _ShamCashVerificationPageState
           padding: const EdgeInsets.all(LexiSpacing.md),
           color: LexiColors.warning.withValues(alpha: 0.1),
           child: Text(
-            '${state.total} طلب بانتظار التحقق',
+            context.l10n.ordersAwaitingVerification(state.total),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontWeight: FontWeight.bold,
@@ -187,8 +195,8 @@ class _ShamCashVerificationPageState
     QuickAlert.show(
       context: context,
       type: QuickAlertType.loading,
-      title: 'جاري التأكيد...',
-      text: 'يرجى الانتظار',
+      title: context.l10n.confirming,
+      text: context.l10n.pleaseWait2,
       barrierDismissible: false,
     );
 
@@ -208,7 +216,7 @@ class _ShamCashVerificationPageState
       QuickAlert.show(
         context: context,
         type: QuickAlertType.success,
-        title: 'تم التأكيد',
+        title: context.l10n.trackConfirmed,
         text: result.message,
       );
     } else {
@@ -216,7 +224,7 @@ class _ShamCashVerificationPageState
       QuickAlert.show(
         context: context,
         type: QuickAlertType.error,
-        title: 'خطأ',
+        title: context.l10n.error2,
         text: _friendlyError(state.error),
       );
     }
@@ -230,8 +238,8 @@ class _ShamCashVerificationPageState
     QuickAlert.show(
       context: context,
       type: QuickAlertType.loading,
-      title: 'جاري الرفض...',
-      text: 'يرجى الانتظار',
+      title: context.l10n.rejecting,
+      text: context.l10n.pleaseWait2,
       barrierDismissible: false,
     );
 
@@ -251,7 +259,7 @@ class _ShamCashVerificationPageState
       QuickAlert.show(
         context: context,
         type: QuickAlertType.success,
-        title: 'تم الرفض',
+        title: context.l10n.rejected2,
         text: result.message,
       );
     } else {
@@ -259,7 +267,7 @@ class _ShamCashVerificationPageState
       QuickAlert.show(
         context: context,
         type: QuickAlertType.error,
-        title: 'خطأ',
+        title: context.l10n.error2,
         text: _friendlyError(state.error),
       );
     }
@@ -333,25 +341,25 @@ class _ShamCashOrderCard extends StatelessWidget {
             // Customer info
             _InfoRow(
               icon: Icons.person_outline,
-              label: 'العميل',
+              label: context.l10n.customer,
               value: order.customerName,
             ),
             const SizedBox(height: 4),
             _InfoRow(
               icon: Icons.phone_outlined,
-              label: 'الهاتف',
+              label: context.l10n.profilePhone,
               value: order.customerPhone,
             ),
             const SizedBox(height: 4),
             _InfoRow(
               icon: Icons.calendar_today_outlined,
-              label: 'التاريخ',
+              label: context.l10n.date2,
               value: _formatDate(order.dateCreated),
             ),
             const SizedBox(height: 4),
             _InfoRow(
               icon: Icons.attach_money,
-              label: 'المبلغ',
+              label: context.l10n.amount2,
               value: CurrencyFormatter.formatAmount(order.total),
               isBold: true,
             ),
@@ -359,8 +367,8 @@ class _ShamCashOrderCard extends StatelessWidget {
             // Proof image
             if (order.proof?.imageUrl != null) ...[
               const SizedBox(height: LexiSpacing.md),
-              const Text(
-                'إيصال الدفع:',
+              Text(
+                context.l10n.paymentReceipt,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -393,7 +401,7 @@ class _ShamCashOrderCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'ملاحظة: ${order.proof!.note}',
+                  context.l10n.note(order.proof!.note ?? ''),
                   style: const TextStyle(fontSize: 12),
                 ),
               ),
@@ -422,7 +430,7 @@ class _ShamCashOrderCard extends StatelessWidget {
                             ),
                           )
                         : const Icon(Icons.check),
-                    label: const Text('تأكيد'),
+                    label: Text(context.l10n.commonConfirm),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -445,7 +453,7 @@ class _ShamCashOrderCard extends StatelessWidget {
                             ),
                           )
                         : const Icon(Icons.close),
-                    label: const Text('رفض'),
+                    label: Text(context.l10n.rejected),
                   ),
                 ),
               ],
@@ -479,18 +487,18 @@ class _ShamCashOrderCard extends StatelessWidget {
     QuickAlert.show(
       context: context,
       type: QuickAlertType.confirm,
-      title: 'تأكيد الدفع',
-      text: 'هل أنت متأكد من تأكيد دفع الطلب #${order.orderNumber}؟',
-      confirmBtnText: 'تأكيد',
-      cancelBtnText: 'إلغاء',
+      title: context.l10n.confirmPayment,
+      text: context.l10n.confirmPaymentForOrder(order.orderNumber),
+      confirmBtnText: context.l10n.commonConfirm,
+      cancelBtnText: context.l10n.commonCancel,
       confirmBtnColor: LexiColors.success,
       widget: Column(
         children: [
           const SizedBox(height: 16),
           TextField(
             controller: noteController,
-            decoration: const InputDecoration(
-              labelText: 'ملاحظة (اختياري)',
+            decoration: InputDecoration(
+              labelText: context.l10n.noteOptional,
               border: OutlineInputBorder(),
             ),
             maxLines: 2,
@@ -514,20 +522,20 @@ class _ShamCashOrderCard extends StatelessWidget {
     QuickAlert.show(
       context: context,
       type: QuickAlertType.warning,
-      title: 'رفض الدفع',
-      text: 'يرجى كتابة سبب الرفض:',
-      confirmBtnText: 'رفض',
-      cancelBtnText: 'إلغاء',
+      title: context.l10n.rejectPayment,
+      text: context.l10n.writeTheRejectionReason,
+      confirmBtnText: context.l10n.rejected,
+      cancelBtnText: context.l10n.commonCancel,
       confirmBtnColor: LexiColors.error,
       widget: Column(
         children: [
           const SizedBox(height: 16),
           TextField(
             controller: reasonController,
-            decoration: const InputDecoration(
-              labelText: 'سبب الرفض *',
+            decoration: InputDecoration(
+              labelText: context.l10n.rejectionReason,
               border: OutlineInputBorder(),
-              hintText: 'مثال: الإيصال غير واضح',
+              hintText: context.l10n.exampleTheReceiptIsUnreadable,
             ),
             maxLines: 3,
             autofocus: true,
@@ -543,8 +551,8 @@ class _ShamCashOrderCard extends StatelessWidget {
           QuickAlert.show(
             context: context,
             type: QuickAlertType.error,
-            title: 'خطأ',
-            text: 'يرجى كتابة سبب الرفض (5 أحرف على الأقل)',
+            title: context.l10n.error2,
+            text: context.l10n.writeTheRejectionReasonAtLeast,
           );
           return;
         }
@@ -610,7 +618,7 @@ class _ProofImagePage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: Text('إيصال الطلب #$orderId'),
+        title: Text(context.l10n.receiptForOrder(orderId)),
       ),
       body: Center(
         child: InteractiveViewer(
@@ -633,6 +641,3 @@ class _ProofImagePage extends StatelessWidget {
     );
   }
 }
-
-
-

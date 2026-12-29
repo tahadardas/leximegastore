@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../design_system/lexi_tokens.dart';
+import 'package:lexi_mega_store/design_system/lexi_tokens.dart';
 
 class LexiSkeleton extends StatefulWidget {
   final double? width;
@@ -64,6 +64,3 @@ class _LexiSkeletonState extends State<LexiSkeleton>
     );
   }
 }
-
-
-

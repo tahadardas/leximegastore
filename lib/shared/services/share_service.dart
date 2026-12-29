@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,6 +9,8 @@ import '../../core/deeplink/share_links.dart';
 import '../../features/orders/domain/entities/order.dart';
 import '../../features/product/domain/entities/product_entity.dart';
 import '../../features/support/domain/entities/support_ticket.dart';
+import '../../core/localization/app_locale_controller.dart';
+import '../../l10n/app_localizations.dart';
 
 class ShareEntity {
   final String type;
@@ -27,10 +28,36 @@ class ShareEntity {
   });
 }
 
-class ShareService {
-  ShareService._();
+enum ShareActionStatus { shared, dismissed, copiedToClipboard }
 
-  static final ShareService instance = ShareService._();
+class ShareActionResult {
+  final ShareActionStatus status;
+
+  const ShareActionResult(this.status);
+
+  bool get copiedToClipboard => status == ShareActionStatus.copiedToClipboard;
+}
+
+typedef ShareTextInvoker =
+    Future<ShareResult> Function(String text, {String? subject});
+typedef ClipboardWriter = Future<void> Function(String text);
+
+class ShareService {
+  final ShareTextInvoker _shareText;
+  final ClipboardWriter _clipboardWriter;
+
+  ShareService({ShareTextInvoker? shareText, ClipboardWriter? clipboardWriter})
+    : _shareText =
+          shareText ??
+          ((text, {subject}) => Share.share(text, subject: subject)),
+      _clipboardWriter =
+          clipboardWriter ??
+          ((text) => Clipboard.setData(ClipboardData(text: text)));
+
+  static final ShareService instance = ShareService();
+
+  AppLocalizations get _l10n =>
+      lookupAppLocalizations(AppLocaleController.current);
 
   Uri buildCanonicalUri({required String type, required String id}) {
     return ShareLinks.buildCanonical(
@@ -55,7 +82,10 @@ class ShareService {
     return buildProductUri(productRef: productRef).toString();
   }
 
-  Future<void> shareEntity(ShareEntity entity, {String? subject}) async {
+  Future<ShareActionResult> shareEntity(
+    ShareEntity entity, {
+    String? subject,
+  }) async {
     final normalizedType = entity.type.trim().toLowerCase();
     final normalizedId = entity.id.trim();
     final url = normalizedType == ShareLinkTypes.product
@@ -70,15 +100,86 @@ class ShareService {
       url: url,
     );
 
-    await Share.share(text, subject: subject);
+    try {
+      final result = await _shareText(text, subject: subject);
+      if (result.status == ShareResultStatus.unavailable) {
+        await _clipboardWriter(text);
+        return const ShareActionResult(ShareActionStatus.copiedToClipboard);
+      }
+      if (result.status == ShareResultStatus.dismissed) {
+        return const ShareActionResult(ShareActionStatus.dismissed);
+      }
+      return const ShareActionResult(ShareActionStatus.shared);
+    } on PlatformException {
+      await _clipboardWriter(text);
+      return const ShareActionResult(ShareActionStatus.copiedToClipboard);
+    } on MissingPluginException {
+      await _clipboardWriter(text);
+      return const ShareActionResult(ShareActionStatus.copiedToClipboard);
+    }
   }
 
-  Future<void> shareProduct(
+  /// Share link for a home "discovery" tab (e.g. seasonal offers). The title and
+  /// key travel in the query so the page opens with the right heading.
+  Uri buildDiscoveryTabUri({
+    required int tabId,
+    required String title,
+    String key = '',
+  }) {
+    final base = buildCanonicalUri(
+      type: ShareLinkTypes.discovery,
+      id: tabId.toString(),
+    );
+    final query = <String, String>{
+      if (title.trim().isNotEmpty) 'title': title.trim(),
+      if (key.trim().isNotEmpty) 'key': key.trim(),
+    };
+    return query.isEmpty ? base : base.replace(queryParameters: query);
+  }
+
+  Future<ShareActionResult> shareDiscoveryTab({
+    required int tabId,
+    required String title,
+    String key = '',
+  }) async {
+    final url = buildDiscoveryTabUri(
+      tabId: tabId,
+      title: title,
+      key: key,
+    ).toString();
+    final text = <String>[
+      if (title.trim().isNotEmpty) title.trim(),
+      url,
+    ].join(String.fromCharCode(10));
+
+    try {
+      final result = await _shareText(
+        text,
+        subject: title.trim().isEmpty ? null : title.trim(),
+      );
+      if (result.status == ShareResultStatus.unavailable) {
+        await _clipboardWriter(text);
+        return const ShareActionResult(ShareActionStatus.copiedToClipboard);
+      }
+      if (result.status == ShareResultStatus.dismissed) {
+        return const ShareActionResult(ShareActionStatus.dismissed);
+      }
+      return const ShareActionResult(ShareActionStatus.shared);
+    } on PlatformException {
+      await _clipboardWriter(text);
+      return const ShareActionResult(ShareActionStatus.copiedToClipboard);
+    } on MissingPluginException {
+      await _clipboardWriter(text);
+      return const ShareActionResult(ShareActionStatus.copiedToClipboard);
+    }
+  }
+
+  Future<ShareActionResult> shareProduct(
     ProductEntity product, {
     String? priceText,
     String? subject,
   }) async {
-    await shareEntity(
+    return shareEntity(
       ShareEntity(
         type: ShareLinkTypes.product,
         id: product.id.toString(),
@@ -89,13 +190,13 @@ class ShareService {
     );
   }
 
-  Future<void> shareProductById({
+  Future<ShareActionResult> shareProductById({
     required int productId,
     required String name,
     String? priceText,
     String? subject,
   }) async {
-    await shareEntity(
+    return shareEntity(
       ShareEntity(
         type: ShareLinkTypes.product,
         id: productId.toString(),
@@ -118,33 +219,37 @@ class ShareService {
     final orderNumber = _resolveOrderDisplayNumber(order);
     final dateLabel = DateFormat(
       'yyyy-MM-dd HH:mm',
-      'ar',
+      AppLocaleController.current.languageCode,
     ).format(order.date.toLocal());
 
     final limitedItems = order.items.take(maxItems).toList(growable: false);
     final extraItemsCount = order.items.length - limitedItems.length;
 
     final lines = <String>[
-      'تفاصيل الطلب #$orderNumber',
-      'الحالة: ${_orderStatusLabel(order.status)}',
-      'التاريخ: $dateLabel',
-      'عدد المنتجات: ${order.resolvedItemCount}',
-      'المجموع الفرعي: ${CurrencyFormatter.formatAmount(order.subtotal)}',
-      'تكلفة الشحن: ${CurrencyFormatter.formatAmount(order.shippingCost)}',
-      'الإجمالي الكلي: ${CurrencyFormatter.formatAmount(order.total)}',
+      _l10n.orderDetailsTitleNumber(orderNumber),
+      _l10n.orderShareStatus(_orderStatusLabel(order.status)),
+      _l10n.orderShareDate(dateLabel),
+      _l10n.orderShareItemCount(order.resolvedItemCount),
+      _l10n.orderShareSubtotal(CurrencyFormatter.formatAmount(order.subtotal)),
+      _l10n.orderShareShipping(
+        CurrencyFormatter.formatAmount(order.shippingCost),
+      ),
+      _l10n.orderShareTotal(CurrencyFormatter.formatAmount(order.total)),
       '',
-      'المنتجات:',
-      if (limitedItems.isEmpty) '- لا توجد منتجات في هذا الطلب',
+      _l10n.orderShareProducts,
+      if (limitedItems.isEmpty) _l10n.orderShareNoProducts,
       ...limitedItems.map((item) {
-        final name = item.name.trim().isEmpty ? 'منتج' : item.name.trim();
+        final name = item.name.trim().isEmpty
+            ? _l10n.commonProduct
+            : item.name.trim();
         return '- $name × ${item.qty} = ${CurrencyFormatter.formatAmount(item.lineTotal)}';
       }),
-      if (extraItemsCount > 0) '- ... و$extraItemsCount منتج آخر',
+      if (extraItemsCount > 0) _l10n.orderShareMoreItems(extraItemsCount),
     ];
 
     await Share.share(
       lines.join('\n'),
-      subject: subject ?? 'تفاصيل الطلب #$orderNumber',
+      subject: subject ?? _l10n.orderDetailsTitleNumber(orderNumber),
     );
   }
 
@@ -152,21 +257,25 @@ class ShareService {
     final orderNumber = _resolveOrderDisplayNumber(order);
     final dateLabel = DateFormat(
       'yyyy-MM-dd HH:mm',
-      'ar',
+      AppLocaleController.current.languageCode,
     ).format(order.date.toLocal());
 
     final lines = <String>[
-      'تفاصيل الطلب #$orderNumber',
-      'الحالة: ${_orderStatusLabel(order.status)}',
-      'التاريخ: $dateLabel',
-      'عدد المنتجات: ${order.resolvedItemCount}',
-      'المجموع الفرعي: ${CurrencyFormatter.formatAmount(order.subtotal)}',
-      'تكلفة الشحن: ${CurrencyFormatter.formatAmount(order.shippingCost)}',
-      'الإجمالي الكلي: ${CurrencyFormatter.formatAmount(order.total)}',
+      _l10n.orderDetailsTitleNumber(orderNumber),
+      _l10n.orderShareStatus(_orderStatusLabel(order.status)),
+      _l10n.orderShareDate(dateLabel),
+      _l10n.orderShareItemCount(order.resolvedItemCount),
+      _l10n.orderShareSubtotal(CurrencyFormatter.formatAmount(order.subtotal)),
+      _l10n.orderShareShipping(
+        CurrencyFormatter.formatAmount(order.shippingCost),
+      ),
+      _l10n.orderShareTotal(CurrencyFormatter.formatAmount(order.total)),
       '',
-      'المنتجات:',
+      _l10n.orderShareProducts,
       ...order.items.map((item) {
-        final name = item.name.trim().isEmpty ? 'منتج' : item.name.trim();
+        final name = item.name.trim().isEmpty
+            ? _l10n.commonProduct
+            : item.name.trim();
         return '- $name × ${item.qty} = ${CurrencyFormatter.formatAmount(item.lineTotal)}';
       }),
     ];
@@ -189,8 +298,8 @@ class ShareService {
     final normalizedId = orderId.trim();
     final url = buildCanonicalUrl(type: ShareLinkTypes.order, id: normalizedId);
     await Share.share(
-      'تتبع طلبك: $url',
-      subject: subject ?? 'تتبع الطلب #$normalizedId',
+      _l10n.orderShareTrackText(url),
+      subject: subject ?? _l10n.orderShareTrackSubject(normalizedId),
     );
   }
 
@@ -236,12 +345,12 @@ class ShareService {
     );
     final shareText = (text ?? '').trim().isNotEmpty
         ? '${text!.trim()}\n$url'
-        : 'الفاتورة: $url';
+        : _l10n.invoiceShareText(url);
 
     await Share.shareXFiles(
       files,
       text: shareText,
-      subject: subject ?? 'فاتورة الطلب #$normalizedOrderId',
+      subject: subject ?? _l10n.invoiceShareSubject(normalizedOrderId),
     );
   }
 
@@ -255,8 +364,8 @@ class ShareService {
       id: ticketId.toString(),
     );
     await Share.share(
-      'تذكرة الدعم: $url',
-      subject: subject ?? 'تذكرة دعم #$ticketId',
+      _l10n.ticketShareText(url),
+      subject: subject ?? _l10n.ticketShareSubject(ticketId),
     );
   }
 
@@ -290,11 +399,11 @@ class ShareService {
           url,
         ].where((line) => line.trim().isNotEmpty).join('\n');
       case ShareLinkTypes.order:
-        return 'تتبع طلبك: $url';
+        return _l10n.orderShareTrackText(url);
       case ShareLinkTypes.invoice:
-        return 'الفاتورة: $url';
+        return _l10n.invoiceShareText(url);
       case ShareLinkTypes.ticket:
-        return 'تذكرة الدعم: $url';
+        return _l10n.ticketShareText(url);
       default:
         return <String>[
           if (title.isNotEmpty) title,
@@ -315,38 +424,35 @@ class ShareService {
       return id;
     }
 
-    return 'غير معروف';
+    return _l10n.commonUnknown;
   }
 
   String _orderStatusLabel(String rawStatus) {
     switch (rawStatus.trim().toLowerCase()) {
       case 'pending-verification':
       case 'on-hold':
-        return 'بانتظار التحقق من الدفع';
+        return _l10n.orderStatusAwaitingPayment;
       case 'pending':
-        return 'قيد الانتظار';
+        return _l10n.orderStatusPending;
       case 'processing':
-        return 'قيد المعالجة';
+        return _l10n.orderStatusProcessing;
       case 'shipped':
-        return 'تم الشحن';
+        return _l10n.orderStatusShipped;
       case 'out-for-delivery':
-        return 'خرج للتسليم';
+        return _l10n.orderStatusOutForDelivery;
       case 'delivered':
-        return 'تم التوصيل';
+        return _l10n.orderStatusDelivered;
       case 'completed':
-        return 'مكتمل';
+        return _l10n.orderStatusCompleted;
       case 'cancelled':
-        return 'ملغي';
+        return _l10n.orderStatusCancelled;
       case 'failed':
-        return 'فشل';
+        return _l10n.orderStatusFailed;
       case 'refunded':
-        return 'مسترجع';
+        return _l10n.orderStatusRefunded;
       default:
         final fallback = rawStatus.trim();
-        return fallback.isEmpty ? 'غير معروف' : fallback;
+        return fallback.isEmpty ? _l10n.commonUnknown : fallback;
     }
   }
 }
-
-
-

@@ -12,6 +12,7 @@ import '../../../../shared/widgets/lexi_ui/lexi_card.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_input.dart';
 import '../../../auth/presentation/controllers/customer_auth_controller.dart';
 import 'profile_page.dart';
+import '../../../../l10n/l10n.dart';
 
 class AccountRootPage extends ConsumerWidget {
   const AccountRootPage({super.key});
@@ -26,7 +27,7 @@ class AccountRootPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: LexiColors.neutral100,
-      appBar: const LexiAppBar(title: 'حسابي'),
+      appBar: LexiAppBar(title: context.l10n.accountMyAccount),
       body: SafeArea(
         child: authState.status == AuthSessionStatus.unknown
             ? const Center(child: CircularProgressIndicator())
@@ -75,24 +76,24 @@ class _AccountAuthPanelState extends State<_AccountAuthPanel>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'إدارة حسابك',
+                      context.l10n.accountManage,
                       style: LexiTypography.h3,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: LexiSpacing.xs),
                     Text(
-                      'سجّل الدخول أو أنشئ حساباً جديداً',
+                      context.l10n.accountSignInOrCreate,
                       style: LexiTypography.bodySm,
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: LexiSpacing.md),
+                    SizedBox(height: LexiSpacing.md),
                     TabBar(
                       controller: _tabController,
-                      labelColor: LexiColors.brandBlack,
+                      labelColor: LexiColors.textPrimary,
                       indicatorColor: LexiColors.brandPrimary,
-                      tabs: const [
-                        Tab(text: 'تسجيل الدخول'),
-                        Tab(text: 'إنشاء حساب'),
+                      tabs: [
+                        Tab(text: context.l10n.commonSignIn),
+                        Tab(text: context.l10n.authCreateAccount),
                       ],
                     ),
                     const SizedBox(height: LexiSpacing.md),
@@ -169,21 +170,21 @@ class _AccountLoginFormState extends ConsumerState<_AccountLoginForm>
             if (_errorText != null && _errorText!.trim().isNotEmpty)
               const SizedBox(height: LexiSpacing.sm),
             LexiInput(
-              label: 'رقم الهاتف',
+              label: context.l10n.checkoutPhone,
               hint: '09xxxxxxxx',
               controller: _identifierController,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.username],
               validator: (value) {
                 if ((value ?? '').trim().isEmpty) {
-                  return 'هذا الحقل مطلوب';
+                  return context.l10n.commonFieldRequired;
                 }
                 return null;
               },
             ),
             const SizedBox(height: LexiSpacing.sm),
             LexiInput(
-              label: 'كلمة المرور',
+              label: context.l10n.authPassword,
               hint: '******',
               controller: _passwordController,
               textInputAction: TextInputAction.done,
@@ -199,14 +200,14 @@ class _AccountLoginFormState extends ConsumerState<_AccountLoginForm>
               ),
               validator: (value) {
                 if ((value ?? '').trim().isEmpty) {
-                  return 'هذا الحقل مطلوب';
+                  return context.l10n.commonFieldRequired;
                 }
                 return null;
               },
             ),
             const SizedBox(height: LexiSpacing.md),
             LexiButton(
-              label: 'تسجيل الدخول',
+              label: context.l10n.commonSignIn,
               isLoading: _isLoading,
               isFullWidth: true,
               onPressed: canSubmit ? _submit : null,
@@ -259,7 +260,7 @@ class _AccountLoginFormState extends ConsumerState<_AccountLoginForm>
     if (error is AppFailure) {
       return error.message;
     }
-    return 'تعذر تسجيل الدخول. حاول مرة أخرى.';
+    return context.l10n.authSignInFailedRetry;
   }
 }
 
@@ -336,7 +337,7 @@ class _AccountRegisterFormState extends ConsumerState<_AccountRegisterForm>
               children: [
                 Expanded(
                   child: LexiInput(
-                    label: 'الاسم الأول',
+                    label: context.l10n.checkoutFirstName,
                     controller: _firstNameController,
                     validator: _required,
                     autofillHints: const [AutofillHints.givenName],
@@ -345,7 +346,7 @@ class _AccountRegisterFormState extends ConsumerState<_AccountRegisterForm>
                 const SizedBox(width: LexiSpacing.sm),
                 Expanded(
                   child: LexiInput(
-                    label: 'الاسم الأخير',
+                    label: context.l10n.authLastName,
                     controller: _lastNameController,
                     validator: _required,
                     autofillHints: const [AutofillHints.familyName],
@@ -354,36 +355,36 @@ class _AccountRegisterFormState extends ConsumerState<_AccountRegisterForm>
               ],
             ),
             LexiInput(
-              label: 'رقم الهاتف',
+              label: context.l10n.checkoutPhone,
               controller: _phoneController,
               keyboardType: TextInputType.phone,
               autofillHints: const [AutofillHints.telephoneNumber],
               validator: (value) {
                 final phone = (value ?? '').trim();
                 if (phone.isEmpty) {
-                  return 'هذا الحقل مطلوب';
+                  return context.l10n.commonFieldRequired;
                 }
                 if (phone.length < 9) {
-                  return 'رقم الهاتف غير صحيح';
+                  return context.l10n.authPhoneInvalid;
                 }
                 return null;
               },
             ),
             const SizedBox(height: LexiSpacing.sm),
             LexiInput(
-              label: 'العنوان (اختياري)',
+              label: context.l10n.authAddressOptional,
               controller: _addressController,
               autofillHints: const [AutofillHints.streetAddressLine1],
             ),
             const SizedBox(height: LexiSpacing.sm),
             LexiInput(
-              label: 'المدينة (اختياري)',
+              label: context.l10n.authCityOptional,
               controller: _cityController,
               autofillHints: const [AutofillHints.addressCity],
             ),
             const SizedBox(height: LexiSpacing.sm),
             LexiInput(
-              label: 'كلمة المرور',
+              label: context.l10n.authPassword,
               controller: _passwordController,
               obscureText: _obscurePassword,
               autofillHints: const [AutofillHints.newPassword],
@@ -397,17 +398,17 @@ class _AccountRegisterFormState extends ConsumerState<_AccountRegisterForm>
               ),
               validator: (value) {
                 if ((value ?? '').trim().isEmpty) {
-                  return 'هذا الحقل مطلوب';
+                  return context.l10n.commonFieldRequired;
                 }
                 if ((value ?? '').trim().length < 6) {
-                  return 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+                  return context.l10n.authPasswordMin6;
                 }
                 return null;
               },
             ),
             const SizedBox(height: LexiSpacing.sm),
             LexiInput(
-              label: 'تأكيد كلمة المرور',
+              label: context.l10n.authConfirmPassword,
               controller: _confirmPasswordController,
               obscureText: _obscureConfirmPassword,
               autofillHints: const [AutofillHints.newPassword],
@@ -424,17 +425,17 @@ class _AccountRegisterFormState extends ConsumerState<_AccountRegisterForm>
               ),
               validator: (value) {
                 if ((value ?? '').trim().isEmpty) {
-                  return 'هذا الحقل مطلوب';
+                  return context.l10n.commonFieldRequired;
                 }
                 if ((value ?? '').trim() != _passwordController.text.trim()) {
-                  return 'كلمتا المرور غير متطابقتين';
+                  return context.l10n.authPasswordsMismatch;
                 }
                 return null;
               },
             ),
             const SizedBox(height: LexiSpacing.md),
             LexiButton(
-              label: 'إنشاء حساب',
+              label: context.l10n.authCreateAccount,
               isLoading: _isLoading,
               isFullWidth: true,
               onPressed: canSubmit ? _submit : null,
@@ -465,7 +466,7 @@ class _AccountRegisterFormState extends ConsumerState<_AccountRegisterForm>
 
   String? _required(String? value) {
     if ((value ?? '').trim().isEmpty) {
-      return 'هذا الحقل مطلوب';
+      return context.l10n.commonFieldRequired;
     }
     return null;
   }
@@ -512,7 +513,7 @@ class _AccountRegisterFormState extends ConsumerState<_AccountRegisterForm>
     if (error is AppFailure) {
       return error.message;
     }
-    return 'تعذر إنشاء الحساب. حاول مرة أخرى.';
+    return context.l10n.authRegisterFailedRetry;
   }
 }
 
@@ -539,6 +540,3 @@ class _InlineError extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -24,6 +24,9 @@ class ProductEntity {
   final String brandName;
   final List<int>? _categoryIds;
   final String type;
+  final bool hasOptions;
+  final bool hasVariations;
+  final int variationsCount;
   final DateTime? createdAt;
   final int salesCount;
   final int viewsCount;
@@ -47,6 +50,9 @@ class ProductEntity {
     this.brandName = '',
     List<int>? categoryIds,
     this.type = 'simple',
+    this.hasOptions = false,
+    this.hasVariations = false,
+    this.variationsCount = 0,
     this.createdAt,
     this.salesCount = 0,
     this.viewsCount = 0,
@@ -76,7 +82,20 @@ class ProductEntity {
   final String? dealStatus;
 
   /// Whether this product is a variable product (has versions/colors).
-  bool get isVariable => type == 'variable' || type == 'variation';
+  bool get isVariable {
+    final normalizedType = type.trim().toLowerCase();
+    return normalizedType == 'variable' || normalizedType == 'variation';
+  }
+
+  bool get requiresOptionSelection {
+    final normalizedType = type.trim().toLowerCase();
+
+    return normalizedType == 'variable' ||
+        normalizedType == 'variation' ||
+        hasOptions == true ||
+        hasVariations == true ||
+        variationsCount > 0;
+  }
 
   bool get _hasValidSalePrice =>
       salePrice != null &&
@@ -108,9 +127,6 @@ class ProductEntity {
   /// Whether the sale price is currently valid and active.
   bool get isSaleActive {
     if (!_hasValidSalePrice) {
-      return false;
-    }
-    if (!inStock) {
       return false;
     }
     final now = DateTime.now();
@@ -229,6 +245,3 @@ class ProductEntity {
   @override
   String toString() => 'ProductEntity(id: $id, name: $name, price: $price)';
 }
-
-
-

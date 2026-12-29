@@ -11,6 +11,7 @@ import '../../../../design_system/lexi_typography.dart';
 import '../../../../shared/ui/lexi_alert.dart';
 import '../widgets/pin_dots.dart';
 import '../widgets/pin_keypad.dart';
+import '../../../../l10n/l10n.dart';
 
 enum _EnableStep { createPin, confirmPin, biometric }
 
@@ -104,7 +105,7 @@ class _EnableAppLockFlowPageState extends ConsumerState<EnableAppLockFlowPage> {
       }
     } catch (e) {
       if (mounted) {
-        await LexiAlert.error(context, text: 'تعذر حفظ رمز PIN. حاول مجددًا.');
+        await LexiAlert.error(context, text: context.l10n.lockPinSaveFailed);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -118,7 +119,7 @@ class _EnableAppLockFlowPageState extends ConsumerState<EnableAppLockFlowPage> {
     if (result == BiometricAuthResult.success) {
       await ref.read(appLockServiceProvider).enableBiometrics();
     } else if (result != BiometricAuthResult.userCancel) {
-      _showSnack('تعذر تفعيل البصمة.');
+      _showSnack(context.l10n.lockBiometricEnableFailed);
     }
     _finish();
   }
@@ -146,7 +147,7 @@ class _EnableAppLockFlowPageState extends ConsumerState<EnableAppLockFlowPage> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0E1A43),
+        backgroundColor: LexiColors.brandBlack,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -224,15 +225,15 @@ class _PinStep extends StatelessWidget {
         ),
         const SizedBox(height: LexiSpacing.lg),
         Text(
-          isConfirm ? 'أكّد رمز PIN' : 'أنشئ رمز PIN',
+          isConfirm ? context.l10n.lockConfirmPin : context.l10n.lockCreatePin,
           style: LexiTypography.h2.copyWith(color: Colors.white),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: LexiSpacing.xs),
         Text(
           isConfirm
-              ? 'أعد إدخال نفس الرمز للتأكيد.'
-              : 'أدخل رمزًا مكوّنًا من 4 أرقام لحماية التطبيق.',
+              ? context.l10n.lockReenterPin
+              : context.l10n.lockEnter4Digits,
           style: LexiTypography.bodyMd.copyWith(color: Colors.white70),
           textAlign: TextAlign.center,
         ),
@@ -243,7 +244,7 @@ class _PinStep extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           child: hasError
               ? Text(
-                  'الرمزان غير متطابقَين. أعد المحاولة.',
+                  context.l10n.lockPinMismatch,
                   style: LexiTypography.bodyMd.copyWith(
                     color: LexiColors.error,
                   ),
@@ -261,7 +262,7 @@ class _PinStep extends StatelessWidget {
           TextButton(
             onPressed: onReset,
             child: Text(
-              'إعادة الإدخال من البداية',
+              context.l10n.lockRestartEntry,
               style: LexiTypography.bodyMd.copyWith(color: Colors.white60),
             ),
           ),
@@ -270,7 +271,7 @@ class _PinStep extends StatelessWidget {
         TextButton(
           onPressed: onSkip,
           child: Text(
-            'تخطي الآن',
+            context.l10n.lockSkipNow,
             style: LexiTypography.bodyMd.copyWith(color: Colors.white38),
           ),
         ),
@@ -301,12 +302,12 @@ class _BiometricStep extends StatelessWidget {
         ),
         const SizedBox(height: LexiSpacing.lg),
         Text(
-          'تفعيل البصمة',
+          context.l10n.lockEnableBiometric,
           style: LexiTypography.h2.copyWith(color: Colors.white),
         ),
         const SizedBox(height: LexiSpacing.xs),
         Text(
-          'هل تريد فتح التطبيق بالبصمة بدلًا من رمز PIN في كل مرة؟',
+          context.l10n.lockBiometricQuestion,
           textAlign: TextAlign.center,
           style: LexiTypography.bodyMd.copyWith(color: Colors.white70),
         ),
@@ -321,14 +322,14 @@ class _BiometricStep extends StatelessWidget {
               foregroundColor: LexiColors.brandBlack,
             ),
             icon: const Icon(Icons.fingerprint),
-            label: const Text('تفعيل البصمة'),
+            label: Text(context.l10n.lockEnableBiometric),
           ),
         ),
         const SizedBox(height: LexiSpacing.md),
         TextButton(
           onPressed: onSkip,
           child: Text(
-            'لاحقًا',
+            context.l10n.commonLaterAlt,
             style: LexiTypography.bodyMd.copyWith(color: Colors.white60),
           ),
         ),
@@ -336,6 +337,3 @@ class _BiometricStep extends StatelessWidget {
     );
   }
 }
-
-
-

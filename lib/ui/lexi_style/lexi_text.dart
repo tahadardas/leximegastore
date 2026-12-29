@@ -37,6 +37,3 @@ abstract class LexiStyleText {
     height: 1.2,
   );
 }
-
-
-

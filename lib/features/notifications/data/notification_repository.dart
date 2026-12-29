@@ -139,6 +139,3 @@ class NotificationRepository {
     );
   }
 }
-
-
-

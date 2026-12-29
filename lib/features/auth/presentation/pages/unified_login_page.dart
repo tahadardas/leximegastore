@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/lexi_home_logo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,17 +85,7 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Center(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(LexiRadius.sm),
-                            child: Image.asset(
-                              'assets/images/logo_long.jpg',
-                              width: 150,
-                              height: 52,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ),
+                        Center(child: LexiHomeLogo(height: 80)),
                         const SizedBox(height: LexiSpacing.xl),
                         Text(
                           l10n.loginWelcomeTitle,
@@ -120,10 +111,7 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                                 backgroundColor: LexiColors.brandBlack,
                                 foregroundColor: LexiColors.brandWhite,
                               ),
-                              icon: const Icon(
-                                Icons.fingerprint,
-                                size: 18,
-                              ),
+                              icon: const Icon(Icons.fingerprint, size: 18),
                               label: Text(l10n.loginBiometric),
                             ),
                           ),
@@ -144,7 +132,7 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                           onFieldSubmitted: (_) =>
                               _focusChain.focusNext(context, _emailFocus),
                           autofillHints: const [AutofillHints.username],
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.person,
@@ -166,7 +154,7 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                               _focusChain.focusDone(context, _login),
                           autofillHints: const [AutofillHints.password],
                           obscureText: _obscurePassword,
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(top: 10),
                             child: Icon(
                               Icons.lock,
@@ -194,9 +182,13 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
                           child: TextButton(
                             onPressed: () => context.go('/forgot-password'),
                             style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize: const Size(0, 0),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              minimumSize: const Size(
+                                LexiTouchTargets.min,
+                                LexiTouchTargets.min,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: LexiSpacing.s8,
+                              ),
                             ),
                             child: Text(
                               l10n.loginForgotPassword,
@@ -372,6 +364,3 @@ class _UnifiedLoginPageState extends ConsumerState<UnifiedLoginPage> {
     }
   }
 }
-
-
-

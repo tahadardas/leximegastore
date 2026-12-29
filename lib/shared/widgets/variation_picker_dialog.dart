@@ -1,3 +1,4 @@
+import '../../l10n/l10n_global.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +11,7 @@ import '../../features/product/domain/entities/product_extras.dart';
 import '../../features/product/presentation/controllers/product_extras_controller.dart';
 import 'app_button.dart';
 import 'lexi_network_image.dart';
+import '../../l10n/l10n.dart';
 
 class VariationPickerDialog extends ConsumerStatefulWidget {
   final ProductEntity product;
@@ -40,8 +42,8 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
     );
 
     return Container(
-      decoration: const BoxDecoration(
-        color: LexiColors.white,
+      decoration: BoxDecoration(
+        color: LexiColors.surface,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(LexiRadius.sheet),
         ),
@@ -63,7 +65,7 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'اختر اللون / التنوع',
+                      context.l10n.variationPickTitle,
                       style: LexiTypography.h4.copyWith(
                         fontWeight: FontWeight.w900,
                       ),
@@ -94,13 +96,9 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
                   .toList();
 
               if (variations.isEmpty) {
-                return const Padding(
+                return Padding(
                   padding: EdgeInsets.symmetric(vertical: LexiSpacing.s40),
-                  child: Center(
-                    child: Text(
-                      'عذراً، لا يوجد تنوعات متوفرة حالياً لهذه المنتجات.',
-                    ),
-                  ),
+                  child: Center(child: Text(context.l10n.variationNone)),
                 );
               }
 
@@ -121,7 +119,7 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
                   ),
                   const SizedBox(height: LexiSpacing.s32),
                   AppButton(
-                    label: 'إضافة إلى السلة',
+                    label: context.l10n.addToCart,
                     isLoading: false,
                     onPressed: _selectedVariation == null
                         ? null
@@ -152,7 +150,7 @@ class _VariationPickerDialogState extends ConsumerState<VariationPickerDialog> {
             ),
             error: (err, _) => Padding(
               padding: const EdgeInsets.symmetric(vertical: LexiSpacing.s40),
-              child: Center(child: Text('خطأ في جلب البيانات: $err')),
+              child: Center(child: Text(context.l10n.variationFetchError(err))),
             ),
           ),
         ],
@@ -198,7 +196,7 @@ class _VariationOptionDot extends StatelessWidget {
                 height: 52,
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: LexiColors.white,
+                  color: LexiColors.surface,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: selected
@@ -255,7 +253,7 @@ class _VariationOptionDot extends StatelessWidget {
                               width: 2,
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.check_rounded,
                             size: 12,
                             color: LexiColors.textPrimary,
@@ -321,7 +319,7 @@ String _variationLabel(ProductVariationOption option) {
       ? option.color.trim()
       : option.label.trim();
   if (base.isEmpty) {
-    return 'لون';
+    return appL10n.colorWord;
   }
 
   final lower = base.toLowerCase();
@@ -351,6 +349,3 @@ String _initialLetter(String text) {
   }
   return value.substring(0, 1).toUpperCase();
 }
-
-
-

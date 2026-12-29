@@ -14,7 +14,7 @@ defined('ABSPATH') || exit;
 class Lexi_iOS_App_Links
 {
     private const OPTION_APP_IDS = 'lexi_ios_universal_links_app_ids';
-    private const DEFAULT_APP_ID = 'TEAMID.com.leximegastore.leximegastore';
+    private const DEFAULT_APP_ID = '8UUSUNUJ5G.com.exa.lexiMegaStore';
 
     public static function init(): void
     {
@@ -30,6 +30,10 @@ class Lexi_iOS_App_Links
         }
 
         $payload = self::build_payload();
+
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
 
         status_header(200);
         header('Content-Type: application/json; charset=utf-8');
@@ -145,8 +149,4 @@ class Lexi_iOS_App_Links
 
         return array_values(array_unique($normalized));
     }
-}
-
-if (class_exists('Lexi_iOS_App_Links')) {
-    Lexi_iOS_App_Links::init();
 }

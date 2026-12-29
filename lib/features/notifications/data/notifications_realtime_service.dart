@@ -488,6 +488,3 @@ final notificationsRealtimeBootstrapProvider = Provider<void>((ref) {
     unawaited(service.prime());
   }
 });
-
-
-

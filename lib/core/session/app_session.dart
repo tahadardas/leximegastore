@@ -1,3 +1,4 @@
+import '../../l10n/l10n_global.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -294,7 +295,7 @@ class AppSession extends ChangeNotifier {
   Future<void> deleteAccount({String? password}) async {
     final access = (_token ?? await _tokenStore.readAccessToken() ?? '').trim();
     if (access.isEmpty) {
-      throw AppFailure('يلزم تسجيل الدخول لحذف الحساب.', '401');
+      throw AppFailure(appL10n.youMustSignInToDelete, '401');
     }
 
     await _authService.deleteAccount(accessToken: access, password: password);
@@ -551,6 +552,3 @@ final appSessionProvider = ChangeNotifierProvider<AppSession>((ref) {
   // Overridden in main.dart
   throw UnimplementedError('Provider was not overridden');
 });
-
-
-

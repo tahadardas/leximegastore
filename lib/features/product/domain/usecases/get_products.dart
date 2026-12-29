@@ -98,6 +98,3 @@ class GetProductsParams {
     preferCache,
   );
 }
-
-
-

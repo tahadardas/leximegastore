@@ -1,3 +1,6 @@
+import '../widgets/electronic_payment_card.dart';
+import '../../../../l10n/l10n_global.dart';
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -25,7 +28,8 @@ class AdminOrderDetailsPage extends ConsumerWidget {
     return Scaffold(
       body: orderAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(child: Text('تعذر تحميل الطلب: $e')),
+        error: (e, st) =>
+            Center(child: Text(context.l10n.couldNotLoadTheOrder(e))),
         data: (currentOrder) {
           final itemCount = currentOrder.items.fold<int>(
             0,
@@ -40,47 +44,50 @@ class AdminOrderDetailsPage extends ConsumerWidget {
               children: [
                 _buildSection(
                   context,
-                  title: 'ملخص الطلب',
+                  title: context.l10n.orderSummary,
                   child: Column(
                     children: [
                       _DetailRow(
-                        label: 'رقم الطلب',
+                        label: context.l10n.orderNumber2,
                         value: '#${currentOrder.orderNumber}',
                       ),
                       const SizedBox(height: LexiSpacing.sm),
                       _DetailRow(
-                        label: 'التاريخ',
+                        label: context.l10n.date2,
                         value: _formatDate(currentOrder.date),
                       ),
                       const SizedBox(height: LexiSpacing.sm),
                       _DetailRow(
-                        label: 'الحالة',
+                        label: context.l10n.status2,
                         value: _statusLabel(currentOrder.status),
                       ),
                       const SizedBox(height: LexiSpacing.sm),
                       _DetailRow(
-                        label: 'طريقة الدفع',
+                        label: context.l10n.invoicePaymentMethod,
                         value: _paymentLabel(currentOrder.paymentMethod),
                       ),
                       const SizedBox(height: LexiSpacing.sm),
-                      _DetailRow(label: 'عدد المنتجات', value: '$itemCount'),
+                      _DetailRow(
+                        label: context.l10n.numberOfProducts,
+                        value: '$itemCount',
+                      ),
                       const SizedBox(height: LexiSpacing.sm),
                       _DetailRow(
-                        label: 'المجموع الفرعي',
+                        label: context.l10n.commonSubtotal,
                         value: CurrencyFormatter.formatAmount(
                           currentOrder.subtotal,
                         ),
                       ),
                       const SizedBox(height: LexiSpacing.sm),
                       _DetailRow(
-                        label: 'الشحن',
+                        label: context.l10n.ticketCatShipping,
                         value: CurrencyFormatter.formatAmount(
                           currentOrder.shippingCost,
                         ),
                       ),
                       const SizedBox(height: LexiSpacing.sm),
                       _DetailRow(
-                        label: 'الإجمالي',
+                        label: context.l10n.commonTotal,
                         value: CurrencyFormatter.formatAmount(
                           currentOrder.total,
                         ),
@@ -92,27 +99,27 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                 const SizedBox(height: LexiSpacing.lg),
                 _buildSection(
                   context,
-                  title: 'بيانات العميل',
+                  title: context.l10n.customerDetails,
                   child: Column(
                     children: [
                       _DetailRow(
-                        label: 'الاسم',
+                        label: context.l10n.profileName,
                         value:
                             '${currentOrder.billing.firstName} ${currentOrder.billing.lastName}',
                       ),
                       const SizedBox(height: LexiSpacing.sm),
                       _DetailRow(
-                        label: 'الهاتف',
+                        label: context.l10n.profilePhone,
                         value: currentOrder.billing.phone,
                       ),
                       const SizedBox(height: LexiSpacing.sm),
                       _DetailRow(
-                        label: 'البريد',
+                        label: context.l10n.profileEmail,
                         value: currentOrder.billing.email,
                       ),
                       const SizedBox(height: LexiSpacing.sm),
                       _DetailRow(
-                        label: 'العنوان',
+                        label: context.l10n.title,
                         value:
                             '${currentOrder.billing.city}, ${currentOrder.billing.address1}',
                       ),
@@ -128,7 +135,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                 const SizedBox(height: LexiSpacing.lg),
                 _buildSection(
                   context,
-                  title: 'المنتجات (${currentOrder.items.length})',
+                  title: context.l10n.products3(currentOrder.items.length),
                   child: Column(
                     children: [
                       for (var i = 0; i < currentOrder.items.length; i++) ...[
@@ -143,17 +150,19 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                   const SizedBox(height: LexiSpacing.lg),
                   _buildSection(
                     context,
-                    title: 'ملاحظة العميل',
+                    title: context.l10n.customerNote,
                     child: Text(currentOrder.customerNote!.trim()),
                   ),
                 ],
                 const SizedBox(height: LexiSpacing.lg),
+                if (currentOrder.paymentMethod == 'sham_cash_electronic')
+                  ElectronicPaymentCard(orderId: currentOrder.id),
                 if (currentOrder.paymentMethod == 'sham_cash' ||
                     currentOrder.paymentMethod == 'sham-cash' ||
                     currentOrder.paymentMethod == 'shamcash') ...[
                   _buildSection(
                     context,
-                    title: 'إثبات الدفع (شام كاش)',
+                    title: context.l10n.paymentProofShamCash,
                     child: Column(
                       children: [
                         if (proofUrl.isNotEmpty)
@@ -202,8 +211,8 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                                 LexiRadius.md,
                               ),
                             ),
-                            child: const Text(
-                              'لم يتم رفع إيصال الدفع بعد.',
+                            child: Text(
+                              context.l10n.noPaymentReceiptUploadedYet,
                               textAlign: TextAlign.center,
                             ),
                           ),
@@ -218,14 +227,14 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: LexiSpacing.md),
                 AppButton(
-                  label: 'إرسال رسالة عبر البريد',
+                  label: context.l10n.sendAMessageByEmail,
                   icon: Icons.email_outlined,
                   type: AppButtonType.secondary,
                   onPressed: () => _showEmailDialog(context, ref, currentOrder),
                 ),
                 const SizedBox(height: LexiSpacing.sm),
                 AppButton(
-                  label: 'إرسال تفاصيل الطلب عبر واتساب',
+                  label: context.l10n.sendOrderDetailsOnWhatsapp,
                   icon: Icons.chat_outlined,
                   type: AppButtonType.outline,
                   onPressed: () => _sendOrderOnWhatsApp(context, currentOrder),
@@ -254,40 +263,49 @@ class AdminOrderDetailsPage extends ConsumerWidget {
 
     return _buildSection(
       context,
-      title: 'موقع التسليم',
+      title: context.l10n.deliveryLocation,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _DetailRow(
-            label: 'العنوان',
+            label: context.l10n.title,
             value: location.fullAddress.trim().isNotEmpty
                 ? location.fullAddress.trim()
                 : '${order.billing.city}, ${order.billing.address1}'.trim(),
           ),
           if (location.city.trim().isNotEmpty) ...[
             const SizedBox(height: LexiSpacing.sm),
-            _DetailRow(label: 'المدينة', value: location.city.trim()),
+            _DetailRow(
+              label: context.l10n.authCity,
+              value: location.city.trim(),
+            ),
           ],
           if (location.area.trim().isNotEmpty) ...[
             const SizedBox(height: LexiSpacing.sm),
-            _DetailRow(label: 'المنطقة', value: location.area.trim()),
+            _DetailRow(label: context.l10n.area, value: location.area.trim()),
           ],
           if (location.street.trim().isNotEmpty) ...[
             const SizedBox(height: LexiSpacing.sm),
-            _DetailRow(label: 'الشارع', value: location.street.trim()),
+            _DetailRow(
+              label: context.l10n.checkoutStreet,
+              value: location.street.trim(),
+            ),
           ],
           if (location.building.trim().isNotEmpty) ...[
             const SizedBox(height: LexiSpacing.sm),
-            _DetailRow(label: 'البناء', value: location.building.trim()),
+            _DetailRow(
+              label: context.l10n.building,
+              value: location.building.trim(),
+            ),
           ],
           if ((location.notes).trim().isNotEmpty) ...[
             const SizedBox(height: LexiSpacing.sm),
-            _DetailRow(label: 'ملاحظات', value: location.notes.trim()),
+            _DetailRow(label: context.l10n.notes, value: location.notes.trim()),
           ],
           if (hasCoordinates) ...[
             const SizedBox(height: LexiSpacing.sm),
             _DetailRow(
-              label: 'الإحداثيات',
+              label: context.l10n.coordinates2,
               value:
                   '${location.lat!.toStringAsFixed(6)}, ${location.lng!.toStringAsFixed(6)}',
             ),
@@ -297,7 +315,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'الانتقال',
+                  label: context.l10n.go,
                   icon: Icons.navigation_outlined,
                   type: AppButtonType.primary,
                   onPressed: () => _launchMapsUrl(
@@ -310,7 +328,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
               const SizedBox(width: LexiSpacing.sm),
               Expanded(
                 child: AppButton(
-                  label: 'فتح الخريطة',
+                  label: context.l10n.openMap,
                   icon: Icons.map_outlined,
                   type: AppButtonType.secondary,
                   onPressed: () => _launchMapsUrl(
@@ -339,19 +357,19 @@ class AdminOrderDetailsPage extends ConsumerWidget {
 
     return _buildSection(
       context,
-      title: 'إسناد مندوب التوصيل',
+      title: context.l10n.assignADeliveryCourier,
       child: assignmentAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, st) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'تعذر تحميل بيانات الإسناد الحالية.',
+              context.l10n.couldNotLoadTheCurrentAssignment,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: LexiSpacing.sm),
             AppButton(
-              label: 'إعادة المحاولة',
+              label: context.l10n.retry,
               icon: Icons.refresh,
               type: AppButtonType.outline,
               onPressed: () {
@@ -376,23 +394,27 @@ class AdminOrderDetailsPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _DetailRow(
-                label: 'المندوب',
-                value: hasCourier ? courier.displayName : 'غير مسند',
+                label: context.l10n.courier,
+                value: hasCourier
+                    ? courier.displayName
+                    : context.l10n.notAssigned,
               ),
               if (hasCourier) ...[
                 const SizedBox(height: LexiSpacing.sm),
                 _DetailRow(
-                  label: 'الهاتف',
+                  label: context.l10n.profilePhone,
                   value: courier.phone.trim().isEmpty ? '--' : courier.phone,
                 ),
                 const SizedBox(height: LexiSpacing.sm),
                 _DetailRow(
-                  label: 'الحالة',
-                  value: courier.isAvailable ? 'متوفر' : 'غير متوفر',
+                  label: context.l10n.status2,
+                  value: courier.isAvailable
+                      ? context.l10n.available
+                      : context.l10n.unavailable,
                 ),
                 const SizedBox(height: LexiSpacing.sm),
                 _DetailRow(
-                  label: 'حالة التوصيل',
+                  label: context.l10n.deliveryStatus,
                   value: assignment.deliveryState.trim().isEmpty
                       ? '--'
                       : assignment.deliveryState.trim(),
@@ -401,13 +423,15 @@ class AdminOrderDetailsPage extends ConsumerWidget {
               if (assignment.assignedAt.trim().isNotEmpty) ...[
                 const SizedBox(height: LexiSpacing.sm),
                 _DetailRow(
-                  label: 'وقت الإسناد',
+                  label: context.l10n.assignedAt,
                   value: _formatDate(assignment.assignedAt),
                 ),
               ],
               const SizedBox(height: LexiSpacing.md),
               AppButton(
-                label: hasCourier ? 'تغيير المندوب' : 'إسناد لمندوب متوفر',
+                label: hasCourier
+                    ? context.l10n.changeCourier
+                    : context.l10n.assignToAnAvailableCourier,
                 icon: Icons.local_shipping_outlined,
                 type: hasCourier
                     ? AppButtonType.secondary
@@ -424,16 +448,16 @@ class AdminOrderDetailsPage extends ConsumerWidget {
               if (hasCourier) ...[
                 const SizedBox(height: LexiSpacing.sm),
                 AppButton(
-                  label: 'إلغاء إسناد الطلب',
+                  label: context.l10n.unassignOrder,
                   icon: Icons.person_remove_alt_1_outlined,
                   type: AppButtonType.secondary,
                   onPressed: () async {
                     var confirmed = false;
                     await LexiAlert.confirm(
                       context,
-                      text: 'هل تريد إلغاء إسناد هذا الطلب من المندوب الحالي؟',
-                      confirmText: 'نعم',
-                      cancelText: 'إلغاء',
+                      text: context.l10n.unassignThisOrderFromTheCurrent,
+                      confirmText: context.l10n.commonYes,
+                      cancelText: context.l10n.commonCancel,
                       onConfirm: () async {
                         confirmed = true;
                       },
@@ -453,7 +477,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
               if (availableCouriers.isEmpty) ...[
                 const SizedBox(height: LexiSpacing.sm),
                 Text(
-                  'لا يوجد مندوبون متوفرون حالياً.',
+                  context.l10n.noCouriersAreAvailableRightNow,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -471,7 +495,10 @@ class AdminOrderDetailsPage extends ConsumerWidget {
     List<AdminCourier> availableCouriers,
   ) async {
     if (availableCouriers.isEmpty) {
-      await LexiAlert.warning(context, text: 'لا يوجد مندوبون متوفرون حالياً.');
+      await LexiAlert.warning(
+        context,
+        text: context.l10n.noCouriersAreAvailableRightNow,
+      );
       return;
     }
 
@@ -490,7 +517,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
               final subtitleParts = <String>[
                 if (courier.phone.trim().isNotEmpty) courier.phone.trim(),
                 if (courier.activeOrdersCount > 0)
-                  'طلبات فعالة: ${courier.activeOrdersCount}',
+                  context.l10n.activeOrders(courier.activeOrdersCount),
               ];
 
               return ListTile(
@@ -535,13 +562,18 @@ class AdminOrderDetailsPage extends ConsumerWidget {
       }
       await LexiAlert.success(
         context,
-        text: unassign ? 'تم إلغاء الإسناد بنجاح.' : 'تم إسناد الطلب بنجاح.',
+        text: unassign
+            ? context.l10n.orderUnassigned
+            : context.l10n.orderAssigned,
       );
     } catch (e) {
       if (!context.mounted) {
         return;
       }
-      await LexiAlert.error(context, text: 'تعذر تحديث الإسناد: $e');
+      await LexiAlert.error(
+        context,
+        text: context.l10n.couldNotUpdateTheAssignment(e),
+      );
     }
   }
 
@@ -575,7 +607,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
     if (!context.mounted) {
       return;
     }
-    await LexiAlert.error(context, text: 'تعذر فتح الخريطة على هذا الجهاز.');
+    await LexiAlert.error(context, text: context.l10n.couldNotOpenTheMapOn);
   }
 
   Future<void> _showEmailDialog(
@@ -596,20 +628,22 @@ class AdminOrderDetailsPage extends ConsumerWidget {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text('إرسال رسالة للعميل'),
+              title: Text(context.l10n.messageTheCustomer),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     TextField(
                       controller: subjectController,
-                      decoration: const InputDecoration(labelText: 'العنوان'),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.title,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: messageController,
-                      decoration: const InputDecoration(
-                        labelText: 'نص الرسالة',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.messageText,
                         alignLabelWithHint: true,
                       ),
                       minLines: 4,
@@ -619,7 +653,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                     CheckboxListTile(
                       value: asCustomerNote,
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('حفظها أيضًا كملاحظة للعميل'),
+                      title: Text(context.l10n.alsoSaveItAsANote),
                       onChanged: (v) =>
                           setState(() => asCustomerNote = v ?? true),
                     ),
@@ -631,7 +665,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                   onPressed: sending
                       ? null
                       : () => Navigator.pop(dialogContext),
-                  child: const Text('إلغاء'),
+                  child: Text(context.l10n.commonCancel),
                 ),
                 ElevatedButton.icon(
                   onPressed: sending
@@ -642,7 +676,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                           if (message.isEmpty) {
                             await LexiAlert.error(
                               context,
-                              text: 'يرجى كتابة نص الرسالة.',
+                              text: context.l10n.writeTheMessageText,
                             );
                             return;
                           }
@@ -665,7 +699,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                             Navigator.pop(dialogContext);
                             await LexiAlert.success(
                               context,
-                              text: 'تم إرسال الرسالة بنجاح.',
+                              text: context.l10n.messageSent,
                             );
                           } catch (e) {
                             if (!context.mounted) {
@@ -673,7 +707,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                             }
                             await LexiAlert.error(
                               context,
-                              text: 'فشل إرسال الرسالة: $e',
+                              text: context.l10n.couldNotSendTheMessage(e),
                             );
                           } finally {
                             if (context.mounted) {
@@ -688,7 +722,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.send),
-                  label: const Text('إرسال'),
+                  label: Text(context.l10n.commonSend),
                 ),
               ],
             );
@@ -706,7 +740,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
     if (normalizedPhone.isEmpty) {
       await LexiAlert.error(
         context,
-        text: 'رقم هاتف العميل غير صالح لإرسال واتساب.',
+        text: context.l10n.theCustomerPhoneNumberIsNot,
       );
       return;
     }
@@ -725,7 +759,10 @@ class AdminOrderDetailsPage extends ConsumerWidget {
       return;
     }
 
-    await LexiAlert.error(context, text: 'تعذر فتح واتساب على هذا الجهاز.');
+    await LexiAlert.error(
+      context,
+      text: context.l10n.couldNotOpenWhatsappOnThis,
+    );
   }
 
   String _normalizeWhatsAppPhone(String raw) {
@@ -757,7 +794,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
     final buffer = StringBuffer();
     buffer.writeln('مرحباً، هذه تفاصيل طلبك من Lexi Mega Store:');
     buffer.writeln('رقم الطلب: #${order.orderNumber}');
-    buffer.writeln('الحالة: ${_statusLabel(order.status)}');
+    buffer.writeln(appL10n.status(_statusLabel(order.status)));
     buffer.writeln('التاريخ: ${_formatDate(order.date)}');
     buffer.writeln('طريقة الدفع: ${_paymentLabel(order.paymentMethod)}');
     buffer.writeln(
@@ -807,7 +844,7 @@ class AdminOrderDetailsPage extends ConsumerWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(LexiSpacing.md),
           decoration: BoxDecoration(
-            color: LexiColors.white,
+            color: LexiColors.surface,
             borderRadius: BorderRadius.circular(LexiRadius.md),
             border: Border.all(color: LexiColors.outline),
           ),
@@ -831,11 +868,11 @@ class AdminOrderDetailsPage extends ConsumerWidget {
   String _paymentLabel(String method) {
     switch (method.toLowerCase().trim()) {
       case 'cod':
-        return 'الدفع عند الاستلام';
+        return appL10n.checkoutCod;
       case 'shamcash':
       case 'sham_cash':
       case 'sham-cash':
-        return 'شام كاش';
+        return appL10n.shamCash;
       default:
         return method;
     }
@@ -844,23 +881,23 @@ class AdminOrderDetailsPage extends ConsumerWidget {
   String _statusLabel(String status) {
     final normalized = status.toLowerCase().trim();
     if (normalized == 'pending-verification' || normalized == 'on-hold') {
-      return 'بانتظار التحقق من الدفع';
+      return appL10n.orderStatusAwaitingPayment;
     }
 
     switch (status.toLowerCase().trim()) {
       case 'pending-verification':
       case 'on-hold':
-        return 'بانتظار التحقق';
+        return appL10n.orderStatusAwaitingVerification;
       case 'processing':
-        return 'قيد المعالجة';
+        return appL10n.orderStatusProcessing;
       case 'completed':
-        return 'مكتمل';
+        return appL10n.orderStatusCompleted;
       case 'cancelled':
-        return 'ملغي';
+        return appL10n.orderStatusCancelled;
       case 'failed':
-        return 'فشل';
+        return appL10n.orderStatusFailed;
       case 'refunded':
-        return 'مسترجع';
+        return appL10n.orderStatusRefunded;
       default:
         return status;
     }
@@ -930,7 +967,7 @@ class _OrderItemTile extends StatelessWidget {
                     ],
                     Text(
                       item.variationLabel!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: LexiColors.secondaryText,
                         fontWeight: FontWeight.bold,
@@ -940,11 +977,11 @@ class _OrderItemTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
               ],
-              Text('رمز المنتج: ${item.sku.isEmpty ? '-' : item.sku}'),
+              Text(context.l10n.productCode(item.sku.isEmpty ? '-' : item.sku)),
               const SizedBox(height: 2),
-              Text('الكمية: ${item.qty} × $unitPriceLabel'),
+              Text(context.l10n.quantity2(item.qty, unitPriceLabel)),
               const SizedBox(height: 2),
-              Text('الإجمالي: $totalLabel'),
+              Text(context.l10n.ordersTotalLabel(totalLabel)),
             ],
           ),
         ),
@@ -966,7 +1003,7 @@ class _ActionButtons extends ConsumerWidget {
         children: [
           Expanded(
             child: AppButton(
-              label: 'تأكيد الدفع',
+              label: context.l10n.confirmPayment,
               type: AppButtonType.primary,
               onPressed: () async {
                 await ref
@@ -974,7 +1011,7 @@ class _ActionButtons extends ConsumerWidget {
                     .updateOrderStatus(
                       order.id,
                       'processing',
-                      note: 'تم تأكيد الدفع من لوحة التحكم',
+                      note: context.l10n.paymentConfirmedFromTheControlPanel,
                     );
               },
             ),
@@ -982,7 +1019,7 @@ class _ActionButtons extends ConsumerWidget {
           const SizedBox(width: LexiSpacing.md),
           Expanded(
             child: AppButton(
-              label: 'رفض الطلب',
+              label: context.l10n.rejectOrder,
               type: AppButtonType.secondary,
               onPressed: () async {
                 await ref
@@ -990,7 +1027,7 @@ class _ActionButtons extends ConsumerWidget {
                     .updateOrderStatus(
                       order.id,
                       'cancelled',
-                      note: 'تم رفض الطلب من لوحة التحكم',
+                      note: context.l10n.orderRejectedFromTheControlPanel,
                     );
               },
             ),
@@ -1001,7 +1038,7 @@ class _ActionButtons extends ConsumerWidget {
 
     if (order.status == 'processing' && !isAssignedToCourier) {
       return AppButton(
-        label: 'تسليم الطلب (مكتمل)',
+        label: context.l10n.deliverOrderCompleted,
         type: AppButtonType.primary,
         onPressed: () async {
           await ref
@@ -1009,7 +1046,7 @@ class _ActionButtons extends ConsumerWidget {
               .updateOrderStatus(
                 order.id,
                 'completed',
-                note: 'تم توصيل الطلب بنجاح',
+                note: context.l10n.orderDelivered,
               );
         },
       );
@@ -1051,7 +1088,7 @@ class _DetailRow extends StatelessWidget {
             textAlign: TextAlign.end,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: isEmphasis ? LexiColors.black : null,
+              color: isEmphasis ? LexiColors.onSurface : null,
             ),
           ),
         ),
@@ -1059,6 +1096,3 @@ class _DetailRow extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -79,6 +79,3 @@ class TokenStore {
     await _storage.delete(key: _lastLoginAtKey);
   }
 }
-
-
-

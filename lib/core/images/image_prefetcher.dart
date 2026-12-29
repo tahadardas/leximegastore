@@ -127,6 +127,3 @@ abstract final class ImagePrefetcher {
     }
   }
 }
-
-
-

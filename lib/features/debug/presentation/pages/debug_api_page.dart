@@ -186,7 +186,7 @@ class _DebugApiPageState extends ConsumerState<DebugApiPage> {
                     _result,
                     style: LexiTypography.bodySm.copyWith(
                       fontFamily: 'monospace',
-                      color: LexiColors.brandBlack,
+                      color: LexiColors.textPrimary,
                     ),
                   ),
                 ),
@@ -198,6 +198,3 @@ class _DebugApiPageState extends ConsumerState<DebugApiPage> {
     );
   }
 }
-
-
-

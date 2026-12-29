@@ -22,11 +22,7 @@ class PaymentPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.payments,
-              size: 58,
-              color: LexiColors.primary,
-            ),
+            const Icon(Icons.payments, size: 58, color: LexiColors.primary),
             const SizedBox(height: LexiSpacing.md),
             Text(
               l10n.paymentInfoIntro,
@@ -53,6 +49,3 @@ class PaymentPage extends StatelessWidget {
     );
   }
 }
-
-
-

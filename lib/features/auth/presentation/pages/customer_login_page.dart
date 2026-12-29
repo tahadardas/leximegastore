@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/lexi_home_logo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../../../../shared/widgets/lexi_ui/lexi_button.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_card.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_input.dart';
 import '../controllers/customer_auth_controller.dart';
+import '../../../../l10n/l10n.dart';
 
 class CustomerLoginPage extends ConsumerStatefulWidget {
   const CustomerLoginPage({super.key});
@@ -62,17 +64,10 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(LexiRadius.sm),
-                        child: Image.asset(
-                          'assets/images/logo_long.jpg',
-                          height: 70,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
+                      LexiHomeLogo(height: 80),
                       const SizedBox(height: LexiSpacing.md),
                       Text(
-                        'تسجيل دخول المستخدم',
+                        context.l10n.authUserLoginTitle,
                         style: LexiTypography.h2,
                         textAlign: TextAlign.center,
                       ),
@@ -83,8 +78,8 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                       ],
                       LexiInput(
                         controller: _emailController,
-                        label: 'البريد أو اسم المستخدم أو رقم الهاتف',
-                        prefixIcon: const Padding(
+                        label: context.l10n.authIdentifierLabel,
+                        prefixIcon: Padding(
                           padding: EdgeInsets.only(top: 10),
                           child: Icon(
                             Icons.person,
@@ -94,7 +89,7 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'الرجاء إدخال البريد أو اسم المستخدم';
+                            return context.l10n.authIdentifierRequired;
                           }
                           return null;
                         },
@@ -102,10 +97,10 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                       const SizedBox(height: LexiSpacing.md),
                       LexiInput(
                         controller: _passwordController,
-                        label: 'كلمة المرور',
-                        hint: 'أدخل كلمة المرور',
+                        label: context.l10n.authPassword,
+                        hint: context.l10n.authPasswordHint,
                         obscureText: true,
-                        prefixIcon: const Padding(
+                        prefixIcon: Padding(
                           padding: EdgeInsets.only(top: 10),
                           child: Icon(
                             Icons.lock,
@@ -115,14 +110,14 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'كلمة المرور مطلوبة';
+                            return context.l10n.authPasswordRequired;
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: LexiSpacing.xl),
                       LexiButton(
-                        label: 'تسجيل الدخول',
+                        label: context.l10n.commonSignIn,
                         isLoading: state.isLoading,
                         isFullWidth: true,
                         onPressed: () {
@@ -140,7 +135,7 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
                       const SizedBox(height: LexiSpacing.md),
                       TextButton(
                         onPressed: () => context.push('/register'),
-                        child: const Text('ليس لديك حساب؟ إنشاء حساب جديد'),
+                        child: Text(context.l10n.authNoAccountCreate),
                       ),
                     ],
                   ),
@@ -155,7 +150,7 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
 
   String _readableError(Object? error) {
     if (error == null) {
-      return 'فشل تسجيل الدخول، حاول مرة أخرى.';
+      return context.l10n.authSignInFailed;
     }
 
     if (error is AppException) {
@@ -167,9 +162,9 @@ class _CustomerLoginPageState extends ConsumerState<CustomerLoginPage> {
         raw.contains('connection error') ||
         raw.contains('connection errored')) {
       if (kIsWeb) {
-        return 'تعذر الاتصال بالخادم من المتصفح. تحقق من إعدادات CORS.';
+        return context.l10n.theBrowserCouldNotReachThe;
       }
-      return 'تعذر الاتصال بالخادم. تحقق من الشبكة.';
+      return context.l10n.authServerUnreachable;
     }
     return raw.replaceAll('Exception: ', '').trim();
   }
@@ -198,6 +193,3 @@ class _ErrorBox extends StatelessWidget {
     );
   }
 }
-
-
-

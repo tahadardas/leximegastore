@@ -337,6 +337,3 @@ class DeliveryRemoteDatasource {
         lower.contains('لم يتم العثور على مسار يتوافق مع الرابط');
   }
 }
-
-
-

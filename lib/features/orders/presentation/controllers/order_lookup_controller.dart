@@ -25,6 +25,3 @@ class TrackOrderNotifier extends AutoDisposeAsyncNotifier<OrderTrackInfo?> {
     });
   }
 }
-
-
-

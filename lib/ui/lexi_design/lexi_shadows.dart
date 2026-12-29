@@ -7,6 +7,3 @@ abstract final class LexiCommercialShadows {
 
   static const List<BoxShadow> cta = LexiShadows.cta;
 }
-
-
-

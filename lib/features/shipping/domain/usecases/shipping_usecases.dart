@@ -1,4 +1,5 @@
 import '../entities/city.dart';
+import '../entities/shipping_settings.dart';
 import '../repositories/shipping_repository.dart';
 
 class GetCities {
@@ -14,8 +15,14 @@ class GetShippingRate {
 
   GetShippingRate(this.repository);
 
-  Future<double> call(String cityId) => repository.getShippingRate(cityId);
+  Future<double> call(String cityId, {double? cartSubtotal}) =>
+      repository.getShippingRate(cityId, cartSubtotal: cartSubtotal);
 }
 
+class GetShippingSettings {
+  final ShippingRepository repository;
 
+  GetShippingSettings(this.repository);
 
+  Future<ShippingSettings> call() => repository.getShippingSettings();
+}

@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "8UUSUNUJ5G.com.exa.lexiMegaStore",
+        "paths": [
+          "/s/*",
+          "/product/*",
+          "/index.php/s/*",
+          "/index.php/product/*"
+        ]
+      }
+    ]
+  }
+}

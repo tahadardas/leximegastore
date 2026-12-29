@@ -94,6 +94,3 @@ class AdminCouponsController extends AsyncNotifier<List<AdminCoupon>> {
     });
   }
 }
-
-
-

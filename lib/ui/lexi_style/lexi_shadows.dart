@@ -9,6 +9,3 @@ abstract class LexiStyleShadows {
     BoxShadow(color: Color(0x1F000000), blurRadius: 16, offset: Offset(0, 6)),
   ];
 }
-
-
-

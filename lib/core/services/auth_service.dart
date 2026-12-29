@@ -1,3 +1,4 @@
+import '../../l10n/l10n_global.dart';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -36,10 +37,8 @@ class AuthSessionResponse extends AuthTokens {
 class AccountDeletionUnavailableException implements Exception {
   final String message;
 
-  const AccountDeletionUnavailableException([
-    this.message =
-        'حذف الحساب غير متاح من الخادم حالياً. يرجى التواصل مع الدعم.',
-  ]);
+  AccountDeletionUnavailableException([String? message])
+    : message = message ?? appL10n.accountDeletionIsCurrentlyUnavailableOn;
 
   @override
   String toString() => message;
@@ -250,7 +249,7 @@ class AuthService {
     } on DioException catch (e) {
       final status = e.response?.statusCode ?? 0;
       if (status == 404 || status == 405 || _isLikelyMissingLexiAuthRoute(e)) {
-        throw const AccountDeletionUnavailableException();
+        throw AccountDeletionUnavailableException();
       }
       throw AppFailure(ApiErrorMapper.map(e), _errorCodeFromDio(e));
     } catch (e) {
@@ -261,7 +260,7 @@ class AuthService {
         if (e.code == '404' ||
             e.code == '405' ||
             _isLikelyMissingLexiAuthFailure(e)) {
-          throw const AccountDeletionUnavailableException();
+          throw AccountDeletionUnavailableException();
         }
         rethrow;
       }
@@ -792,6 +791,3 @@ class AuthService {
     return int.tryParse(value.toString());
   }
 }
-
-
-

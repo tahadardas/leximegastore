@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../design_system/lexi_tokens.dart';
 import '../../../design_system/lexi_typography.dart';
 import '../domain/entities/category_entity.dart';
@@ -31,11 +30,7 @@ class CategoryChildTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.local_offer,
-                size: 14,
-                color: LexiColors.neutral500,
-              ),
+              Icon(Icons.local_offer, size: 14, color: LexiColors.neutral500),
               const SizedBox(width: LexiSpacing.sm),
               Expanded(
                 child: Text(
@@ -61,6 +56,3 @@ class CategoryChildTile extends StatelessWidget {
     );
   }
 }
-
-
-

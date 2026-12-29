@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -43,14 +44,17 @@ class _AdminNotificationSettingsPageState
       if (next.hasError) {
         final message = _friendlyError(
           next.error!,
-          fallback: 'تعذر حفظ إعدادات الإشعارات حالياً.',
+          fallback: context.l10n.couldNotSaveTheNotificationSettings,
         );
         LexiAlert.error(context, text: message);
       } else if (prev != null &&
           prev.isLoading &&
           next.hasValue &&
           !next.isLoading) {
-        LexiAlert.success(context, text: 'تم حفظ إعدادات الإشعارات بنجاح.');
+        LexiAlert.success(
+          context,
+          text: context.l10n.notificationSettingsSaved,
+        );
       }
     });
 
@@ -75,20 +79,21 @@ class _AdminNotificationSettingsPageState
                 ),
                 const SizedBox(height: LexiSpacing.sm),
                 Text(
-                  'تعذر تحميل إعدادات الإشعارات',
+                  context.l10n.couldNotLoadTheNotificationSettings2,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: LexiSpacing.xs),
                 Text(
                   _friendlyError(
                     e,
-                    fallback: 'حدث خطأ غير متوقع أثناء تحميل الإعدادات.',
+                    fallback:
+                        context.l10n.anUnexpectedErrorOccurredWhileLoading,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: LexiSpacing.md),
                 AppButton(
-                  label: 'إعادة المحاولة',
+                  label: context.l10n.retry,
                   icon: Icons.refresh,
                   onPressed: () {
                     ref
@@ -111,20 +116,18 @@ class _AdminNotificationSettingsPageState
                 width: double.infinity,
                 padding: const EdgeInsets.all(LexiSpacing.md),
                 decoration: BoxDecoration(
-                  color: LexiColors.white,
+                  color: LexiColors.surface,
                   border: Border.all(color: LexiColors.outline),
                   borderRadius: BorderRadius.circular(LexiRadius.md),
                 ),
-                child: const Text(
-                  'عند ورود أي طلب جديد، سيتم إرسال تفاصيل الطلب كاملة تلقائياً إلى هذه الإيميلات.',
-                ),
+                child: Text(context.l10n.whenANewOrderArrivesIts),
               ),
               const SizedBox(height: LexiSpacing.md),
               TextFormField(
                 controller: _managementController,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'إيميلات الإدارة',
+                decoration: InputDecoration(
+                  labelText: context.l10n.managementEmails,
                   hintText: 'admin1@example.com\nadmin2@example.com',
                   alignLabelWithHint: true,
                 ),
@@ -133,29 +136,29 @@ class _AdminNotificationSettingsPageState
               TextFormField(
                 controller: _accountingController,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'إيميلات المحاسبة',
+                decoration: InputDecoration(
+                  labelText: context.l10n.accountingEmails,
                   hintText: 'accounting@example.com',
                   alignLabelWithHint: true,
                 ),
               ),
               const SizedBox(height: LexiSpacing.sm),
               Text(
-                'يمكن إدخال أكثر من بريد (كل سطر بريد، أو مفصولة بفاصلة).',
+                context.l10n.youCanEnterSeveralAddressesOne,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: LexiColors.secondaryText,
                 ),
               ),
               const SizedBox(height: LexiSpacing.lg),
               AppButton(
-                label: 'حفظ الإعدادات',
+                label: context.l10n.saveSettings,
                 icon: Icons.save_outlined,
                 isLoading: state.isLoading,
                 onPressed: _saveSettings,
               ),
               const SizedBox(height: LexiSpacing.sm),
               AppButton(
-                label: 'إرسال بريد تجريبي',
+                label: context.l10n.sendTestEmail,
                 icon: Icons.mark_email_read_outlined,
                 type: AppButtonType.outline,
                 isLoading: _isSendingTestEmail,
@@ -202,7 +205,7 @@ class _AdminNotificationSettingsPageState
       if (!mounted) return;
       await LexiAlert.success(
         context,
-        text: 'تم إرسال بريد الاختبار إلى العناوين المحددة.',
+        text: context.l10n.theTestEmailWasSentTo,
       );
     } catch (e) {
       if (!mounted) return;
@@ -237,13 +240,16 @@ class _AdminNotificationSettingsPageState
             : const <String>[];
 
         if (recipients.isNotEmpty) {
-          return '$serverMessage\nالمستلمون: ${recipients.join('، ')}';
+          return context.l10n.recipients(serverMessage, recipients.join('، '));
         }
         return serverMessage;
       }
     }
 
-    return _friendlyError(error, fallback: 'تعذر إرسال بريد الاختبار حالياً.');
+    return _friendlyError(
+      error,
+      fallback: context.l10n.couldNotSendTheTestEmail,
+    );
   }
 
   String _normalizeMailErrorMessage(String raw) {
@@ -275,12 +281,9 @@ class _AdminNotificationSettingsPageState
         lower.contains('oauth') ||
         lower.contains('unauthenticated') ||
         lower.contains('invalid credentials')) {
-      return 'فشل التحقق من مزود البريد (SMTP/OAuth). أعد ربط البريد من إعدادات WP Mail SMTP ثم أعد المحاولة.';
+      return context.l10n.theMailProviderCheckFailedSmtp;
     }
 
     return message;
   }
 }
-
-
-

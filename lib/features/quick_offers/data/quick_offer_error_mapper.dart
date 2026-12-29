@@ -1,3 +1,4 @@
+import '../../../l10n/l10n_global.dart';
 import 'package:dio/dio.dart';
 
 import '../../../core/errors/app_exception.dart';
@@ -7,68 +8,94 @@ import 'models/quick_offer_model.dart';
 abstract class QuickOfferErrorMapper {
   /// Maps a caught error to a user-friendly Arabic message.
   static String toArabicMessage(Object error) {
-    // QuickOfferApiException from server business logic
     if (error is QuickOfferApiException) {
       return _mapApiCode(error.code, error.message);
     }
 
-    // QuickOfferValidationException from client validation
     if (error is QuickOfferValidationException) {
       return error.message;
     }
 
-    // AppException from DioExceptionMapper
     if (error is UnauthorizedException) {
-      return 'ليست لديك صلاحية لإضافة عرض سريع. يرجى تسجيل الدخول كمدير.';
+      return appL10n.youDoNotHavePermissionTo2;
     }
     if (error is NetworkException) {
-      return 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
+      return appL10n.couldNotReachTheServerCheck;
     }
     if (error is TimeoutException) {
-      return 'انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
+      return appL10n.theServerConnectionTimedOutCheck;
     }
     if (error is ServerException) {
-      return _mapServerError(error.statusCode, error.data as String?,
-          error.message);
+      return _mapServerError(
+        error.statusCode,
+        _extractCode(error.data),
+        error.message,
+      );
     }
 
-    // Raw DioException
     if (error is DioException) {
       return _mapDioException(error);
     }
 
-    return 'تعذر حفظ العرض السريع. حاول مرة أخرى.';
+    return appL10n.couldNotSaveTheQuickOffer;
+  }
+
+  /// Safely extracts a string code from [data] which may be dynamic.
+  static String? _extractCode(dynamic data) {
+    if (data == null) return null;
+    if (data is String) return data;
+    if (data is Map) {
+      final code = data['code'];
+      return code?.toString();
+    }
+    return data.toString();
+  }
+
+  /// Tries to extract error code+message from a DioException response body.
+  /// Returns a [QuickOfferServerError] if the body contains a structured error,
+  /// or null if the body is not a structured error response.
+  static QuickOfferServerError? _extractFromBody(DioException error) {
+    final body = error.response?.data;
+    if (body is! Map<String, dynamic>) return null;
+    final errorMap = body['error'];
+    if (errorMap is! Map<String, dynamic>) return null;
+    final code = errorMap['code']?.toString() ?? '';
+    final message = errorMap['message']?.toString() ?? '';
+    if (code.isEmpty) return null;
+    return QuickOfferServerError(code, message);
   }
 
   static String _mapApiCode(String code, String message) {
     switch (code) {
       case 'product_not_found':
-        return 'المنتج المحدد غير موجود في المتجر.';
+        return appL10n.theSelectedProductDoesNotExist;
       case 'invalid_price':
-        return 'السعر المدخل غير صالح. تأكد من أن سعر العرض أقل من السعر الأصلي وأكبر من الصفر.';
+        return appL10n.invalidPriceTheOfferPriceMust;
       case 'invalid_dates':
-        return 'التواريخ المدخلة غير صالحة. تأكد من أن تاريخ البدء قبل تاريخ الانتهاء.';
+        return appL10n.invalidDatesTheStartDateMust;
       case 'create_failed':
-        return 'تعذر إنشاء العرض السريع بسبب خطأ في الخادم. حاول مرة أخرى.';
+        return appL10n.couldNotCreateTheQuickOffer;
       case 'duplicate_offer':
       case 'conflict':
-        return 'يوجد عرض متعارض أو مكرر لهذا المنتج.';
+        return appL10n.thereIsAConflictingOrDuplicate;
       case 'not_found':
-        return 'العرض السريع غير موجود.';
+        return appL10n.quickOfferNotFound;
       case 'cancelled':
-        return 'لا يمكن تفعيل عرض ملغي.';
+        return appL10n.aCancelledOfferCannotBeActivated;
       case 'expired':
-        return 'لا يمكن تفعيل عرض منتهي الصلاحية.';
+        return appL10n.anExpiredOfferCannotBeActivated;
       case 'no_changes':
-        return 'لم يتم إجراء أي تغييرات على العرض.';
+        return appL10n.noChangesWereMadeToThe;
       case 'update_failed':
-        return 'تعذر تحديث العرض السريع. حاول مرة أخرى.';
+        return appL10n.couldNotUpdateTheQuickOffer;
       case 'delete_failed':
-        return 'تعذر حذف العرض السريع. حاول مرة أخرى.';
+        return appL10n.couldNotDeleteTheQuickOffer;
       case 'INVALID_RESPONSE':
-        return 'استجابة غير متوقعة من الخادم. حاول مرة أخرى.';
+        return appL10n.unexpectedResponseFromTheServerPlease;
       default:
-        return message.isNotEmpty ? message : 'حدث خطأ في الخادم. حاول مرة أخرى.';
+        return message.isNotEmpty
+            ? message
+            : appL10n.aServerErrorOccurredPleaseTry2;
     }
   }
 
@@ -78,23 +105,23 @@ abstract class QuickOfferErrorMapper {
       case 422:
         return message.isNotEmpty
             ? message
-            : 'بيانات العرض غير صحيحة. تحقق من السعر والتاريخ والمنتج.';
+            : appL10n.theOfferDataIsIncorrectCheck;
       case 401:
       case 403:
-        return 'ليست لديك صلاحية لإضافة عرض سريع. يرجى تسجيل الدخول كمدير.';
+        return appL10n.youDoNotHavePermissionTo2;
       case 404:
-        return 'مسار العروض السريعة غير متاح على الخادم.';
+        return appL10n.theQuickOffersRouteIsNot;
       case 409:
-        return 'يوجد عرض متعارض أو مكرر لهذا المنتج.';
+        return appL10n.thereIsAConflictingOrDuplicate;
       case 500:
       case 502:
       case 503:
       case 504:
-        return 'حدث خطأ في الخادم أثناء حفظ العرض. يرجى مراجعة سجلات الخادم.';
+        return appL10n.aServerErrorOccurredWhileSaving;
       default:
         return message.isNotEmpty
             ? message
-            : 'حدث خطأ في الخادم. حاول مرة أخرى.';
+            : appL10n.aServerErrorOccurredPleaseTry2;
     }
   }
 
@@ -105,17 +132,28 @@ abstract class QuickOfferErrorMapper {
         error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout ||
         error.type == DioExceptionType.sendTimeout) {
-      return 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.';
+      return appL10n.couldNotReachTheServerCheck;
+    }
+
+    if (error.type == DioExceptionType.badResponse && statusCode != null) {
+      final extracted = _extractFromBody(error);
+      if (extracted != null) {
+        return _mapApiCode(extracted.code, extracted.message);
+      }
     }
 
     if (statusCode != null) {
-      return _mapServerError(
-        statusCode,
-        null,
-        '',
-      );
+      return _mapServerError(statusCode, null, '');
     }
 
-    return 'تعذر حفظ العرض السريع. حاول مرة أخرى.';
+    return appL10n.couldNotSaveTheQuickOffer;
   }
+}
+
+/// Structured error from the server JSON response body.
+class QuickOfferServerError {
+  final String code;
+  final String message;
+
+  const QuickOfferServerError(this.code, this.message);
 }

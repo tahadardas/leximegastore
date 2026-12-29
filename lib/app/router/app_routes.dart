@@ -35,6 +35,16 @@ class AppRoutePaths {
 
   static const home = '/';
   static const products = '/products';
+  static String productsWith({required String title, required String sort}) {
+    return Uri(
+      path: products,
+      queryParameters: {
+        if (title.trim().isNotEmpty) 'title': title.trim(),
+        if (sort.trim().isNotEmpty) 'sort': sort.trim(),
+      },
+    ).toString();
+  }
+
   static const cart = '/cart';
   static const deals = '/deals';
   static const profile = '/profile';
@@ -90,6 +100,21 @@ class AppRoutePaths {
   static const search = '/search';
   static const searchResults = '/search/results';
 
+  static const discoveryTabProductsTemplate = '/discovery-tabs/:id/products';
+  static String discoveryTabProducts({
+    required int tabId,
+    required String title,
+    required String key,
+  }) {
+    return Uri(
+      path: '/discovery-tabs/$tabId/products',
+      queryParameters: {
+        if (title.trim().isNotEmpty) 'title': title.trim(),
+        if (key.trim().isNotEmpty) 'key': key.trim(),
+      },
+    ).toString();
+  }
+
   static const supportTickets = '/support/tickets';
   static const supportCreate = '/support/create';
   static const supportChatTemplate = '/support/tickets/:id/chat';
@@ -111,6 +136,7 @@ class AppRoutePaths {
   static const ordersDetails = '/orders/details';
   static const pendingShamCash = '/orders/incomplete-shamcash';
   static const shamCashPayment = '/payment/sham-cash';
+  static const shamCashElectronicPayment = '/payment/sham-cash-online';
 
   static const adminDashboard = '/admin/dashboard';
   static const adminOrders = '/admin/orders';
@@ -210,6 +236,7 @@ class AppRouteNames {
   static const checkout = 'checkout';
   static const categoryProducts = 'categoryProducts';
   static const brandProducts = 'brandProducts';
+  static const discoveryTabProducts = 'discoveryTabProducts';
   static const search = 'search';
   static const searchResults = 'searchResults';
   static const payment = 'payment';
@@ -230,6 +257,7 @@ class AppRouteNames {
   static const orderDetails = 'orderDetails';
   static const profileUpdate = 'profileUpdate';
   static const shamCashPayment = 'shamCashPayment';
+  static const shamCashElectronicPayment = 'shamCashElectronicPayment';
   static const legalHub = 'legalHub';
   static const legalConsent = 'legalConsent';
   static const privacyPolicy = 'privacyPolicy';
@@ -315,6 +343,3 @@ extension AppNavigationX on BuildContext {
     return GoRouter.of(this).push<T>(location, extra: extra);
   }
 }
-
-
-

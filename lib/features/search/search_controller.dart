@@ -1,3 +1,4 @@
+import '../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -26,15 +27,17 @@ enum SearchPhase {
 }
 
 class SearchController extends AutoDisposeNotifier<SearchState> {
-  late final SearchApi _api;
-  late final RecentSearchStore _recentStore;
+  // Read on use, never stored: the notifier instance survives a rebuild, and
+  // a stored late final field would throw when build runs a second time.
+  SearchApi get _api => ref.read(searchApiProvider);
+  RecentSearchStore get _recentStore => ref.read(recentSearchStoreProvider);
 
   final Map<String, SearchSuggestPayload> _suggestionCache =
       <String, SearchSuggestPayload>{};
 
-  final Debouncer _debouncer = Debouncer(
-    delay: const Duration(milliseconds: 300),
-  );
+  // Created in build() because the previous one is disposed with the build
+  // that owned it, and a disposed Debouncer must not be reused.
+  Debouncer _debouncer = Debouncer(delay: const Duration(milliseconds: 300));
   CancelToken? _suggestCancelToken;
   CancelToken? _resultsCancelToken;
   int _suggestVersion = 0;
@@ -44,12 +47,21 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
 
   @override
   SearchState build() {
-    _api = ref.read(searchApiProvider);
-    _recentStore = ref.read(recentSearchStoreProvider);
     _isDisposed = false;
+    _debouncer = Debouncer(delay: const Duration(milliseconds: 300));
 
-    unawaited(_loadRecentSearches());
-    unawaited(_loadTrendingSearches());
+    ref.listen<String>(contentLanguageProvider, (previous, next) {
+      if (previous != null && previous != next) {
+        _onLanguageChanged();
+      }
+    });
+
+    // Deferred: both read `state`, which does not exist until build returns.
+    scheduleMicrotask(() {
+      if (_isDisposed) return;
+      unawaited(_loadRecentSearches());
+      unawaited(_loadTrendingSearches());
+    });
 
     ref.onDispose(() {
       _isDisposed = true;
@@ -59,6 +71,45 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
     });
 
     return const SearchState();
+  }
+
+  /// The content language changed: drop everything that belongs to the old
+  /// language and reload what the user is looking at in the new one. Recent
+  /// searches are the user's own text and are kept.
+  void _onLanguageChanged() {
+    if (_isDisposed) {
+      return;
+    }
+    _debouncer.cancel();
+    _suggestCancelToken?.cancel('language_changed');
+    _resultsCancelToken?.cancel('language_changed');
+    // Older generations can no longer publish.
+    _suggestVersion++;
+    _resultsVersion++;
+    _suggestionCache.clear();
+
+    final query = sanitizeSearchDisplayText(state.query);
+    final hadResults =
+        query.isNotEmpty &&
+        (state.results.isNotEmpty ||
+            state.phase == SearchPhase.resultsReady ||
+            state.phase == SearchPhase.loadingResults);
+
+    state = state.copyWith(
+      isLoadingSuggestions: false,
+      suggestions: const <SearchSuggestionQuery>[],
+      suggestedProducts: const <SearchSuggestionProduct>[],
+      suggestedCategories: const <SearchSuggestionCategory>[],
+      suggestionMessage: null,
+      trendingSearches: const <String>[],
+    );
+
+    unawaited(_loadTrendingSearches());
+    if (hadResults) {
+      unawaited(searchProducts(rawQuery: query));
+    } else if (query.length >= 2) {
+      onQueryChanged(state.query);
+    }
   }
 
   void trackSearchOpened() {
@@ -114,7 +165,8 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
       return;
     }
 
-    final cacheKey = normalizeSearchQueryKey(query);
+    final cacheKey =
+        '${normalizeSearchQueryKey(query)}|${ContentLanguage.capture().languageCode}';
     final cached = _suggestionCache[cacheKey];
     if (cached != null) {
       state = state.copyWith(
@@ -213,7 +265,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
       return;
     }
 
-    final hasMore = state.resultsPage < state.resultsTotalPages;
+    final hasMore = state.resultsNextPage != null;
     if (!reset) {
       if (state.isLoadingResults || state.isLoadingMoreResults || !hasMore) {
         return;
@@ -225,7 +277,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
     }
 
     final requestVersion = ++_resultsVersion;
-    final targetPage = reset ? 1 : (state.resultsPage + 1);
+    final targetPage = reset ? 1 : state.resultsNextPage!;
     final cancelToken = CancelToken();
     _resultsCancelToken = cancelToken;
 
@@ -237,6 +289,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
         results: const <ProductEntity>[],
         resultsPage: 0,
         resultsTotalPages: 1,
+        resultsNextPage: null,
         resultsTotal: 0,
         resultsSort: normalizedSort,
         resultsMessage: null,
@@ -273,6 +326,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
         results: merged,
         resultsPage: response.page,
         resultsTotalPages: response.totalPages,
+        resultsNextPage: response.nextPage,
         resultsTotal: response.total,
         isLoadingResults: false,
         isLoadingMoreResults: false,
@@ -327,6 +381,7 @@ class SearchController extends AutoDisposeNotifier<SearchState> {
       results: const <ProductEntity>[],
       resultsPage: 0,
       resultsTotalPages: 1,
+      resultsNextPage: null,
       resultsTotal: 0,
       resultsMessage: null,
       phase: SearchPhase.idle,
@@ -468,6 +523,7 @@ class SearchState {
   final List<ProductEntity> results;
   final int resultsPage;
   final int resultsTotalPages;
+  final int? resultsNextPage;
   final int resultsTotal;
   final String resultsSort;
   final String? resultsMessage;
@@ -488,6 +544,7 @@ class SearchState {
     this.results = const <ProductEntity>[],
     this.resultsPage = 0,
     this.resultsTotalPages = 1,
+    this.resultsNextPage,
     this.resultsTotal = 0,
     this.resultsSort = 'relevance',
     this.resultsMessage,
@@ -509,6 +566,7 @@ class SearchState {
     List<ProductEntity>? results,
     int? resultsPage,
     int? resultsTotalPages,
+    Object? resultsNextPage = _noValue,
     int? resultsTotal,
     String? resultsSort,
     Object? resultsMessage = _noValue,
@@ -531,6 +589,9 @@ class SearchState {
       results: results ?? this.results,
       resultsPage: resultsPage ?? this.resultsPage,
       resultsTotalPages: resultsTotalPages ?? this.resultsTotalPages,
+      resultsNextPage: identical(resultsNextPage, _noValue)
+          ? this.resultsNextPage
+          : resultsNextPage as int?,
       resultsTotal: resultsTotal ?? this.resultsTotal,
       resultsSort: resultsSort ?? this.resultsSort,
       resultsMessage: identical(resultsMessage, _noValue)
@@ -539,6 +600,3 @@ class SearchState {
     );
   }
 }
-
-
-

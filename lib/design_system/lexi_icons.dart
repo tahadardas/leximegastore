@@ -29,6 +29,3 @@ abstract final class LexiIcons {
   static const back = Icons.arrow_back;
   static const next = Icons.arrow_forward;
 }
-
-
-

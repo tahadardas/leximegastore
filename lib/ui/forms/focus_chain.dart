@@ -62,6 +62,3 @@ class FocusChain {
     }
   }
 }
-
-
-

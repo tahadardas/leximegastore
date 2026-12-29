@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-
 import '../../../design_system/lexi_tokens.dart';
 import '../../../design_system/lexi_typography.dart';
 import '../../../shared/widgets/lexi_network_image.dart';
 import '../domain/entities/category_entity.dart';
+import '../../../l10n/l10n.dart';
 
 class CategoryParentTile extends StatelessWidget {
   final CategoryEntity category;
@@ -26,7 +26,7 @@ class CategoryParentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: LexiColors.brandWhite,
+        color: LexiColors.surface,
         borderRadius: BorderRadius.circular(LexiRadius.lg),
         border: Border.all(color: LexiColors.neutral200),
         boxShadow: LexiShadows.sm,
@@ -55,13 +55,13 @@ class CategoryParentTile extends StatelessWidget {
                               ? LexiNetworkImage(
                                   imageUrl: category.image,
                                   fit: BoxFit.cover,
-                                  errorWidget: const Icon(
+                                  errorWidget: Icon(
                                     Icons.category,
                                     size: 18,
                                     color: LexiColors.neutral400,
                                   ),
                                 )
-                              : const Icon(
+                              : Icon(
                                   Icons.category,
                                   size: 18,
                                   color: LexiColors.neutral400,
@@ -82,7 +82,7 @@ class CategoryParentTile extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${category.count} منتج',
+                              context.l10n.categoryProductCount(category.count),
                               style: LexiTypography.bodySm.copyWith(
                                 color: LexiColors.neutral600,
                               ),
@@ -99,14 +99,14 @@ class CategoryParentTile extends StatelessWidget {
           if (hasChildren)
             IconButton(
               tooltip: isExpanded
-                  ? 'إغلاق الأقسام الفرعية'
-                  : 'عرض الأقسام الفرعية',
+                  ? context.l10n.categoryCollapse
+                  : context.l10n.categoryExpand,
               onPressed: onArrowTap,
               icon: AnimatedRotation(
                 turns: isExpanded ? 0.5 : 0,
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                child: const Icon(
+                child: Icon(
                   Icons.keyboard_arrow_down_rounded,
                   size: 24,
                   color: LexiColors.neutral600,
@@ -120,6 +120,3 @@ class CategoryParentTile extends StatelessWidget {
     );
   }
 }
-
-
-

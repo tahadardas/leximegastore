@@ -1,3 +1,4 @@
+import '../../l10n/l10n_global.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -63,7 +64,7 @@ class LocationAddressService {
     final details = await getCurrentLocationDetails();
     return LocationAddress(
       address: details.fullAddress,
-      city: details.city.isNotEmpty ? details.city : 'الموقع الحالي',
+      city: details.city.isNotEmpty ? details.city : appL10n.currentLocation,
     );
   }
 
@@ -75,7 +76,7 @@ class LocationAddressService {
       if (!serviceEnabled) {
         throw LocationAddressException(
           errorCode: LocationAddressErrorCode.locationServicesDisabled,
-          message: 'يرجى تفعيل خدمات الموقع على جهازك.',
+          message: appL10n.pleaseTurnOnLocationServicesOn,
         );
       }
 
@@ -83,7 +84,7 @@ class LocationAddressService {
       if (permission == LocationPermission.deniedForever) {
         throw LocationAddressException(
           errorCode: LocationAddressErrorCode.permissionDeniedForever,
-          message: 'تم رفض صلاحية الموقع بشكل دائم. افتح الإعدادات.',
+          message: appL10n.locationPermissionIsPermanentlyDeniedOpen,
         );
       }
       if (permission == LocationPermission.denied) {
@@ -92,13 +93,13 @@ class LocationAddressService {
       if (permission == LocationPermission.denied) {
         throw LocationAddressException(
           errorCode: LocationAddressErrorCode.permissionDenied,
-          message: 'تم رفض صلاحية الموقع.',
+          message: appL10n.locationPermissionWasDenied,
         );
       }
       if (permission == LocationPermission.deniedForever) {
         throw LocationAddressException(
           errorCode: LocationAddressErrorCode.permissionDeniedForever,
-          message: 'تم رفض صلاحية الموقع بشكل دائم. افتح الإعدادات.',
+          message: appL10n.locationPermissionIsPermanentlyDeniedOpen,
         );
       }
 
@@ -114,12 +115,12 @@ class LocationAddressService {
     } on TimeoutException {
       throw LocationAddressException(
         errorCode: LocationAddressErrorCode.gpsTimeout,
-        message: 'انتهت المهلة أثناء تحديد موقعك عبر GPS.',
+        message: appL10n.timedOutWhileGettingYourGps,
       );
     } catch (_) {
       throw LocationAddressException(
         errorCode: LocationAddressErrorCode.gpsUnavailable,
-        message: 'تعذر قراءة موقعك الحالي الآن.',
+        message: appL10n.couldNotReadYourCurrentLocation,
       );
     }
   }
@@ -174,7 +175,7 @@ class LocationAddressService {
     if (fullAddress.isEmpty) {
       final lat = position.latitude.toStringAsFixed(6);
       final lng = position.longitude.toStringAsFixed(6);
-      fullAddress = 'الموقع الحالي ($lat, $lng)';
+      fullAddress = appL10n.currentLocation2(lat, lng);
     }
 
     return LocationAddressDetails(
@@ -210,6 +211,3 @@ class LocationAddressService {
     return items.join(', ');
   }
 }
-
-
-

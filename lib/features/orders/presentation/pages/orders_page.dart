@@ -23,6 +23,3 @@ class OrdersPage extends ConsumerWidget {
     return const MyOrdersPage();
   }
 }
-
-
-

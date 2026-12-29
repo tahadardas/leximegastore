@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -89,7 +90,7 @@ class _AdminSupportTicketPageState
       if (!mounted) return;
       await LexiAlert.error(
         context,
-        text: _safeError(e, 'تعذر تحميل التذكرة.'),
+        text: _safeError(e, context.l10n.ticketLoadFailed),
       );
     } finally {
       if (mounted) {
@@ -114,12 +115,17 @@ class _AdminSupportTicketPageState
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: Text(asNote ? 'تم حفظ الملاحظة.' : 'تم إرسال الرد.'),
+          content: Text(
+            asNote ? context.l10n.noteSaved : context.l10n.replySent,
+          ),
         ),
       );
     } catch (e) {
       if (!mounted) return;
-      await LexiAlert.error(context, text: _safeError(e, 'تعذر إرسال الرد.'));
+      await LexiAlert.error(
+        context,
+        text: _safeError(e, context.l10n.couldNotSendTheReply),
+      );
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -146,13 +152,13 @@ class _AdminSupportTicketPageState
       );
 
       if (!mounted) return;
-      await LexiAlert.success(context, text: 'تم حفظ التعديلات.');
+      await LexiAlert.success(context, text: context.l10n.changesSaved);
       await _load();
     } catch (e) {
       if (!mounted) return;
       await LexiAlert.error(
         context,
-        text: _safeError(e, 'تعذر حفظ التعديلات.'),
+        text: _safeError(e, context.l10n.couldNotSaveTheChanges),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -174,12 +180,15 @@ class _AdminSupportTicketPageState
       ScaffoldMessenger.of(context).showSnackBar(
         lexiFloatingSnackBar(
           context,
-          content: const Text('تم حفظ الملاحظة الداخلية.'),
+          content: Text(context.l10n.internalNoteSaved),
         ),
       );
     } catch (e) {
       if (!mounted) return;
-      await LexiAlert.error(context, text: _safeError(e, 'تعذر حفظ الملاحظة.'));
+      await LexiAlert.error(
+        context,
+        text: _safeError(e, context.l10n.couldNotSaveTheNote),
+      );
     } finally {
       if (mounted) setState(() => _savingNote = false);
     }
@@ -189,10 +198,10 @@ class _AdminSupportTicketPageState
     bool confirmed = false;
     await LexiAlert.confirm(
       context,
-      title: 'إغلاق التذكرة',
-      text: 'هل أنت متأكد من إغلاق هذه التذكرة؟',
-      confirmText: 'إغلاق',
-      cancelText: 'إلغاء',
+      title: context.l10n.ticketClose,
+      text: context.l10n.closeThisTicket,
+      confirmText: context.l10n.commonClose,
+      cancelText: context.l10n.commonCancel,
       onConfirm: () => confirmed = true,
     );
     if (!confirmed) return;
@@ -202,13 +211,13 @@ class _AdminSupportTicketPageState
           .read(supportApiProvider)
           .adminUpdateTicket(ticketId: widget.ticketId, status: 'closed');
       if (!mounted) return;
-      await LexiAlert.success(context, text: 'تم إغلاق التذكرة.');
+      await LexiAlert.success(context, text: context.l10n.ticketClosed);
       await _load();
     } catch (e) {
       if (!mounted) return;
       await LexiAlert.error(
         context,
-        text: _safeError(e, 'تعذر إغلاق التذكرة.'),
+        text: _safeError(e, context.l10n.couldNotCloseTheTicket),
       );
     }
   }
@@ -235,7 +244,7 @@ class _AdminSupportTicketPageState
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ticket == null
-          ? const Center(child: Text('تعذر تحميل بيانات التذكرة.'))
+          ? Center(child: Text(context.l10n.ticketDataLoadFailed))
           : ListView(
               padding: const EdgeInsets.all(LexiSpacing.md),
               children: [
@@ -247,8 +256,8 @@ class _AdminSupportTicketPageState
                 const SizedBox(height: 10),
                 _internalNotesCard(),
                 const SizedBox(height: 10),
-                const Text(
-                  'المحادثة',
+                Text(
+                  context.l10n.conversation,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -283,14 +292,14 @@ class _AdminSupportTicketPageState
                 _chip(ticket.priorityLabelAr),
                 _chip(ticket.categoryLabelAr),
                 if (ticket.firstResponseOverdue || ticket.resolutionOverdue)
-                  _chip('تنبيه SLA', color: Colors.red.shade100),
+                  _chip(context.l10n.slaAlert, color: Colors.red.shade100),
               ],
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _closeTicket,
               icon: const Icon(Icons.lock_outline),
-              label: const Text('إغلاق التذكرة'),
+              label: Text(context.l10n.ticketClose),
             ),
           ],
         ),
@@ -304,10 +313,10 @@ class _AdminSupportTicketPageState
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            const Align(
+            Align(
               alignment: Alignment.centerRight,
               child: Text(
-                'إجراءات سريعة',
+                context.l10n.quickActions,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -317,38 +326,38 @@ class _AdminSupportTicketPageState
               runSpacing: 8,
               children: [
                 _drop(
-                  title: 'الحالة',
+                  title: context.l10n.status2,
                   value: _status,
-                  items: const [
-                    ('open', 'مفتوحة'),
-                    ('pending_admin', 'بانتظار الدعم'),
-                    ('pending_customer', 'بانتظار العميل'),
-                    ('in_progress', 'قيد المعالجة'),
-                    ('resolved', 'تم الحل'),
-                    ('closed', 'مغلقة'),
+                  items: [
+                    ('open', context.l10n.open),
+                    ('pending_admin', context.l10n.awaitingSupport),
+                    ('pending_customer', context.l10n.awaitingCustomer),
+                    ('in_progress', context.l10n.orderStatusProcessing),
+                    ('resolved', context.l10n.resolved),
+                    ('closed', context.l10n.closed),
                   ],
                   onChanged: (v) => setState(() => _status = v),
                 ),
                 _drop(
-                  title: 'الأولوية',
+                  title: context.l10n.ticketPriority,
                   value: _priority,
-                  items: const [
-                    ('low', 'منخفضة'),
-                    ('medium', 'متوسطة'),
-                    ('high', 'عالية'),
-                    ('urgent', 'عاجلة'),
+                  items: [
+                    ('low', context.l10n.ticketPriLow),
+                    ('medium', context.l10n.ticketPriMedium),
+                    ('high', context.l10n.ticketPriHigh),
+                    ('urgent', context.l10n.ticketPriUrgent),
                   ],
                   onChanged: (v) => setState(() => _priority = v),
                 ),
                 _drop(
-                  title: 'التصنيف',
+                  title: context.l10n.ticketCategory,
                   value: _category,
-                  items: const [
-                    ('shipping', 'الشحن'),
-                    ('payment', 'الدفع'),
-                    ('product', 'المنتجات'),
-                    ('technical', 'تقني'),
-                    ('other', 'أخرى'),
+                  items: [
+                    ('shipping', context.l10n.ticketCatShipping),
+                    ('payment', context.l10n.ticketCatPayment),
+                    ('product', context.l10n.searchProducts),
+                    ('technical', context.l10n.technical),
+                    ('other', context.l10n.ticketCatOther),
                   ],
                   onChanged: (v) => setState(() => _category = v),
                 ),
@@ -358,15 +367,15 @@ class _AdminSupportTicketPageState
             TextField(
               controller: _assignController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'تعيين موظف (User ID)',
+              decoration: InputDecoration(
+                labelText: context.l10n.assignStaffMemberUserId,
               ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _tagsController,
-              decoration: const InputDecoration(
-                labelText: 'وسوم (مفصولة بفاصلة)',
+              decoration: InputDecoration(
+                labelText: context.l10n.tagsCommaSeparated,
               ),
             ),
             const SizedBox(height: 8),
@@ -381,7 +390,7 @@ class _AdminSupportTicketPageState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save_outlined),
-                label: const Text('حفظ التغييرات'),
+                label: Text(context.l10n.profileSaveChanges),
               ),
             ),
           ],
@@ -397,14 +406,14 @@ class _AdminSupportTicketPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'الرد على العميل',
+            Text(
+              context.l10n.replyToTheCustomer,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               initialValue: null,
-              hint: const Text('اختيار رد جاهز'),
+              hint: Text(context.l10n.chooseASavedReply),
               items: _cannedReplies
                   .map(
                     (e) => DropdownMenuItem<String>(
@@ -427,8 +436,8 @@ class _AdminSupportTicketPageState
               controller: _replyController,
               minLines: 3,
               maxLines: 5,
-              decoration: const InputDecoration(
-                hintText: 'اكتب ردك هنا...',
+              decoration: InputDecoration(
+                hintText: context.l10n.writeYourReplyHere,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -447,7 +456,7 @@ class _AdminSupportTicketPageState
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.send_outlined),
-                    label: const Text('إرسال رد'),
+                    label: Text(context.l10n.sendReply),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -455,7 +464,7 @@ class _AdminSupportTicketPageState
                   child: OutlinedButton.icon(
                     onPressed: _sending ? null : () => _sendReply(asNote: true),
                     icon: const Icon(Icons.note_add_outlined),
-                    label: const Text('إرسال كـ ملاحظة'),
+                    label: Text(context.l10n.sendAsNote),
                   ),
                 ),
               ],
@@ -473,8 +482,8 @@ class _AdminSupportTicketPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'الملاحظات الداخلية',
+            Text(
+              context.l10n.internalNotes,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -482,8 +491,8 @@ class _AdminSupportTicketPageState
               controller: _noteController,
               minLines: 2,
               maxLines: 4,
-              decoration: const InputDecoration(
-                hintText: 'أضف ملاحظة داخلية غير مرئية للعميل',
+              decoration: InputDecoration(
+                hintText: context.l10n.addAnInternalNoteTheCustomer,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -497,7 +506,7 @@ class _AdminSupportTicketPageState
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.post_add_outlined),
-              label: const Text('حفظ الملاحظة'),
+              label: Text(context.l10n.saveNote),
             ),
           ],
         ),
@@ -511,9 +520,9 @@ class _AdminSupportTicketPageState
   ) {
     final isInternal = message.isInternal;
     final senderLabel = switch (message.senderType) {
-      'customer' => 'العميل',
-      'agent' => 'الدعم',
-      _ => isInternal ? 'ملاحظة داخلية' : 'النظام',
+      'customer' => context.l10n.customer,
+      'agent' => context.l10n.profileSupport,
+      _ => isInternal ? context.l10n.internalNote : context.l10n.system,
     };
 
     return Card(
@@ -558,7 +567,9 @@ class _AdminSupportTicketPageState
                           size: 18,
                         ),
                         label: Text(
-                          a.mimeType.contains('pdf') ? 'PDF' : 'صورة',
+                          a.mimeType.contains('pdf')
+                              ? 'PDF'
+                              : context.l10n.image,
                         ),
                       ),
                     )
@@ -606,6 +617,3 @@ class _AdminSupportTicketPageState
     );
   }
 }
-
-
-

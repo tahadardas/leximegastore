@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,14 +36,14 @@ class _AdminMerchCategoryProductsPageState
       body: categoriesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => _SimpleError(
-          message: 'تعذر تحميل التصنيفات.',
+          message: context.l10n.couldNotLoadTheCategories2,
           onRetry: () => ref
               .read(adminMerchCategoriesControllerProvider.notifier)
               .refresh(),
         ),
         data: (categories) {
           if (categories.isEmpty) {
-            return const Center(child: Text('لا توجد تصنيفات متاحة.'));
+            return Center(child: Text(context.l10n.noCategoriesAvailable));
           }
 
           _selectedCategoryId ??= categories.first.id;
@@ -58,7 +59,7 @@ class _AdminMerchCategoryProductsPageState
           return productsAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, _) => _SimpleError(
-              message: 'تعذر تحميل منتجات التصنيف.',
+              message: context.l10n.couldNotLoadTheCategoryProducts,
               onRetry: () => ref
                   .read(
                     adminCategoryMerchControllerProvider(selected.id).notifier,
@@ -78,8 +79,8 @@ class _AdminMerchCategoryProductsPageState
                       children: [
                         DropdownButtonFormField<int>(
                           initialValue: selected.id,
-                          decoration: const InputDecoration(
-                            labelText: 'التصنيف',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.ticketCategory,
                             border: OutlineInputBorder(),
                           ),
                           items: categories
@@ -102,7 +103,7 @@ class _AdminMerchCategoryProductsPageState
                         TextField(
                           controller: _searchController,
                           decoration: InputDecoration(
-                            hintText: 'ابحث عن منتج داخل التصنيف...',
+                            hintText: context.l10n.searchForAProductInThe,
                             border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
                               icon: const Icon(Icons.search),
@@ -135,10 +136,10 @@ class _AdminMerchCategoryProductsPageState
                       length: 2,
                       child: Column(
                         children: [
-                          const TabBar(
+                          TabBar(
                             tabs: [
-                              Tab(text: 'مثبتة'),
-                              Tab(text: 'باقي المنتجات'),
+                              Tab(text: context.l10n.pinned),
+                              Tab(text: context.l10n.otherProducts),
                             ],
                           ),
                           Expanded(
@@ -166,7 +167,7 @@ class _AdminMerchCategoryProductsPageState
                           child: OutlinedButton.icon(
                             onPressed: () => _resetOrder(selected.id),
                             icon: const Icon(Icons.restore),
-                            label: const Text('إعادة تعيين الترتيب'),
+                            label: Text(context.l10n.resetOrder),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -174,7 +175,7 @@ class _AdminMerchCategoryProductsPageState
                           child: ElevatedButton.icon(
                             onPressed: () => _save(selected.id),
                             icon: const Icon(Icons.save_outlined),
-                            label: const Text('حفظ'),
+                            label: Text(context.l10n.save),
                           ),
                         ),
                       ],
@@ -192,7 +193,7 @@ class _AdminMerchCategoryProductsPageState
   Widget _buildPinnedList(int termId) {
     final pinned = _working.where((item) => item.pinned).toList();
     if (pinned.isEmpty) {
-      return const Center(child: Text('لا توجد منتجات مثبتة.'));
+      return Center(child: Text(context.l10n.noPinnedProducts));
     }
 
     return ReorderableListView.builder(
@@ -220,7 +221,7 @@ class _AdminMerchCategoryProductsPageState
   Widget _buildUnpinnedList(int termId) {
     final others = _working.where((item) => !item.pinned).toList();
     if (others.isEmpty) {
-      return const Center(child: Text('لا توجد منتجات غير مثبتة.'));
+      return Center(child: Text(context.l10n.noUnpinnedProducts));
     }
 
     return ReorderableListView.builder(
@@ -270,7 +271,7 @@ class _AdminMerchCategoryProductsPageState
       (index) => merged[index].copyWith(sortOrder: index + 1),
     );
 
-    await LexiAlert.loading(context, text: 'جاري حفظ الترتيب...');
+    await LexiAlert.loading(context, text: context.l10n.savingOrder);
     try {
       await ref
           .read(adminCategoryMerchControllerProvider(termId).notifier)
@@ -279,24 +280,24 @@ class _AdminMerchCategoryProductsPageState
       setState(() => _working = const []);
       await LexiAlert.dismiss(context);
       if (!mounted) return;
-      await LexiAlert.success(context, text: 'تم حفظ ترتيب المنتجات بنجاح.');
+      await LexiAlert.success(context, text: context.l10n.productOrderSaved);
     } catch (_) {
       if (!mounted) return;
       await LexiAlert.dismiss(context);
       if (!mounted) return;
-      await LexiAlert.error(context, text: 'تعذر حفظ الترتيب حالياً.');
+      await LexiAlert.error(context, text: context.l10n.couldNotSaveTheOrder);
     }
   }
 
   Future<void> _resetOrder(int termId) async {
     await LexiAlert.confirm(
       context,
-      title: 'إعادة تعيين الترتيب',
-      text: 'سيتم حذف كل ترتيب يدوي لهذا التصنيف. متابعة؟',
-      confirmText: 'متابعة',
-      cancelText: 'إلغاء',
+      title: context.l10n.resetOrder,
+      text: context.l10n.allManualOrderingForThisCategory,
+      confirmText: context.l10n.commonContinue,
+      cancelText: context.l10n.commonCancel,
       onConfirm: () async {
-        await LexiAlert.loading(context, text: 'جاري إعادة التعيين...');
+        await LexiAlert.loading(context, text: context.l10n.resetting);
         try {
           await ref
               .read(adminCategoryMerchControllerProvider(termId).notifier)
@@ -304,13 +305,16 @@ class _AdminMerchCategoryProductsPageState
           if (!mounted) return;
           await LexiAlert.dismiss(context);
           if (!mounted) return;
-          await LexiAlert.success(context, text: 'تمت إعادة التعيين بنجاح.');
+          await LexiAlert.success(context, text: context.l10n.orderReset);
           setState(() => _working = const []);
         } catch (_) {
           if (!mounted) return;
           await LexiAlert.dismiss(context);
           if (!mounted) return;
-          await LexiAlert.error(context, text: 'تعذر إعادة التعيين حالياً.');
+          await LexiAlert.error(
+            context,
+            text: context.l10n.couldNotResetTheOrder,
+          );
         }
       },
     );
@@ -340,7 +344,10 @@ class _ProductRow extends StatelessWidget {
         ),
         title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
-          '${product.price.toStringAsFixed(0)} ل.س • ${product.inStock ? 'متوفر' : 'غير متوفر'}',
+          context.l10n.syp2(
+            product.price.toStringAsFixed(0),
+            product.inStock ? context.l10n.available : context.l10n.unavailable,
+          ),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -368,15 +375,9 @@ class _SimpleError extends StatelessWidget {
         children: [
           Text(message),
           const SizedBox(height: 10),
-          OutlinedButton(
-            onPressed: onRetry,
-            child: const Text('إعادة المحاولة'),
-          ),
+          OutlinedButton(onPressed: onRetry, child: Text(context.l10n.retry)),
         ],
       ),
     );
   }
 }
-
-
-

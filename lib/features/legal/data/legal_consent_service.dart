@@ -82,6 +82,3 @@ final legalConsentServiceProvider = ChangeNotifierProvider<LegalConsentService>(
     return service;
   },
 );
-
-
-

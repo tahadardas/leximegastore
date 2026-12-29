@@ -1,3 +1,4 @@
+import '../../../../../core/localization/content_language.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,16 +54,12 @@ class AdminCategoryMerchController
   }
 
   Future<void> _invalidateCategoryProductCache() {
-    return ref
-        .read(cacheStoreProvider)
-        .deleteByPrefix(
-          CachePolicy.key(
-            CacheKey.productsByCategory,
-            suffix: 'category:$arg|',
-          ),
-        );
+    final store = ref.read(cacheStoreProvider);
+    return Future.wait(<Future<void>>[
+      for (final language in ContentLanguage.supported)
+        store.deleteByPrefix(
+          '${CachePolicy.key(CacheKey.productsByCategory, language: language)}:',
+        ),
+    ]);
   }
 }
-
-
-

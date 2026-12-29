@@ -158,6 +158,3 @@ class LexiSidebarLayout extends StatelessWidget {
     );
   }
 }
-
-
-

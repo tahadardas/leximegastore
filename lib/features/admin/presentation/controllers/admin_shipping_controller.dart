@@ -69,6 +69,3 @@ class AdminShippingController extends AsyncNotifier<List<AdminShippingCity>> {
     });
   }
 }
-
-
-

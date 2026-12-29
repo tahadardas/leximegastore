@@ -506,6 +506,3 @@ class _ColorAlias {
 
   const _ColorAlias(this.color, this.aliases);
 }
-
-
-

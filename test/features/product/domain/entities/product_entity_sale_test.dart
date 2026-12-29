@@ -128,16 +128,17 @@ void main() {
       expect(itemInactive.effectivePrice, 200);
     });
 
-    test('8. out of stock item => isSaleActive false', () {
+    test('8. out of stock item keeps its active sale pricing', () {
       final item = product(
         saleStartDate: DateTime.now().subtract(const Duration(hours: 1)),
         saleEndDate: DateTime.now().add(const Duration(hours: 1)),
         inStock: false,
       );
 
-      expect(item.isSaleActive, isFalse);
-      expect(item.hasDiscount, isFalse);
-      expect(item.effectivePrice, 200);
+      expect(item.isSaleActive, isTrue);
+      expect(item.hasDiscount, isTrue);
+      expect(item.discountPercentage, 50);
+      expect(item.effectivePrice, 100);
     });
   });
 }

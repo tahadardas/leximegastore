@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/lexi_theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/lexi_ui/lexi_app_bar.dart';
+import '../../../../l10n/l10n.dart';
 
 class PendingOrdersPage extends StatelessWidget {
   final String? orderId;
@@ -17,7 +18,7 @@ class PendingOrdersPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: LexiColors.lightGray,
-      appBar: const LexiAppBar(title: 'الطلبات المعلقة'),
+      appBar: LexiAppBar(title: context.l10n.pendingOrdersTitle),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(LexiSpacing.lg),
@@ -27,7 +28,7 @@ class PendingOrdersPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(LexiSpacing.lg),
                 decoration: BoxDecoration(
-                  color: LexiColors.white,
+                  color: LexiColors.surface,
                   borderRadius: BorderRadius.circular(LexiRadius.lg),
                   border: Border.all(color: LexiColors.outline),
                 ),
@@ -39,8 +40,8 @@ class PendingOrdersPage extends StatelessWidget {
                       color: LexiColors.primary,
                     ),
                     const SizedBox(height: LexiSpacing.md),
-                    const Text(
-                      'تم إرسال طلبك بنجاح',
+                    Text(
+                      context.l10n.pendingOrderSent,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 22,
@@ -51,27 +52,27 @@ class PendingOrdersPage extends StatelessWidget {
                     const SizedBox(height: LexiSpacing.sm),
                     if (hasOrderId)
                       Text(
-                        'رقم الطلب: #${orderId!.trim()}',
+                        context.l10n.orderSuccessNumber(orderId!.trim()),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: LexiColors.secondaryText,
                         ),
                       ),
                     const SizedBox(height: LexiSpacing.md),
-                    const Text(
-                      'سيظهر طلبك ضمن صفحة الطلبات المعلقة حتى يتم التحقق من الدفع من قبل الإدارة.',
+                    Text(
+                      context.l10n.pendingOrderInfo,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 16,
                         height: 1.6,
-                        color: LexiColors.black,
+                        color: LexiColors.onSurface,
                       ),
                     ),
                     const SizedBox(height: LexiSpacing.sm),
-                    const Text(
-                      'سيصلك إشعار فور صدور القرار (قبول أو رفض).',
+                    Text(
+                      context.l10n.pendingOrderNotify,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
@@ -83,7 +84,7 @@ class PendingOrdersPage extends StatelessWidget {
               ),
               const SizedBox(height: LexiSpacing.lg),
               AppButton(
-                label: 'عرض حالة الطلب',
+                label: context.l10n.pendingOrderViewStatus,
                 icon: Icons.visibility_outlined,
                 onPressed: () {
                   final id = orderId?.trim();
@@ -96,7 +97,7 @@ class PendingOrdersPage extends StatelessWidget {
               ),
               const SizedBox(height: LexiSpacing.md),
               AppButton(
-                label: 'العودة إلى الرئيسية',
+                label: context.l10n.commonBackToHome,
                 type: AppButtonType.secondary,
                 icon: Icons.home_outlined,
                 onPressed: () => context.go('/'),
@@ -108,6 +109,3 @@ class PendingOrdersPage extends StatelessWidget {
     );
   }
 }
-
-
-

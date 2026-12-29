@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class AdminPage extends StatelessWidget {
@@ -6,11 +7,8 @@ class AdminPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('لوحة التحكم')),
-      body: const Center(child: Text('صفحة الإدارة')),
+      appBar: AppBar(title: Text(context.l10n.controlPanel)),
+      body: Center(child: Text(context.l10n.adminPage)),
     );
   }
 }
-
-
-

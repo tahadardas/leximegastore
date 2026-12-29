@@ -78,6 +78,12 @@ class Lexi_Routes_Auth
             'permission_callback' => array('Lexi_Security', 'public_access'),
         ));
 
+        register_rest_route($ns, '/auth/delete-account', array(
+            'methods' => WP_REST_Server::DELETABLE,
+            'callback' => array(__CLASS__, 'delete_account'),
+            'permission_callback' => array('Lexi_Security', 'customer_access'),
+        ));
+
         // Password reset flow (public - no JWT required).
         register_rest_route($ns, '/auth/forgot-password', array(
             'methods' => WP_REST_Server::CREATABLE,
@@ -191,10 +197,34 @@ class Lexi_Routes_Auth
             return Lexi_Security::error('invalid_credentials', 'البريد الإلكتروني/اسم المستخدم وكلمة المرور مطلوبة.', 422);
         }
 
+        // Failed guesses only. The account ceiling holds when addresses rotate.
+        $ip = Lexi_Rate_Limit::client_ip();
+        $account = strtolower($identifier);
+        $limits = array(
+            array('login_pair', $account . '|' . $ip, 5, 15 * MINUTE_IN_SECONDS),
+            array('login_ip', $ip, 30, 15 * MINUTE_IN_SECONDS),
+            array('login_account', $account, 50, HOUR_IN_SECONDS),
+        );
+        foreach ($limits as list($bucket, $id, $limit, $window)) {
+            $retry = Lexi_Rate_Limit::retry_after($bucket, $id, $limit, $window);
+            if ($retry > 0) {
+                return Lexi_Rate_Limit::too_many($retry);
+            }
+        }
+
         $user = wp_authenticate($identifier, $password);
         if (is_wp_error($user) || !($user instanceof WP_User)) {
+            foreach ($limits as list($bucket, $id, $limit, $window)) {
+                Lexi_Rate_Limit::add($bucket, $id, $window);
+            }
             return Lexi_Security::error('invalid_credentials', 'بيانات تسجيل الدخول غير صحيحة.', 401);
         }
+
+        if (self::is_deleted_account($user)) {
+            return Lexi_Security::error('account_disabled', 'تم تعطيل هذا الحساب. يرجى التواصل مع الدعم.', 403);
+        }
+
+        Lexi_Rate_Limit::clear('login_pair', $account . '|' . $ip);
 
         $tokens = Lexi_Auth_Tokens::issue_token_pair((int) $user->ID);
         if (is_wp_error($tokens)) {
@@ -650,17 +680,110 @@ class Lexi_Routes_Auth
         $body = self::request_body($request);
         $refresh_token = trim((string) ($body['refresh_token'] ?? ''));
 
-        if ('' !== $refresh_token) {
-            Lexi_Auth_Tokens::revoke_refresh_token($refresh_token);
-        } else {
-            $user_id = get_current_user_id();
-            if ($user_id > 0) {
-                Lexi_Auth_Tokens::revoke_all_for_user((int) $user_id);
-            }
+        if ('' === $refresh_token) {
+            return Lexi_Security::error('missing_refresh_token', 'Refresh token is required.', 422);
         }
+
+        Lexi_Auth_Tokens::revoke_refresh_token($refresh_token);
 
         return Lexi_Security::success(array(
             'message' => 'Logged out.',
+        ));
+    }
+
+    /**
+     * DELETE /auth/delete-account
+     */
+    public static function delete_account(WP_REST_Request $request): WP_REST_Response
+    {
+        $user_id = get_current_user_id();
+        if ($user_id <= 0) {
+            return Lexi_Security::error('unauthorized', 'يلزم تسجيل الدخول.', 401);
+        }
+
+        $user = get_userdata((int) $user_id);
+        if (!($user instanceof WP_User)) {
+            return Lexi_Security::error('user_not_found', 'المستخدم غير موجود.', 404);
+        }
+
+        $body = self::request_body($request);
+        $password = (string) ($body['password'] ?? '');
+        if ('' !== $password && !wp_check_password($password, $user->user_pass, (int) $user_id)) {
+            return Lexi_Security::error('wrong_password', 'كلمة المرور غير صحيحة.', 403);
+        }
+
+        $deleted_at = (string) current_time('mysql');
+        $suffix = (string) $user_id . '-' . time();
+        $anonymous_email = 'deleted-user-' . $suffix . '@leximega.invalid';
+        $anonymous_name = 'Deleted User ' . $user_id;
+
+        wp_update_user(array(
+            'ID' => (int) $user_id,
+            'user_email' => $anonymous_email,
+            'display_name' => $anonymous_name,
+            'first_name' => '',
+            'last_name' => '',
+            'user_nicename' => 'deleted-user-' . $suffix,
+        ));
+
+        $meta_keys = array(
+            'first_name',
+            'last_name',
+            'nickname',
+            'description',
+            'billing_first_name',
+            'billing_last_name',
+            'billing_company',
+            'billing_address_1',
+            'billing_address_2',
+            'billing_city',
+            'billing_state',
+            'billing_postcode',
+            'billing_country',
+            'billing_email',
+            'billing_phone',
+            'shipping_first_name',
+            'shipping_last_name',
+            'shipping_company',
+            'shipping_address_1',
+            'shipping_address_2',
+            'shipping_city',
+            'shipping_state',
+            'shipping_postcode',
+            'shipping_country',
+            'phone',
+            'lexi_avatar_url',
+            'lexi_wishlist_ids',
+        );
+        foreach ($meta_keys as $key) {
+            delete_user_meta((int) $user_id, $key);
+        }
+
+        update_user_meta((int) $user_id, 'lexi_account_deleted_at', $deleted_at);
+        update_user_meta((int) $user_id, 'lexi_account_deleted_reason', 'customer_request');
+
+        $wp_user = new WP_User((int) $user_id);
+        foreach ((array) $wp_user->roles as $role) {
+            $wp_user->remove_role((string) $role);
+        }
+
+        global $wpdb;
+        if ($wpdb instanceof \wpdb) {
+            $wpdb->update(
+                $wpdb->users,
+                array('user_status' => 1),
+                array('ID' => (int) $user_id),
+                array('%d'),
+                array('%d')
+            );
+        }
+
+        Lexi_Auth_Tokens::revoke_all_for_user((int) $user_id);
+        wp_destroy_current_session();
+
+        return Lexi_Security::success(array(
+            'message' => 'تم تعطيل الحساب وإخفاء البيانات الشخصية القابلة للإزالة.',
+            'deleted_at' => $deleted_at,
         ));
     }
 
@@ -776,6 +899,16 @@ class Lexi_Routes_Auth
         return sanitize_user($candidate, true);
     }
 
+    private static function is_deleted_account(WP_User $user): bool
+    {
+        if ((int) $user->user_status !== 0) {
+            return true;
+        }
+
+        $deleted_at = trim((string) get_user_meta((int) $user->ID, 'lexi_account_deleted_at', true));
+        return '' !== $deleted_at;
+    }
+
     /**
      * Convert WP user + billing meta into API payload.
      */
@@ -877,6 +1010,16 @@ class Lexi_Routes_Auth
                 'يرجى الانتظار قليلاً قبل إعادة إرسال رمز التحقق.',
                 429
             );
+        }
+
+        // Each code allows five guesses, so codes are capped per day. Applied
+        // before the lookup so unknown addresses answer the same way.
+        $retry = Lexi_Rate_Limit::hit('reset_ip', Lexi_Rate_Limit::client_ip(), 20, HOUR_IN_SECONDS);
+        if (0 === $retry) {
+            $retry = Lexi_Rate_Limit::hit('reset_email', strtolower($email), 5, DAY_IN_SECONDS);
+        }
+        if ($retry > 0) {
+            return Lexi_Rate_Limit::too_many($retry);
         }
 
         // Always respond with success to avoid email enumeration.

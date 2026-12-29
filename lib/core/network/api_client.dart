@@ -39,6 +39,10 @@ class ApiClient {
       _ClientIdentityInterceptor(),
       NetworkLoggingInterceptor(),
       AuthInterceptor(dio: dio, tokenManager: tokenManager),
+      // Dio executes error interceptors in registration order. Release the
+      // current request slot before RetryInterceptor starts a replacement
+      // request, otherwise a saturated queue can deadlock permanently.
+      RequestQueueInterceptor(queue: requestQueue),
       RetryInterceptor(dio: dio, retryPolicy: retryPolicy),
       if (kDebugMode)
         PrettyDioLogger(
@@ -50,7 +54,6 @@ class ApiClient {
           compact: true,
         ),
       NetworkGuardInterceptor(networkGuard),
-      RequestQueueInterceptor(queue: requestQueue),
     ]);
 
     if (kDebugMode) {
@@ -192,6 +195,3 @@ class _JsonSanitizerInterceptor extends Interceptor {
     return start == 0 ? input : input.substring(start);
   }
 }
-
-
-

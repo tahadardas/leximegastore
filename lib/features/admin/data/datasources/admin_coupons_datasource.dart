@@ -36,6 +36,3 @@ class AdminCouponsRemoteDatasource {
     await _client.delete(Endpoints.adminCoupon(id));
   }
 }
-
-
-

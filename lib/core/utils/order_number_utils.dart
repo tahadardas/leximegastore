@@ -51,6 +51,3 @@ String normalizeOrderLookupInput(String input) {
   value = value.replaceAll(RegExp(r'\s+'), '');
   return value;
 }
-
-
-

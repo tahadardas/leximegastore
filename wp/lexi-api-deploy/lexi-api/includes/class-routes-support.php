@@ -259,7 +259,7 @@ class Lexi_Routes_Support
     public static function get_ticket_details(WP_REST_Request $request): WP_REST_Response
     {
         $ticket_id = (int) $request->get_param('ticket_id');
-        $token = trim((string) $request->get_param('token'));
+        $token = self::customer_ticket_token($request);
 
         $ticket = self::validate_customer_ticket($ticket_id, $token);
         if ($ticket instanceof WP_REST_Response) {
@@ -291,7 +291,7 @@ class Lexi_Routes_Support
     {
         $ticket_id = (int) $request->get_param('ticket_id');
         $body = (array) $request->get_json_params();
-        $token = trim((string) ($body['token'] ?? ''));
+        $token = self::customer_ticket_token($request, $body);
         $message = trim(sanitize_textarea_field((string) ($body['message'] ?? '')));
 
         if ('' === $message) {
@@ -338,7 +338,7 @@ class Lexi_Routes_Support
     public static function upload_customer_attachment(WP_REST_Request $request): WP_REST_Response
     {
         $ticket_id = (int) $request->get_param('ticket_id');
-        $token = trim((string) $request->get_param('token'));
+        $token = self::customer_ticket_token($request);
         $message_id = absint((int) $request->get_param('message_id'));
 
         $ticket = self::validate_customer_ticket($ticket_id, $token);
@@ -365,8 +365,22 @@ class Lexi_Routes_Support
             'application/pdf',
         );
 
-        $mime = (string) ($file['type'] ?? '');
-        $size = (int) ($file['size'] ?? 0);
+        if (!is_array($file)) {
+            return Lexi_Security::error('invalid_upload', 'ملف الرفع غير صالح.', 422);
+        }
+        $validation = Lexi_Security::validate_uploaded_file_type($file, $allowed, 5 * 1024 * 1024);
+        if (is_wp_error($validation)) {
+            return Lexi_Security::error(
+                $validation->get_error_code() ?: 'invalid_upload',
+                $validation->get_error_message(),
+                422
+            );
+        }
+
+        $mime = (string) $validation['mime'];
+        $size = (int) $validation['size'];
+        $file['type'] = $mime;
+        $file['size'] = $size;
 
         if (!in_array($mime, $allowed, true)) {
             return Lexi_Security::error('invalid_file_type', 'نوع الملف غير مدعوم.', 422);
@@ -379,7 +393,14 @@ class Lexi_Routes_Support
         require_once ABSPATH . 'wp-admin/includes/media.php';
         require_once ABSPATH . 'wp-admin/includes/image.php';
 
-        $upload = wp_handle_upload($file, array('test_form' => false));
+        $upload_started_at = microtime(true);
+        $upload = wp_handle_upload($file, array(
+            'test_form' => false,
+            'mimes' => $validation['mimes'],
+        ));
+        if (function_exists('lexi_api_log_upload_timing')) {
+            lexi_api_log_upload_timing('/lexi/v1/support/tickets/*/attachments', 'wp_handle_upload', $upload_started_at);
+        }
         if (!is_array($upload) || isset($upload['error'])) {
             return Lexi_Security::error('upload_failed', 'تعذر رفع الملف حالياً.', 500);
         }
@@ -394,9 +415,17 @@ class Lexi_Routes_Support
             return Lexi_Security::error('save_failed', 'تعذر حفظ الملف حالياً.', 500);
         }
 
+        $metadata_started_at = microtime(true);
         $metadata = wp_generate_attachment_metadata($attach_id, (string) $upload['file']);
+        if (function_exists('lexi_api_log_upload_timing')) {
+            lexi_api_log_upload_timing('/lexi/v1/support/tickets/*/attachments', 'wp_generate_attachment_metadata', $metadata_started_at);
+        }
         if (is_array($metadata)) {
+            $update_metadata_started_at = microtime(true);
             wp_update_attachment_metadata((int) $attach_id, $metadata);
+            if (function_exists('lexi_api_log_upload_timing')) {
+                lexi_api_log_upload_timing('/lexi/v1/support/tickets/*/attachments', 'wp_update_attachment_metadata', $update_metadata_started_at);
+            }
         }
 
         if ($message_id <= 0) {
@@ -458,7 +487,7 @@ class Lexi_Routes_Support
     {
         $ticket_id = (int) $request->get_param('ticket_id');
         $body = (array) $request->get_json_params();
-        $token = trim((string) ($body['token'] ?? ''));
+        $token = self::customer_ticket_token($request, $body);
         $rating = isset($body['rating']) ? (int) $body['rating'] : null;
         $feedback = trim(sanitize_textarea_field((string) ($body['feedback'] ?? '')));
 
@@ -489,12 +518,12 @@ class Lexi_Routes_Support
     }
 
     /**
-     * GET /support/tickets/{ticket_id}/poll?token=...&since_id=123
+     * GET /support/tickets/{ticket_id}/poll
      */
     public static function poll_ticket_messages(WP_REST_Request $request): WP_REST_Response
     {
         $ticket_id = (int) $request->get_param('ticket_id');
-        $token = trim((string) $request->get_param('token'));
+        $token = self::customer_ticket_token($request);
         $since_id = max(0, (int) $request->get_param('since_id'));
 
         $ticket = self::validate_customer_ticket($ticket_id, $token);
@@ -1011,6 +1040,34 @@ class Lexi_Routes_Support
             'tickets_by_priority' => self::normalize_aggregate_rows($priority_rows),
             'generated_at' => Lexi_Support::now(),
         ));
+    }
+
+    /**
+     * Read customer chat token from a header first; query/body are legacy fallbacks.
+     *
+     * @param array<string,mixed> $body
+     */
+    private static function customer_ticket_token(WP_REST_Request $request, array $body = array()): string
+    {
+        $header = trim((string) $request->get_header('X-Lexi-Chat-Token'));
+        if ('' !== $header) {
+            return sanitize_text_field($header);
+        }
+
+        $lower_header = trim((string) $request->get_header('x-lexi-chat-token'));
+        if ('' !== $lower_header) {
+            return sanitize_text_field($lower_header);
+        }
+
+        if (isset($body['token'])) {
+            $body_token = trim((string) $body['token']);
+            if ('' !== $body_token) {
+                return sanitize_text_field($body_token);
+            }
+        }
+
+        // Legacy fallback only. New clients must send X-Lexi-Chat-Token.
+        return sanitize_text_field(trim((string) $request->get_param('token')));
     }
 
     /**

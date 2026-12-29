@@ -2,7 +2,7 @@
 
 ## ShamCash Workflow
 
-1. Customer selects `shamcash`.
+1. Customer selects `sham_cash` (manual). For `sham_cash_electronic` only the payment engine (`class-shamcash-payments.php`) may mark an order paid.
 2. Customer uploads proof.
 3. System stores proof metadata and sets verification pending flag.
 4. Admin reviews and approves/rejects with reason.

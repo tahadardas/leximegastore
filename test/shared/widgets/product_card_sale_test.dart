@@ -57,4 +57,23 @@ void main() {
       expect(find.text('-20%'), findsOneWidget);
     },
   );
+
+  testWidgets('ProductCard share action invokes its callback', (tester) async {
+    var shareCount = 0;
+    await tester.pumpWidget(
+      host(
+        ProductCard(
+          productId: 3,
+          name: 'منتج قابل للمشاركة',
+          price: '200 ل.س',
+          onShare: () async => shareCount++,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('مشاركة'));
+    await tester.pump();
+
+    expect(shareCount, 1);
+  });
 }

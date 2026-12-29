@@ -1,3 +1,5 @@
+import '../../../../shared/widgets/lexi_home_logo.dart';
+import '../../../../l10n/l10n_global.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -14,7 +16,7 @@ import '../../domain/entities/order.dart';
 ///
 /// Design language:
 /// - White background, gold (#FACB21) accent stripe/highlights
-/// - `logo_long.jpg` centred at the top
+/// - `logo_home_light.png` centred at the top
 /// - Black text, thin black section borders
 /// - Single page that grows when items overflow
 abstract class InvoicePdfExporter {
@@ -30,9 +32,7 @@ abstract class InvoicePdfExporter {
 
   static Future<void> exportCompletedOrder(Order order) async {
     if (!_canExportFinalInvoice(order.status)) {
-      throw const FormatException(
-        'تصدير PDF متاح فقط للطلبات المكتملة أو قيد المعالجة.',
-      );
+      throw FormatException(appL10n.pdfExportIsAvailableOnlyFor);
     }
 
     final bytes = await buildPdfBytes(order, invoiceType: 'final');
@@ -118,24 +118,30 @@ abstract class InvoicePdfExporter {
                   children: [
                     pw.Expanded(
                       child: _infoBlock(
-                        title: 'بيانات الفاتورة',
+                        title: appL10n.invoiceDetails,
                         rows: [
-                          ('رقم الطلب', '#${_displayOrderNumber(order)}'),
-                          ('الحالة', _statusLabel(order.status)),
-                          ('طريقة الدفع', _paymentLabel(order.paymentMethod)),
+                          (
+                            appL10n.orderNumber2,
+                            '#${_displayOrderNumber(order)}',
+                          ),
+                          (appL10n.status2, _statusLabel(order.status)),
+                          (
+                            appL10n.invoicePaymentMethod,
+                            _paymentLabel(order.paymentMethod),
+                          ),
                         ],
                       ),
                     ),
                     pw.SizedBox(width: 12),
                     pw.Expanded(
                       child: _infoBlock(
-                        title: 'بيانات المشتري',
+                        title: appL10n.invoiceBuyerData,
                         rows: [
-                          ('الاسم', customer.name),
-                          ('الهاتف', customer.phone),
+                          (appL10n.profileName, customer.name),
+                          (appL10n.profilePhone, customer.phone),
                           if (customer.email.isNotEmpty)
-                            ('البريد الإلكتروني', customer.email),
-                          ('العنوان', customer.address),
+                            (appL10n.authEmail, customer.email),
+                          (appL10n.authAddress, customer.address),
                         ],
                       ),
                     ),
@@ -146,10 +152,16 @@ abstract class InvoicePdfExporter {
 
                 // ── Courier info ─────────────────────────
                 _infoBlock(
-                  title: 'بيانات المندوب',
+                  title: appL10n.invoiceCourierData,
                   rows: [
-                    ('اسم المندوب', _displayOrFallback(order.courierName)),
-                    ('هاتف المندوب', _displayOrFallback(order.courierPhone)),
+                    (
+                      appL10n.invoiceCourierName,
+                      _displayOrFallback(order.courierName),
+                    ),
+                    (
+                      appL10n.invoiceCourierPhone,
+                      _displayOrFallback(order.courierPhone),
+                    ),
                   ],
                 ),
 
@@ -209,7 +221,7 @@ abstract class InvoicePdfExporter {
             child: logo != null
                 ? pw.Center(
                     child: pw.Container(
-                      width: 200,
+                      width: 110,
                       child: pw.Image(logo, fit: pw.BoxFit.contain),
                     ),
                   )
@@ -371,7 +383,7 @@ abstract class InvoicePdfExporter {
     final rows = order.items
         .map((item) {
           String productName = item.name.trim().isEmpty
-              ? 'منتج'
+              ? appL10n.commonProduct
               : item.name.trim();
           if (item.variationLabel?.isNotEmpty ?? false) {
             productName = '$productName\n${item.variationLabel!}';
@@ -394,7 +406,7 @@ abstract class InvoicePdfExporter {
           border: pw.Border.all(color: _borderLight, width: 0.6),
         ),
         child: pw.Text(
-          'لا توجد منتجات ضمن هذه الفاتورة.',
+          appL10n.thereAreNoProductsInThis,
           style: const pw.TextStyle(fontSize: 10, color: _textSecondary),
         ),
       );
@@ -417,7 +429,7 @@ abstract class InvoicePdfExporter {
                 pw.Container(width: 3, height: 14, color: _brandGold),
                 pw.SizedBox(width: 6),
                 pw.Text(
-                  'المنتجات المطلوبة',
+                  appL10n.orderedProducts,
                   style: pw.TextStyle(
                     fontSize: 10.5,
                     fontWeight: pw.FontWeight.bold,
@@ -429,7 +441,12 @@ abstract class InvoicePdfExporter {
           ),
           // Table
           pw.TableHelper.fromTextArray(
-            headers: const ['الإجمالي', 'سعر الوحدة', 'الكمية', 'المنتج'],
+            headers: [
+              appL10n.commonTotal,
+              appL10n.unitPrice,
+              appL10n.quantity,
+              appL10n.invoiceProduct,
+            ],
             data: rows,
             headerDecoration: pw.BoxDecoration(color: _brandBlack),
             headerStyle: pw.TextStyle(
@@ -467,21 +484,24 @@ abstract class InvoicePdfExporter {
   static pw.Widget _buildTotalsCard(Order order, {required String currency}) {
     final rows = <({String label, String value})>[
       (
-        label: 'المجموع الفرعي',
+        label: appL10n.commonSubtotal,
         value: _money(order.subtotal, currency: currency),
       ),
-      (label: 'الشحن', value: _money(order.shippingCost, currency: currency)),
+      (
+        label: appL10n.ticketCatShipping,
+        value: _money(order.shippingCost, currency: currency),
+      ),
     ];
 
     if ((order.discountTotal ?? 0) > 0) {
       rows.add((
-        label: 'الخصم',
+        label: appL10n.invoiceDiscount,
         value: _money(order.discountTotal ?? 0, currency: currency),
       ));
     }
     if ((order.tax ?? 0) > 0) {
       rows.add((
-        label: 'الضريبة',
+        label: appL10n.invoiceTax,
         value: _money(order.tax ?? 0, currency: currency),
       ));
     }
@@ -507,7 +527,7 @@ abstract class InvoicePdfExporter {
               ),
             ),
             child: pw.Text(
-              'الإجماليات',
+              appL10n.totals,
               style: pw.TextStyle(
                 fontSize: 10.5,
                 fontWeight: pw.FontWeight.bold,
@@ -545,7 +565,7 @@ abstract class InvoicePdfExporter {
           pw.Row(
             children: [
               pw.Text(
-                'الإجمالي النهائي:',
+                appL10n.finalTotal,
                 style: pw.TextStyle(
                   fontSize: 12,
                   fontWeight: pw.FontWeight.bold,
@@ -593,7 +613,7 @@ abstract class InvoicePdfExporter {
       child: pw.Column(
         children: [
           pw.Text(
-            'التحقق من الفاتورة',
+            appL10n.verifyInvoice,
             style: pw.TextStyle(
               fontSize: 9.5,
               fontWeight: pw.FontWeight.bold,
@@ -616,7 +636,7 @@ abstract class InvoicePdfExporter {
           ),
           pw.SizedBox(height: 4),
           pw.Text(
-            'امسح رمز QR للتحقق',
+            appL10n.scanTheQrCodeToVerify,
             style: const pw.TextStyle(fontSize: 7.5, color: _textSecondary),
           ),
         ],
@@ -636,7 +656,7 @@ abstract class InvoicePdfExporter {
           pw.Container(height: 2, color: _brandGold),
           pw.SizedBox(height: 6),
           pw.Text(
-            'هذه الفاتورة من متجر Lexi Mega Store وهي ليست بحاجة إلى توقيع لأنها موقعة إلكترونياً',
+            appL10n.thisInvoiceIsIssuedByLexi,
             textAlign: pw.TextAlign.center,
             style: const pw.TextStyle(fontSize: 8, color: _textSecondary),
           ),
@@ -650,7 +670,7 @@ abstract class InvoicePdfExporter {
   // ════════════════════════════════════════════════════════════
 
   static Future<pw.MemoryImage?> _loadLogo() async {
-    final candidates = <String>['assets/images/logo_long.jpg'];
+    final candidates = <String>[LexiHomeLogo.lightAsset];
 
     for (final path in candidates) {
       try {
@@ -672,13 +692,13 @@ abstract class InvoicePdfExporter {
     switch (normalizedType) {
       case 'provisional':
       case 'proforma':
-        return 'فاتورة مبدئية';
+        return appL10n.proformaInvoice;
       case 'final':
-        return 'فاتورة نهائية';
+        return appL10n.finalInvoice;
       default:
         return _canExportFinalInvoice(order.status)
-            ? 'فاتورة نهائية'
-            : 'فاتورة مبدئية';
+            ? appL10n.finalInvoice
+            : appL10n.proformaInvoice;
     }
   }
 
@@ -686,35 +706,37 @@ abstract class InvoicePdfExporter {
     switch (status.trim().toLowerCase()) {
       case 'completed':
       case 'delivered':
-        return 'مكتمل';
+        return appL10n.orderStatusCompleted;
       case 'processing':
-        return 'قيد المعالجة';
+        return appL10n.orderStatusProcessing;
       case 'pending-verification':
       case 'on-hold':
-        return 'بانتظار التحقق';
+        return appL10n.orderStatusAwaitingVerification;
       case 'pending':
-        return 'قيد الانتظار';
+        return appL10n.orderStatusPending;
       case 'out-for-delivery':
-        return 'خرج للتسليم';
+        return appL10n.orderStatusOutForDelivery;
       case 'cancelled':
-        return 'ملغي';
+        return appL10n.orderStatusCancelled;
       case 'failed':
-        return 'فشل';
+        return appL10n.orderStatusFailed;
       case 'refunded':
-        return 'مسترجع';
+        return appL10n.orderStatusRefunded;
       default:
-        return status.trim().isEmpty ? 'غير معروف' : status.trim();
+        return status.trim().isEmpty ? appL10n.commonUnknown : status.trim();
     }
   }
 
   static String _paymentLabel(PaymentMethod? method) {
     switch (method) {
       case PaymentMethod.cod:
-        return 'عند الاستلام';
+        return appL10n.cashOnDelivery;
       case PaymentMethod.shamCash:
-        return 'شام كاش';
+        return appL10n.shamCash;
+      case PaymentMethod.shamCashElectronic:
+        return appL10n.electronicMethod;
       case null:
-        return 'غير محدد';
+        return appL10n.notSpecified;
     }
   }
 
@@ -743,20 +765,20 @@ abstract class InvoicePdfExporter {
         ? billing!.fullName.trim()
         : (shipping?.fullName.trim().isNotEmpty == true
               ? shipping!.fullName.trim()
-              : 'غير متوفر');
+              : appL10n.notAvailable);
 
     final phone = billing?.phone.trim().isNotEmpty == true
         ? billing!.phone.trim()
         : (shipping?.phone.trim().isNotEmpty == true
               ? shipping!.phone.trim()
-              : 'غير متوفر');
+              : appL10n.notAvailable);
 
     final email = billing?.email.trim() ?? '';
     final address = billing?.fullAddress.trim().isNotEmpty == true
         ? billing!.fullAddress.trim()
         : (shipping?.fullAddress.trim().isNotEmpty == true
               ? shipping!.fullAddress.trim()
-              : 'غير متوفر');
+              : appL10n.notAvailable);
 
     return _InvoiceCustomerInfo(
       name: name,
@@ -778,7 +800,7 @@ abstract class InvoicePdfExporter {
 
   static String _displayOrFallback(String value) {
     final normalized = value.trim();
-    return normalized.isEmpty ? 'غير متوفر' : normalized;
+    return normalized.isEmpty ? appL10n.notAvailable : normalized;
   }
 
   static String _verificationData(Order order) {
@@ -833,6 +855,3 @@ class _InvoiceCustomerInfo {
     required this.address,
   });
 }
-
-
-

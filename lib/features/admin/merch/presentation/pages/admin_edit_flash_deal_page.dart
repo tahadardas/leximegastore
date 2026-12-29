@@ -1,3 +1,4 @@
+import '../../../../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
@@ -53,7 +54,9 @@ class _AdminEditFlashDealPageState
               children: [
                 Expanded(
                   child: LexiButton(
-                    label: _currentStep == 2 ? 'تأكيد الجدولة' : 'متابعة',
+                    label: _currentStep == 2
+                        ? context.l10n.confirmSchedule
+                        : context.l10n.commonContinue,
                     onPressed: details.onStepContinue,
                   ),
                 ),
@@ -61,7 +64,7 @@ class _AdminEditFlashDealPageState
                   const SizedBox(width: LexiSpacing.md),
                   Expanded(
                     child: LexiButton(
-                      label: 'رجوع',
+                      label: context.l10n.commonBack,
                       onPressed: details.onStepCancel,
                       variant: LexiButtonVariant.outline,
                     ),
@@ -73,7 +76,7 @@ class _AdminEditFlashDealPageState
         },
         steps: [
           Step(
-            title: const Text('اختيار المنتج'),
+            title: Text(context.l10n.chooseProduct),
             subtitle: _selectedProduct != null
                 ? Text(_selectedProduct!.name)
                 : null,
@@ -84,9 +87,9 @@ class _AdminEditFlashDealPageState
                 : StepState.indexed,
           ),
           Step(
-            title: const Text('تحديد السعر'),
+            title: Text(context.l10n.setPrice),
             subtitle: _priceController.text.isNotEmpty
-                ? Text('${_priceController.text} ل.س')
+                ? Text(context.l10n.syp(_priceController.text))
                 : null,
             content: _buildPricePicker(),
             isActive: _currentStep >= 1,
@@ -95,7 +98,7 @@ class _AdminEditFlashDealPageState
                 : StepState.indexed,
           ),
           Step(
-            title: const Text('الموعد'),
+            title: Text(context.l10n.schedule),
             content: _buildTimePicker(),
             isActive: _currentStep >= 2,
           ),
@@ -114,8 +117,8 @@ class _AdminEditFlashDealPageState
           children: [
             DropdownButtonFormField<int>(
               initialValue: _selectedCategoryId,
-              decoration: const InputDecoration(
-                labelText: 'اختر التصنيف',
+              decoration: InputDecoration(
+                labelText: context.l10n.chooseACategory,
                 border: OutlineInputBorder(),
               ),
               items: categories
@@ -135,7 +138,7 @@ class _AdminEditFlashDealPageState
             ),
             if (_selectedCategoryId != null) ...[
               const SizedBox(height: LexiSpacing.md),
-              const Text('اختر المنتج:', style: LexiTypography.bodyBold),
+              Text(context.l10n.chooseAProduct, style: LexiTypography.bodyBold),
               const SizedBox(height: LexiSpacing.sm),
               _ProductList(
                 categoryId: _selectedCategoryId!,
@@ -147,12 +150,14 @@ class _AdminEditFlashDealPageState
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Text('خطأ: $e'),
+      error: (e, _) => Text(context.l10n.error(e)),
     );
   }
 
   Widget _buildPricePicker() {
-    if (_selectedProduct == null) return const Text('برجاء اختيار منتج أولاً');
+    if (_selectedProduct == null) {
+      return Text(context.l10n.pleaseChooseAProductFirst);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,7 +182,9 @@ class _AdminEditFlashDealPageState
                       style: LexiTypography.bodyBold,
                     ),
                     Text(
-                      'السعر الحالي: ${CurrencyFormatter.formatAmount(_selectedProduct!.price)}',
+                      context.l10n.currentPrice(
+                        CurrencyFormatter.formatAmount(_selectedProduct!.price),
+                      ),
                     ),
                   ],
                 ),
@@ -189,8 +196,8 @@ class _AdminEditFlashDealPageState
         TextField(
           controller: _priceController,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'سعر العرض (ل.س)',
+          decoration: InputDecoration(
+            labelText: context.l10n.offerPriceSyp,
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.sell_rounded),
           ),
@@ -204,14 +211,14 @@ class _AdminEditFlashDealPageState
     return Column(
       children: [
         ListTile(
-          title: const Text('وقت البدء'),
+          title: Text(context.l10n.startTime),
           subtitle: Text(fmt.format(_startDate)),
           trailing: const Icon(Icons.calendar_month_rounded),
           onTap: () => _pickDateTime(true),
         ),
         const Divider(),
         ListTile(
-          title: const Text('وقت الانتهاء'),
+          title: Text(context.l10n.endTime),
           subtitle: Text(fmt.format(_endDate)),
           trailing: const Icon(Icons.calendar_month_rounded),
           onTap: () => _pickDateTime(false),
@@ -254,16 +261,14 @@ class _AdminEditFlashDealPageState
   void _handleContinue() {
     if (_currentStep == 0) {
       if (_selectedProduct == null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('برجاء اختيار منتج')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.pleaseChooseAProduct)),
+        );
         return;
       }
       if (!_selectedProduct!.inStock) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('عذراً، هذا المنتج غير متوفر في المخزن حالياً'),
-          ),
+          SnackBar(content: Text(context.l10n.sorryThisProductIsCurrentlyOut)),
         );
         return;
       }
@@ -271,15 +276,15 @@ class _AdminEditFlashDealPageState
     } else if (_currentStep == 1) {
       final text = _priceController.text.trim();
       if (text.isEmpty) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('برجاء تحديد سعر العرض')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.pleaseSetTheOfferPrice)),
+        );
         return;
       }
       final price = double.tryParse(text);
       if (price == null || price <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('برجاء إدخال سعر صالح أكبر من الصفر')),
+          SnackBar(content: Text(context.l10n.enterAValidPriceGreaterThan)),
         );
         return;
       }
@@ -290,7 +295,9 @@ class _AdminEditFlashDealPageState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'يجب أن يكون سعر العرض أقل من السعر الأصلي للمنتج (${CurrencyFormatter.formatAmount(originalPrice)})',
+              context.l10n.theOfferPriceMustBeLower2(
+                CurrencyFormatter.formatAmount(originalPrice),
+              ),
             ),
           ),
         );
@@ -301,17 +308,13 @@ class _AdminEditFlashDealPageState
       final now = DateTime.now();
       if (_endDate.isBefore(now)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('يجب أن يكون تاريخ الانتهاء في المستقبل'),
-          ),
+          SnackBar(content: Text(context.l10n.theEndDateMustBeIn)),
         );
         return;
       }
       if (!_startDate.isBefore(_endDate)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء'),
-          ),
+          SnackBar(content: Text(context.l10n.theStartDateMustBeBefore2)),
         );
         return;
       }
@@ -333,7 +336,7 @@ class _AdminEditFlashDealPageState
     final price = double.tryParse(_priceController.text.trim());
     if (price == null || price <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('برجاء إدخال سعر صالح أكبر من الصفر')),
+        SnackBar(content: Text(context.l10n.enterAValidPriceGreaterThan)),
       );
       return;
     }
@@ -345,31 +348,73 @@ class _AdminEditFlashDealPageState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'يجب أن يكون سعر العرض أقل من السعر الأصلي للمنتج (${CurrencyFormatter.formatAmount(originalPrice)})',
+            context.l10n.theOfferPriceMustBeLower2(
+              CurrencyFormatter.formatAmount(originalPrice),
+            ),
           ),
         ),
       );
       return;
     }
 
+    DateTime startsAt = _startDate;
+    DateTime endsAt = _endDate;
     final now = DateTime.now();
-    if (_endDate.isBefore(now)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يجب أن يكون تاريخ الانتهاء في المستقبل')),
-      );
-      return;
-    }
 
-    if (!_startDate.isBefore(_endDate)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء'),
+    if (startsAt.isBefore(now.subtract(const Duration(seconds: 60)))) {
+      final bool? proceed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(context.l10n.attention),
+          content: Text(context.l10n.theOfferStartTimeIsNow),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(context.l10n.changeTime),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(context.l10n.startNow),
+            ),
+          ],
         ),
       );
+
+      if (proceed != true) {
+        return;
+      }
+      startsAt = now;
+    }
+
+    if (endsAt.isBefore(startsAt) || endsAt == startsAt) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.theEndDateMustBeAfter)),
+      );
       return;
     }
 
-    await LexiAlert.loading(context, text: 'جاري إنشاء العرض على السيرفر...');
+    if (endsAt.isBefore(now)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.theEndDateMustBeIn)));
+      return;
+    }
+
+    if (!startsAt.isBefore(endsAt)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.theStartDateMustBeBefore2)),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+    await LexiAlert.loading(
+      context,
+      text: context.l10n.creatingTheOfferOnTheServer,
+    );
     try {
       // Use the new QuickOffersController which saves to server first,
       // then updates local state only after server confirmation.
@@ -380,8 +425,8 @@ class _AdminEditFlashDealPageState
             productName: _selectedProduct!.name,
             regularPrice: originalPrice,
             salePrice: price,
-            startsAt: _startDate,
-            endsAt: _endDate,
+            startsAt: startsAt,
+            endsAt: endsAt,
             imageUrl: _selectedProduct!.featuredImage ?? '',
           );
 
@@ -392,7 +437,7 @@ class _AdminEditFlashDealPageState
       // Invalidate old flash deals provider to keep backward compatibility
       ref.invalidate(adminFlashDealsControllerProvider);
 
-      await LexiAlert.success(context, text: 'تم إنشاء العرض بنجاح');
+      await LexiAlert.success(context, text: context.l10n.offerCreated);
       if (!mounted) return;
       Navigator.pop(context);
     } catch (e) {
@@ -427,7 +472,7 @@ class _ProductList extends ConsumerWidget {
     return productsState.when(
       data: (products) {
         if (products.isEmpty) {
-          return const Text('لا يوجد منتجات في هذا التصنيف');
+          return Text(context.l10n.thereAreNoProductsInThis2);
         }
         return Container(
           constraints: const BoxConstraints(maxHeight: 300),
@@ -472,7 +517,7 @@ class _ProductList extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Text('خطأ في تحميل المنتجات: $e'),
+      error: (e, _) => Text(context.l10n.couldNotLoadProducts(e)),
     );
   }
 }

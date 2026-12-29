@@ -62,6 +62,3 @@ class RetryInterceptor extends Interceptor {
     return (options.extra['retry_attempt'] as int?) ?? 0;
   }
 }
-
-
-

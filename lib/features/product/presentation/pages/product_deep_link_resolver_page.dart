@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../shared/widgets/error_state.dart';
 import '../controllers/products_controller.dart';
+import '../../../../l10n/l10n.dart';
 
 class ProductDeepLinkResolverPage extends ConsumerStatefulWidget {
   const ProductDeepLinkResolverPage({
@@ -41,14 +42,14 @@ class _ProductDeepLinkResolverPageState
   @override
   Widget build(BuildContext context) {
     if (_resolving) {
-      return const Scaffold(
+      return Scaffold(
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               CircularProgressIndicator(),
               SizedBox(height: 14),
-              Text('جاري فتح صفحة المنتج...'),
+              Text(context.l10n.deepLinkOpening),
             ],
           ),
         ),
@@ -58,7 +59,9 @@ class _ProductDeepLinkResolverPageState
     return Scaffold(
       body: SafeArea(
         child: ErrorState(
-          message: _message.isEmpty ? 'تعذر فتح المنتج من الرابط.' : _message,
+          message: _message.isEmpty
+              ? context.l10n.deepLinkOpenFailedShort
+              : _message,
           error: _error,
           stackTrace: _stackTrace,
           onRetry: () => unawaited(_resolveAndNavigate(force: true)),
@@ -76,7 +79,7 @@ class _ProductDeepLinkResolverPageState
 
     final rawRef = Uri.decodeComponent(widget.productRef).trim();
     if (rawRef.isEmpty) {
-      _setError('رابط المنتج غير صالح.');
+      _setError(context.l10n.deepLinkInvalid);
       return;
     }
 
@@ -94,7 +97,7 @@ class _ProductDeepLinkResolverPageState
       }
 
       if (resolvedProductId == null || resolvedProductId <= 0) {
-        _setError('لم نتمكن من العثور على هذا المنتج.');
+        _setError(context.l10n.deepLinkNotFound);
         return;
       }
 
@@ -104,7 +107,7 @@ class _ProductDeepLinkResolverPageState
         return;
       }
       _setError(
-        'تعذر فتح المنتج من الرابط حالياً.',
+        context.l10n.deepLinkOpenFailed,
         error: error,
         stackTrace: stackTrace,
       );
@@ -159,6 +162,3 @@ class _ProductDeepLinkResolverPageState
     });
   }
 }
-
-
-

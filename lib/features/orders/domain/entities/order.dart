@@ -57,6 +57,9 @@ class Order {
 
   int get resolvedItemCount => itemCount ?? items.length;
 
+  /// False when the API sent no usable creation date.
+  bool get hasKnownDate => date.millisecondsSinceEpoch > 0;
+
   factory Order.fromJson(Map<String, dynamic> json) {
     final payload = _unwrap(json);
     final nestedOrder = _mapOrNull(payload['order']);
@@ -254,8 +257,10 @@ class Order {
   }
 
   static DateTime _parseOrderDate(dynamic raw) {
+    // A missing/unparseable date must not masquerade as "now"; the UI hides
+    // dates that are unknown (see Order.hasKnownDate).
     if (raw == null) {
-      return DateTime.now();
+      return DateTime.fromMillisecondsSinceEpoch(0);
     }
 
     if (raw is DateTime) {
@@ -268,12 +273,12 @@ class Order {
         final millis = timestamp > 1000000000000 ? timestamp : timestamp * 1000;
         return DateTime.fromMillisecondsSinceEpoch(millis);
       }
-      return DateTime.now();
+      return DateTime.fromMillisecondsSinceEpoch(0);
     }
 
     final text = raw.toString().trim();
     if (text.isEmpty) {
-      return DateTime.now();
+      return DateTime.fromMillisecondsSinceEpoch(0);
     }
 
     final parsed = DateTime.tryParse(text);
@@ -287,7 +292,7 @@ class Order {
       return DateTime.fromMillisecondsSinceEpoch(millis);
     }
 
-    return DateTime.now();
+    return DateTime.fromMillisecondsSinceEpoch(0);
   }
 
   static List<CartItem> _parseItems(dynamic raw) {
@@ -491,6 +496,10 @@ class Order {
       return PaymentMethod.cod;
     }
 
+    if (normalized == 'sham_cash_electronic') {
+      return PaymentMethod.shamCashElectronic;
+    }
+
     if (normalized == 'shamcash' ||
         normalized == 'sham_cash' ||
         normalized == 'sham-cash') {
@@ -666,6 +675,3 @@ class Order {
     return '';
   }
 }
-
-
-

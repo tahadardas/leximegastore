@@ -30,6 +30,3 @@ class AdminAdBannersController extends AsyncNotifier<List<AdminAdBanner>> {
     state = AsyncData(items);
   }
 }
-
-
-

@@ -98,6 +98,8 @@ class NotificationTile extends StatelessWidget {
 
     switch (notification.type) {
       case NotificationType.orderCreated:
+      case NotificationType.newCodOrder:
+      case NotificationType.shamCashProofUploaded:
         iconData = Icons.shopping_bag_outlined;
         iconColor = LexiColors.info;
         break;
@@ -122,6 +124,3 @@ class NotificationTile extends StatelessWidget {
     return Icon(iconData, size: 20, color: iconColor);
   }
 }
-
-
-

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../design_system/lexi_tokens.dart';
-import '../../../../../design_system/lexi_typography.dart';
+import 'package:lexi_mega_store/design_system/lexi_tokens.dart';
+import 'package:lexi_mega_store/design_system/lexi_typography.dart';
 
 /// Numeric keypad widget for PIN entry.
 ///
@@ -108,6 +108,3 @@ class _KeypadButton extends StatelessWidget {
     );
   }
 }
-
-
-

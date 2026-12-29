@@ -25,6 +25,3 @@ Map<String, dynamic> _$$AdminShippingCityImplToJson(
   'is_active': const BoolParser().toJson(instance.isActive),
   'sort_order': instance.sortOrder,
 };
-
-
-

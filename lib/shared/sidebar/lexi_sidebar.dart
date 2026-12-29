@@ -1,3 +1,4 @@
+import '../../design_system/lexi_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// A menu item descriptor for the sidebar.
@@ -40,7 +41,7 @@ class LexiSidebar extends StatelessWidget {
 
     return Material(
       elevation: 0,
-      color: Colors.white,
+      color: LexiColors.surface,
       child: SizedBox(
         width: sidebarWidth,
         child: Column(
@@ -50,7 +51,7 @@ class LexiSidebar extends StatelessWidget {
               width: double.infinity,
               height: _headerHeight,
               color: _headerColor,
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerStart,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: const SafeArea(
                 bottom: false,
@@ -109,6 +110,3 @@ class LexiSidebar extends StatelessWidget {
     );
   }
 }
-
-
-

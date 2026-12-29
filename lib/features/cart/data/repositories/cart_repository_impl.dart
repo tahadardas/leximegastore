@@ -19,45 +19,39 @@ class CartRepositoryImpl implements CartRepository {
 
   @override
   Future<List<CartItem>> addItem(CartItem item) async {
-    final items = await _localDatasource.getItems();
-
-    // Check if same product+variation already exists
-    final existingIndex = items.indexWhere((e) => e.cartKey == item.cartKey);
-
-    if (existingIndex >= 0) {
-      // Increment quantity
-      items[existingIndex].qty += item.qty;
-    } else {
-      items.add(item);
-    }
-
-    await _localDatasource.saveItems(items);
-    return List.of(items);
+    return _localDatasource.mutateItems((items) {
+      final existingIndex = items.indexWhere((e) => e.cartKey == item.cartKey);
+      if (existingIndex >= 0) {
+        final existing = items[existingIndex];
+        items[existingIndex] = existing.copyWith(qty: existing.qty + item.qty);
+      } else {
+        items.add(item);
+      }
+      return items;
+    });
   }
 
   @override
   Future<List<CartItem>> removeItem(String cartKey) async {
-    final items = await _localDatasource.getItems();
-    items.removeWhere((e) => e.cartKey == cartKey);
-    await _localDatasource.saveItems(items);
-    return List.of(items);
+    return _localDatasource.mutateItems((items) {
+      items.removeWhere((e) => e.cartKey == cartKey);
+      return items;
+    });
   }
 
   @override
   Future<List<CartItem>> updateQty(String cartKey, int qty) async {
-    final items = await _localDatasource.getItems();
-
-    if (qty <= 0) {
-      items.removeWhere((e) => e.cartKey == cartKey);
-    } else {
-      final index = items.indexWhere((e) => e.cartKey == cartKey);
-      if (index >= 0) {
-        items[index].qty = qty;
+    return _localDatasource.mutateItems((items) {
+      if (qty <= 0) {
+        items.removeWhere((e) => e.cartKey == cartKey);
+      } else {
+        final index = items.indexWhere((e) => e.cartKey == cartKey);
+        if (index >= 0) {
+          items[index] = items[index].copyWith(qty: qty);
+        }
       }
-    }
-
-    await _localDatasource.saveItems(items);
-    return List.of(items);
+      return items;
+    });
   }
 
   @override
@@ -75,6 +69,3 @@ class CartRepositoryImpl implements CartRepository {
     return _remoteDatasource.validateCoupon(code, total, items);
   }
 }
-
-
-

@@ -1,3 +1,4 @@
+import '../../../../l10n/l10n_global.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -213,7 +214,7 @@ class AdminOrdersRemoteDatasource {
       Endpoints.adminShamCashOrder(orderId),
       data: {
         'action': 'approve',
-        'note_ar': (noteAr ?? 'تم التحقق من الإيصال').trim(),
+        'note_ar': (noteAr ?? appL10n.receiptVerified).trim(),
       },
       options: Options(extra: const {'requiresAuth': true}),
     );
@@ -461,6 +462,3 @@ class AdminOrdersRemoteDatasource {
     };
   }
 }
-
-
-

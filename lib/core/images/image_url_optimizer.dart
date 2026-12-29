@@ -103,6 +103,3 @@ abstract final class ImageUrlOptimizer {
     return lower;
   }
 }
-
-
-

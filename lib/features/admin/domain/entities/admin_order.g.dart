@@ -176,6 +176,3 @@ Map<String, dynamic> _$$AdminOrdersResponseImplToJson(
   'total': instance.total,
   'total_pages': instance.totalPages,
 };
-
-
-

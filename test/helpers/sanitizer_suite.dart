@@ -15,8 +15,15 @@ String sanitizeValue(dynamic value, {String? key}) {
   if (value == null) return 'null';
 
   const sensitive = [
-    'password', 'pass', 'token', 'authorization', 'auth',
-    'secret', 'cookie', 'set-cookie', 'bearer',
+    'password',
+    'pass',
+    'token',
+    'authorization',
+    'auth',
+    'secret',
+    'cookie',
+    'set-cookie',
+    'bearer',
   ];
   if (sensitive.any((e) => normalizedKey.contains(e))) {
     return '***';

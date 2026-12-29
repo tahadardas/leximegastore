@@ -10,6 +10,3 @@ class CategoriesPage extends StatelessWidget {
     return const CategoriesScreen();
   }
 }
-
-
-

@@ -11,7 +11,11 @@ dynamic extractList(dynamic json) {
   if (json is Map && json.containsKey('data') && json['data'] is Map) {
     var nestedData = json['data'];
     for (final key in const [
-      'items', 'data', 'results', 'products', 'categories',
+      'items',
+      'data',
+      'results',
+      'products',
+      'categories',
     ]) {
       final candidate = nestedData[key];
       if (candidate is List) return candidate;
@@ -20,7 +24,11 @@ dynamic extractList(dynamic json) {
 
   if (data is Map<String, dynamic>) {
     for (final key in const [
-      'items', 'data', 'results', 'products', 'categories',
+      'items',
+      'data',
+      'results',
+      'products',
+      'categories',
     ]) {
       final candidate = data[key];
       if (candidate is List) return candidate;
@@ -34,7 +42,11 @@ dynamic extractList(dynamic json) {
     if (data is List) return data;
     if (data is Map<String, dynamic>) {
       for (final key in const [
-        'items', 'data', 'results', 'products', 'categories',
+        'items',
+        'data',
+        'results',
+        'products',
+        'categories',
       ]) {
         final candidate = data[key];
         if (candidate is List) return candidate;
@@ -66,21 +78,27 @@ void extractListTests() {
     });
 
     test('extracts from {data: [...]}', () {
-      final result = extractList({'data': [1, 2]});
+      final result = extractList({
+        'data': [1, 2],
+      });
       expect(result, [1, 2]);
     });
 
     test('extracts from {success, data: {items: [...]}}', () {
       final result = extractList({
         'success': true,
-        'data': {'items': ['a', 'b']},
+        'data': {
+          'items': ['a', 'b'],
+        },
       });
       expect(result, ['a', 'b']);
     });
 
     test('extracts from {data: {products: [...]}}', () {
       final result = extractList({
-        'data': {'products': ['x']},
+        'data': {
+          'products': ['x'],
+        },
       });
       expect(result, ['x']);
     });

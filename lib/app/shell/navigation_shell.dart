@@ -9,8 +9,9 @@ import '../../core/errors/global_error_handler.dart';
 import '../../design_system/lexi_icons.dart';
 import '../../design_system/lexi_tokens.dart';
 import '../../features/cart/presentation/controllers/cart_controller.dart';
-import '../../features/wishlist/presentation/controllers/wishlist_controller.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/ui/lexi_alert.dart';
+import '../../shared/widgets/whatsapp_fab.dart';
 import '../../ui/widgets/lexi_safe_bottom.dart';
 import '../router/app_routes.dart';
 
@@ -35,9 +36,8 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
   int _currentIndexFromPath(String location) {
     if (location.startsWith(AppRoutePaths.categories)) return 1;
     if (location.startsWith(AppRoutePaths.deals)) return 2;
-    if (location.startsWith(AppRoutePaths.wishlist)) return 3;
+    if (location.startsWith(AppRoutePaths.cart)) return 3;
     if (location.startsWith(AppRoutePaths.profile)) return 4;
-    if (location.startsWith(AppRoutePaths.cart)) return 5;
     return 0;
   }
 
@@ -50,11 +50,9 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
       case 2:
         return AppRoutePaths.deals;
       case 3:
-        return AppRoutePaths.wishlist;
+        return AppRoutePaths.cart;
       case 4:
         return AppRoutePaths.profile;
-      case 5:
-        return AppRoutePaths.cart;
       default:
         return AppRoutePaths.home;
     }
@@ -69,11 +67,9 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
       case 2:
         return AppRouteNames.deals;
       case 3:
-        return AppRouteNames.wishlist;
+        return AppRouteNames.cart;
       case 4:
         return AppRouteNames.profile;
-      case 5:
-        return AppRouteNames.cart;
       default:
         return AppRouteNames.home;
     }
@@ -99,20 +95,31 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
 
     final cartState = ref.watch(cartControllerProvider).valueOrNull;
     final cartCount = cartState?.totalQty ?? 0;
-    final wishlistState = ref.watch(wishlistControllerProvider).valueOrNull;
-    final wishlistCount = wishlistState?.length ?? 0;
     final navBadges = <int, dynamic>{
-      if (wishlistCount > 0) 3: wishlistCount > 99 ? '99+' : '$wishlistCount',
-      if (cartCount > 0) 5: cartCount > 99 ? '99+' : '$cartCount',
+      if (cartCount > 0)
+        3: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+          decoration: BoxDecoration(
+            color: LexiColors.error,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+          child: Text(
+            cartCount > 99 ? '99+' : '$cartCount',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+              height: 1.0,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
     };
 
     final routePath = _currentPath(context);
     final selectedIndex = _currentIndexFromPath(routePath);
-    final textScaler = MediaQuery.textScalerOf(context);
-    final scaledNavHeight = textScaler.scale(58);
-    final navHeight = scaledNavHeight < 58
-        ? 58.0
-        : (scaledNavHeight > 74 ? 74.0 : scaledNavHeight);
+    final navHeight = LexiLayout.bottomNavHeight(context);
 
     return PopScope(
       canPop: false,
@@ -132,43 +139,54 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
 
         LexiAlert.confirm(
           context,
-          title: 'تأكيد الخروج',
-          text: 'هل تريد الخروج من التطبيق؟',
-          confirmText: 'نعم',
-          cancelText: 'لا',
+          title: context.l10n.exitConfirmTitle,
+          text: context.l10n.exitConfirmBody,
+          confirmText: context.l10n.commonYes,
+          cancelText: context.l10n.commonNo,
           onConfirm: () {
             SystemNavigator.pop();
           },
         );
       },
       child: Scaffold(
+        extendBody: true,
+        backgroundColor: LexiColors.background,
         body: widget.child,
+        // Not on the cart, where it would cover the checkout button.
+        floatingActionButton: selectedIndex == 3 ? null : const WhatsAppFab(),
+        floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
         bottomNavigationBar: LexiSafeBottom(
           keyboardAware: false,
+          backgroundColor: LexiColors.surface,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: LexiColors.white,
+              color: LexiColors.surface,
               boxShadow: LexiShadows.card,
-              border: const Border(top: BorderSide(color: LexiColors.gray200)),
+              border: Border(top: BorderSide(color: LexiColors.gray200)),
             ),
             child: ConvexAppBar.badge(
               navBadges,
               initialActiveIndex: selectedIndex,
               onTap: (index) => _onTap(context, index),
-              backgroundColor: LexiColors.white,
+              backgroundColor: LexiColors.surface,
               activeColor: LexiColors.brandPrimary,
               color: LexiColors.gray500,
               elevation: 0,
               height: navHeight,
-              top: -10,
+              top: -6,
               style: TabStyle.react,
-              items: const [
-                TabItem(icon: Icons.home, title: 'الرئيسية'),
-                TabItem(icon: LexiIcons.categories, title: 'الأقسام'),
-                TabItem(icon: LexiIcons.deals, title: 'العروض'),
-                TabItem(icon: LexiIcons.wishlist, title: 'المفضلة'),
-                TabItem(icon: LexiIcons.profile, title: 'حسابي'),
-                TabItem(icon: LexiIcons.cart, title: 'السلة'),
+              items: [
+                TabItem(icon: Icons.home, title: context.l10n.homeTitle),
+                TabItem(
+                  icon: LexiIcons.categories,
+                  title: context.l10n.homeCategoriesTooltip,
+                ),
+                TabItem(icon: LexiIcons.deals, title: context.l10n.navDeals),
+                TabItem(icon: LexiIcons.cart, title: context.l10n.navCart),
+                TabItem(
+                  icon: LexiIcons.profile,
+                  title: context.l10n.appProfileTitle,
+                ),
               ],
             ),
           ),
@@ -177,6 +195,3 @@ class _NavigationShellState extends ConsumerState<NavigationShell> {
     );
   }
 }
-
-
-

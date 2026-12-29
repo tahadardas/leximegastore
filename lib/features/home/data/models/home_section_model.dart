@@ -1,4 +1,5 @@
 import '../../../product/domain/entities/product_entity.dart';
+import 'home_discovery_tab_model.dart';
 
 class HomeSectionModel {
   final int id;
@@ -7,7 +8,15 @@ class HomeSectionModel {
   final int sortOrder;
   final int? termId;
   final bool isActive;
+  final String subtitleAr;
+  final String layout;
+  final bool showViewAll;
+  final String viewAllUrl;
+  final String icon;
+  final String backgroundColor;
+  final String accentColor;
   final List<ProductEntity> items;
+  final List<HomeDiscoveryTabModel> tabs;
 
   const HomeSectionModel({
     required this.id,
@@ -17,8 +26,13 @@ class HomeSectionModel {
     required this.items,
     this.termId,
     this.isActive = true,
+    this.subtitleAr = '',
+    this.layout = '',
+    this.showViewAll = false,
+    this.viewAllUrl = '',
+    this.icon = '',
+    this.backgroundColor = '',
+    this.accentColor = '',
+    this.tabs = const [],
   });
 }
-
-
-

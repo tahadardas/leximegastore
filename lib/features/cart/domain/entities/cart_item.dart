@@ -13,7 +13,7 @@ class CartItem {
   final double? regularPrice;
   final String? variationLabel;
   final String image;
-  int qty;
+  final int qty;
 
   // Additional fields for order details/consistency
   final String? unitType;
@@ -21,7 +21,7 @@ class CartItem {
   final double? discount;
   final double? lineTotalOverride;
 
-  CartItem({
+  const CartItem({
     required this.productId,
     this.variationId,
     required this.name,
@@ -149,6 +149,3 @@ class CartItem {
   String toString() =>
       'CartItem(productId: $productId, name: $name, qty: $qty, price: $price)';
 }
-
-
-
