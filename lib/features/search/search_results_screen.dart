@@ -27,14 +27,12 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
 
   late final TextEditingController _queryController;
   late final FocusNode _focusNode;
-  late final ScrollController _scrollController;
 
   @override
   void initState() {
     super.initState();
     _queryController = TextEditingController(text: widget.initialQuery);
     _focusNode = FocusNode();
-    _scrollController = ScrollController()..addListener(_onScroll);
     _queryController.addListener(_onQueryTextChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -56,10 +54,8 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
   @override
   void dispose() {
     _queryController.removeListener(_onQueryTextChanged);
-    _scrollController.removeListener(_onScroll);
     _queryController.dispose();
     _focusNode.dispose();
-    _scrollController.dispose();
     super.dispose();
   }
 
@@ -67,18 +63,6 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
     if (mounted) {
       setState(() {});
     }
-  }
-
-  void _onScroll() {
-    if (!_scrollController.hasClients) {
-      return;
-    }
-
-    if (_scrollController.position.extentAfter > 260) {
-      return;
-    }
-
-    unawaited(ref.read(searchControllerProvider.notifier).loadMoreResults());
   }
 
   Future<void> _runSearch({required bool reset}) async {
@@ -191,30 +175,23 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
       );
     }
 
+    final hasFooter =
+        state.resultsNextPage != null || state.isLoadingMoreResults;
+
     return RefreshIndicator(
       onRefresh: () => _runSearch(reset: true),
       child: ListView.separated(
-        controller: _scrollController,
         padding: const EdgeInsetsDirectional.fromSTEB(
           LexiSpacing.md,
           LexiSpacing.sm,
           LexiSpacing.md,
           LexiSpacing.xl,
         ),
-        itemCount: state.results.length + (state.isLoadingMoreResults ? 1 : 0),
+        itemCount: state.results.length + (hasFooter ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: LexiSpacing.xs),
         itemBuilder: (context, index) {
           if (index >= state.results.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: LexiSpacing.md),
-              child: Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-            );
+            return _buildFooter(state);
           }
 
           final item = state.results[index];
@@ -238,6 +215,45 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
             },
           );
         },
+      ),
+    );
+  }
+
+  /// The end of the list: the next page on request, or its placeholders.
+  Widget _buildFooter(SearchState state) {
+    if (state.isLoadingMoreResults) {
+      return const Column(
+        children: [
+          _ResultSkeletonRow(),
+          SizedBox(height: LexiSpacing.sm),
+          _ResultSkeletonRow(),
+          SizedBox(height: LexiSpacing.sm),
+          _ResultSkeletonRow(),
+        ],
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: LexiSpacing.sm),
+      child: Column(
+        children: [
+          if (state.resultsMessage != null) ...[
+            Text(
+              context.l10n.productsLoadMoreFailed,
+              style: LexiTypography.bodySm.copyWith(
+                color: LexiColors.neutral600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: LexiSpacing.xs),
+          ],
+          OutlinedButton(
+            onPressed: () => unawaited(
+              ref.read(searchControllerProvider.notifier).loadMoreResults(),
+            ),
+            child: Text(context.l10n.searchLoadMore),
+          ),
+        ],
       ),
     );
   }
@@ -460,26 +476,33 @@ class _SearchResultsSkeleton extends StatelessWidget {
       padding: const EdgeInsets.all(LexiSpacing.md),
       itemCount: 8,
       separatorBuilder: (_, _) => const SizedBox(height: LexiSpacing.sm),
-      itemBuilder: (context, index) {
-        return Row(
-          children: const [
-            LexiSkeleton(width: 44, height: 44, borderRadius: 12),
-            SizedBox(width: LexiSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LexiSkeleton(height: 14, borderRadius: 8),
-                  SizedBox(height: 6),
-                  LexiSkeleton(height: 12, width: 150, borderRadius: 8),
-                  SizedBox(height: 6),
-                  LexiSkeleton(height: 12, width: 90, borderRadius: 8),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
+      itemBuilder: (context, index) => const _ResultSkeletonRow(),
+    );
+  }
+}
+
+class _ResultSkeletonRow extends StatelessWidget {
+  const _ResultSkeletonRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      children: [
+        LexiSkeleton(width: 44, height: 44, borderRadius: 12),
+        SizedBox(width: LexiSpacing.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LexiSkeleton(height: 14, borderRadius: 8),
+              SizedBox(height: 6),
+              LexiSkeleton(height: 12, width: 150, borderRadius: 8),
+              SizedBox(height: 6),
+              LexiSkeleton(height: 12, width: 90, borderRadius: 8),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

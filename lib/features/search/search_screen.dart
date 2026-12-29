@@ -185,6 +185,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     state: state,
                     query: query,
                     onSuggestionTap: _useSuggestionAndSubmit,
+                    onShowAll: () => _submitSearch(query),
                     onProductTap: (productId) {
                       unawaited(
                         ref
@@ -479,6 +480,7 @@ class _SuggestionsSection extends StatelessWidget {
   final String query;
   final ValueChanged<String> onSuggestionTap;
   final ValueChanged<int> onProductTap;
+  final VoidCallback onShowAll;
   final void Function(int categoryId, String categoryName) onCategoryTap;
   final VoidCallback onRetry;
 
@@ -486,6 +488,7 @@ class _SuggestionsSection extends StatelessWidget {
     required this.state,
     required this.query,
     required this.onSuggestionTap,
+    required this.onShowAll,
     required this.onProductTap,
     required this.onCategoryTap,
     required this.onRetry,
@@ -618,6 +621,12 @@ class _SuggestionsSection extends StatelessWidget {
               inStock: item.inStock,
               onTap: () => onProductTap(item.id),
             ),
+          ),
+          const SizedBox(height: LexiSpacing.s8),
+          // Only a handful are suggested here; the rest are a tap away.
+          OutlinedButton(
+            onPressed: onShowAll,
+            child: Text(context.l10n.searchShowAllResults),
           ),
           const SizedBox(height: LexiSpacing.s16),
         ],

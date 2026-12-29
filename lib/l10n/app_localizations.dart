@@ -2768,6 +2768,18 @@ abstract class AppLocalizations {
   /// **'Products'**
   String get searchProducts;
 
+  /// No description provided for @searchLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get searchLoadMore;
+
+  /// No description provided for @searchShowAllResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all results'**
+  String get searchShowAllResults;
+
   /// No description provided for @searchCategories.
   ///
   /// In en, this message translates to:

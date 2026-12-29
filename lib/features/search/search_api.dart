@@ -235,6 +235,12 @@ class SearchApi {
           terms: baseTerms,
         );
         if (score <= 0) {
+          // The server matched it on something not ranked here (description,
+          // SKU, translation, spelling). Kept, to be listed after the rest.
+          cache.unranked.putIfAbsent(
+            item.id,
+            () => _ScoredProduct(item: item, score: 0),
+          );
           continue;
         }
         final previous = cache.scoredById[item.id];
@@ -252,13 +258,36 @@ class SearchApi {
       }
     }
 
-    final ranked = cache.scoredById.values.toList(growable: false)
-      ..sort(_compareScoredProducts);
+    // What earlier pages already showed keeps its place. Re-sorting it would
+    // push a stronger late match onto a page the user has passed, and it would
+    // never be seen.
+    final shownIds = {for (final entry in cache.shown) entry.item.id};
+    final pending =
+        cache.scoredById.values
+            .where((entry) => !shownIds.contains(entry.item.id))
+            .toList()
+          ..sort(_compareScoredProducts);
+    // The unranked ones wait until no stronger match can still arrive, and
+    // keep the server's order.
+    final exhausted = cache.fetchedPages >= cache.totalPages;
+    final ranked = <_ScoredProduct>[
+      ...cache.shown,
+      ...pending,
+      if (exhausted)
+        ...cache.unranked.values.where(
+          (entry) =>
+              !shownIds.contains(entry.item.id) &&
+              !cache.scoredById.containsKey(entry.item.id),
+        ),
+    ];
 
     final rankedTotal = ranked.length;
     final safePage = page <= 0 ? 1 : page;
     final start = (safePage - 1) * perPage;
     final end = math.min(start + perPage, rankedTotal);
+    if (end > cache.shown.length) {
+      cache.shown = ranked.sublist(0, end);
+    }
 
     final pageItems = start >= rankedTotal
         ? const <ProductEntity>[]
@@ -828,6 +857,8 @@ class _RelevanceSearchCache {
   int totalFromApi = 0;
   String? remoteQuery;
   final Map<int, _ScoredProduct> scoredById;
+  List<_ScoredProduct> shown = const <_ScoredProduct>[];
+  final Map<int, _ScoredProduct> unranked = <int, _ScoredProduct>{};
 
   _RelevanceSearchCache({Map<int, _ScoredProduct>? scoredById})
     : scoredById = scoredById ?? <int, _ScoredProduct>{};

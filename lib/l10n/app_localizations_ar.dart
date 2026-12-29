@@ -1435,6 +1435,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchProducts => 'المنتجات';
 
   @override
+  String get searchLoadMore => 'المزيد';
+
+  @override
+  String get searchShowAllResults => 'عرض كل النتائج';
+
+  @override
   String get searchCategories => 'الأقسام';
 
   @override

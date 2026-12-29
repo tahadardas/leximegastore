@@ -653,6 +653,8 @@
   "searchTryDifferent": "جرّب كلمات بحث مختلفة",
   "searchSuggestions": "اقتراحات البحث",
   "searchProducts": "المنتجات",
+  "searchLoadMore": "المزيد",
+  "searchShowAllResults": "عرض كل النتائج",
   "searchCategories": "الأقسام",
   "searchNoResultsTryAgain": "لم يتم العثور على نتائج. جرّب كلمة مختلفة.",
   "sortNewest": "الأحدث",

@@ -653,6 +653,8 @@
   "searchTryDifferent": "Try different search words",
   "searchSuggestions": "Search suggestions",
   "searchProducts": "Products",
+  "searchLoadMore": "Load more",
+  "searchShowAllResults": "Show all results",
   "searchCategories": "Categories",
   "searchNoResultsTryAgain": "No results found. Try a different word.",
   "sortNewest": "Newest",

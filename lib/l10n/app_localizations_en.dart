@@ -1461,6 +1461,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchProducts => 'Products';
 
   @override
+  String get searchLoadMore => 'Load more';
+
+  @override
+  String get searchShowAllResults => 'Show all results';
+
+  @override
   String get searchCategories => 'Categories';
 
   @override
